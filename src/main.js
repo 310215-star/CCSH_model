@@ -1314,7 +1314,7 @@ for(let j=0;j<8;j++){
  crown(u,h,v,1.23)
 }
 // Round crowns flanking the Siwei entrance, 140832 frames 149–155.
-for(const [x,z,h] of [[-42.77,-16.76,8.6],[-31,-17.9,7.4]]){
+for(const [x,z,h] of [[-42.77,-14.91,8.6],[-31,-16.21,7.4]]){
  const bridgeEdge=x===-42.77?-45.55:-Infinity
  tree(x,z,bridgeEdge)
  for(let i=0;i<7;i++){
@@ -1426,7 +1426,7 @@ for(let j=0;j<10;j++){
 // landing from the Siwei tree. Keep both the deck and lane unobstructed.
 {
  const fork=new T.Vector3(-43.82,5.12,-13.75)
- limb(new T.Vector3(-42.77,3.16,-16.76),fork,.26)
+ limb(new T.Vector3(-42.77,3.16,-14.91),fork,.26)
  for(let i=0;i<9;i++){
   const tip=new T.Vector3(-43.92+.78*Math.sin(i*2.4),4.55+.78*Math.cos(i*1.7),-13.9+i*.56)
   limb(fork,tip,.115)

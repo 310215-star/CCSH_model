@@ -5,7 +5,7 @@ const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
  [-57,47.8],[-79.41,47.8],[-79.41,52.44],[-46.1,52.44],[-46.1,39.67],[-49.84,39.67],[-58,39.67],[-58,36.82],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
- [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
+ [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
  [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
@@ -20,7 +20,7 @@ const cabinet=[[-53.36,33.26],grille[3]]
 assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
 routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
-const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
+const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
 ;(async()=>{
@@ -205,6 +205,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(solid(7.27,5,-29.42)||solid(10.8,5,-37.8)||!solid(9.26,4.43,-32.29))errors.push(['study openings and table'])
    for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
    if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
+   // Bridge centreline reaches the solid return. Turn left for the
+   // covered gallery, or line up on the other side of the stair pier.
+   if(!solid(-34.03,3.4,-18.55)||solid(-36.92,3.4,-18.55)||!solid(-36.92,3.4,-21.85))errors.push(['apron alignment'])
+   if(tourMove(1,-34.45,-18.55,-34.4,-18.55)!==false||tourMove(1,-36.49,-21.85,-36.54,-21.85)!==false)errors.push(['apron returns'])
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
@@ -212,33 +216,33 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(u,y-.04,-19.66)||Math.abs(tourHeight(1,u,-21.85)-2.79)>.001)errors.push(['Siwei parallel paths',u])
     if(tourMove(1,u,-20.30,u,-20.35)!==false)errors.push(['Siwei guard',u])
    }
-   if(solid(-49.9,4.6,-16.55)||solid(-48.1,4.65,-16.55)||!solid(-48.1,3.46,-16.55)||
-      solid(-49.3,4.5,-18.69)||!solid(-49.3,3.6,-18.69))errors.push(['bridge sightline and sill'])
+   if(solid(-49.9,4.6,-13.35)||solid(-48.1,4.65,-13.35)||!solid(-48.1,3.46,-13.35)||
+      solid(-49.3,4.5,-15.49)||!solid(-49.3,3.6,-15.49))errors.push(['bridge sightline and sill'])
    // 03:36. Two transverse beams flank the clear centre of the ceiling.
-   for(const v of [-19.2,-20.7,-21.6]){
+   for(const v of [-16,-17.5,-18.4]){
     if(!solid(-48.92,5.75,v)||!solid(-50.67,5.75,v)||solid(-49.58,5.76,v))errors.push(['landing beams',v])
    }
-   if(!solid(-50.13,4.45,-18.7)||!solid(-50.56,4.6,-21.93))errors.push(['stair jambs'])
-   for(const v of [-22.923,-20.797]){
+   if(!solid(-50.13,4.45,-15.5)||!solid(-50.56,4.6,-18.73))errors.push(['stair jambs'])
+   for(const v of [-19.723,-17.597]){
     if(!solid(-45.66,3.3,v)||solid(-45.66,4.15,v))errors.push(['east timber guard',v])
    }
    // 100416 03:35–45. Landing precedes the two flights behind the grille.
-   for(const z of [-19.55,-21.08])for(let u=-48.52;u> -50.46;u-=.1){
+   for(const z of [-16.35,-17.88])for(let u=-48.52;u> -50.46;u-=.1){
     if(!solid(u,3.01,z)||solid(u,3.42,z)||solid(u,4.52,z))errors.push(['stair lobby',u,z])
    }
    for(const sign of [-1,1])for(let j=0;j<10;j++){
-    const u=-50.52-(j+.5)*.293,v=sign>0?-21.095:-19.5
+    const u=-50.52-(j+.5)*.293,v=sign>0?-17.895:-16.3
     const h=3.7-4*3.7/22+sign*.157*(j+(sign>0?1:0))
     if(!solid(u,h-.04,v)||solid(u,h+.045,v))errors.push(['behind grille',sign,j])
    }
-   if(!solid(-49.3,3.59,-23.21)||solid(-49.3,4.59,-23.21))errors.push(['blocked upper return'])
-   if(tourMove(1,-47.38,-20.2,-47.43,-20.2)!==false)errors.push(['bridge side exit'])
+   if(!solid(-49.3,3.59,-20.01)||solid(-49.3,4.59,-20.01))errors.push(['blocked upper return'])
+   if(tourMove(1,-47.38,-17,-47.43,-17)!==false)errors.push(['bridge side exit'])
    // 100416 03:15–27. Side cladding, recessed lift doors and bridge mouth.
    for(const h of [3.42,4.58,5.02]){
     if(!solid(-49.38,h,-6.52)||!solid(-49.16,h,-8.12)||solid(-49.39,h,-8.12))errors.push(['lift reveal',h])
     for(let x=-49.7;x<=-46.45;x+=.05)if(solid(x,h,-10.54))errors.push(['bridge obstruction',x,h])
    }
-   for(const [u,v,du,dv] of [[-49.85,-6.63,.05,0],[-48.9,-11.32,0,-.05],[-47.37,-15,-.05,0],[-46.09,-18,.05,0]]){
+   for(const [u,v,du,dv] of [[-49.85,-6.63,.05,0],[-48.9,-11.32,0,-.05],[-47.37,-15,-.05,0],[-46.09,-16.8,.05,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lift or bridge edge',u,v])
    }
    // 100416 03:02–11. Enclosed high window between two open spans.
@@ -392,9 +396,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   }
   // The longitudinal shear gives the timber deck a continuous grade.
   const timber=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-   m[10]>.08&&m[5]===.135&&((m[12]===-47.79&&m[14]>19.96&&m[14]<30.14)||(m[12]===-46.73&&m[14]>-20.73&&m[14]<-11.73)))
+   m[10]>.08&&m[5]===.135&&((m[12]===-47.79&&m[14]>19.96&&m[14]<30.14)||(m[12]===-46.73&&m[14]>-17.53&&m[14]<-11.73)))
   if(k===1){
-   if(timber.length!==183||timber.filter(m=>m[12]===-46.73).length!==86)errors.push(['wood plank count',timber.length])
+   if(timber.length!==153||timber.filter(m=>m[12]===-46.73).length!==56)errors.push(['wood plank count',timber.length])
    for(const m of timber)for(const f of [-.5,0,.5]){
     const tz=m[14]+m[10]*f,ty=m[13]+m[5]/2+m[9]*f
     if(Math.abs(ty-tourHeight(1,m[12],tz))>.0001)errors.push(['wood slope',tz,ty])
