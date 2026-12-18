@@ -159,6 +159,15 @@ export function garage(){
   }else part(2.5,5.76,z,17,.35,.43,white)
   if(z!==0)part(-7.5,5.76,z,3,.35,.43,white)
   for(const x of [-3.38,3.42]){
+   // 03:14–03:15. Wide return beside the empty numbered stall.
+   if(x>0&&z===-5){
+    part(3.68,1.41,-5.21,1.23,2.82,1.02,white)
+    part(3.42,4.56,z,.68,2.93,.56,white)
+    part(3.048,.44,-5.16,.031,.086,.19,0x757671)
+    part(3.046,1.57,-5,.033,.19,.24,0xceccc3)
+    pipe([3.75,.08,-4.65],[3.75,2.45,-4.65],.032,ochre)
+    continue
+   }
    const columnZ=x<0&&z===45?44.03:x<0&&z>l&&z<h?l-.32:z
    if(x>0||z!==0)part(x,1.55,columnZ,.71,3.1,.57,white)
    if(z!==0&&z<=stallEnd)part(x,4.56,z,.68,2.93,.56,white)
@@ -173,11 +182,13 @@ export function garage(){
   }
  }
  // Pale worn centre strip, flanked by double tyre marks and small grates.
- part(0,.004,mid,3.06,.007,len,0xaca89f)
- for(const x of [-1.53,1.53])part(x,.011,mid,.064,.01,len,0xc6c1b1)
- for(const x of [-.85,.85]){
-  part(x,.012,mid,.095,.006,len,0x827f78)
-  for(let z=-14;z<51;z+=3)part(x,.018,z,.25,.009,.15,trim)
+ // Keep the crossing clear of the longitudinal tracks visible farther east.
+ for(const [lo,hi] of [[east,-4.2],[6.7,west]]){
+  const center=(lo+hi)/2
+  for(const x of [-1.53,1.53])part(x,.011,center,.045,.01,hi-lo,0xbab7ae)
+  for(const x of [-.85,.85]){
+   for(let z=lo+1;z<hi;z+=3)part(x,.018,z,.25,.009,.15,trim)
+  }
  }
  // 03:26–03:29. Overhead mains are separate from the B1 guard.
  function pipe(a,b,r,c){
@@ -284,6 +295,11 @@ export function garage(){
   // 03:27: grouped conduit on one side, red service on the other.
   for(let j=0;j<6;j++)pipe([-.49+j*.054,4.86,lo],[-.49+j*.054,4.86,hi],.024,0x52605a)
   pipe([.33,4.89,lo],[.33,4.89,hi],.054,scarlet)
+  // Return above the low crossing at 03:27–03:30.
+  if(lo>0){
+   for(const x of [-.42,.42])pipe([x,4.82,lo],[x,5.88,lo],.018,iron)
+   for(const y of [4.98,5.33,5.68])part(0,y,lo,.93,.042,.046,trim)
+  }
   const n=Math.ceil((hi-lo)/4)
   for(let i=0;i<=n;i++){
    const z=lo+.08+i*(hi-lo-.16)/n
@@ -323,8 +339,9 @@ export function garage(){
  // Traffic facing the ramp keeps right. The local X axis points south.
  for(const s of [-1,1]){
   const dir=-s
-  part(s*1.57,.026,3.94,.19,.014,1.85,white)
-  for(let j=0;j<10;j++)part(s*1.57,.026,3.94+dir*(.92+j*.09),.94-.09*j,.014,.095,white)
+  const center=4.84-dir*.34
+  part(s*1.57,.014,center,.31,.008,1.62,0xdeddd0)
+  for(let j=0;j<24;j++)part(s*1.57,.014,center+dir*(.83+j*.04),.85-.035*j,.008,.04,0xdeddd0)
  }
  part(5.35,4.46,52.95,1.41,2.74,.42,white)
  // 100416 00:04–09, 170957 02:23–30. Continuous wall from the drain
@@ -381,7 +398,7 @@ export function garage(){
     part(x,.017,edge,5.3,.02,.065,white)
     if(i===3)continue
     const center=edge+pitch/2
-    if(x<0&&(lo===33?i===2:i!==2))car(-6.14,center,i===1?-1:1,i?0x575960:white)
+    if(x<0&&(lo===33?i===2:i!==2))car(-6.14,center,i===1?-1:1,lo===5||!i?white:0x575960)
     if(x>0&&i!==1)car(6.24,center,-1,i?white:0x484b52)
    }
   }
@@ -394,16 +411,41 @@ export function garage(){
    if(z<50&&(x>0||z>=5||z<=-7.5))part(Math.sign(x)*3.45,.017,z+1.25,.058,.02,2.5,white)
   }
   if(z<42.5&&z!==32.5&&z!==35&&Math.abs(z+1.25)>5&&z%10!==0)car(-6.14,z+1.25,z===7.5?-1:1,Math.abs(z)<10||z%5?white:0x575960)
-  if(z<45&&z%10!==5&&z!==-5&&z!==-2.5&&z!==-7.5)car(6.24,z+1.25,-1,z===-10||z===0||z%5?white:0x484b52)
+  if(z<45&&z%10!==5&&(z< -10||z>=0))car(6.24,z+1.25,-1,z===-10||z===0||z%5?white:0x484b52)
  }
  // 162848 03:14. Looking south, the right stall opposite the door
  // holds a white car. Keep the adjacent stall on its left empty.
  car(6.24,-1.25,-1,white)
- // The aisle-facing number in front of the white car, 03:25.
- for(const [z,segments] of [[6.45,'abgcd'],[6.05,'abged']]){
-  for(const [seg,dx,dz] of [['a',-.235,0],['g',0,0],['d',.235,0],['b',-.12,-.13],['c',.12,-.13],['e',.12,.13]])
-   if(segments.includes(seg))part(-3.751+dx,.013,z+dz,dz?.23:.047,.007,dz?.041:.293,0xbdbbb2)
+ // Numbering reads from the aisle. The digits on opposite sides turn 180°.
+ function stallNumber(s,x,z,digits){
+  const bars={1:'bc',2:'abged',3:'abgcd',4:'fgbc'}
+  for(const [i,digit] of [...digits].entries()){
+   for(const [seg,dx,dz] of [['a',-.235,0],['g',0,0],['d',.235,0],['b',-.12,-.13],['c',.12,-.13],['e',.12,.13],['f',-.12,.13]])
+    if(bars[digit].includes(seg))part(x+s*dx,.013,z+s*(.2-.4*i+dz),dz?.23:.047,.007,dz?.041:.293,0xe4e1d8)
+  }
  }
+ stallNumber(1,-3.751,6.38,'32')
+ stallNumber(-1,3.87,-3.57,'14')
+ // The empty stall backs onto a stained wall, with a shallow service band.
+ part(8.82,1.41,-5,.18,2.82,10,white)
+ part(8.71,2.29,-2.48,.08,.62,4.92,0x908b82)
+ for(let i=0;i<11;i++){
+  const h=.36+.65*Math.abs(Math.sin(2.67*i))
+  part(8.65,2.25-h/2,-3.74+i*.044,.029,h,.045,i%3?0x716c60:0x5b5140)
+ }
+ part(8.59,2.21,-3.5,.11,.17,.18,trim)
+ part(6.12,2.65,-5.13,5.4,.33,.94,white)
+ part(6.12,2.65,-.02,5.4,.33,.58,white)
+ const apronLamp=new T.PointLight(0xfffdf5,8,6)
+ apronLamp.position.set(4.94,2.31,-2.87);room.add(apronLamp)
+ // 03:24–03:26. The trolley is in the recess, against the return
+ // immediately beside 32. A drain follows the beam over the cars.
+ part(-3.87,2.62,5.31,.39,.28,.075,0x9e9a86)
+ part(-3.87,2.62,5.37,.096,.076,.096,0x45463f,wheel)
+ part(-3.97,2.62,5.38,.059,.045,.059,red,wheel)
+ bends([[-3.1,2.63,4.55],[-3.1,2.63,5.63],[-5.83,2.63,5.63],[-5.83,4.42,5.63],[-8.68,4.42,5.63],[-8.68,1.22,5.63]],.033,iron)
+ part(-8.73,2.82,8.72,.47,5.64,.49,white)
+ part(-8.56,4.84,8.59,.82,.42,6.63,white)
  // From the second railing, a dark car and a white one flank the
  // column. Door faces and the small green light are visual landmarks.
  for(const u of [34.4,36.5]){
@@ -425,6 +467,17 @@ export function garage(){
   part(x,0,z,1,1,1,c,shell('base',[[-2.14,.36],[-2.13,.84],[-1.88,1.02],[1.13,.97],[2.02,.83],[2.16,.56],[2.08,.31],[-1.85,.28]],1.69,dir))
   part(x,0,z,1,1,1,0x1d292e,shell('glass',[[-1.98,1.03],[-1.61,1.52],[.37,1.49],[1.22,.954]],1.56,dir))
   body(-.63,1.55,0,2.07,.075,1.62,c)
+  if(x<0&&z>5&&z<10){
+   // Two high-roof white vehicles, one bonnet and one tailgate toward the aisle.
+   body(-.79,1.51,0,2.16,.23,1.56,c)
+   body(-1.96,1.16,0,.15,.45,1.53,0x181e21)
+   body(-2.04,1.45,0,.23,.06,1.61,c)
+   body(-2.14,.96,0,.095,.13,1.62,c)
+   for(const side of [-1,1]){
+    body(-2.18,.94,side*.57,.075,.104,.49,0x802128)
+    body(-.84,1.65,side*.64,1.77,.054,.053,trim)
+   }
+  }
   if(z===45.28){
    body(2.156,.73,0,.075,.075,1.22,0x28292d)
    body(2.162,.435,0,.088,.145,1.43,0x212325)
@@ -828,7 +881,13 @@ export function garage(){
     diffuseColor.rgb*=1.-.56*(1.-smoothstep(-33.,-13.,garagePoint.z));
     float rampExit=(1.-smoothstep(2.9,6.1,abs(garagePoint.x+1.)))*(1.-smoothstep(1.,4.,abs(garagePoint.z-45.5)));
     diffuseColor.rgb*=1.+1.65*rampExit*(1.-smoothstep(.02,.2,abs(garagePoint.y)));
-    diffuseColor.rgb*=1.+3.35*spill;`)
+    // All three slab pieces share the same position-dependent wear.
+    float pavementB2=1.-smoothstep(.001,.018,abs(garagePoint.y));
+    float pathB2=1.-smoothstep(1.34,1.72,abs(uvLane.x));
+    float wheelB2=1.-smoothstep(.025,.13,abs(abs(uvLane.x)-.85));
+    float longitudinal=max(1.-smoothstep(-7.,-3.,uvLane.y),smoothstep(5.,9.,uvLane.y));
+    diffuseColor.rgb*=1.+pavementB2*(.67*marks+.42*scuffs+longitudinal*(.18*pathB2-.33*wheelB2));
+    diffuseColor.rgb*=1.+1.65*spill;`)
  }
  for(const [geometry,items] of groups){
   const mesh=new T.InstancedMesh(geometry,geometry===concrete?finish:geometry===fixture?new T.MeshBasicMaterial({toneMapped:false}):new T.MeshStandardMaterial(),items.length)
@@ -840,8 +899,8 @@ export function garage(){
    const lit=y>=2.95?.94-.52*westShade:.64
    // Keep the low parking rows in shade, leaving the upper opening bright.
    const inBay=geometry!==concrete&&y<2.26&&Math.abs(x)>3.8&&Math.abs(z)>5.2
-   const lane=y<.05&&Math.abs(x)<1.7&&m.elements[10]>40
-   const gain=geometry===fixture?1.35:lane?.33:inBay?(z< -25&&x<0?.84:z>36&&x<0?1.12:.21):y===2.96?.87:lit*(1-.18*Math.abs(x)/8+.06*Math.cos(z*1.25))
+   const slabB2=geometry===concrete&&Math.abs(y+.12)<.001
+   const gain=geometry===fixture?1.35:slabB2?.59:inBay&&x<0&&z>5.2&&z<10?.78:inBay?(z< -25&&x<0?.84:z>36&&x<0?1.12:.21):y===2.96?.87:lit*(1-.18*Math.abs(x)/8+.06*Math.cos(z*1.25))
    mesh.setColorAt(i,new T.Color(c).multiplyScalar(gain))
   })
   mesh.castShadow=mesh.receiveShadow=true
