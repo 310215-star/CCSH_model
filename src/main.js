@@ -1282,7 +1282,7 @@ const savedSeed=seed
 // #360–366. Tree rings must clear both the painted bend and the
 // sloped edge of the apron. Keep the view through to the three poles.
 const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
-for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-18:-22])]){
+for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-16.4:-22])]){
  const nearStudy=z===-22&&x>=0&&x<=26
  const h=(nearStudy?(x<=9?9.55:8.64):z===-22?8.8:9.6)+rand()*2.55
  const base=z===-22?0:grade(x,z)

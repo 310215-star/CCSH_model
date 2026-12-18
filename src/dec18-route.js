@@ -7,7 +7,8 @@ import {upperStudy} from './upper-study.js'
 import {studyWells,wellCuts,lip} from './study-wells.js'
 import {xinyiStudy,studyBlocked} from './xinyi-study.js'
 import {carOpening} from './vehicle-entry.js'
-import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
+import {basementStone} from "./finishes.js"
+import {CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
@@ -148,8 +149,8 @@ flat(1,-37,-24.3,-23,-20.73,north,stone,[-36.64,-24.64,-22.68,-21.1])
 {
  const {top,foot,exit,z,count,bottom}=siweiStair
  flat(1,-37,top,-20.73,-17.39,north,0xfffdf9,[-37,top,-21.38,-17.81])
- flight(1,top,z,foot-top,0,1.98,north,bottom,count,stone)
- flat(0,foot,exit,z-.99,z+.99,bottom,stone,[foot,exit,z-.65,z+.65])
+ flight(1,top,z,foot-top,0,1.98,north,bottom,count,basementStone)
+ flat(0,foot,exit,z-.99,z+.99,bottom,basementStone,[foot,exit,z-.65,z+.65])
 }
 // 05:11.12. First two treads project into the lower corridor.
 const shortStart=-25.2,shortRun=2.7,shortCount=10
@@ -233,6 +234,8 @@ export function tourMove(k,x,z,u,v){
    if(k===1&&x<foot&&u>=foot&&x>=top&&Math.abs(z-axis)<=.65)return 0
    if(k===0&&x>=foot&&u<foot&&x<=exit&&Math.abs(z-axis)<=.65)return 1
   }
+  // The paired screens flank the ground landing. Keep its centre open.
+  if(k===0&&Math.abs(u-foot)<.29&&Math.abs(v-axis)>.65&&Math.abs(v-axis)<2.03)return false
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
   if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
@@ -377,7 +380,7 @@ export function buildTour(b,scene){
     for(const d of [-.036,-.018,0,.018,.036])b(x+dx*f+d,h+.0006,z,.003,.0012,w,0x382e2a)
     continue
    }
-   if(x===siweiStair.top)for(const d of [.02,.035,.05])b(x+dx*(j+1)/n-d,h+.002,z,.008,.004,w-.19,0x625f55)
+   if(x===siweiStair.top)for(const d of [.012,.024,.036,.048])b(x+dx*(j+1)/n-d,h+.0015,z,.005,.003,w-.32,0xc4c2ba)
    else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
   }
@@ -385,12 +388,16 @@ export function buildTour(b,scene){
   for(const sign of [-1,1]){
    const u=x+ez*sign*(w/2-.067),v=z-ex*sign*(w/2-.067)
    if(x===siweiStair.top){
-    // Solid inclined cheeks and three burgundy rails on each side.
-    const color=0x653748
-    const [m]=b(u+dx/2,(a+end)/2+.125,v,length,.79,.16,stone)
+    // 04:12–16. Continuous aggregate cheeks, square posts and three
+    // slimmer crossbars. The bottom rail clears the top of the cheek.
+    const color=0x593343
+    const [m]=b(u+dx/2,(a+end)/2+.19,v,length,.94,.188,stone)
     m.elements[1]=end-a
-    for(const dy of [.56,.776,1.005])line(u,a+dy,v,u+dx,end+dy,v,.044,color)
-    for(let j=0;j<=10;j++)b(u+dx*j/10,a+(end-a)*j/10+.752,v,.062,.506,.079,color)
+    for(const dy of [.746,.925,1.104])line(u,a+dy,v,u+dx,end+dy,v,.031,color)
+    for(let j=0;j<=10;j++){
+     const f=j/10
+     b(u+dx*f,a+(end-a)*f+.88,v,.073,.475,.068,color)
+    }
    }else if((x===-57.99||x===-53.35)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
     // thinner infills. Both runs meet the same square corner upright.
@@ -1488,11 +1495,45 @@ export function buildTour(b,scene){
  b(-35.5,north+3.13,-20.801,3.32,.24,.31,0xbb906e)
  b(-30.79,north+3.01,-20.92,6.11,.086,.086,0xb34342)
  for(const x of [-33.35,-31.41,-29.47])b(x,north+3.13,-20.92,.023,.24,.023,metal)
+ // 04:14.5. Mesh above open bars on each side of the landing.
+ // Only the side screens are visible. No panel across the path.
  const stairs=siweiStair
- for(const side of [-1,1]){
-  const z=stairs.z+side*.923
-  rail(stairs.foot,z,stairs.exit,z,stairs.bottom,stairs.bottom,0x403d3a,true)
+ const screenColor=0x555651
+ const pattern=document.createElement('canvas')
+ pattern.width=pattern.height=32
+ const ctx=pattern.getContext('2d')
+ ctx.fillStyle='white'
+ ctx.fillRect(0,0,32,32)
+ ctx.globalCompositeOperation='destination-out'
+ for(const [x,y] of [[8,8],[24,24]]){
+  ctx.beginPath()
+  ctx.arc(x,y,7.2,0,Math.PI*2)
+  ctx.fill()
  }
+ const perforation=new CanvasTexture(pattern)
+ perforation.wrapS=perforation.wrapT=RepeatWrapping
+ perforation.repeat.set(25,20)
+ const screenMaterial=new MeshStandardMaterial({color:0x888881,metalness:.31,roughness:.52,
+  map:perforation,transparent:true,side:DoubleSide,depthWrite:false})
+ for(const side of [-1,1]){
+  const {foot,exit,bottom}=stairs
+  const z=stairs.z+side*.923,mid=z+side*.43
+  // The court slopes away beneath the outboard post.
+  b(foot,bottom-.18,mid,.144,.36,.915,stone)
+  // The side jambs extend above the screens, leaving the opening clear.
+  b(foot,bottom+1.09,z,.072,2.18,.069,screenColor)
+  b(foot,bottom+.99,z+side*.86,.048,1.98,.047,screenColor)
+  for(const h of [.051,.7,1.34,1.975])b(foot,bottom+h,mid,.051,.044,.86,screenColor)
+  for(let j=1;j<6;j++)b(foot,bottom+.68,z+side*j*.86/6,.024,1.32,.022,screenColor)
+  const screen=new Mesh(new PlaneGeometry(.821,.608),screenMaterial)
+  screen.rotation.y=Math.PI/2
+  screen.position.set(foot,bottom+1.658,mid)
+  scene.add(screen)
+  for(const h of [.085,.83,1.025])b((foot+exit)/2,bottom+h,z,exit-foot,.04,.04,screenColor)
+  for(let j=1;j<=6;j++)b(foot+(exit-foot)*j/6,bottom+.522,z,.027,1.044,.032,screenColor)
+  b(foot+.082,bottom+1.046,z,.048,2.092,.05,screenColor)
+ }
+ b(stairs.exit-.03,stairs.bottom+.002,stairs.z,.036,.004,1.76,0x646462)
  // Retain a narrow strip of the lower passage beside the north steps.
  slab(-26.52,-20.18,-30.67,-29.4,north,stone)
  wall(-24.3,-20.18,-30.76,-30.64,north,3.38,white)

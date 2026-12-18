@@ -115,6 +115,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 04:14.5. The two fixed panels extend outward from the foot,
+   // leaving the centre line and both sides of the passage clear.
+   for(const sign of [-1,1]){
+    const z=-19.66+sign*1.353
+    if(!hit(-28.85,1.768,z)||!hit(-28.85,.6,z)||
+       tourMove(0,-28.55,z,-28.59,z)!==false)errors.push(['Siwei screen',sign])
+    for(const h of [.27,1.12,1.76])if(hit(-28.85,h,-19.66+sign*.59))errors.push(['Siwei passage',sign,h])
+   }
    // The gate is on the far side of the low path, not across the apron.
    if(!hit(-48.2,.82,54.64)||hit(-48.095,.82,54.64)||
       !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||
@@ -209,6 +217,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // covered gallery, or line up on the other side of the stair pier.
    if(!solid(-34.03,3.4,-18.55)||solid(-36.92,3.4,-18.55)||!solid(-36.92,3.4,-21.85))errors.push(['apron alignment'])
    if(tourMove(1,-34.45,-18.55,-34.4,-18.55)!==false||tourMove(1,-36.49,-21.85,-36.54,-21.85)!==false)errors.push(['apron returns'])
+   const cheeks=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+    Math.abs(m[12]+31.4)<.001&&Math.abs(m[1]+2.997)<.001&&m[5]>.8)
+   if(cheeks.length!==2||!cheeks.some(m=>m[14]<-19.66)||!cheeks.some(m=>m[14]>-19.66))errors.push(['inclined side walls'])
+   for(const m of cheeks)for(const f of [-.5,0,.5]){
+    const h=m[13]+m[5]/2+f*m[1]
+    if(Math.abs(h-(2.79+.66-(f+.5)*2.997))>.001)errors.push(['cheek height',f,h])
+   }
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
