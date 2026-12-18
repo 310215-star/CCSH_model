@@ -65,3 +65,5 @@ npm test
 - [src/west-stair.js](src/west-stair.js) 和 [src/white-passage.js](src/white-passage.js) 定義西棟雙梯、平台與走廊。[data/campus.json](data/campus.json) 記錄校園配置。
 - 新素材放在本機 `references/inbox/`。原片、照片和私人比對頁不隨網站發布，公開文件裡的素材編號可用來對照原始工作區。
 - 推送至 `main` 後，[GitHub Actions](.github/workflows/pages.yml) 會重新建置、測試，通過後將 `dist/` 發布到 Pages。網站只包含 `index.html`、`campus.js` 和 `three-LICENSE.txt`。
+
+[效能實測與優化紀錄](docs/performance/README.md)
