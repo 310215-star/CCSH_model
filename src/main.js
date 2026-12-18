@@ -1579,6 +1579,8 @@ views.push(
  ['12/18 · 教資中心四樓',13,-39,3.14,-.11,14.1,0,true])
 views.push(['二樓 · 東棟共用梯',44.94,33.54,0,-.32,5.35,0,true],['三樓 · 東棟共用梯',44.94,33.54,0,-.32,9.05,0,true])
 views.push(['一樓 · 跑道旁長坡',-45.24,29.49,-1.57,-.2],['仁愛樓一樓 · 共用梯',47,29,1.57,-.04],['五樓 · 東棟共用梯',40.2,33.43,0,-.55,16.45,0,true])
+views.push(['西棟方格牆梯 · 一樓起步',-49.84,47.22,1.57,.03],
+ ['西棟方格牆梯 · 二樓共用平台',-53.13,44.14,.12,-.19,5.35,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
@@ -1749,6 +1751,13 @@ function frame(now){
  if(tourHeight(deck,x,z)!==undefined){
   routeHint.hidden=topView
   routeHint.textContent=(deck===0?'西棟一樓 · 往西上二樓':z< -41.19?'教資中心 · 往上走請循扶手轉彎':floor+' · '+(z>12?'木坡道與白磚走廊':x< -42?'西側連廊與木橋':x<6?'四維樓與信義樓外廊':'教資中心'))+' · 高差推估'
+ }
+ // The toilet landing belongs to the grille stair, not the timber ramp.
+ if(deck===0&&x>=-56.54&&x<=-49.2&&z>=44.37&&z<=48.16&&tourHeight(deck,x,z)!==undefined){
+  routeHint.hidden=topView
+  routeHint.textContent='西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
+ }else if((deck===1||deck===2)&&x>=westShift-64.2&&x<=-51.64&&z>=38.62&&z<=(deck===1?45.37:42.62)){
+  routeHint.textContent=deck===1&&x>westShift-59?'方格牆梯 · 二樓平台｜往西上三樓，廁所前下一樓':'西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
  }
  if(deck<0&&active===null){
   const aisle=coreZ+(deck===-1?13:6)

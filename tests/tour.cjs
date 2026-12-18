@@ -8,7 +8,11 @@ const route=[
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-25.55],[-21,-25.55],[-25.42,-25.55],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-34.28],[10.65,-34.28],[12.85,-34.28],[12.85,-39.42],[6.66,-39.42],[26.5,-39.42],[21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],
  [21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
+// One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
+// Walk past the corner on the landing itself, without detouring to the lockers.
+const grille=[[-49.84,47.22],[-55.35,47.22],[-55.35,44.14],[-53.13,44.14],[-53.13,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-25.55],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
+routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,5)])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -50,8 +54,9 @@ const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
+  if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

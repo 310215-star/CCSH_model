@@ -2,6 +2,9 @@
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
 import {Matrix4,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
+// The lower L and the upper three flights share the same 2F landing.
+// The deck changes at the last riser, never halfway across the landing.
+const lastRiser=44.37,corner=-53.53,landingY=3.7
 const low=3.7-4*3.7/22
 const north=2.79,high=3.68,study=[0,3.68,8.065,12.45]
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
@@ -17,6 +20,8 @@ export const cuts=[
  [-53.03,-51.64,3.37,6.61,40.81,43.35],
  // 170957 00:12–26: the perforated wall stops behind the ascending flight.
  [-54.29,-53.02,3.68,6.62,42.55,43.35],
+ [corner,-53.03,3.46,3.68,42.55,43.35],
+ [-55.97,-54.73,3.7,6.24,43.26,43.36],
  // 00:40–44: lightwell on the open side of the lower run.
  [-54.15,-50.71,.27,3.47,43.46,46.29],
  [-56.65,-53.03,.36,3.38,43.35,45.93],
@@ -67,10 +72,16 @@ flat(0,-50.7,-48.03,45.97,48.79,.36,0xb97e69,[-50.7,-48.03,46.38,48.38])
 flight(0,-50.7,47.22,-3.45,0,1.86,.36,2.364,12,stone)
 flat(0,-56.53,-54.15,46.29,48.15,2.364,stone,[-56.19,-54.15,46.29,47.83])
 // 01:10–01:22. One right turn, the toilet entrance stays straight ahead.
-flight(0,-55.34,46.29,0,-1.92,2.36,2.364,3.7,8,stone)
-flat(0,-56.53,-53.03,43.43,44.37,3.7,stone,[-56.19,-53.03,43.75,44.37])
-flat(0,-54.16,-53.03,44.37,45.37,3.7,stone,[-54.16,-53.03,44.37,44.98])
-flat(1,-53.03,-51.64,40.81,45.38,3.7,stone,[-53.03,-51.96,40.84,45.05])
+flight(0,-55.34,46.29,0,lastRiser-46.29,2.36,2.364,landingY,8,stone)
+// 100416 01:20–42 and 170957 00:12–28 in reverse. The orange
+// toilet screen faces the incoming stair. Beyond the return the same
+// surface runs straight to the first westward riser at z=41.62.
+flat(1,-56.53,corner,43.43,lastRiser,landingY,stone,[-56.19,corner+.32,43.75,lastRiser])
+flat(1,corner,-53.03,42.55,lastRiser,landingY,stone,[corner+.32,-53.03,42.55,lastRiser])
+flat(1,-54.16,-53.03,lastRiser,45.37,landingY,stone,[-53.88,-53.03,lastRiser,44.98])
+flat(1,-53.03,-51.64,40.81,45.38,landingY,stone,[-53.03,-51.96,40.84,45.05])
+// Continue over the existing west stair slab in front of the grille.
+rect(1,corner+.32,-53.03,41.07,42.55,landingY)
 // 02:14. Turn before the stone post. Stay behind the existing purple rail.
 rect(1,-50.94,-50.12,31.46,33.3,3.7)
 flat(1,-49.22,-46.44,30.14,32.14,3.7,wood,[-50.64,-46.8,30.14,31.86])
@@ -123,12 +134,12 @@ export function tourMove(k,x,z,u,v){
  if(k===0&&inside(u,v,-48.49,-43.72,56.99,57.57))return false
  if(k===0&&inside(u,v,-81.46,-80.42,45.44,49.31))return false
  if(k<0||k>3)return null
- if(inside(u,v,-56.65,-52.08,43.75,45.0)&&inside(x,z,-56.66,-52,43.74,45.1)){
-  if(k===0&&x< -53.03&&u>=-53.03)return 1
-  if(k===1&&x>=-53.03&&u< -53.03&&v>=43.75&&v<=44.99)return 0
- }
- // Do not enter the descending treads sideways at the old 2F elevation.
- if(k===1&&inside(u,v,-56.54,-53.03,43.43,45.36))return false
+ if(k===0&&z>lastRiser&&v<=lastRiser&&u>=-56.19&&u<=-54.43&&surface(0,x,z)!==undefined)return 1
+ if(k===1&&z<=lastRiser&&v>lastRiser&&u>=-56.19&&u<=-54.43&&surface(1,x,z)!==undefined)return 0
+ if(k===1&&inside(u,v,-56.54,-54.16,lastRiser,46.29))return false
+ if(k===1&&v>44.35&&v<45.37&&Math.abs(u+53.02)<.23)return false
+ // Keep the landing clear of the toilet reveal and the open well.
+ if(k===1&&inside(u,v,-56.53,-51.64,42.55,45.38)&&surface(1,u,v)===undefined)return false
  if(k>0&&u>14.91&&u<16.23&&Math.abs(v+41.2)<.1){
   if(z< -41.2&&v>=-41.2&&k<3)return k+1
   if(z>=-41.2&&v< -41.2&&k>1)return k-1
@@ -194,13 +205,19 @@ export function buildTour(b,scene){
   }
   for(const sign of [-1,1]){
    const u=x+ez*sign*(w/2-.067),v=z-ex*sign*(w/2-.067)
-   if(x===-50.7&&sign===-1){
+   if(x===-55.34&&sign===-1){
+    // Ascending north: open well on the right, perforated wall on the left.
+    const [m]=b(u,(a+end)/2+.15,v+dz/2,.13,.62,length,stone)
+    m.elements[9]=a-end
+    for(const h of [.55,.73,.91])line(u,a+h,v,u,end+h,v+dz,.041,h===.91?metal:grey)
+    for(let i=0;i<=3;i++)b(u,a+(end-a)*i/3+.68,v+dz*i/3,.04,.47,.04,grey)
+   }else if(x===-50.7&&sign===-1){
     // Solid sloping curb with three dark steel rails on the well side.
     const [m]=b(u+dx/2,(a+end)/2+.17,v,length,.57,.13,stone)
     m.elements[1]=a-end
     for(const h of [.56,.75,.93])line(u,a+h,v,u+dx,end+h,v,.044,0x484545)
     for(let i=0;i<=4;i++)b(u+dx*i/4,a+(end-a)*i/4+.68,v,.047,.55,.047,0x484545)
-   }else if(c===blue||(x===-50.7&&sign===1)||(x===-55.34&&sign===-1)){
+   }else if(c===blue||(x===-50.7&&sign===1)||x===-55.34){
     // Wall-mounted handrail with short brackets on the study flights.
     const ox=-ez*sign*.024,oz=ex*sign*.024
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+dz+oz,.044,metal)
@@ -415,11 +432,14 @@ export function buildTour(b,scene){
  for(let j=0;j<10;j++)b(-56.6,3.28+.27*j,45.97,.14,.069,4.41,tile)
  b(-56.51,3.13,47.13,.04,.38,.31,white)
  for(const i of [-1,1])b(-56.48,3.13+i*.085,47.13,.024,.14,.21,i===1?0xe5ab40:red)
- wall(-56.53,-53.05,43.35,43.46,3.7,2.96,stone)
- b(-55.35,4.94,43.47,1.16,2.48,.036,0x90b6cf)
+ wall(-56.53,-55.97,43.35,43.46,3.7,2.96,stone)
+ wall(-54.73,corner,43.35,43.46,3.7,2.96,stone)
+ wall(-55.97,-54.73,43.35,43.46,6.24,.42,stone)
+ b(-55.35,4.94,43.29,1.2,2.48,.036,0x90b6cf)
+ b(-55.35,3.735,43.42,1.18,.07,.24,tile)
  for(const x of [-55.96,-54.74])b(x,4.96,43.52,.075,2.55,.1,white)
  for(const y of [5.87,6.23])b(-55.35,y,43.52,1.22,.07,.1,white)
- for(let i=0;i<14;i++)b(-55.35,4.49+i*.07,43.55,1.1,.062,.07,0xb46a32)
+ for(let i=0;i<14;i++)b(-55.35,4.91+i*.07,43.55,1.1,.062,.07,0xb46a32)
  b(-54.5,5.32,43.48,.24,.24,.035,0x365997)
  b(-55.29,6.47,44.58,.2,.05,1.3,white)
  // Open left leaf, high transom and a short tiled reveal, 01:57.
@@ -435,10 +455,10 @@ export function buildTour(b,scene){
  line(-56.35,3.26,47.9,-56.35,3.26,46.29,.047,metal)
  for(const z of [46.54,47.61])b(-56.46,3.21,z,.23,.047,.05,metal)
  // The short return encloses the toilet wall, leaving the 2F turn clear.
- wall(-54.29,-53.03,42.66,43.35,3.7,2.96,stone)
- wall(-53.07,-53.03,42.52,42.66,3.7,2.96,stone)
- for(let i=1;i<6;i++)b(-53.65,3.7+.49*i,42.651,1.23,.014,.018,grey)
- b(-53.48,5.1,42.63,.29,.17,.027,tile)
+ wall(-54.29,corner,42.66,43.35,3.7,2.96,stone)
+ wall(corner-.04,corner,42.52,42.66,3.7,2.96,stone)
+ for(let i=1;i<6;i++)b(-53.91,3.7+.49*i,42.651,.76,.014,.018,grey)
+ b(-53.75,5.1,42.63,.29,.17,.027,tile)
  // Top of the lightwell and folded ladder tray on the return.
  b(-52.32,3.52,45.31,1.42,.21,.18,white)
  b(-53.65,3.52,44.34,1.08,.21,.18,white)
