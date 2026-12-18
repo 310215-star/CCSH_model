@@ -8,6 +8,9 @@ import {lowerRenai,northLimit} from './lower-renai.js'
 import {outsideLink,linkOpening} from './east-link.js'
 export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
 const limit=k=>k===3?28.1:k===0?21:northLimit
+// Last visible frame of 123342. No verified connection past this landing.
+const sideStart=54.1,sideCount=12,sideRise=.155,sideRun=sideCount*.27
+const sideTop=sideStart+sideRun,sideEnd=sideTop+1.52
 const surfaces=[],pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
@@ -33,7 +36,12 @@ for(let k=0;k<=4;k++){
   const start=29.88+counts[k]*.30
   if(start<32.28)flat(k,43.84,46.04,start,32.28,y,ink)
   flight(k,44.94,start,0,29.88-start,2.2,y,h,counts[k])
-  if(k===2)flat(k,48.2,51.6,32.28,34.56,y,ink)
+  if(k===2){
+   flat(k,48.2,sideStart,32.28,34.56,y,ink)
+   const top=y+sideCount*sideRise
+   flight(k,sideStart,33.42,sideRun,0,1.68,y,top,sideCount)
+   flat(k,sideTop,sideEnd,32.58,34.26,top,stone)
+  }
  }
  flat(k,43.84,46.04,28.1,29.88,h)
  flat(k,46.04,48.17,limit(k),30.04,high,k===1||k===2?0xbeb5ab:stone)
@@ -45,7 +53,7 @@ for(let k=0;k<=4;k++){
 }
 export function sharedY(k,x,z){
  if(k===1&&outside.y(x,z)!==undefined)return outside.y(x,z)
- if(x<39||x>51.6||z<northLimit||z>34.56)return
+ if(x<39||x>sideEnd||z<northLimit||z>34.56)return
  return surfaces.find(s=>s.k===k&&inside(x,z,s.a-1e-7,s.b+1e-7,s.c-1e-7,s.d+1e-7))?.y
 }
 export function sharedMove(k,x,z,u,v){
@@ -71,10 +79,11 @@ export function sharedMove(k,x,z,u,v){
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
  if(v>=29.58&&v<32.28&&(u>40.8&&u<44.15||u>45.73&&u<46.36))return false
  if(u>41.08&&u<43.12&&v>32&&v<33.05||u>44.15&&u<45.6&&v>33.95)return false
- if(k===2&&u>51.22||k!==2&&u>47.84)return false
+ if(k===2&&u>sideStart-.32&&(u>sideEnd-.36||v<32.92||v>33.92))return false
+ if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[officeCut,linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
+export const sharedCuts=[officeCut,linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
 export function sharedStair(b){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -209,20 +218,28 @@ export function sharedStair(b){
   b(47.83,y+2.65,33.42,.96,.06,.18,0xf8eed3)
   if(k!==2)b(48.18,y+1.5,33.42,.12,3,2.28,tile)
  }
- for(const z of [32.31,34.53])b(50.7,8.92,z,5.02,3.04,.09,tile)
- b(50.7,10.43,33.42,5.02,.12,2.28,stone)
- b(50.67,7.33,33.42,5,.14,2.28,ink)
- b(50,8.91,32.39,3.35,1.4,.08,0x335245)
- // 02:01–02:02. Textured interior glass, not an exterior reflection.
- b(50,8.96,34.44,3.35,1.56,.08,0xb2b696)
- for(const h of [8.16,9.74])b(50,h,34.375,3.42,.054,.095,iron)
- for(const h of [8.16,9.64])b(50,h,32.45,3.43,.045,.062,iron)
- for(const x of [48.31,51.69])b(x,8.91,32.45,.053,1.5,.062,iron)
- for(let j=0;j<4;j++)b(48.4+j*1.04,8.96,34.37,.044,1.6,.08,iron)
- for(let i=0;i<6;i++){
-  b(51.75+i*.26,7.47+i*.16,33.42,.26,.16,2.11,0x656264)
-  b(51.64+i*.26,7.555+i*.16,33.42,.04,.01,2.09,0xc0bdb8)
- }
- b(53.11,9.35,33.42,.05,1.28,2.04,glass)
- b(53.17,8.9,33.42,.09,3,2.24,stone)
+ // East side corridor. Split the frosted window from its upper lights.
+ const floor=floorY(2),midX=(48.2+sideStart)/2,len=sideStart-48.2
+ for(const z of [32.31,34.53])b(midX,floor+1.51,z,len,3.02,.09,z<33?0xe3dfd2:stone)
+ b(midX,floor+3.07,33.42,len,.12,2.28,stone)
+ b(50.29,floor+1.51,32.39,4.08,1.52,.08,0x266747)
+ for(const h of [.75,2.27])b(50.29,floor+h,32.44,4.12,.037,.035,iron)
+ for(const x of [48.26,52.32])b(x,floor+1.51,32.44,.034,1.5,.035,iron)
+ b(50.42,floor+1.7,34.445,3.86,1.88,.075,0xd1d0b6)
+ b(50.42,floor+1.23,34.401,3.86,.93,.02,0xaaa78c)
+ for(const h of [.76,1.71,2.27,2.65])b(50.42,floor+h,34.37,3.94,.046,.081,iron)
+ for(let j=0;j<=5;j++)b(48.49+j*.772,floor+1.7,34.368,.039,1.92,.08,iron)
+ for(const h of [.42,.71,2.76])b(midX,floor+h,34.48,len,.012,.02,ink)
+ b(52.99,floor+1.14,34.41,.97,2.28,.07,0x575650)
+ for(const z of [33.1,33.74])b(midX,floor+2.73,z,len,.064,.031,ink)
+ for(let j=0;j<25;j++)b(48.31+j*.236,floor+2.72,33.42,.036,.03,.68,iron)
+ for(const x of [49.15,51.53,53.51])b(x,floor+2.89,33.42,.025,.32,.024,ink)
+ const top=floor+sideCount*sideRise
+ for(const z of [32.48,34.36])b((sideStart+sideEnd)/2,9.8,z,sideEnd-sideStart,4.8,.2,stone)
+ // Close the exposed plenum where the low corridor meets the tall stairwell.
+ b(sideStart,11.30,33.42,.11,1.78,2.26,stone)
+ b((sideStart+sideEnd)/2,12.15,33.42,sideEnd-sideStart,.1,2.26,tile)
+ hand(sideStart,32.69,sideTop,32.69,floor,top,-1)
+ b(sideTop+.72,top+.88,32.69,1.44,.046,.046,iron)
+ b(sideEnd-.055,top+1.42,33.42,.11,2.87,1.82,0xb8b5a5)
 }
