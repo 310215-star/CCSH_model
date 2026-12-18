@@ -103,6 +103,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   Math.abs(a-5)<w/2 && c+d/2>29 && c-d/2<34 && b+h/2>3.6 && b-h/2<15)
  // Check actual geometry, not just passability. The board's centre upright
  // must line up with the bridge screens at all three occupied levels.
+ window.bridgeGuards=()=>{
+  const highRail=solids.filter(([x,y,z,w,h,d])=>x>.5&&x<11.3&&y+h/2>5.15&&y-h/2<5.8&&
+   (Math.abs(z-36.73)<.02||Math.abs(z-39.16)<.02))
+  const wire=scene.children.filter(m=>m.material?.uniforms?.bays&&m.position.y===5.45)
+  return [highRail.length,...wire.map(m=>Math.round(m.position.z*100)).sort()]
+ }
  window.boardAlignment=()=>{
   const board=solids.find(([,y,,w,h,d])=>Math.abs(y-.13)<.001&&Math.abs(h-.26)<.001&&w>4.5&&d>.8&&d<1)
   const [x,,z]=board
@@ -157,6 +163,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  assert.ok(await p.evaluate(()=>officeCrossing()))
  assert.deepEqual(await p.evaluate(()=>courtObstructions()),[])
  assert.deepEqual(await p.evaluate(()=>courtCheck()),[0,7,6,false,true])
+ assert.deepEqual(await p.evaluate(()=>bridgeGuards()),[0,3480,3962])
  assert.ok(await p.evaluate(()=>boardAlignment().every(Boolean)))
  let pos=await p.evaluate(()=>pose()),maxRise=0
  async function walk(key,metres){

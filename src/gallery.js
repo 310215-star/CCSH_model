@@ -190,11 +190,8 @@ export function galleryDetails(box,wings,scene){
    }
    if(k===2){thirdRoomShell(b);timeline(scene,y,thirdRoom.front)}
    for(const z of [courtEdge,streetEdge]){
-    if(k===1){
-     for(let i=0;i<=9;i++)b(postX(i),1.96,z,.052,1.74,.054,purple)
-     for(let i=0;i<84;i++)b(bridgeWest+i*length/84,1.94,z,.009,1.72,.009,iron)
-     for(let i=0;i<15;i++)b(mid,1.12+i*.113,z,length,.009,.009,iron)
-    }
+    // The tall wire guard sits on the outer frame (entrance.js).
+    // The inner bridge rail stops at hand height in 123342 00:04–14.
     const street=z===streetEdge
     const inner=street?-.075:.075
     for(let n=0;n<5;n++)b(mid,.22+n*.225,z,length,.028,.036,purple)

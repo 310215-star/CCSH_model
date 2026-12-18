@@ -97,6 +97,30 @@ export function aggregate(stairLight=null){
    s.uniforms.southOpening={value:stairLight}
    s.vertexShader='varying vec3 stoneWS;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;stoneWS=p;')
    s.fragmentShader='varying vec3 stoneWS;uniform vec3 southOpening;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    // 123342 00:04–13. Project the street-side posts, rail and metal
+    // panel onto the deck. The campus-wide shadow map cannot resolve wires.
+    if(abs(stoneWS.y-3.7)<.002 && stoneWS.x>.38 && stoneWS.x<11.4 &&
+       stoneWS.z>36.73 && stoneWS.z<39.16){
+     float d=39.16-stoneWS.z;
+     float height=d*1.03;
+     float atRail=stoneWS.x+.115*d;
+     float atFrame=atRail+.115*.46;
+     float frameDist=abs(fract((atFrame-.38)/1.102+.5)-.5)*1.102;
+     float postDist=abs(fract((atRail-.38)/(11.02/9.)+.5)-.5)*(11.02/9.);
+     float visible=smoothstep(.039,.064,frameDist)*smoothstep(.45,.59,atFrame)
+                  *(1.-smoothstep(11.19,11.39,atFrame));
+     if(height<1.15){
+      visible*=smoothstep(.016,.034,postDist);
+      visible*=smoothstep(.012,.029,abs(fract((height-.22)/.225+.5)-.5)*.225);
+     }
+     vec2 panel=vec2(atRail,height)/.024;
+     vec2 footprint=fwidth(panel);
+     if(height<.93){
+      float holes=1.-smoothstep(.21,.36,length(fract(panel)-.5));
+      visible*=mix(holes,.26,smoothstep(.32,1.,max(footprint.x,footprint.y)));
+     }
+     outgoingLight+=diffuseColor.rgb*vec3(1.,.97,.86)*(.16+1.48*visible);
+    }
     vec3 q=stoneWS-southOpening;
     if(abs(q.x)<3. && abs(q.z)<7. && q.y>-.04 && q.y<3.){
      vec3 a=q*vec3(.73,.72,.66);
