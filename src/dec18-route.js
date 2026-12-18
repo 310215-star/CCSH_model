@@ -211,9 +211,9 @@ for(const k of [1,2,3]){
   if(k===2)rect(2,7.32,10.98,-31.95,-30.04,h)
   if(k===2)rect(2,10.22,10.98,-33.5,-31.93,h)
  }
- flat(k,5.13,14.21,-41.2,-37.8,h,0xbdb7a4,[5.48,13.86,-41.2,-38.1])
- flat(k,14.21,27.4,-41.2,lip,h,0xbdb7a4,[13.86,26.94,-41.2,lip-.45])
- flat(k,-5.3,5.13,-41.2,lip,h,0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
+ flat(k,5.13,14.21,-41.2,-37.8,h,k===1?0x636362:0xbdb7a4,[5.48,13.86,-41.2,-38.1])
+ flat(k,14.21,27.4,-41.2,lip,h,k===1?0x636362:0xbdb7a4,[13.86,26.94,-41.2,lip-.45])
+ flat(k,-5.3,5.13,-41.2,lip,h,k===1?0x636362:0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
  rect(k,12.05,13.61,-39.2,-37.5,h)
  if(k===3)continue
  const [first,second]=landings(k)
@@ -239,6 +239,13 @@ export function railLean(k,x,z,yaw,pitch){
  // Separate view from the west aisle next to the cleaning tools.
  if(k===2)return .48*Math.max(0,Math.min(1,(x+28.7)/.42,(-25.31-x)/.48,
   (32.61-z)/.47,(z-31.84)/.22,(Math.cos(yaw)-.55)/.29,(-pitch-.11)/.21))
+ // 06:46–07:00. The phone passes the coping, the walker stays on
+ // the gallery. Fade back before the louvres at either return.
+ if(k===1&&z< -39.37&&z> -39.99){
+  const inset=Math.max(Math.min(x-14.49,27.1-x),Math.min(4.85-x,x+5))
+  return -.67*Math.max(0,Math.min(1,inset/.48,(z+39.99)/.57,
+   (-Math.cos(yaw)-.21)/.34,(Math.abs(pitch)-.22)/.39))
+ }
  // 04:35. Lean over the south rail only while looking down at the stone seats.
  if(k===1)return -.38*Math.max(0,Math.min(1,(x+25.54)/.36,(-24.62-x)/.26,
   (z+21.61)/.45,(-Math.cos(yaw)-.7)/.26,(-pitch-.56)/.55))
@@ -302,6 +309,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u> -49.84&&u< -49.3&&v> -9.84&&v< -6.15)return false
   if(k===1&&u> -49.59&&u< -47.39&&v>=-11.73&&v< -11.34)return false
   if(k>0&&inside(u,v,13.79,14.94,-41.2,-40.57))return false
+  if(k===1&&inside(u,v,7.42,9.19,-41.2,-40.38))return false
   if(k>0&&inside(u,v,7.42,11.69,-41.2,-40.67))return false
 
   if(k>0&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
@@ -2139,22 +2147,37 @@ export function buildTour(b,scene){
   }
   wall(7.62,11.94,-41.31,-41.18,y,3.35,white)
   wall(5.13,5.68,-41.31,-41.18,y,3.35,white)
-  b(8.7,y+1.16,-41.12,1.41,2.32,.12,metal)
-  b(8.7,y+1.16,-41.045,.021,2.32,.035,grey)
-  b(11.26,y+1.49,-41.074,.86,.52,.043,white)
-  b(11.26,y+1.65,-41.048,.65,.087,.02,0x2b4050)
   b(14.36,y+1.12,-41.02,.63,1.34,.31,red)
   b(14.36,y+1.43,-40.85,.41,.071,.034,white)
   b(14.36,y+2.57,-41.07,.064,1.56,.065,red)
-  b(10.55,y+.3,-41.05,1.36,.6,.22,grey)
-  for(let i=0;i<7;i++)b(10.55,y+.07+i*.079,-40.926,1.38,.032,.052,metal)
-  b(8.7,y+1.22,-41.02,.028,2.42,.03,0x383b42)
+  // 06:39, 06:42 and 07:09. A common shaft, with the stack on
+  // the left of the doors and the call plate below the map on the right.
+  const lift=9.69
   for(const sign of [-1,1]){
-   b(8.7+sign*.74,y+1.19,-41.01,.091,2.38,.12,0xa3a5a8)
-   b(11.26+sign*.142,y+1.46,-41.045,.24,.16,.022,sign===1?0xa6b09d:0xc9ad85)
+   b(lift+sign*.286,y+1.152,-41.145,.557,2.304,.063,0xadb0aa)
+   b(lift+sign*.613,y+1.18,-41.076,.086,2.36,.206,metal)
   }
-  b(8.7,y+2.34,-41.01,1.55,.12,.12,0x9da3ab)
-  for(const d of [1.04,1.16])b(9.55,y+d,-40.99,.07,.07,.06,grey)
+  b(lift,y+1.15,-41.136,.014,2.3,.031,0x383b42)
+  b(lift,y+2.347,-41.074,1.312,.095,.212,metal)
+  b(lift,y+.008,-41.065,1.12,.016,.222,metal)
+  b(10.56,y+1.27,-41.146,.152,.69,.072,metal)
+  b(10.56,y+1.48,-41.1,.094,.127,.024,0x233455)
+  for(const h of [1.12,1.235])b(10.56,y+h,-41.096,.045,.045,.029,0xe6bd78)
+  b(11.27,y+1.886,-41.14,.93,.546,.08,white)
+  b(11.27,y+2.08,-41.091,.897,.115,.022,0x2b4050)
+  for(let j=0;j<4;j++){
+   b(10.945+j*.216,y+1.925,-41.09,.201,.123,.026,[0xb9ce88,0xcdada3,0x8fa6ab,0xdcb376][j])
+   b(10.945+j*.216,y+1.75,-41.09,.19,.021,.026,metal)
+  }
+  if(k===1){
+   for(let i=0;i<8;i++){
+    b(8.31,y+.054+i*.085,-40.914,1.21,.06,.49,0x303437)
+    for(const dx of [-.52,0,.52])b(8.31+dx,y+.044+i*.085,-40.91,.041,.085,.506,metal)
+   }
+   for(const x of [8.04,8.58])b(x,y+.35,-40.65,.065,.7,.038,0x575950)
+   for(const x of [12.258,13.55])b(x,y+.007,-37.81,.042,.014,.18,metal)
+   b(12.904,y+.006,-37.81,1.25,.012,.158,0x918c75)
+  }
   for(const x of [11.3,15,19.9])b(x,y+3.135,-39.52,1.21,.062,.19,0xfff7d4)
   if(k===1){
    // Only the visible top of the descent is known. No invented 1F connection.

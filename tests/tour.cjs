@@ -362,6 +362,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 06:46 and 06:56. Keep the equipment below the sightline in both wells.
    for(const [origin,dir] of [[14.21,1],[5.13,-1]]){
+    const eye=origin+dir*1.18
+    for(const pitch of [-.89,1.25]){
+     if(railLean(1,eye,-39.4,Math.PI,pitch)>-.6||railLean(1,eye,-39.4,0,pitch)!==0||
+        railLean(1,origin,-39.4,Math.PI,pitch)!==0||railLean(1,eye,-40.2,Math.PI,pitch)!==0)errors.push(['well sightline',eye,pitch])
+    }
     for(let h=3.56;h<floorY;h+=.06){
      if(!solid(origin+dir*1.18,h,-39.02)||!solid(origin+dir*.08,h,-37.53))errors.push(['well return',origin,h])
     }
@@ -418,6 +423,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(let z=n;z<s;z+=.1)if(solid(x,y,z))errors.push(['lift lobby obstruction',x,z])
    }
    if(tourMove(1,14.36,-40.54,14.36,-40.59)!==false||tourMove(1,10.55,-40.64,10.55,-40.69)!==false)errors.push(['lobby fixtures'])
+   if(!solid(8.31,4.60,-40.91)||solid(10.55,4.60,-40.91)||!solid(9.41,5.32,-41.14))errors.push(['lift stack and door order'])
+   if(tourMove(1,8.31,-40.35,8.31,-40.4)!==false||tourMove(1,10.55,-40.35,10.55,-40.4)!==1)errors.push(['stack clearance'])
    // 100416 02:14–23. One purple parapet, a supported pier and a clear turn.
    for(const y of [3.94,4.47,5.39,6.15]){
     if(!solid(-47.96,y,32.44))errors.push(['missing turn pier',y])
