@@ -312,8 +312,8 @@ export function westStair(b,scene,stoneMap=null){
   }
   if(k===1){
    // End the old continuous wall at the reveal, before the equipment screen.
-   const jamb=recessZ-.4
-   b(-56,h+1.61,(36.75+jamb)/2,.15,3.22,jamb-36.75,stone)
+   const jamb=recessZ-.4,roomBack=40.08
+   b(-56,h+1.61,(roomBack+jamb)/2,.15,3.22,jamb-roomBack,stone)
   }
   const level=k===1?h:stairs[0].landing
   if(k===2){
@@ -691,7 +691,11 @@ export function westStair(b,scene,stoneMap=null){
     for(let j=1;j<=5;j++)b(x,h+j*.61,36.476,right-left,.012,.01,0x747168)
    }
    for(let j=1;j<=5;j++)b(-52.414,h+j*.61,35.3,.01,.012,2.54,0x747168)
-   b(cx,h+2.81,36.57,1.88,.86,.18,stone)
+   // 100416 01:56 and 140832 0. Preserve the two transom panels.
+   b(cx,h+3.115,36.57,1.88,.25,.18,stone)
+   for(const dx of [-.47,.47])b(cx+dx,h+2.685,36.57,.94,.61,.055,0xb9b8a8)
+   for(const dx of [-.91,0,.91])b(cx+dx,h+2.685,36.52,.06,.61,.09,tile)
+   for(const y of [2.38,2.99])b(cx,h+y,36.52,1.88,.058,.09,tile)
    for(const open of [false,true]){
     // Rotate the whole frame, curtains and latch together into the room.
     const leaf=(u,y,v,w,t,d,c)=>open
@@ -699,6 +703,8 @@ export function westStair(b,scene,stoneMap=null){
      : b(cx-u,h+y,36.54+v,w,t,d,c)
     for(const u of [.032,.898])leaf(u,1.19,0,.062,2.36,.092,tile)
     for(const y of [.076,.974,2.312])leaf(.465,y,0,.84,.11,.084,tile)
+    // Pane behind the folds, including the two narrow margins at the stiles.
+    leaf(.465,1.19,.043,.81,2.18,.016,0x9daea9)
     for(let j=0;j<24;j++){
      const wave=Math.sin(j*1.81)+.28*Math.cos(j*.69)
      leaf(.465+(j-11.5)*.0335,1.19,.022+.018*wave,.034,2.18,.028,wave>.5?0xaab9b4:wave<-.45?0xe6ebe1:0xc3d1ca)

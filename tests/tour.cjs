@@ -321,6 +321,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // Test the assembled room after all crop passes, not only westStair.
+   const door=westShift-55.28
+   const roomBoxes=solids.filter(m=>Math.abs(m[12]-door)<m[0]/2+1&&Math.abs(m[14]-37.5)<m[10]/2+2.5)
+   const roomHit=(x,y,z)=>roomBoxes.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const [dx,y,z] of [[-.38,4.6,38.24],[.47,4.84,39.69],[.47,6.01,39.90]]){
+    if(!solid(door+dx,y,z))errors.push(['lost office interior',dx,y,z])
+   }
+   for(const dx of [.26,.44,.60])for(let i=0;i<=60;i++){
+    const u=door+dx,v=35.9+i*.05
+    if(!roomHit(u,3.69,v)||[3.98,4.44,4.73,5.2].some(y=>roomHit(u,y,v)))errors.push(['room path',u,v])
+   }
    // Check the finished sill on both sides of the former crop.
    for(let j=0;j<16;j++){
     const u=-54.12+j*.1
@@ -389,12 +400,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  assert.deepEqual(await p.evaluate(()=>window.eastObstructions),[])
  for(const h of await p.evaluate(()=>window.exitBeam))assert.ok(h>=2.50&&h<2.56,"B2 beam "+h)
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
+ routes.push([1,[[-50.14,33.26],[-50.14,38.86],[-50.14,33.26],[-52.61,33.26],[-52.61,30.43]]])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

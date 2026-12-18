@@ -66,7 +66,6 @@ export const cuts=[
  [-26.52,-20.17,2.76,6.95,-30.76,-29.39],
  [-24.31,14.1,2.76,6.95,-29.45,-26.5],
  [-5.28,-.53,1.65,7.93,-34.65,-29.39],
- [-51.56,-49.5,3.68,6.7,36.34,39.26],
 
  [3.65,5.78,3.55,6.95,-27,-24.33],
  [6.75,14.21,3.48,6.98,-38,-29.4],
@@ -744,33 +743,8 @@ export function buildTour(b,scene){
  b(right+.164,5.53,35.424,.16,.094,.008,white)
  b(right+.116,4.91,35.419,.127,.177,.028,0xb8546c)
  b(right+.31,4.91,35.413,.14,.08,.035,0xc2a259)
- // 100416 01:56–02:00. Facing south, screen left is east (+x).
- // Recess depth is provisional. The interior is visible only.
- slab(-51.56,-49.5,36.45,39.26,3.712,0xbdbab0)
- wall(-51.56,-49.5,39.16,39.26,3.7,2.94,0xb2a78d)
- for(const x of [-51.52,-49.54])b(x,5.17,37.81,.08,2.94,2.74,stone)
- b(-50.53,6.66,37.81,2.06,.08,2.74,tile)
- b(-50.53,6.84,36.52,2.06,.34,.24,stone)
- // High screen and desk visible through the open leaf.
- b(-50.53,5.98,39.1,1.88,.96,.04,0xeee8c9)
- for(let i=0;i<=10;i++)b(-51.47+i*.188,5.98,39.06,.04,.96,.045,tile)
- for(let i=0;i<=5;i++)b(-50.53,5.5+i*.192,39.06,1.92,.042,.045,tile)
- b(-50.47,4.44,38.73,1.22,.065,.56,wood)
- for(const x of [-51.02,-49.92])b(x,4.08,38.73,.055,.72,.48,grey)
- b(-50.31,4.73,38.85,.51,.34,.06,0x343333)
- b(-50.31,4.52,38.85,.05,.1,.04,grey)
- for(const x of [-51.48,-50.54,-49.6])b(x,5.18,36.49,.055,2.95,.115,white)
- for(const h of [5.85,5.93,6.66])b(-50.54,h,36.49,1.98,.055,.12,white)
- for(const x of [-51.01,-50.07])b(x,6.295,36.52,.89,.69,.046,0xb9b8a8)
- for(const y of [3.77,4.66,5.78])b(-51.01,y,36.49,.9,.093,.084,white)
- for(let i=0;i<26;i++){
-  const fold=Math.sin(i*1.68)
-  b(-51.435+.034*i,4.78,36.54+.018*fold,.035,2.06,.03,fold>.5?0xa5b3aa:fold<-.5?0xe4e6da:0xc7d1c8)
- }
- for(const z of [36.56,37.39])b(-49.66,4.78,z,.065,2.1,.053,metal)
- for(const y of [3.77,4.66,5.78])b(-49.66,y,36.975,.078,.09,.84,metal)
- b(-49.66,4.78,36.975,.042,2.02,.8,0x6c7978)
- b(-49.72,4.76,37.3,.065,.23,.032,metal)
+ // The curtained room belongs to westStair. A later tour cut here would
+ // replace the walkable interior with the old shallow display recess.
  // The rail wraps the landing and returns onto both rakes.
  function bracket(x,y,z,south){
   const wx=south?x:-59.18,wz=south?40.51:z
