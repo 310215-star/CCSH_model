@@ -72,6 +72,12 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // Check the finished sill on both sides of the former crop.
+   for(let j=0;j<16;j++){
+    const u=-54.12+j*.1
+    for(const z of [36.374,36.435,36.496])if(!solid(u,3.703,z))errors.push(['short sill',u,z])
+    if(!solid(u,3.69,36.31)||!solid(u,3.69,36.55))errors.push(['unsupported sill',u])
+   }
    for(const z of [35.13,35.46])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
    if(!solid(-53.95,4.71,34.46))errors.push(['missing fire box'])
    for(const [u,v,du,dv] of [[-60.14,36,-.05,0],[-59.81,35.74,0,-.05],[-59.81,36.16,0,.05]]){

@@ -665,7 +665,7 @@ import {galleryDetails,galleryFree,bridgeZ,streetEdge,bridgeWest,bridgeEast,sign
 // of the lift lobby, through the generic classroom wall and window array.
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],
  [entryCut,siweiCut,placeWest(westCut),...westRecesses.map(placeWest),[-20.14,-9.68,7.4,10.74,31.26,39.16]])
-westStair((u,...args)=>box(u+westShift,...args),{add(mesh){mesh.position.x+=westShift;scene.add(mesh)}})
+westStair((u,...args)=>box(u+westShift,...args),{add(mesh){mesh.position.x+=westShift;scene.add(mesh)}},finish.stoneMap)
 galleryDetails(box,wings,scene)
 // First-floor seating below the east landing.
 box(13.16,1.65,35.74,.72,3.3,.72,stone)

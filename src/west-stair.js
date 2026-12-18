@@ -167,7 +167,7 @@ export function westMove(k,x,z,u,v){
  return 1
 }
 
-export function westStair(b,scene){
+export function westStair(b,scene,stoneMap=null){
  const tile=0xe4e0d8,stone=0x9c9990,wood=0x774634,steel=0xa1a5a6,grey=0x585b61
  const slab=(x,y,z,w,d,c=stone)=>b(x,y-.105,z,w,.21,d,c)
  const railMat=new MeshStandardMaterial({color:0x683e2d,roughness:.31})
@@ -446,7 +446,15 @@ export function westStair(b,scene){
       vertices.setY(i,depth/2-.36)
     }
     face.computeVertexNormals()
-    const cheek=new Mesh(face,new MeshStandardMaterial({color:0xc4c2ba,roughness:.87}))
+    // Continuous terrazzo on the raked face, with the same metre scale
+    // as the adjoining square-ended block. No separate rail on the cap.
+    const {normal,uv}=face.attributes
+    for(let i=0;i<vertices.count;i++){
+     const u=Math.abs(normal.getX(i))>.5?vertices.getZ(i):vertices.getX(i)
+     const v=Math.abs(normal.getY(i))>.5?vertices.getZ(i):vertices.getY(i)
+     uv.setXY(i,u*.85,v*.85)
+    }
+    const cheek=new Mesh(face,new MeshStandardMaterial({color:0xc4c2ba,roughness:.87,map:stoneMap,bumpMap:stoneMap,bumpScale:.004}))
     cheek.position.set(x,lowerLevel+depth/2,31+span/2)
     scene.add(cheek)
     b(x,base+.62,end-.035,.18,1.24,.24,0xc4c2ba)
@@ -514,10 +522,7 @@ export function westStair(b,scene){
    westOffice(b,h,scene)
   }
   if(k===1){
-   // 121318 175–184. The terrazzo threshold is between the jambs,
-   // not a stripe across the column base.
-   b(-58.09,h+.002,36.435,1.62,.004,.115,stone)
-   for(const d of [36.374,36.496])b(-58.09,h+.002,d,1.62,.004,.007,0x514f4d)
+   // The 2F terrazzo sill is laid after the landing cuts in buildTour.
    // 140600 235–240: the east face spans almost two stone courses.
    // Keep the south face fixed at the 121318 camera fit.
    b(pierX,h+1.65,pierZ,.61,3.3,pierDepth,stone)

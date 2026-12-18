@@ -30,7 +30,7 @@ export const cuts=[
  [-59.18,-56.8,4.26,5.13,40.49,40.76],
  [-59.36,-54.18,3.38,3.7,38.61,40.6],
  [-59.36,-54.32,3.7,4.82,38.61,40.6],
- [-54.18,-53.02,3.38,3.71,35.9,38.61],
+ [-54.18,-53.02,3.38,3.71,35.68,38.61],
 
  [3.5,11.74,12.39,15.19,-27.67,-25.45],
  [-49.16,-46.25,2.84,6.36,17.9,31.47],
@@ -86,7 +86,10 @@ flight(0,-57.99,38.74,0,lastRiser-38.74,2.36,2.364,landingY,8,stone)
 flat(1,-59.18,-56.81,35.36,lastRiser,landingY,stone,[-58.84,-56.81,35.72,lastRiser])
 rect(1,-60.15,-58.82,35.72,36.18,landingY)
 flat(1,-56.81,-56.18,35.36,38.61,landingY,stone,[-56.81,-56.18,35.72,38.29])
-flat(1,-56.18,-53.02,35.88,38.61,landingY,stone,[-56.18,-53.02,36.2,38.29])
+// 100416 01:48–51. One level surface, stone inside and dark tile
+// through the full width between the equipment return and the jamb.
+flat(1,-56.18,-54.18,35.88,38.61,landingY,stone,[-56.18,-54.18,36.2,38.29])
+flat(1,-54.18,-53.02,36.43,38.61,landingY,stone,[-54.18,-53.02,36.2,38.29])
 
 // 02:14. Turn before the stone post. Stay behind the existing purple rail.
 rect(1,-50.94,-50.12,31.46,33.3,3.7)
@@ -706,6 +709,11 @@ export function buildTour(b,scene){
  b(-53.88,4.61,34.601,.029,.166,.022,grey)
  b(-53.86,5.362,34.445,.069,.123,.123,0xec3031)
  b(-54.25,4.814,35.695,.149,.093,.062,0xdac49c)
+ // Restore the cropped tile after all opening cuts. The old outer
+ // strip ended at x=-53.02, leaving only 47 cm of the threshold.
+ slab(-54.18,-53.02,35.68,36.43,3.7,0x65666a,.04)
+ b(-53.3626,3.702,36.435,1.62,.004,.115,stone)
+ for(const z of [36.374,36.496])b(-53.3626,3.702,z,1.62,.004,.007,0x514f4d)
  // The low white landing and the timber entry are separated by a post.
  b(-49.51,4.09,30.63,.31,.77,.31,stone)
  rail(-49.51,30.64,-49.51,31.17,3.7,3.7,metal)

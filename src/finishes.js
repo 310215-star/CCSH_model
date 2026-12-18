@@ -183,7 +183,7 @@ export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
  const sideFloor=new T.BoxGeometry(),polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
- const stoneColors=new Set([0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
+ const stoneColors=new Set([0xc4c2ba,0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
@@ -262,7 +262,14 @@ export function surfaces(){
     vec2 landing=(local.xz-vec2(.2,-1.3))*vec2(.57,.4);
     vec2 courtSide=(local.xz-vec2(3.25,-1.25))*vec2(.56,.49);
     float sky=.48*exp(-dot(landing,landing))+.85*exp(-dot(courtSide,courtSide));
+    // 100416 01:49–54. Dark polished stone at the pier, with the
+    // brightest reflections on the court side and a shaded threshold.
+    float lobbyWeight=1.-smoothstep(3.9,5.5,abs(local.x));
+    vec2 edge=max(abs(local.xz-vec2(.30,1.2))-vec2(.305,.45),vec2(0.));
+    float shade=1.-.58*exp(-4.*length(edge));
     outgoingLight+=diffuseColor.rgb*sky+reflected*(.16+.65*grazing+.32*sky);
+    vec3 darkTile=outgoingLight*vec3(.26,.30,.39)+reflected*(.09+.39*grazing+.13*sky);
+    outgoingLight=mix(outgoingLight,shade*darkTile,lobbyWeight);
    }else{
     vec3 offset=tileWS-turnCenter;
     float blend=0.;
@@ -366,5 +373,5 @@ export function surfaces(){
  mats.set(courses,cladding(512,5,20,1.44,.42))
  mats.set(upright,cladding(512,20,5,1.44,.42))
  seed=beforeCladding
- return {kind,mats,sprig,pane,capture,bakeContacts}
+ return {kind,mats,sprig,pane,capture,bakeContacts,stoneMap:mats.get(stone).map}
 }
