@@ -13,7 +13,7 @@ const route=[
 const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-24.03],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
-const sideBay=[[-53,39.67],[-52,39.67],[-52,43.95],[-50,43.95],[-50,39.67],[-48.12,39.67]]
+const sideBay=[[-53,39.67],[-52,39.67],[-52,43.95],[-51,44.69],[-51,52.37],[-51,45.03],[-46.1,45.03],[-46.1,39.67],[-50,39.67],[-50,43.95],[-50,39.67],[-48.12,39.67]]
 routes.push([0,sideBay],[0,[...sideBay].reverse()])
 // Facing south (+z), the branch to the left (+x) climbs, the right descends.
 const cabinet=[[-53.36,33.26],grille[3]]
@@ -47,10 +47,10 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
-   // 170957 00:56–59. From the stair, facing south: gate, panel, low sill.
-   if(!hit(-50.51,.82,44.72)||hit(-50.426,.82,44.72)||
-      !hit(-51.46,1.26,44.72)||!hit(-52.42,.73,44.72)||
-      hit(-52.42,1.36,44.72))errors.push(['red bay fence'])
+   // The gate is on the far side of the low path, not across the apron.
+   if(!hit(-48.2,.82,57.26)||hit(-48.095,.82,57.26)||
+      !hit(-49.63,1.26,56.64)||!hit(-52.42,.63,56.64)||
+      hit(-52.425,1.36,56.64)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
    if(!hit(-53.12,.845,42.7)||!hit(-52.27,1.1,38.76))errors.push(['red bay furniture'])
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.

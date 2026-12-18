@@ -8,7 +8,7 @@ export function linkHeight(x,z){
  const inBay=z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half
  if((!inBay&&Math.abs(x-linkX)>half)||z<31.46||z>53.39)return null
  if(z>49.4)return .07+.32*(53.39-z)/3.99
- return .39*Math.min(1,(z-31.46)/13.34)
+ return .36*Math.min(1,(z-31.46)/8.21)+.03*Math.min(1,Math.max(0,(z-39.67)/5.13))
 }
 export function linkFree(x,z){
  if(z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half+.48)
@@ -40,25 +40,23 @@ export function westLink(b,grade){
  }
  for(const sign of [-1,1]){
   const x=linkX+sign*(half-.082)
-  if(sign>0)b(x,1.65,38.5,.164,3.24,15.6,stone)
+  if(sign>0)b(x,1.65,35.83,.164,3.24,10.26,stone)
   else{
    b(x,1.65,35.98,.164,3.24,10.56,stone)
-   b(x-1.57,1.65,43.78,.164,3.24,5.04,stone)
+   // The sill and its two plants are built on the stair side of this bay.
    b(x-.77,1.65,41.26,1.57,3.24,.16,stone)
    b(x-.77,3.31,43.78,1.57,.24,5.04,trim)
    for(let i=0;i<26;i++){
     const mid=41.26+(i+.5)*5.05/26
     b(x-.77,linkHeight(x-.77,mid)-.17,mid,1.57,.34,5.05/26+.0002,trim)
    }
-   b(x-.89,.57,46.11,1.28,1.13,.42,stone)
-   for(const dx of [-1.28,-.85,-.46]){
-    b(x+dx,1.27,46.11,.29,.27,.29,0x98543f)
-    for(let j=0;j<7;j++)b(x+dx+.09*Math.sin(j*2.4),1.49+(j%3)*.06,46.11+.09*Math.cos(j*2.4),.115,.16,.104,j%2?0x496237:0x739c42)
-   }
+   // Low return at the end of the sill, below the standing sightline.
+   b(x-.77,.77,46.11,1.57,.76,.42,stone)
+   b(x-.77,1.17,46.11,1.61,.04,.46,trim)
   }
   if(sign>0){
-   b(x,.59,47.97,.164,1.15,3.92,stone)
-   b(x,1.19,47.97,.22,.065,3.92,trim)
+   b(x,.59,45.445,.164,1.15,8.97,stone)
+   b(x,1.19,45.445,.22,.065,8.97,trim)
   }
   for(const z of [31,35.98,40.96,46.03])b(x,1.74,z,.39,3.48,.55,stone)
  }
@@ -68,7 +66,7 @@ export function westLink(b,grade){
  }
  // 170957 01:14–26: high awning windows and a glazed door beside the rail.
  const east=linkX+half-.18
- for(const z of [38.25,41.41,44.13]){
+ for(const z of [36.89,38.25,39.61]){
   b(east,2.52,z,.085,.75,1.06,trim)
   b(east-.05,2.52,z,.052,.61,.9,0x34464a)
   b(east-.086,2.56,z,.045,.038,.9,metal)
@@ -132,7 +130,7 @@ export function westLink(b,grade){
  b(left+.28,1.19,34.27,.25,1.41,.87,0xd6d2c4)
  for(const z of [34.05,34.43])b(left+.42,1.72,z,.04,.12,.13,0xab2e24)
  for(const side of [-1,1])for(let i=1;i<=4;i++)
-  b(linkX+side*(half-.164),i*.64,side<0?35.98:38.5,.016,.014,side<0?10.56:15.52,0x766f68)
+  b(linkX+side*(half-.164),i*.64,side<0?35.98:35.83,.016,.014,side<0?10.56:10.26,0x766f68)
  // Right-hand rail follows the ramp, then levels at the column.
  for(let j=0;j<103;j++){
   const z=31.95+j*.175,h=linkHeight(linkX,z)+.87

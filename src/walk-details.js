@@ -103,10 +103,7 @@ export function streetWalk(b,block){
  // Narrow planted strip, enclosing bars and the drain at the turn.
  b(-54.8,.065,56.58,22.4,.12,1.93,0x61533e)
  for(let i=0;i<22;i++)b(-65.4+i*.68,.38,56.15,.74,.62,.86,0x54694a)
- for(let i=0;i<=28;i++)b(-48.56+i*.176,.99,55.39,.056,1.98,.083,0x34393d)
- block(-46.1,55.39,4.96,.09)
- b(-46.1,1.96,55.39,4.96,.085,.09,0x34393d)
- b(-46.1,1.4,55.32,1.74,.22,.038,0xebbe45)
+ // The only sliding gate is outside the low path in buildTour.
  // Recessed windows and doors between the piers, with high transoms.
  for(let i=0;i<7;i++){
   const x=-17.5-6.55*i
@@ -127,7 +124,7 @@ export function streetWalk(b,block){
  }
  // Red scooter corner, hose cabinet, grouped floor condensers.
  const fan=new T.CylinderGeometry(1,1,1,24).rotateX(Math.PI/2)
- for(const [x,z,y] of [[-20,44.98,2.27],[-30,45.15,.12],[-33.2,45.14,.99],[-34.42,45.14,.99],[-41,45.12,.14],[-42.4,45.12,.14],[-51,45.12,.14],[-52.4,45.12,.14]]){
+ for(const [x,z,y] of [[-20,44.98,2.27],[-30,45.15,.12],[-33.2,45.14,.99],[-34.42,45.14,.99],[-41,45.12,.14],[-42.4,45.12,.14]]){
   b(x,y+.47,z,1.16,.88,.57,ivory)
   b(x-.1,y+.46,z+.294,.366,.366,.023,metal,fan)
   for(let i=-7;i<=7;i++)b(x-.1,y+.46+i*.046,z+.312,.752,.011,.018,ivory)

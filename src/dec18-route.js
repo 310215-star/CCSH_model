@@ -26,6 +26,10 @@ export const cuts=[
  [-59.18,-56.86,4.82,6.609,38.61,38.704],
  // Avoid two coincident walking surfaces at the red bay and along the fence.
  [-53.36,-48.03,.26,3.39,38.36,44.83],
+ // Clear the old facade between the two halves of the raised apron.
+ [-53.36,-49.01,.26,3.34,44.8,47.42],
+ [-49.02,-48.03,.26,3.19,44.8,45.79],
+ [-52.8,-48.72,.065,2.5,56.51,57.54],
  [-48.03,-45.92,.39,3.32,38.62,40.34],
  [-48.7,-43.54,.065,.3,56.51,57.54],
  [-59.36,-50.68,.26,3.39,35.78,40.78],
@@ -92,7 +96,13 @@ flat(0,-45.9,-43.61,54.46,56.49,.07,0x9c9990,[-45.95,-43.89,54.46,56.15])
 flat(0,-48.25,-43.61,53.39,54.46,.07,0x9c9990,[-48,-43.89,53.32,54.46])
 flat(0,-48.25,-43.61,56.49,57.22,.07,0x9c9990,[-48,-43.89,56.15,56.94])
 // 170957 00:48–64. Single open red bay between the last step and sill.
-flat(0,-53.35,-48.03,38.42,44.8,.36,0x908d83,[-53.35,-48.03,39.26,44.54])
+flat(0,-53.35,-48.03,38.42,44.8,.36,0x908d83,[-53.35,-48.03,39.26,44.8])
+// The stair bay and the raised outside paving share a level approach.
+// The low lane remains below the kerb and can only be reached via the ramp.
+const apronY=z=>.36+.056*(z-44.8)/2.62
+rect(0,-53.06,-49.56,44.8,47.42,(_,z)=>apronY(z))
+rect(0,-49.56,-48.03,44.8,45.37,x=>.36+.03*Math.min(1,(x+49.56)/.54))
+rect(0,-53.06,-49.56,47.42,52.48,.416)
 flight(0,-53.35,39.67,-3.45,0,1.86,.36,2.364,12,stone)
 flat(0,-59.18,-56.8,38.74,40.6,2.364,stone,[-58.84,-56.8,38.74,40.28])
 // 01:10–01:22. One right turn, the toilet entrance stays straight ahead.
@@ -219,7 +229,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u>top-.38&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
  if(k===0&&inside(u,v,-53.36,-52.6,41.66,43.75))return false
- if(k===0&&inside(u,v,-49.61,-48.04,40.2,44.44))return false
+ if(k===0&&inside(u,v,-49.61,-48.04,40.2,44.68))return false
  if(k===0&&inside(u,v,-48.49,-43.72,56.99,57.57))return false
  if(k===0&&inside(u,v,-81.46,-80.42,45.44,49.31))return false
  if(k<0||k>3)return null
@@ -237,7 +247,8 @@ export function tourMove(k,x,z,u,v){
  }
  const a=surface(k,x,z),b=surface(k,u,v)
  if(b!==undefined){
-  if(k===0&&v>=44.32&&v<44.8&&u>=-53.35&&u<=-48.03)return false
+  if(k===0&&inside(u,v,-53.06,-52.19,50.24,51.28))return false
+  if(k===0&&inside(u,v,-49.56,-48.03,45.38,47.42))return false
   if(k===0&&u< -53.06&&v>40.32&&v<44.8)return false
   if(k===1&&v>=-1.7&&v<=11.44&&u< -51.055&&Math.abs(v-10.8+4*Math.round((10.8-v)/4))<.48)return false
   if(k===1&&u> -49.84&&u< -49.3&&v> -9.84&&v< -6.15)return false
@@ -265,7 +276,7 @@ export function tourMove(k,x,z,u,v){
   return k
  }
  if(a===undefined)return null
- if(k===0&&(z>53||x> -48.4||z>48.25&&v>48.38&&u< -49.55))return null
+ if(k===0&&(z>53||x> -48.4||z>=47.42&&v>=47.42&&v<=52.48&&u< -53.06))return null
  if(k===1&&((x< -49.9&&z>32.7)||(x< -49.9&&z>18&&z<20)||(x< -49.7&&z>11.5&&z<12)||(x< -52&&z>40.65&&z<41.04)))return null
  if(k===3&&(z> -37.75||u>12.07&&u<13.68&&v<=-41.19))return null
  return false
@@ -393,7 +404,7 @@ export function buildTour(b,scene){
  // Outer fence was removed by the old lane cut. Its repeating fins
  // and low pipe continue alongside the walk, outside the camera path.
  b(-57.31,.246,56.61,17.38,.35,.252,stone)
- for(let i=0;i<48;i++){
+ for(let i=0;i<37;i++){
   const x=-65.81+i*.362
   b(x,1.291,56.64,.287,1.746,.28,stone)
   if(i%7===0)b(x,1.29,56.58,.294,1.76,.182,stone)
@@ -436,9 +447,19 @@ export function buildTour(b,scene){
   const x=-46.1+side*2.42
   b(x,1.15,57.26,.41,2.3,.45,stone)
   b(x,.99,57.02,.17,.16,.04,metal)
+  if(side<0)continue
   b(x+side*1.75,.37,57.26,3.24,.74,.32,stone)
   for(let i=1;i<=12;i++)b(x+side*(.16+i*.25),1.24,57.26,.127,1.1,.14,grey)
  }
+ // 170957 00:58. Short fins over a sill, then an inset panel
+ // immediately west of the gate. Retain the lower pipe along the path.
+ wall(-52.8,-50.35,56.5,56.82,.42,.31,stone)
+ slab(-52.8,-50.35,56.48,56.85,.78,white,.05)
+ for(let i=0;i<13;i++)b(-52.71+.19*i,1.265,56.64,.103,.97,.11,0x464646)
+ b(-51.575,1.73,56.64,2.45,.04,.05,metal)
+ wall(-50.35,-48.73,56.52,56.82,.42,1.33,0x85847b)
+ for(const x of [-50.32,-48.8])wall(x-.076,x+.076,56.43,56.86,.42,1.43,stone)
+ for(const y of [.506,1.73])b(-49.56,y,56.5,1.52,.057,.063,0x636259)
  // Black slatted gate beyond the covered passage, 01:42.
  for(let i=0;i<21;i++)b(-48.2+i*.21,1.02,57.26,.158,1.97,.11,0x343b3d)
  for(const h of [.25,1.68])b(-46.1,h,57.36,4.48,.1,.12,grey)
@@ -503,20 +524,17 @@ export function buildTour(b,scene){
  slab(-53.35,-48.03,38.42,44.8,3.49,stone,.14)
  for(let i=0;i<=14;i++)b(-53.35+i*.35,.363,41.27,.011,.006,5.6,0xdecdb7)
  for(let j=0;j<=16;j++)b(-50.9,.363,38.47+j*.35,4.9,.006,.011,0xdecdb7)
- // Facing the street, east is on the left. Gate, inset panel,
- // then short fins over a capped low wall. Keep the side exit clear.
+ // 100416 00:38–49 and 170957 00:55–65. No second gate in
+ // front of the bench. The red apron continues to the street-side kerb.
  const iron=0x353a3c
- for(let i=0;i<13;i++)b(-50.51+i*.168,1.095,44.72,.083,1.41,.085,iron)
- for(const y of [.44,.53,1.77])b(-49.5,y,44.72,2.13,.052,.086,iron)
- b(-49.51,1.48,44.664,.49,.084,.019,0xe5a732)
- wall(-50.88,-50.57,44.5,44.8,.36,1.49,stone)
- wall(-52.06,-50.88,44.66,44.78,.36,1.34,0x85847b)
- for(const y of [.545,1.68])b(-51.47,y,44.635,1.18,.044,.063,0x636259)
- wall(-52.06,-50.88,44.51,44.78,.36,.18,stone)
- wall(-53.35,-52.06,44.53,44.8,.36,.62,stone)
- slab(-53.35,-52.06,44.49,44.82,1.02,white,.04)
- for(let i=0;i<7;i++)b(-52.16-i*.18,1.39,44.68,.083,.74,.104,iron)
- b(-52.7,1.738,44.68,1.29,.045,.051,iron)
+ slab(-49.02,-48.03,44.8,45.79,.39,stone)
+ slab(-53.35,-49.02,44.8,47.42,3.49,stone,.14)
+ wall(-53.46,-53.35,44.8,47.42,.36,2.99,stone)
+ for(let j=0;j<10;j++){
+  const z=44.07+(j+.5)*.335,y=apronY(Math.max(44.8,z))
+  if(j>=2)slab(-53.35,-49.02,Math.max(44.8,z-.1675),Math.min(47.42,z+.1675),y,0xc5987e)
+  for(let i=0;i<11;i++)b(-53.175+i*.35,y+.002,z,.34,.012,.325,[0xa96150,0xab6452,0xb06a56][(i+j*2)%3])
+ }
  // 100416 00:49–56. Narrow rack, folding table, storage bin.
  for(const x of [-51.45,-50.44]){
   for(const z of [38.5,38.91])b(x,.39,z,.045,.06,.06,iron)
