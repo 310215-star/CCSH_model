@@ -77,6 +77,38 @@ function flights(put,scene){
    const x=outer?3.59:1.84,z=outer?back-.23:run+.13
    const low=floorY(k)+.92,high=floorY(k+1)+.92
    const l=low+lower*rise,h=high-upper*rise
+   // 100912 #480–505. Run each rail round BOTH corners. A flat
+   // section bridges each landing before the transverse flight.
+   if(k===2){
+    const path=[]
+    function bracket(u,y,d,du,dd){
+     tube([[u+du,y-.103,d+dd],[u,y-.103,d],[u,y,d]],.017)
+    }
+    for(const s of [-1,1]){
+     const start=s<0?high:low,end=s<0?h:l
+     const points=[[s*x,start-.16,.22],[s*x,start-.15,.116],
+      [s*x,start-.074,.068],[s*x,start,.136],[s*x,start,.19],
+      [s*x,end,run-.04],[s*x,end,run]]
+     if(outer){
+      points.push([s*x,end,run+.15],[s*x,end,z-.14],
+       [s*(x-.04),end,z-.04],[s*(x-.14),end,z],[s*cross,end,z])
+      for(const d of [3.08,4.12])bracket(s*x,end,d,s*.16,0)
+      for(const u of [1.81,2.67,3.26])bracket(s*u,end,z,0,.17)
+     }else{
+      points.push([s*(x-.038),end,z-.038],[s*(x-.13),end,z],[s*cross,end,z])
+     }
+     for(const d of [.29,1.26,2.23]){
+      const y=start+(end-start)*(d-.19)/(run-.23)
+      if(outer&&s>0&&d<1.26)tube([[s*x,tread(k,s*x,d),d],[s*x,y,d]],.021)
+      else bracket(s*x,y,d,s*(outer?.16:-.15),0)
+     }
+     if(s<0)path.push(...points,[0,(l+h)/2,z])
+     else path.push(...points.reverse())
+    }
+    tube(path,.026)
+    for(const u of [-1.12,0,1.12])bracket(u,(l+h)/2-u*(h-l)/(2*cross),z,0,outer?.17:-.2)
+    continue
+   }
    // Separate returns leave the perforated walls open at both landings.
    for(const s of [1,-1]){
     const start=s>0?low:high,end=s>0?l:h
@@ -235,6 +267,13 @@ export function lift(put,scene){
      b(-3.78,y,1.26+width/2,.15,web,width,stone)
      b(-3.702,y,1.26+width/2,.009,.008,width,0x716d69)
     }
+   }else if(side<0&&(k===2||k===3)){
+    // West cheek, #481. A short solid jamb, then cells alongside
+    // the first flight as well as the landing.
+    const start=1.21,width=back-start
+    b(-3.78,h/2,start/2,.14,h,start,stone)
+    for(let i=0;i<=14;i++)b(-3.78,h/2,start+width*i/14,.15,h,.082,stone)
+    for(let i=0;i<=15;i++)b(-3.78,h*i/15,start+width/2,.15,.082,width,stone)
    }else if(k===4){
     for(let j=0;j<11;j++)b(side*3.78,.14+j*.34,2.39,.15,.11,4.78,stone)
     for(let j=0;j<=14;j++)b(side*3.78,h/2,j*.34,.15,h,.11,stone)
@@ -262,6 +301,21 @@ export function lift(put,scene){
   }
   if(k===3){
    liftSigns(scene,3)
+   b(-3.78,1.65,.13,.49,3.3,.53,stone)
+   for(let j=1;j<6;j++)b(-3.78,j*.55,.13,.495,.012,.535,0x78736b)
+   // #478. A small illuminated sign faces the west approach.
+   b(-3.78,1.08,-.164,.45,.162,.055,0x494e49)
+   if(scene&&typeof document!=="undefined"){
+    const c=document.createElement('canvas');c.width=384;c.height=126
+    const g=c.getContext('2d')
+    g.fillStyle='#d6ecd2';g.fillRect(0,0,384,126)
+    g.textAlign='center';g.fillStyle='#26372d';g.font='bold 64px sans-serif'
+    g.fillText('避 難 器 具',192,74)
+    g.font='26px sans-serif';g.fillText('Fire Escape Equipment',192,112)
+    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+    const sign=new T.Mesh(new T.PlaneGeometry(.426,.14),new T.MeshBasicMaterial({map}))
+    sign.position.set(coreX-3.78,base+1.08,coreZ+.194);scene.add(sign)
+   }
    b(0,1.123,-.046,.013,2.23,.011,0x277384)
    b(.945,1.23,-.11,.1,.145,.046,0xe9dfc1)
   }

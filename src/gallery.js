@@ -68,11 +68,12 @@ export function galleryFree(x,z,wings,deck){
  // Exclude the isolated strips behind the Jiankang Road facade.
  if(deck===2&&x>=thirdRoom.west-.2&&x<=thirdRoom.east+.2&&z>=thirdRoom.front-.2)return false
  if(x<bridgeWest&&z>=(deck>=3?upperEdge-.83:signEdge-.4))return false
+ if(deck===3&&x< -7.78&&x> -9.82&&z<31.73&&z>29.95)return false
  if(deck===4&&x< -7.61&&z>35.57)return false
  if(deck===3){
   if(x<bridgeWest&&z>=streetEdge-.32)return false
   if(x< -6.73&&x> -8&&z>37.63&&z<38.36)return false
-  if(x< -7.42&&x> -9.7&&z>35.75&&z<38.4)return false
+  if(x< -7.42&&x> -9.7&&z>36.28&&z<38.4)return false
   if(x> -4.9&&x< -3.6&&z>streetEdge-1.02)return false
   if(x>=bridgeWest&&x<.7&&z>streetEdge-.32)return false
  }
@@ -240,28 +241,23 @@ export function galleryDetails(box,wings,scene){
    fifthEast(b,stone)
    b((westEnd+bridgeWest)/2,3.49,(coreZ+edge)/2,bridgeWest-westEnd,.27,edge-coreZ,stone)
   }
-  for(const x of [-9.79,-7.67]){
-   if(k===4)continue
-   if(x===-7.67&&k===2){
+  if(k<3){
+   const x=-7.67
+   if(k===2){
     // Leave the west turn clear at the lift and at the seating alcove.
     for(let n=0;n<5;n++)b(x,.26+n*.22,coreZ-2.52,.068,.048,4.94,purple)
     for(let n=0;n<5;n++)b(x,.59,coreZ-4.95+n*1.2,.064,1.18,.062,purple)
-    continue
-   }
-   if(x===-7.67){
+   }else{
     for(let n=0;n<5;n++)b(x,.26+n*.22,(32.55+coreZ)/2,.068,.048,coreZ-32.55,purple)
     for(let n=0;32.58+n*1.15<coreZ;n++)b(x,.59,32.58+n*1.15,.064,1.18,.062,purple)
-    continue
    }
-   if(k===1||k===2)continue
-   const start=34.37
-   const end=k===2||k===3?thirdRoom.front:edge-.14
-   for(let n=0;n<5;n++)b(x,.26+n*.22,(start+end)/2,.068,.048,end-start,purple)
-   for(let z=start;z<end;z+=1.16)b(x,.59,z,.064,1.18,.062,purple)
   }
   if(k===2){
-   for(let j=0;j<15;j++)b(-4.62,.007,34.86+j*.29,9.75,.012,.009,0x6e6d6d)
-   for(let j=0;j<33;j++)b(-9.46+j*.29,.007,37.02,.009,.012,4.28,0x6e6d6d)
+   // #502–514. The pale stair border turns toward the dark tile field.
+   b(-4.62,.006,37.02,9.75,.012,4.28,0x65666a)
+   b(-.84,.016,34.994,2.02,.012,.388,stone)
+   b(-1.59,.016,35.318,.52,.012,.26,stone)
+   b(-1.61,.016,39.01,3.78,.012,.27,stone)
    b(-4.64,3.33,37,9.62,.22,4.46,0xd4cfc4)
    for(const x of [-7.87,-4.31,-.14])b(x,3.07,37,.36,.47,4.36,stone)
    b(-7.91,1.71,35.13,.11,3.36,.11,0x933534)
@@ -277,7 +273,7 @@ export function galleryDetails(box,wings,scene){
    for(let j=0;j<4;j++)b(-4.9,.06+j*.044,signEdge-.26,10.4,.032,.04,0x514c49)
   }
   // Court-side landing.
-  b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,0x585b61)
+  b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,k===3?0x65666a:0x585b61)
   if(k!==2){
    const l=westEnd,r=-7.32,m=(l+r)/2
    b(m,.27,29.99,r-l,.54,.20,stone)
@@ -382,12 +378,31 @@ function fourthLobby(b){
  b(-4.46,.57,z-.94,.13,1.14,.13,0xa43431)
  b(-4.37,.12,z-.42,.72,.24,.81,0x454646)
  // Recess leaves a sightline past the cabinets into the west corridor.
- b(-8.04,1.66,37.04,.24,3.32,2.07,wall)
- for(let i=0;i<7;i++)for(let j=0;j<9;j++){
-  b(-7.82,.2+.19*j,36.11+.27*i,.25,.18,.258,0x756e62)
-  b(-7.68,.21+.19*j,36.11+.27*i,.035,.054,.13,0xccc5b3)
+ b(-8.04,1.66,37.31,.24,3.32,1.53,wall)
+ for(let i=0;i<5;i++)for(let j=0;j<9;j++){
+  b(-7.82,.2+.19*j,36.65+.27*i,.25,.18,.258,0x756e62)
+  b(-7.68,.21+.19*j,36.65+.27*i,.035,.054,.13,0xccc5b3)
  }
- b(-7.79,2.37,37,.1,.96,1.97,0x9da8a9)
+ b(-7.79,2.37,37.27,.1,.96,1.43,0x9da8a9)
+ // #473–478. Cabinet return and folding table by the court windows.
+ b(-8.9,.48,36.54,1.94,.96,.16,wall)
+ b(-8.9,.96,36.54,1.94,.07,.22,0xdedbd2)
+ b(-8.9,1.96,36.54,1.94,1.94,.07,0x99a7ab)
+ for(let i=0;i<=4;i++)b(-9.84+i*.47,1.96,36.54,.03,1.94,.1,steel)
+ b(-9.79,.48,35.45,.16,.96,2.16,wall)
+ b(-9.79,.96,35.45,.22,.07,2.16,0xdedbd2)
+ b(-9.79,1.96,35.45,.07,1.94,2.16,0x99a7ab)
+ for(let i=0;i<=4;i++)b(-9.79,1.96,34.37+i*.54,.1,1.94,.03,steel)
+ b(-8.8,.77,30.68,1.48,.062,.7,0xb4a893)
+ for(const x of [-9.41,-8.19])for(const z of [30.42,30.94])b(x,.37,z,.04,.74,.04,0x383838)
+ for(const x of [-9.19,-8.45]){
+  b(x,.44,31.24,.41,.045,.4,0x493c32)
+  b(x,.73,31.43,.41,.23,.04,0x51463d)
+  for(const u of [-.18,.18])for(const v of [-1,1]){
+   for(let j=0;j<16;j++)b(x+u,.015+j*.028,31.24+v*(.17-j*.022),.029,.036,.044,0x393738)
+   if(v>0)b(x+u,.63,31.43,.03,.42,.03,0x393738)
+  }
+ }
  b(-7.46,1.41,38.04,.94,2.82,.1,0xbad3cf)
  for(let i=0;i<7;i++)b(-7.86+i*.13,1.86,37.97,.029,1.84,.045,steel)
  b(-7.46,.46,38,.94,.92,.18,wall)

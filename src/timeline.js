@@ -9,8 +9,10 @@ export function timeline(scene,base,front){
  ctx.fillStyle='#eae7dc';ctx.fillRect(0,0,1024,350)
  ctx.fillStyle='#643862';ctx.fillRect(0,0,1024,92)
  ctx.fillStyle='#fcf7ed';ctx.font='bold 30px sans-serif'
- ctx.fillText('國立臺南家齊高級中等學校',70,46)
- for(let j=0;j<11;j++)ctx.fillRect(24+j*91,72,51,5)
+ ctx.fillText('國立臺南家齊高級中等學校校史大事記',185,46)
+ ctx.font='bold 19px sans-serif'
+ for(const [i,year] of [1924,1927,1931,1933,1934].entries())ctx.fillText(String(year),15+i*68,84)
+ for(let j=5;j<15;j++)ctx.fillRect(18+j*68,74,42,4)
  ctx.fillStyle='#76547e';ctx.font='bold 38px sans-serif'
  ctx.fillText('TIMELINE',19,315)
  for(let j=0;j<9;j++){

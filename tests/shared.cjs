@@ -18,7 +18,8 @@ const turn4=[[47.12,27],[47.12,29],[44.94,29],[44.94,33.45],[37.16,33.45]]
 const wash4=[[38.54,33.45],[33.24,33.45],[33.24,32.55],[33.24,33.45],[17.28,33.45]]
 // 100912 #400–469. Cross the narrow chair turn and both yellow strips.
 const span4=[[20,33.45],[13.34,33.45],[13.34,37.94],[-4.28,37.94]]
-const routes=[[3,span4],[3,span4.slice().reverse()],[3,wash4],[3,wash4.slice().reverse()],[3,turn4],[3,turn4.slice().reverse()],[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower],[2,sideStair],[2,[[40.2,33.46],[30,33.46],[40.2,33.46]]],[1,returnTrip]]
+const descent=[[-4.28,37.94],[-5.73,36.61],[-6.43,36.01],[-7.36,35.71],[-6.28,35.02],[-6.28,31.53],[-6.05,31.12],[-.84,31.25],[-.84,36.65]]
+const routes=[[3,descent],[2,descent.slice().reverse()],[3,span4],[3,span4.slice().reverse()],[3,wash4],[3,wash4.slice().reverse()],[3,turn4],[3,turn4.slice().reverse()],[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower],[2,sideStair],[2,[[40.2,33.46],[30,33.46],[40.2,33.46]]],[1,returnTrip]]
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -143,7 +144,7 @@ const routes=[[3,span4],[3,span4.slice().reverse()],[3,wash4],[3,wash4.slice().r
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,3,3,3,3,3,4,0,2,-1,1,1,1,1,2,2,2,1][i])
+  assert.equal(t.deck,[2,3,3,3,3,3,3,3,4,0,2,-1,1,1,1,1,2,2,2,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

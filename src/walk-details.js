@@ -342,6 +342,10 @@ export function thirdRoomShell(b){
   face(u,1.18,width-.18,2.36,wood,.14,.058)
   face(u,1.68,width-.37,1.04,0x637480,.104,.026)
   for(const h of [.17,1.07,2.24])face(u,h,width-.26,.065,trim,.093,.034)
+  if(l===-4.55){
+   face(u,1.68,.065,1.04,wood,.077,.04)
+   for(const side of [-1,1])face(u+side*.18,.59,.29,.74,0x813e26,.097,.038)
+  }
   face(r-.21,1.04,.047,.31,0xd5b887,.042,.09)
   face(r+.17,2.31,.28,.135,dark,-.025,.05)
  }
