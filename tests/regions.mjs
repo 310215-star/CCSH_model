@@ -12,3 +12,23 @@ assert.deepEqual(layer.cells.flatMap(c=>c.indices),[0,1,2])
 assert.ok(layer.cells[0].region.box.containsPoint(new Vector3(-20,0,0)))
 assert.equal(layer.cells[1].region.name,'西棟')
 assert.equal(layer.cells[2].region.band,-1)
+import {makeDraw} from '../src/core/visibility.js'
+import {Color,PerspectiveCamera,Scene,OrthographicCamera} from 'three'
+const group=new InstancedMesh(new BoxGeometry(),undefined,100)
+for(let i=0;i<100;i++){
+ group.setMatrixAt(i,new Matrix4().makeTranslation(i<40?0:100,0,-4))
+ group.setColorAt(i,new Color(i))
+}
+const original=group.instanceMatrix
+const registered=index.register(group)
+let drawn
+const draw=makeDraw({render(){drawn=group.count}},new Scene(),index.regions,[registered])
+for(const camera of [new PerspectiveCamera(70,1,.1,500),new OrthographicCamera(-2,2,2,-2,.1,500)]){
+ draw(camera)
+ assert.equal(drawn,40)
+ camera.position.x=100
+ draw(camera)
+ assert.equal(drawn,60)
+ assert.equal(group.count,100)
+ assert.equal(group.instanceMatrix,original)
+}

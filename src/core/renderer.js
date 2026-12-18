@@ -1,3 +1,4 @@
+import {makeDraw} from "./visibility.js"
 import {InstancedMesh,MeshStandardMaterial} from 'three'
 import {campusRegions} from './regions.js'
 
@@ -16,5 +17,5 @@ export function buildCampusScene(scene,batches,finish,westShift,renderer,roofs,X
  }
  // Reflections and static shadows always see the complete campus.
  finish.capture(renderer,scene,windows,westShift)
- return {regions,layers,draw:camera=>renderer.render(scene,camera)}
+ return {regions,layers,draw:makeDraw(renderer,scene,regions,layers)}
 }
