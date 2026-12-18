@@ -2,10 +2,16 @@
 // estimated spacing. Positive z goes south, the court is to the west.
 import {CylinderGeometry} from 'three'
 import {cornerEnd} from './renai-corner.js'
-import {renaiPier,renaiWall} from './finishes.js'
+import {renaiPier,renaiWall,renaiFloor} from './finishes.js'
 const pipe=new CylinderGeometry(.5,.5,1,12),run=pipe.clone().rotateX(Math.PI/2),tap=pipe.clone().rotateZ(Math.PI/2)
-const sinks=[-5.6,22.65]
-const tables=[-5.6,22.65,27.65]
+// 164050 01:04–06, looking north. Two clear piers precede the cabinet.
+// From the other end, 100912 #255–274 passes the table before the extinguisher.
+const depth=53.45/15
+const pier=i=>-25.45+i*depth
+const cabinet=pier(12)+.84
+export const southTrough=pier(12)-1.32
+const sinks=[-5.6,southTrough]
+const tables=[...sinks,27.65]
 // #296–304. Only the eye moves. Fade out by the trough, post and landing.
 export function galleryLean(k,x,z,yaw,pitch){
  if(k!==3||x<46.34)return 0
@@ -19,7 +25,9 @@ export function renaiObstacle(x,z){
  if(x>47.36&&Math.abs(z+21.89)<.55)return true
  if(x<46.94&&sinks.some(s=>Math.abs(z-s)<1.39))return true
  if(x>47.32&&tables.some(s=>Math.abs(z-s)<1.41))return true
- if(x>47.25&&z>23.92&&z<26.02)return true
+ if(x>47.25&&z>pier(12)-.51&&z<cabinet+.74)return true
+ if(x>47.39&&Math.abs(z-25.37)<.91)return true
+ if(x>47.39&&[13,14].some(i=>Math.abs(z-pier(i))<.56))return true
  if(x>47.35&&Math.abs(z-14.2)<.62)return true
  return false
 }
@@ -27,24 +35,42 @@ export function renaiGallery(box,y){
  const tile=0xe3dfd2,grout=0x77766f,metal=0xb1b6bb,black=0x383637,stone=0x9c9990
  const b=(x,h,z,w,t,d,c,g)=>box(x,y+h,z,w,t,d,c,g)
  // Keep the line of the windows recessed behind the piers.
- const bays=15,depth=53.45/bays
+ const bays=15
  for(let i=0;i<bays;i++){
-  const p=-25.45+i*depth
-  const start=p+(i===0?1.14:.19),end=p+depth-.19,z=(start+end)/2,w=end-start
-  b(48.18,.46,z,.18,.92,w,renaiWall)
-  b(48.18,2.53,z,.18,.42,w,renaiWall)
-  b(48.03,.06,z,.22,.12,w,black)
-  b(48.09,1.62,z,.065,1.39,w,0x526160)
-  b(47.965,.936,z,.31,.07,w,tile)
-  for(let j=0;j<=4;j++)b(48.02,1.65,z+(j-2)*w/4,.092,1.4,.043,metal)
-  for(const h of [1,2.03,2.31])b(48.01,h,z,.091,.046,w,metal)
-  for(let j=0;j<Math.floor(w/.32);j++)b(47.966,.973,start+.32*j,.31,.006,.009,grout)
+  const p=pier(i)
+  const start=i===14?26.005:p+(i===0?1.14:.19),end=p+depth-.19,z=(start+end)/2,w=end-start
+  if(i===13){
+   // Recess visible between tiled returns. No inferred interior route.
+   b(48.26,1.37,z,.115,2.74,w,renaiWall)
+   b(48.21,-.058,z,.08,.116,w,renaiFloor)
+   b(48.19,.06,z,.035,.12,w,black)
+   b(48.18,.735,start+.41,.044,.043,.67,metal,run)
+   for(const offset of [.09,.73])b(48.105,.735,start+offset,.159,.045,.046,metal,tap)
+   b(47.61,2.27,start,.51,.255,.036,0x242738)
+   for(let j=0;j<3;j++){
+    b(47.477+j*.13,2.29,start+.022,.035,.035,.013,tile)
+    b(47.477+j*.13,2.216,start+.022,.049,.081,.013,tile)
+   }
+  }else{
+   b(48.18,.46,z,.18,.92,w,renaiWall)
+   b(48.18,2.53,z,.18,.42,w,renaiWall)
+   b(48.03,.06,z,.22,.12,w,black)
+   b(48.09,1.62,z,.065,1.39,w,0x526160)
+   b(47.965,.936,z,.31,.07,w,tile)
+   for(let j=0;j<=4;j++)b(48.02,1.65,z+(j-2)*w/4,.092,1.4,.043,metal)
+   for(const h of [1,2.03,2.31])b(48.01,h,z,.091,.046,w,metal)
+   for(let j=0;j<Math.floor(w/.32);j++)b(47.966,.973,start+.32*j,.31,.006,.009,grout)
+  }
   if(i===0)continue
   b(47.95,1.37,p,.45,2.74,.39,renaiPier)
   b(47.95,.062,p,.47,.124,.41,black)
   b(47.08,2.64,p,2.19,.28,.32,tile)
   b(47.11,2.74,z,.19,.065,1.12,0xfffbed)
-  if(i===1||i===14){
+  if(i===13||i===14){
+   b(47.71,1.37,p,.13,2.74,.39,renaiPier)
+   b(47.699,.062,p,.144,.124,.41,black)
+  }
+  if(i===1||i===12){
    b(47.61,.34,p,.17,.55,.17,0xaf3431,pipe)
    b(47.61,.63,p,.087,.072,.087,black,pipe)
    b(47.61,.687,p,.052,.04,.176,black)
@@ -139,11 +165,21 @@ export function renaiGallery(box,y){
   b(47.937,.423,z,.032,.793,.032,black)
   b(47.8,.427,z,.417,.034,.032,black)
  }
- for(const dz of [-.88,.88])b(47.8,.21,22.65+dz,.39,.033,.033,black)
- b(47.99,.47,22.65,.032,.032,1.76,black)
- b(47.79,.84,25.27,.49,1.68,.78,0x9ca9ac)
- b(47.536,.96,25.27,.026,.51,.56,0x364347)
- b(47.79,.086,25.27,.51,.172,.8,black)
+ for(const dz of [-.88,.88])b(47.8,.21,southTrough+dz,.39,.033,.033,black)
+ b(47.99,.47,southTrough,.032,.032,1.76,black)
+ b(47.79,.84,cabinet,.49,1.68,.78,0x9ca9ac)
+ b(47.536,.96,cabinet,.026,.51,.56,0x364347)
+ b(47.79,.086,cabinet,.51,.172,.8,black)
+ b(47.79,1.37,cabinet+.396,.34,.34,.012,0xdddcd2)
+ for(let i=0;i<6;i++)b(47.79,.204+i*.036,cabinet+.398,.22,.017,.016,grout)
+ // Door jamb beside the last table, before the first projecting pier.
+ b(48.12,1.37,25.31,.132,2.74,1.39,renaiWall)
+ b(47.91,2.51,25.31,.316,.46,1.39,renaiWall)
+ for(const z of [24.69,25.935])b(47.91,1.14,z,.338,2.28,.14,renaiPier)
+ b(47.82,1.143,25.31,.045,2.28,1.115,0x504439)
+ b(47.79,1.56,25.37,.025,.89,.67,0x637480)
+ b(47.76,1.035,25.72,.058,.04,.172,metal)
+ b(47.809,2.29,25.37,.062,.082,1.1,black)
  // High ventilation screen is on the field side. Leave the eye-level slot open.
  b(46.1,2.67,(cornerEnd+28.1)/2,.25,.2,28.1-cornerEnd,tile)
  for(let z=-20.44;z<28;z+=3.56){

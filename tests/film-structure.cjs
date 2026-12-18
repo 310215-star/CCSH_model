@@ -46,22 +46,38 @@ for(const x of [24.4,27.2,33.6,41.67]){
  assert.equal(eastFree(x,-26.06),false)
  assert.equal(eastFree(x,-26.58),true)
 }
-for(const z of [-5.6,22.65]){
+for(const z of [-5.6,15.99]){
  assert.equal(eastFree(46.49,z),false)
  assert.equal(eastFree(47.12,z),true)
  assert.equal(eastFree(47.64,z),false)
 }
-const {galleryLean}=read('src/renai-gallery.js')
+const {galleryLean,renaiGallery}=read('src/renai-gallery.js')
+// 164050 01:05.85. Check actual pier / cabinet / trough order, not only hitboxes.
+{
+ const parts=[]
+ renaiGallery((x,y,z,w,h,d,color)=>{
+  assert.ok([x,y,z,w,h,d,color].every(Number.isFinite))
+  parts.push({x,y,z,w,h,d})
+  return [{elements:[]}]
+ },0)
+ const cabinet=parts.find(b=>b.x===47.79&&b.h===1.68)
+ const trough=parts.find(b=>b.x===46.37&&b.y===.58&&b.z>0)
+ const piers=parts.filter(b=>b.x===47.95&&b.h===2.74&&b.z>cabinet.z)
+ assert.equal(piers.length,2)
+ assert.ok(trough.z+trough.d/2<cabinet.z-cabinet.d/2)
+ assert.ok(parts.some(b=>b.x===47.61&&b.y===.34&&b.z>trough.z&&b.z<cabinet.z))
+}
 assert.equal(galleryLean(3,46.41,26.7,2.1,-1.03),.44)
 for(const args of [[2,46.41,26.7,2.1,-1],[3,46.41,26.7,2.1,0],[3,46.41,25.84,2.1,-1],[3,46.41,26.7,-2,-1],[3,47.12,26.7,2.1,-1]])
  assert.equal(galleryLean(...args),0)
 // #253–284. Pass the chair and table, then move across after the sink.
-for(const z of [14.2,22.65,24.43,25.27]){
+for(const z of [14.2,15.99,17.31,18.15,20.87,24.43,25.27]){
  assert.equal(eastFree(47.6,z),false)
  assert.equal(eastFree(47.12,z),true)
 }
-assert.equal(eastFree(46.65,23.5),false)
+assert.equal(eastFree(46.65,16.95),false)
 assert.equal(eastFree(46.65,24.1),true)
+for(const x of [46.65,47.6])assert.equal(eastFree(x,22.65),true)
 for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)
 
 // 100912 #114–162. Former rack is now in the diagonal landing.
