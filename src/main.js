@@ -1177,15 +1177,21 @@ for(let k=1;k<=4;k++){
 const rise18=.125, tread18=.33,landing18=1.125
 for(let j=0;j<9;j++){
  const off=(8.5-j)*tread18,h=(j+1)*rise18
- terrace(8.7,-26.5+off,65.4,tread18+.001,h,0x8f8a81)
+ // 04:40–48. West of the planter the apron extends beyond the
+ // overhead ramp. A stepped planting bed separates the two runs.
+ const apronZ=-26.27+(8.5-j)*.47
+ terrace(-9,apronZ,30,.471,h,0x928f87)
+ box(-9,h+.004,apronZ+.201,30,.01,.057,0xd4cebc)
+ terrace(23.7,-26.5+off,35.4,tread18+.001,h,0x8f8a81)
  terrace(47-off,2.1,tread18+.001,48.2,h,0x928e85)
  const v=1.5+off,w=9.7-.82*v
  localStep(v,w,tread18+.003,h+.004,0xb2aba2)
  localBox(0,h+.009,v+.128,w,.011,.044,0xddd6c8)
- box(8.7,h+.005,-26.36+off,65.4,.012,.04,trim18)
+ box(23.7,h+.005,-26.36+off,35.4,.012,.04,trim18)
  box(46.86-off,h+.005,2.1,.04,.012,48.2,trim18)
 }
 localStep(.75,10.55,1.51,landing18+.004,0xb2aba2)
+terrace(-9,-26.385,30,.23,landing18,stone)
 terrace(10,-27.62,68,2.27,landing18,stone)
 terrace(47.84,1,1.68,51,landing18,stone)
 for(const u of [-1.55,1.55]){
@@ -1221,7 +1227,23 @@ for(const z of [-14,-10]){
  for(const side of [-1,1])box(42.12,.21,z+side*1.1,.41,.42,.24,metal)
  block(42.12,z,.57,2.84)
 }
-for(const x of [-18,-3.15,16,29]){
+const apronBeds=[1,2,3,4].map(i=>rampStart+(rampEnd-rampStart)*i/4)
+apronBeds.push(-23.39,6)
+for(const x of apronBeds){
+ // Lower and upper boxes follow the flight. They divide the stair
+ // and protect the change of run at the last bed.
+ for(const [z,h] of [[-23.03,1.015],[-25.01,1.56]]){
+  box(x,h/2,z,1.29,h,1.98,0x928f87)
+  box(x,h+.038,z,1.32,.076,2.0,0xbdbab0)
+  box(x,h+.082,z,1.155,.018,1.81,0x493c2b)
+  for(const side of [-1,1]){
+   box(x+side*.62,h+.11,z,.079,.1,1.96,0xbdbab0)
+   box(x,h+.11,z+side*.94,1.17,.1,.075,0xbdbab0)
+  }
+ }
+ block(x,-24.02,1.32,3.98)
+}
+for(const x of [16,29]){
  box(x,.55,-24.8,2.5,1.1,1.25,light)
  box(x,1.34,-24.8,2.35,.49,1.13,0x538235)
  block(x,-24.8,2.5,1.25)
@@ -1282,9 +1304,9 @@ const savedSeed=seed
 // #360–366. Tree rings must clear both the painted bend and the
 // sloped edge of the apron. Keep the view through to the three poles.
 const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
-for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-16.4:-22])]){
+for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-16.4:x<=0?-20.19:-22])]){
  const nearStudy=z===-22&&x>=0&&x<=26
- const h=(nearStudy?(x<=9?9.55:8.64):z===-22?8.8:9.6)+rand()*2.55
+ const h=(nearStudy?(x<=9?9.55:8.64):z===-22||z===-20.19?8.8:9.6)+rand()*2.55
  const base=z===-22?0:grade(x,z)
  block(x,z,.62,.62);root(x,z,base)
  limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
@@ -1746,7 +1768,10 @@ picker.onchange=()=>{
  input.home()
  picker.selectedIndex=0;picker.blur()
 }
-for(const u of [-18,-3.15,16,29])for(let i=-2;i<=2;i++)crown(u+i*.46,1.53,-24.8,.47)
+for(const u of [16,29])for(let i=-2;i<=2;i++)crown(u+i*.46,1.53,-24.8,.47)
+for(const x of apronBeds)for(const [z,h] of [[-23.03,1.015],[-25.01,1.56]]){
+ for(let j=-1;j<=1;j++)crown(x,h+.302,z+j*.49,.51)
+}
 finish.bakeContacts(walls)
 let windows
 for(const [g,items] of batches){

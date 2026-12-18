@@ -9,14 +9,31 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
    active=null;deck=0;x=-32;z=-14.6
    if(free(-25.47,-17.93)||!free(-23.42,-17.93))throw Error('stone table and brick path')
    let count=0
-   for(const v of [-14.6,-16.6]){
+   for(const v of [-18.05,-17.4]){
     for(let i=0;i<=160;i++){
      x=-23+i*.1;z=v
      if(!free(x,z)||Math.abs(elevation(x,z)-grade(x,z))>.01)throw Error('apron '+[x,z])
      count++
     }
    }
-   for(let i=0;i<9;i++)if(free(-18.1+1.05*i,-18.8))throw Error('panel '+i)
+   // The temporary sheet occupies the track-side strip, not the brick walk.
+   for(let i=0;i<9;i++)if(free(-21.6+.87*i,-15.57))throw Error('cover '+i)
+   for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-23.03,-25.01]){
+    if(free(u,v))throw Error('missing planter '+[u,v])
+   }
+   for(const u of [-15.8,-8,-1]){
+    x=u;z=-21.94
+    for(const dir of [1,-1])for(let i=1;i<=90;i++){
+     const target=-21.94-(dir===1?i:90-i)*.05
+     const last=elevation(x,z)
+     move(u,target)
+     if(Math.abs(z-target)>.001||Math.abs(elevation(x,z)-last)>.13)throw Error('stair '+[x,z,target])
+    }
+    for(let j=0;j<9;j++){
+     const y=elevation(u,-22.04-(j+.5)*.47)
+     if(Math.abs(y-(j+1)*.125)>.001)throw Error('tread '+[u,j,y])
+    }
+   }
    if(free(-31,-20.42)||free(-31,-17.03)||free(-43.83,-15.68))throw Error('tree collision '+[free(-31,-20.42),free(-31,-17.03),free(-43.83,-15.68)])
    for(const mesh of scene.children){
     if(mesh.geometry?.type==='CylinderGeometry'&&Math.abs(mesh.position.x+31)<.1&&mesh.scale.z>1){

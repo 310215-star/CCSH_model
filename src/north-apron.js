@@ -12,11 +12,18 @@ export function northApron(scene,grade,box,block,limb,crown){
  const approach=g.createLinearGradient(-37,0,-27,0)
  approach.addColorStop(0,'#888377');approach.addColorStop(1,'#afa18a')
  g.fillStyle=approach;g.fillRect(-47.5,-22,20.5,7.9)
- for(const [z,d,color] of [[-22,1.45,'#978e78'],[-20.55,2.35,'#ab917c'],[-18.2,1.3,'#9c9375'],[-16.9,.6,'#a66555'],[-16.3,1.6,'#9a916f'],[-14.7,.6,'#ae9b87']]){
-  g.fillStyle=color;g.fillRect(-25,z,56,d)
+ // 04:38–45. Soil between the steps and a narrow brick walk.
+ g.fillStyle='#ae967f';g.fillRect(-24.1,-18.47,30.8,1.54)
+ g.fillStyle='#816856'
+ for(let j=0;j<9;j++){
+  const z=-18.47+j*.171
+  g.fillRect(-24.1,z,30.8,.014)
+  for(let i=0;i<90;i++)g.fillRect(-24.1+i*.34+j%2*.17,z,.014,.17)
  }
- for(let i=-44;i<39;i+=2){
-  g.fillStyle='#6a655952';g.fillRect(i,-22,.035,3.8)
+ for(const x of [-17.68,-9.7,-1.38]){
+  g.fillStyle='#b99278';g.fillRect(x,-22,2.1,3.54)
+  g.fillStyle='#96715d'
+  for(let i=0;i<19;i++)g.fillRect(x,-22+i*.184,2.1,.015)
  }
  // 04:34–37. Brick approach on the east side of the stone table.
  g.fillStyle='#ad8971';g.fillRect(-24.1,-21.95,2.16,7.85)
@@ -59,7 +66,7 @@ export function northApron(scene,grade,box,block,limb,crown){
  for(const x of [-44,-31,-20,-12,0,9,18,26]){
   for(const s of [-1,1]){
    const end=new T.Vector3(x+s*1.58,6.55+Math.sin(x+s),(x<=-31?-17.6:-21.6)+s*.61)
-   limb(new T.Vector3(x===-44?-42.77:x,3.75,x===-44?-16.76:x===-31?-17.9:-22),end,.154)
+   limb(new T.Vector3(x===-44?-42.77:x,3.75,x===-44?-14.91:x===-31?-16.21:x<=0?-20.19:-22),end,.154)
    crown(end.x,end.y,end.z,1.87)
   }
  }
@@ -80,21 +87,29 @@ export function northApron(scene,grade,box,block,limb,crown){
  soil.receiveShadow=true;scene.add(soil)
  for(let i=0;i<8;i++)crown(cx+1.55*Math.sin(i*2.4),.39,cz+.85*Math.cos(i*2.4),.56)
  block(cx,cz,4,2.43)
- // Provisional positions from the downward pan. Seat bases follow the grade.
- function rock(x,z,y,rx,h,rz,angle){
-  const mesh=new T.Mesh(new T.DodecahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x74877d,flatShading:true}))
-  mesh.position.set(x,grade(x,z)+y,z)
-  mesh.rotation.y=angle;mesh.scale.set(rx,h,rz)
+ // 04:35–37. Broad uneven tabletop and five separate stones.
+ // Keep the tops flat and extend the bases into the sloping grade.
+ function rock(x,z,rx,rz,base,top,angle,scale){
+  const points=[]
+  for(let i=0;i<9;i++){
+   const a=i*Math.PI*2/9,r=1+.12*Math.sin(3*a+.8)+.07*Math.cos(2*a)
+   points.push(new T.Vector2(Math.cos(a)*rx*r,Math.sin(a)*rz*r))
+  }
+  const shape=new T.Shape(points)
+  const geom=new T.ExtrudeGeometry(shape,{depth:top-base,bevelSize:.018,bevelThickness:.012,bevelSegments:2})
+  geom.rotateX(-Math.PI/2)
+  const mesh=new T.Mesh(geom,new T.MeshStandardMaterial({color:scale,roughness:.84}))
+  mesh.position.set(x,grade(x,z)+base,z)
+  mesh.rotation.y=angle
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
  }
  const sx=-25.47,sz=-17.93
- rock(sx,sz,.3,.28,.47,.27,0)
- rock(sx,sz,.727,.64,.115,.45,-.72)
+ rock(sx,sz,.24,.23,-.06,.64,0,0x51635d)
+ rock(sx,sz,.61,.425,.61,.75,-.72,0x779288)
  block(sx,sz,1,.78)
- for(let j=0;j<5;j++){
-  const a=j*2*Math.PI/5-.26,x=sx+.93*Math.cos(a),z=sz+.85*Math.sin(a)
-  rock(x,z,.19,.25,.32,.23,a)
-  block(x,z,.4,.41)
+ for(const [dx,dz] of [[.87,-.14],[.57,.67],[-.72,.53],[-.86,-.31],[.04,-.86]]){
+  rock(sx+dx,sz+dz,.203,.187,-.05,.385,dx*2,0x849488)
+  block(sx+dx,sz+dz,.4,.41)
  }
  const trunk=new T.Vector3(sx,1.04,-16.21)
  limb(new T.Vector3(sx,grade(sx,-16.21),-16.21),trunk,.34)
@@ -115,19 +130,32 @@ export function northApron(scene,grade,box,block,limb,crown){
   const end=new T.Vector3(tx+Math.sin(j*2.4)*1.66,5.84+Math.sin(j*1.17)*1.95,tz+Math.cos(j*2.4)*1.62)
   limb(fork,end,.184);crown(end.x,end.y,end.z,1.8,-45.39)
  }
- // Low blue sections and five yellow panels. No inferred text or function.
- const z=-18.8
- for(let i=0;i<9;i++){
-  const x=-18.1+i*1.05
-  const [m]=box(x,grade(x,z)+.125,z,1.035,.18,1.75,i%2?0x596982:0x657697)
-  m.makeRotationX(Math.atan(-grade(x,-14.1)/7.9)).scale(new T.Vector3(1.035,.18,1.75)).setPosition(x,grade(x,z)+.125,z)
-  if(i%2)continue
-  const v=z+(i%4? .94:-.94),y=grade(x,v)
-  for(const s of [-1,1])box(x+s*.47,y+.45,v,.04,.9,.04,0x978677)
-  box(x,y+.78,v,.98,.53,.05,0xd4a35d)
-  block(x,v,1,.08)
+ // 04:38. Low wrinkled covering with freestanding perimeter signs.
+ const sheet=new T.PlaneGeometry(7.32,2.06,64,22).rotateX(-Math.PI/2)
+ const points=sheet.attributes.position
+ for(let i=0;i<points.count;i++){
+  const x=points.getX(i)-18.07,z=points.getZ(i)-15.57
+  const fold=.026*Math.abs(Math.sin(4*x+7*z))+.018*random()
+  points.setXYZ(i,x,grade(x,z)+.018+fold,z)
  }
- block(-13.9,z,9.46,1.75)
+ sheet.computeVertexNormals()
+ const cover=new T.Mesh(sheet,new T.MeshStandardMaterial({color:0x8498ae,roughness:.72,flatShading:true}))
+ cover.castShadow=cover.receiveShadow=true;scene.add(cover)
+ block(-18.07,-15.57,7.32,2.06)
+ for(const [x,z] of [[-19.6,-15.3],[-18.12,-15.89],[-16.23,-15.42]]){
+  box(x,grade(x,z)+.091,z,.42,.086,.32,0x504c49)
+ }
+ for(const [x,z,turn] of [[-21.85,-15.58,true],[-20.4,-16.69],[-17.88,-16.69],[-15.55,-16.69],[-21,-14.43],[-17.43,-14.43],[-14.3,-15.31,true]]){
+  const y=grade(x,z)
+  const part=(u,h,v,w,t,d,c)=>box(x+(turn?v:u),y+h,z+(turn?u:v),turn?d:w,t,turn?w:d,c)
+  for(const u of [-.391,.391]){
+   part(u,.356,0,.032,.85,.032,0x6c6454)
+   part(u,.019,0,.04,.04,.48,0x514e45)
+  }
+  part(0,.58,0,.804,.38,.027,0xd49a48)
+  part(0,.8,0,.825,.026,.035,0x9e6f36)
+  block(x,z,turn?.46:.8,turn?.8:.46)
+ }
  // 04:35. The smaller shrub is beyond the seats near the running track.
  for(const [x,v,h,r] of [[-24.42,-15.58,1.47,.67]]){
   const y=grade(x,v)
