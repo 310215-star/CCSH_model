@@ -200,14 +200,27 @@ export function secondStudy(b){
  b(-9.93,.88,39.55,.25,1.76,.7,ivory)
  for(const dz of [-.16,.16])b(-9.79,1.57,39.55+dz,.045,.12,.12,0xa03e41)
 }
-export function readingBay(b){
+// 100912 #529–560. Positions shared by the metal seats and walking limits.
+const cafeX=[-10.02,-12.6],cafeZ=31.68
+export function readingObstacle(x,z){
+ if(x< -20.14||x> -6.57||z<29.77||z>39.16)return false
+ if(x< -7.68&&x> -10.02&&z>=34.45&&z<=35.63)return true
+ if(x> -9.86&&z>37.83)return true
+ if(z>36.28&&Math.abs(x+15.04)<1.13)return true
+ if(x< -7.53&&x> -15.46&&z<30.62)return true
+ if(x< -14.44&&x> -15.59&&z<31.88)return true
+ return cafeX.some(u=>Math.hypot(x-u,z-cafeZ)<.79||
+  Math.abs(x-u)<1.23&&Math.abs(z-cafeZ)<.52)
+}
+export function readingBay(b,scene,base){
  // 163307 01:39–02:06. Keep an east-west aisle between court seating
  // and the copier, high windows, armchairs and angled newspaper display.
  const wall=0xaaa59b,rail=0x544c60
  // 01:51–01:59. The sink and square table share the corridor line.
  for(const [left,right,front] of [[-20.14,-15.3,31.55],[-15.3,-10.304,29.77]]){
   const mid=(left+right)/2,depth=39.16-front
-  b(mid,-.098,front+depth/2,right-left,.244,depth,0x585b61)
+  b(mid,-.11,front+depth/2,right-left,.22,depth,stone)
+  b(mid,.012,front+depth/2,right-left,.024,depth,0x65666a)
   b(mid,3.39,front+depth/2,right-left,.12,depth,wall)
  }
  for(const [x,z] of [[-19.98,31.65],[-15.3,29.94],[-10.51,29.94]]){
@@ -228,15 +241,23 @@ export function readingBay(b){
   b(x,3.28,34.88,1.22,.065,.16,0xfff6df)
   b(x,3.28,x< -15.3?32.38:31.69,1.22,.065,.16,0xfff6df)
  }
- // 01:44. Diagonal stays across the bay behind the first round table.
- for(let j=0;j<6;j++)for(const sign of [-1,1])for(let i=0;i<14;i++){
-  const f=(i+.5)/14
-  b(-15.04+(j+f)*.72,.93+sign*(f-.5)*.64,29.97,.056,.047,.033,rail)
+ // #534. Both round tables have diagonal lattice behind them.
+ if(scene){
+  const stays=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0x494348}),20)
+  const piece=new T.Object3D()
+  for(let i=0;i<10;i++)for(const sign of [-1,1]){
+   const w=i<6?.72:.64
+   piece.position.set((i<6?-15.04+i*w:-10.28+(i-6)*w)+w/2,base+1,29.98)
+   piece.scale.set(Math.hypot(w,.76),.02,.025)
+   piece.rotation.z=sign*Math.atan2(.76,w)
+   piece.updateMatrix()
+   stays.setMatrixAt(i*2+(sign+1)/2,piece.matrix)
+  }
+  scene.add(stays)
  }
  // 01:41 and 01:49. Floor bands and wall joints.
- b(-15.2,.033,35.66,9.77,.017,.36,0xbab3a4)
- for(let i=0;i<24;i++)b(-19.9+i*.4,.027,i<12?35.28:34.44,.009,.005,i<12?7.38:9.06,0x777778)
- for(let i=0;i<23;i++)b(i<4?-12.81:-15.2,.027,30.04+i*.4,i<4?4.94:9.77,.005,.009,0x777778)
+ b(-10.49,.027,36.94,.37,.008,3.94,0xbab3a4)
+ b(-8.7,.027,35.63,3.21,.008,.34,0xbab3a4)
  // Office-side transoms and black kick plate.
  b(-15,1.67,39.09,10.48,3.34,.14,wall)
  b(-15,.075,38.99,10.48,.15,.07,metal)
@@ -250,22 +271,72 @@ export function readingBay(b){
  b(-20.03,1.67,36.73,.21,3.34,4.86,wall)
  b(-19.89,1.69,36.69,.068,1.55,4.21,0x5c696a)
  for(let j=0;j<=6;j++)b(-19.84,1.69,34.62+j*.69,.06,1.57,.053,wood)
- for(const x of [-14.34,-13.91,-13.49,-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])plant(b,x,30.18)
- for(const x of [-9.87,-12.34]){
-  for(let j=-8;j<=8;j++)b(x,.76,31.35+j*.065,2*Math.sqrt(.556**2-(j*.065)**2),.048,.066,0x58716f)
-  b(x,.38,31.35,.094,.76,.094,metal)
-  b(x,.047,31.35,.54,.07,.54,metal)
-  for(const s of [-1,1])chair(b,x,31.35+s*.73,s)
+ const leaves=[]
+ function fern(x,z,h=0){
+  b(x,h+.14,z,.235,.256,.235,0x815243)
+  b(x,h+.265,z,.27,.04,.27,0x96624c)
+  for(let i=0;i<14;i++){
+   const a=i*2.4+x,r=.065+.044*(i%4)
+   leaves.push([x+r*Math.sin(a),h+.43-r*.55,z+r*Math.cos(a),a,i])
+  }
  }
- table(b,-17.53,32.36,1.35,.8,.75,0xd1c292)
- const sideChair=(z,y,x,d,h,w,c)=>b(x,y,z,w,h,d,c)
- for(const sign of [-1,1])chair(sideChair,32.32,-17.53+sign*1.07,sign)
- for(const z of [30.4,30.87,31.34])plant(b,-14.99,z)
+ for(const x of [-14.34,-13.91,-13.49,-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])fern(x,30.18)
+ // Slender metal armchairs face each other across glass tops.
+ function seat(x,z,side){
+  const c=0x393c40
+  for(const a of [-1,1]){
+   for(const d of [-1,1])b(x+a*.2,.235,z+d*.225,.026,.47,.026,c)
+   b(x,.657,z+a*.23,.49,.025,.023,c)
+   b(x-side*.2,.55,z+a*.23,.022,.215,.023,c)
+   b(x+side*.22,.666,z+a*.23,.024,.47,.024,c)
+   b(x,.449,z+a*.23,.47,.024,.024,c)
+  }
+  for(let i=-6;i<=6;i++){
+   b(x,.45,z+i*.034,.44,.018,.022,0x796859)
+   b(x+side*.222,.767,z+i*.034,.02,.21,.022,0x796859)
+  }
+  for(const h of [.66,.88])b(x+side*.22,h,z,.028,.027,.47,c)
+ }
+ if(scene){
+  const top=new T.CylinderGeometry(.55,.55,.038,48)
+  const glass=new T.MeshStandardMaterial({color:0x739196,roughness:.15,metalness:.38})
+  for(const x of cafeX){
+   const disk=new T.Mesh(top,glass)
+   disk.position.set(x,base+.76,cafeZ);scene.add(disk)
+  }
+ }
+ for(const x of cafeX){
+  b(x,.39,cafeZ,.078,.76,.078,metal)
+  for(const s of [-1,1]){
+   b(x,.05,cafeZ+s*.19,.58,.05,.04,metal)
+   b(x,.08,cafeZ+s*.1,.05,.08,.22,metal)
+   seat(x+s*.816,cafeZ,s)
+  }
+ }
+ // #553. Blue and yellow cloth hangs past a central pedestal.
+ const cloth=0xe1c988
+ b(-17.53,.77,32.36,1.35,.06,.91,cloth)
+ b(-17.53,.4,32.36,.09,.76,.09,metal)
+ for(const s of [-1,1]){
+  b(-17.53,.06,32.36+s*.21,.83,.065,.053,metal)
+  b(-17.53,.073,32.36+s*.115,.06,.08,.23,metal)
+  b(-17.53+s*.665,.636,32.36,.024,.265,.91,cloth)
+  b(-17.53,.636,32.36+s*.448,1.34,.265,.024,cloth)
+  for(let i=-3;i<=3;i++)b(-17.53+i*.19,.64,32.36+s*.462,.069,.077,.006,0x7593ad)
+  seat(-17.53+s*1.04,32.36,s)
+ }
+ for(const z of [30.4,30.87,31.34])fern(-14.99,z)
+ for(let j=0;j<4;j++)fern(-16.74+j*.32,31.88,.035)
+ for(let j=0;j<5;j++){
+  const x=-16.76+j*.29
+  b(x,.61,31.77,.267,.32,.018,0x443930)
+  b(x,.81,31.77,.032,.09,.027,metal)
+ }
  // Service corner visible when turning west past the covered table.
  b(-19.69,.62,31.42,.92,1.24,.17,stone)
  b(-19.68,.26,31.81,.84,.52,.1,stone)
  for(const x of [-20.04,-19.32])b(x,.26,31.63,.11,.52,.39,stone)
- for(const x of [-19.91,-19.69,-19.47])plant(b,x,31.64,.3)
+ for(const x of [-19.91,-19.69,-19.47])fern(x,31.64,.3)
  b(-19.97,.72,31.92,.033,1.4,.033,0xa04b43)
  // Lift-side display above a stone plinth. Keep the return aisle open.
  b(-8.78,.48,35.09,1.66,.96,.49,wall)
@@ -275,9 +346,22 @@ export function readingBay(b){
  for(let i=0;i<5;i++)b(-9.37+i*.29,1.1,35.16,.23,.15,.22,[ivory,wood,metal][i%3])
  b(-7.88,1.77,35.23,.16,.39,.14,0xa93b2d)
  for(let i=0;i<4;i++)b(-7.88,1.64+i*.09,35.23,.19,.035,.17,0x6e2928)
- b(-9.7,.55,35.1,.17,1.1,.67,wall)
- b(-8.66,.77,35.35,.52,.16,.03,ivory)
- b(-8.66,.77,35.37,.23,.05,.018,0x448250)
+ // #524–534. The plinth turns toward the camera. Boxes sit behind it.
+ b(-9.69,.5,35.09,.22,1,.91,wall)
+ b(-9.69,.62,35.09,.225,.012,.915,0x78736d)
+ for(let i=0;i<3;i++)b(-9.22,.19+i*.32,34.48,.71,.301,.51,i===2?0xb34b29:ivory)
+ b(-9.3,1.11,35.14,.35,.2,.24,0xe06a24)
+ b(-9.58,1.84,35.04,.022,.57,.4,0x749043)
+ b(-9.595,1.84,35.04,.012,.41,.27,0xb5cb70)
+ // #534. Low shelf beside the display and the slatted chair.
+ for(const z of [32.94,34.03])b(-7.98,.66,z,.47,1.29,.052,wood)
+ for(const h of [.08,.5,.91,1.28])b(-7.98,h,33.49,.47,.046,1.12,wood)
+ for(let i=0;i<6;i++)b(-8.02,1.08,33.08+i*.09,.32,.28,.075,i%2?ivory:0x777951)
+ fern(-7.99,33.83,1.31)
+ b(-8.66,.77,35.35,.52,.16,.03,0xeac272)
+ b(-8.66,.77,35.37,.14,.088,.018,0x448250)
+ b(-8.81,.77,35.37,.11,.02,.018,0x448250)
+ for(const d of [-1,1])for(let i=0;i<5;i++)b(-8.86+i*.01,.77+d*i*.009,35.37,.014,.017,.019,0x448250)
  // Copier and seating face the court, with the high windows behind.
  b(-9.26,.55,38.52,.61,1.1,.66,ivory)
  b(-9.26,1.14,38.52,.66,.11,.66,metal)
@@ -294,7 +378,7 @@ export function readingBay(b){
  table(b,-15.04,36.99,1.63,.86,.76,0x667f6e)
  for(const x of [-15.51,-14.57]){
   chair(b,x,37.77,1)
-  plant(b,x,37,.8)
+  fern(x,37,.8)
  }
  // 02:03. The cabinet fronts and the newspaper rack face the tables.
  for(let i=0;i<6;i++){
@@ -305,12 +389,29 @@ export function readingBay(b){
   b(-19.51,2.28,z,.06,.084,.68,wood)
   b(-19.48,1.24,z+.22,.045,.19,.038,ivory)
  }
- b(-18.83,.35,36.35,.51,.7,1.56,wood)
+ // #542. Tall board on legs, then newspaper rack by the corridor.
+ b(-18.78,1.12,37.94,.09,1.14,1.04,0xb77a44)
+ for(const z of [37.6,38.28])b(-18.78,.29,z,.061,.58,.06,wood)
+ b(-18.71,1.25,37.94,.05,.14,.4,metal)
+ b(-18.83,.35,35.46,.51,.7,1.56,wood)
  for(let j=0;j<12;j++){
-  b(-18.51-j*.035,.74+j*.039,36.35,.047,.05,1.72,wood)
-  for(const z of [35.84,36.35,36.86])b(-18.48-j*.035,.76+j*.039,z,.046,.04,.47,j%4?ivory:0xaaa199)
+  b(-18.51-j*.035,.74+j*.039,35.46,.047,.05,1.72,wood)
+  for(const z of [34.95,35.46,35.97])b(-18.48-j*.035,.76+j*.039,z,.046,.04,.47,j%4?ivory:0xaaa199)
  }
- b(-18.81,1.19,36.35,.46,.06,1.79,wood)
+ b(-18.81,1.19,35.46,.46,.06,1.79,wood)
+ if(scene){
+  const foliage=new T.InstancedMesh(new T.SphereGeometry(1,7,4),new T.MeshStandardMaterial(),leaves.length)
+  const leaf=new T.Object3D()
+  leaves.forEach(([x,h,z,a,i],index)=>{
+   leaf.position.set(x,h+base,z)
+   leaf.rotation.set(.32+.29*(i%4),a,0,'YXZ')
+   leaf.scale.set(.048,.14+.023*(i%3),.014)
+   leaf.updateMatrix()
+   foliage.setMatrixAt(index,leaf.matrix)
+   foliage.setColorAt(index,new T.Color([0x335d39,0x658447,0x42703d][i%3]))
+  })
+  scene.add(foliage)
+ }
 }
 // 163307 02:06–02:11. Two doorways face the lift. Only the corridor
 // was filmed. Keep the interior inaccessible and use the existing street

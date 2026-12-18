@@ -148,6 +148,12 @@ const readingFree=(x,z)=>g.exports.galleryFree(x,z,wings,2)
 for(let z=32.07;z<33.26;z+=.02)assert.ok(readingFree(-23.28,z))
 assert.ok(!readingFree(-23.28,31.81))
 assert.ok(!readingFree(-17.53,32.67))
+for(const x of [-10.02,-12.6]){
+ for(const offset of [-.82,0,.82])assert.ok(!readingFree(x+offset,31.68))
+ assert.ok(readingFree(x,33.1))
+}
+assert.ok(!readingFree(-9.69,35.42))
+assert.ok(readingFree(-9.69,36.3))
 for(let x=-24;x< -11;x+=.05)assert.ok(readingFree(x,33.26))
 // 140600 and 140832: the sloping cheek separates the wooden strip
 // from the stairs. The central path and the lower sightline stay clear.

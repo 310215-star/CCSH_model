@@ -4,7 +4,7 @@ import {secondLanding,bridgeRails} from './bridge-landing.js'
 import {timeline} from './timeline.js'
 import {streetReturn,onReturn} from './east-return.js'
 import {fourthFront,fifthLanding} from './upper-landing.js'
-import {officeEdge,thirdRoom,thirdRoomShell,readingBay,secondStudy,eastStudy} from './walk-details.js'
+import {officeEdge,thirdRoom,thirdRoomShell,readingBay,readingObstacle,secondStudy,eastStudy} from './walk-details.js'
 import {coreZ} from './stairway.js'
 // The board's centre upright and the bridge mesh share one post line.
 // Lift alignment and clear width are estimates, not survey dimensions.
@@ -66,6 +66,7 @@ export function galleryFree(x,z,wings,deck){
  if(onReturn(deck,x,z,streetEdge))return true
  if(deck===1&&x<bridgeWest&&z>officeEdge-.3)return false
  // Exclude the isolated strips behind the Jiankang Road facade.
+ if(deck===2&&readingObstacle(x,z))return false
  if(deck===2&&x>=thirdRoom.west-.2&&x<=thirdRoom.east+.2&&z>=thirdRoom.front-.2)return false
  if(x<bridgeWest&&z>=(deck>=3?upperEdge-.83:signEdge-.4))return false
  if(deck===3&&x< -7.78&&x> -9.82&&z<31.73&&z>29.95)return false
@@ -109,7 +110,7 @@ export function galleryFree(x,z,wings,deck){
   if(dx>1.74&&dx<7.4&&z>north+1.86)return false
   if(dx> -1.63&&dx< .22&&z<north+1.24)return false
   // No aisle between the sloped rack and the glass-front cabinet.
-  if(x< -18.54&&x> -19.9&&z>35.29&&z<37.42)return false
+  if(x< -18.54&&x> -19.9&&z>34.45&&z<38.62)return false
   // The gap between two tucked-in chairs is not a walking lane.
   if(Math.abs(x+15.04)<.9&&z>37.31)return false
   if(x> -19.72&&x< -8.12&&z>(x< -15.2?32.98:32.53)&&z<37.98)return true
@@ -295,7 +296,7 @@ export function galleryDetails(box,wings,scene){
    secondStudy(b)
 
   }
-  if(k===2)readingBay(b)
+  if(k===2)readingBay(b,scene,y)
   if(k===3){
    eastStudy(b,16.8,wings.east.right)
    bridgeRails(scene,y,bridgeWest,bridgeEast,courtEdge,streetEdge,true)
