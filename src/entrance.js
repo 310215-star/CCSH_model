@@ -113,6 +113,9 @@ export function tower(box,x,z){
   for(let k=0;k<5;k++){
    const y=k*3.7
    put(mid,y+.11,.025,width,.66,.46,trim)
+   // 140600 #80–87. Lower the spandrel over the high landing only.
+   // Keep the lower turn and the transverse flight open to daylight.
+   if(!side&&k===0)put(-2.24,3.33,.025,2.12,.30,.46,trim)
    // Both sides of each opening are exposed to the stairwell.
    for(let j=0;j<=13;j++){
     put(mid,y+.44+j*dy,-.05,width-.98,web,depth,0xb8b4aa)

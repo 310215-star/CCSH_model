@@ -56,3 +56,26 @@ for(const offset of [-.48,0,.48]){
  }
 }
 console.log('B1–B2 tread samples',samples,'max surface offset (mm)',Math.round(1000*worst))
+
+// Follow the same core up from the lobby. 140600 #69–89: one continuous
+// outer grip crosses both landings. The high turn has a low window band.
+const wall=[],paths=[]
+function collect(x,y,z,w,h,l){wall.push([x-coreX,y,coreZ-z,w/2,h/2,l/2])}
+installCore(collect,{add(mesh){
+ const curve=mesh.geometry?.parameters?.path
+ if(curve)paths.push(curve.getPoints(250))
+}},()=>({rotation:{},position:{set(){}}}))
+const entry=require('esbuild').buildSync({entryPoints:['src/entrance.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const facade={exports:{}}
+new Function('module','exports',entry)(facade,facade.exports)
+facade.exports.tower(collect,coreX,coreZ)
+const solid=(u,y,d)=>wall.some(([a,b,c,w,h,l])=>Math.abs(u-a)<w&&Math.abs(y-b)<h&&Math.abs(d-c)<l)
+assert.ok(paths.some(points=>[-span,span].every(u=>points.some(p=>
+ Math.abs(p.x-coreX-u)<.12&&p.y>1.9&&p.y<3.6&&coreZ-p.z>4.4))))
+for(const y of [3.28,3.6]){
+ assert.ok(solid(-3.78,y,3.63))
+ assert.ok(solid(-2.28,y,4.75))
+}
+for(const y of [2.81,3.05])assert.ok(!solid(-3.78,y,3.63))
+assert.ok(!solid(2.28,3.34,4.75))
+console.log('1F–2F continuous grip, landing openings and solid upper return OK')

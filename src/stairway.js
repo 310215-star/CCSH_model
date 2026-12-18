@@ -47,8 +47,8 @@ function flights(put,scene){
   scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),railMaterial))
  }
  for(const k of levels){
-  railMaterial=k<0?brushed:steel
-  const stone=k<0?basementStone:0x9c9990,edge=k<0?0x928981:0x78766e
+  railMaterial=k<=0?brushed:steel
+  const stone=k<=0?basementStone:0x9c9990,edge=k<0?0x928981:0x78766e
   const {lower,upper,mid,rise}=profiles.get(k),b=2*cross/mid
   const rear=(run+back)/2
   if(k!==-2)put(-span,floorY(k+1)+.017,-.17,2.02,.02,.34,0xd3cec0)
@@ -87,27 +87,30 @@ function flights(put,scene){
    const l=low+lower*rise,h=high-upper*rise
    // 100912 #480–505. Run each rail round BOTH corners. A flat
    // section bridges each landing before the transverse flight.
-   if(k===2){
+   if(k===2||k===0){
+    // 140600 #69–89 and 163307 6–14 s: the grip follows both landings.
     const path=[]
     function bracket(u,y,d,du,dd){
      tube([[u+du,y-.103,d+dd],[u,y-.103,d],[u,y,d]],.017)
     }
     for(const s of [-1,1]){
      const start=s<0?high:low,end=s<0?h:l
+     const flat=apron(k,s)
      const points=[[s*x,start-.16,.22],[s*x,start-.15,.116],
       [s*x,start-.074,.068],[s*x,start,.136],[s*x,start,.19],
       [s*x,end,run-.04],[s*x,end,run]]
+     if(flat)points.splice(5,0,[s*x,start,flat])
      if(outer){
       points.push([s*x,end,run+.15],[s*x,end,z-.14],
        [s*(x-.04),end,z-.04],[s*(x-.14),end,z],[s*cross,end,z])
       for(const d of [3.08,4.12])bracket(s*x,end,d,s*.16,0)
-      for(const u of [1.81,2.67,3.26])bracket(s*u,end,z,0,.17)
+      for(const u of [1.81,2.67,3.26])bracket(s*u,end,z,0,k===0?.24:.17)
      }else{
       points.push([s*(x-.038),end,z-.038],[s*(x-.13),end,z],[s*cross,end,z])
      }
      for(const d of [.29,1.26,2.23]){
-      const y=start+(end-start)*(d-.19)/(run-.23)
-      if(outer&&s>0&&d<1.26)tube([[s*x,tread(k,s*x,d),d],[s*x,y,d]],.021)
+      const y=start+(end-start)*Math.max(0,d-(flat||.19))/(run-.04-(flat||.19))
+      if(k===2&&outer&&s>0&&d<1.26)tube([[s*x,tread(k,s*x,d),d],[s*x,y,d]],.021)
       else bracket(s*x,y,d,s*(outer?.16:-.15),0)
      }
      if(s<0)path.push(...points,[0,(l+h)/2,z])
@@ -266,18 +269,28 @@ export function lift(put,scene){
     b(-3.78,h/2,.63,.15,h,1.26,stone)
     // 140600 frame 31: square cells with a recessed joint around each block.
     // The first row sits just above the flat handrail on the upper turn.
-    const width=back-1.26,pitch=width/14,web=.089
+    // The last two full rows and a partial row remain below the rail.
+    const cap=3.18,width=back-1.26,pitch=width/14,web=.089
+    b(-3.78,(cap+h)/2,1.26+width/2,.17,h-cap,width,stone)
     b(-3.78,.019,1.26+width/2,.16,.038,width,stone)
     for(let j=0;j<=14;j++){
      const d=1.26+j*pitch
-     b(-3.78,1.85,d,.15,3.7,web,stone)
-     b(-3.703,1.85,d,.008,3.7,.009,0x716d69)
+     b(-3.78,cap/2,d,.15,cap,web,stone)
+     b(-3.703,cap/2,d,.008,cap,.009,0x716d69)
     }
-    for(let j=0;j<=15;j++){
+    for(let j=0;j<=13;j++){
      const y=.04+j*.241
      b(-3.78,y,1.26+width/2,.15,web,width,stone)
      b(-3.702,y,1.26+width/2,.009,.008,width,0x716d69)
     }
+   }else if(side<0&&k===1){
+    // Solid return along the final run. Continue the landing band to
+    // the rear corner before starting the next storey's screen.
+    b(-3.78,h/2,1.49,.16,h,2.98,stone)
+    const length=back-2.98,centre=2.98+length/2
+    b(-3.78,.22,centre,.16,.44,length,stone)
+    for(let j=0;j<=10;j++)b(-3.78,.44+j*.32,centre,.15,.096,length,stone)
+    for(let j=0;j<=6;j++)b(-3.78,2.07,2.98+j*length/6,.15,3.26,.096,stone)
    }else if(side<0&&(k===2||k===3)){
     // West cheek, #481. A short solid jamb, then cells alongside
     // the first flight as well as the landing.
