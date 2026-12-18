@@ -1820,64 +1820,17 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
  return cam.zoom
 })
 const nav=input.view
-function free(u,v){
- if(deck===0){const pass=trackRampMove(x,z,u,v);if(pass!==null)return pass}
- const shared=sharedMove(deck,x,z,u,v)
- if(shared!==null)return shared!==false
- const route=tourMove(deck,x,z,u,v)
- if(route!==null)return route!==false
- const west=westMove(deck,x-westShift,z,u-westShift,v)
- if(west!==null)return !!west
- const a=u-coreX,d=coreZ-v
- if(active!==null)return !!stairStep(deck,active,a,d)
- if(Math.abs(a)<3.82&&d>=0&&d<4.84){
-  return z>coreZ&&d<.1&&!!stairStep(deck,null,a,d)
- }
- const crossing=deck===0?linkFree(u,v):null
- if(crossing!==null)return crossing
- if(deck<=0&&u< -42){
-  const r=rampAt(u,v)
-  if(r&&(deck===r.level||deck===0&&x<=r.start+.08))return true
-  const entry=entryFree(deck,u,v)
-  if(entry!==null)return entry
- }
- if(deck<0)return garageFree(deck,a,-d)
- if(deck>0&&hitsHall(deck,u,v))return false
- if(deck===3&&Math.abs(Math.abs(a)-1.43)<.53&&d>-.74&&d<0)return false
- if(deck===3&&eastFree(u,v))return true
- if(deck>0)return galleryFree(u,v,wings,deck)||Math.abs(a)<3.45&&d<0&&d> -1.85
- if(Math.abs(a)<3.45&&d<0&&d> -1.85)return true
- if(lowGallery(u,v))return false
- return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
+import {navigation} from './core/navigation.js'
+const walker=navigation({westShift,hitsHall,wings,lowGallery,walls,elevation})
+function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
- if(!free(u,v))return
- const nextTour=sharedMove(deck,x,z,u,v)??tourMove(deck,x,z,u,v)
- deck=nextTour??westMove(deck,x-westShift,z,u-westShift,v)??deck
- if(active!==null||v<=coreZ&&z>coreZ&&Math.abs(u-coreX)<3.82){
-  const next=stairStep(deck,active,u-coreX,coreZ-v)
-  if(!next)return
-  deck=next.deck;active=next.active
- }
- if(active===null&&deck<=0){
-  const r=rampAt(u,v)
-  if(deck===0&&r&&x<=r.start+.08)deck=r.level
-  else if(deck<0&&u<ramps[-deck-1].start)deck=0
- }
+ const next=walker.resolve(deck,active,x,z,u,v)
+ if(!next)return
+ deck=next.deck
+ active=next.active
  x=u;z=v
 }
-function walkHeight(){
- const route=sharedY(deck,x,z)??tourHeight(deck,x,z)
- if(route!==undefined)return route
- const localX=x-westShift
- if((localX< -56||deck===2&&inTableBay(localX,z)||deck===1&&localX< -53.3&&z<31.06)&&(deck===1||deck===2))return westY(deck,localX,z)
- if(active!==null)return tread(active,x-coreX,coreZ-z)
- if(deck<0){
-  const ramp=ramps[-deck-1]
-  if(x<ramp.end)return rampY(ramp,x)
- }
- if(deck===3)return floorY(3)+eastRise(x,z)
- return deck===-2?-6.2:deck===0?elevation(x,z):floorY(deck)
-}
+function walkHeight(){return walker.height(deck,active,x,z)}
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now

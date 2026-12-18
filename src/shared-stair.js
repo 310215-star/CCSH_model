@@ -16,11 +16,12 @@ const limit=k=>k===3?28.1:k===0?21:northLimit
 const screenEnd=33.06,screenX=46.11
 const sideStart=54.1,sideCount=12,sideRise=.155,sideRun=sideCount*.27
 const sideTop=sideStart+sideRun,sideEnd=sideTop+1.52
-const surfaces=[],pieces=[],soffits=[]
+import {surfaceGrid} from './core/surfaces.js'
+const surfaces=surfaceGrid(1e-7),pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
 function flat(k,a,b,c,d,y,color=stone){
- surfaces.push({k,a,b,c,d,y})
+ surfaces.add(k,a,b,c,d,y)
  pieces.push([(a+b)/2,y-.1,(c+d)/2,b-a,.2,d-c,color])
 }
 // Both the walk surfaces and the parapets use the same landing datum.
@@ -102,9 +103,9 @@ for(let k=0;k<=4;k++){
  flight(k,40.2,29.88,0,2.4,1.8,mid,next,n-split)
 }
 export function sharedY(k,x,z){
- if(k===1&&outside.y(x,z)!==undefined)return outside.y(x,z)
+ if(k===1){const y=outside.y(x,z);if(y!==undefined)return y}
  if(x<39||x>sideEnd||z<northLimit||z>34.56)return
- return surfaces.find(s=>s.k===k&&inside(x,z,s.a-1e-7,s.b+1e-7,s.c-1e-7,s.d+1e-7))?.y
+ return surfaces.at(k,x,z)
 }
 export function sharedMove(k,x,z,u,v){
  if(k===1){const cross=outside.move(x,z,u,v);if(cross!==null)return cross}

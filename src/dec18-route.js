@@ -100,8 +100,8 @@ export const cuts=[
 ]
 // 100416 04:09–16. The exterior stair parallels the gallery to its south.
 const siweiStair={top:-33.95,foot:-28.85,exit:-27.72,z:-19.66,count:17,bottom:-.207}
-const areas=[]
-const rect=(k,l,r,n,s,h)=>areas.push({k,l,r,n,s,h})
+import {surfaceGrid} from './core/surfaces.js'
+const {add:rect,at:surface}=surfaceGrid(1e-6)
 const inside=(x,z,l,r,n,s)=>x>=l&&x<=r&&z>=n&&z<=s
 const material=[]
 function flat(k,l,r,n,s,h,c=stone,walk=[l+.29,r-.29,n+.29,s-.29]){
@@ -229,10 +229,6 @@ for(const k of [1,2,3]){
 function landings(k){
  const step=(study[k+1]-study[k])/25
  return [study[k]+5*step,study[k]+20*step]
-}
-function surface(k,x,z){
- for(const p of areas)if(k===p.k&&inside(x,z,p.l-1e-6,p.r+1e-6,p.n-1e-6,p.s+1e-6))
-  return typeof p.h==='function'?p.h(x,z):p.h
 }
 // A downward glance over the car ramp moves only the eye, never the feet.
 export function railLean(k,x,z,yaw,pitch){
