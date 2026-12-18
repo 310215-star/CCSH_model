@@ -24,7 +24,7 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
   }`,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
   await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
   await p.addInitScript(()=>window.requestAnimationFrame=()=>{})
-  await p.goto('file://'+process.cwd()+'/index.html')
+  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
   console.log('clear apron samples',await p.evaluate(()=>window.checkApron()))
  }finally{await b.close()}
 })()

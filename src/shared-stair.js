@@ -1,5 +1,6 @@
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
+import {officeCut,officeLanding} from './east-office.js'
 import {TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
@@ -73,7 +74,7 @@ export function sharedMove(k,x,z,u,v){
  if(k===2&&u>51.22||k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
+export const sharedCuts=[officeCut,linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
 export function sharedStair(b){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -138,7 +139,10 @@ export function sharedStair(b){
   const [infill]=b(41.9083,(mid+join)/2-.18,30.01,1.6166,.36,.19,stone)
   infill.elements[1]=join-mid
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
-  b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
+  if(k===2){
+   b(46.11,y+1.01,31.14,.14,2.02,2.28,0xe2dfd6)
+   b(46.11,y+2.05,31.14,.196,.06,2.3,iron)
+  }else b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
   b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
   if(k){
    const bottom=29.88+counts[k]*.30
@@ -170,7 +174,8 @@ export function sharedStair(b){
  }
  for(let k=1;k<=4;k++){
   const y=floorY(k)
-  b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
+  if(k===2)officeLanding(b,y)
+  else b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
   b(43.6,y+3.07,33.42,9.2,.13,2.28,tile)
   for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
   for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
@@ -184,9 +189,11 @@ export function sharedStair(b){
   b(fireX,y+.73,34.37,.19,.065,.06,ink)
   b(fireX,y+.69,34.37,.058,.12,.058,iron)
   b(fireX+.11,y+.48,34.37,.032,.44,.032,ink)
-  b(45.26,y+1.53,34.42,.1,3.06,.1,0xa22e23)
-  b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
-  for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
+  if(k!==2){
+   b(45.26,y+1.53,34.42,.1,3.06,.1,0xa22e23)
+   b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
+   for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
+  }
   b(42.1,y+.85,32.32,.72,1.7,.52,iron)
   b(42.1,y+1.12,32.6,.57,.7,.05,ink)
   b(42.1,y+.85,32.68,.52,.05,.22,iron)
@@ -206,7 +213,11 @@ export function sharedStair(b){
  b(50.7,10.43,33.42,5.02,.12,2.28,stone)
  b(50.67,7.33,33.42,5,.14,2.28,ink)
  b(50,8.91,32.39,3.35,1.4,.08,0x335245)
- b(50,8.96,34.44,3.35,1.56,.08,glass)
+ // 02:01–02:02. Textured interior glass, not an exterior reflection.
+ b(50,8.96,34.44,3.35,1.56,.08,0xb2b696)
+ for(const h of [8.16,9.74])b(50,h,34.375,3.42,.054,.095,iron)
+ for(const h of [8.16,9.64])b(50,h,32.45,3.43,.045,.062,iron)
+ for(const x of [48.31,51.69])b(x,8.91,32.45,.053,1.5,.062,iron)
  for(let j=0;j<4;j++)b(48.4+j*1.04,8.96,34.37,.044,1.6,.08,iron)
  for(let i=0;i<6;i++){
   b(51.75+i*.26,7.47+i*.16,33.42,.26,.16,2.11,0x656264)

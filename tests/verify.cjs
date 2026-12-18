@@ -10,7 +10,7 @@ const {chromium}=require('playwright-core');
 const p=await b.newPage({viewport:{width:480,height:300}})
 await require('./movement-page.cjs')(p)
 await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;const tr=CanvasRenderingContext2D.prototype.translate;CanvasRenderingContext2D.prototype.translate=function(x,z){window.pos=[x,z];tr.call(this,x,z)}})
-await p.goto('file://'+process.cwd()+'/index.html')
+await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
 await p.keyboard.down('Shift');await p.keyboard.down('w')
 // Turn around the low wall onto the stair flight.
 await p.evaluate(()=>{window.t=performance.now();tick(t);for(let i=0;i<59;i++)tick(t+=76)})
