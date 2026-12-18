@@ -211,9 +211,9 @@ for(const k of [1,2,3]){
   if(k===2)rect(2,7.32,10.98,-31.95,-30.04,h)
   if(k===2)rect(2,10.22,10.98,-33.5,-31.93,h)
  }
- flat(k,5.13,14.21,-41.2,-37.8,h,k===1?0x636362:0xbdb7a4,[5.48,13.86,-41.2,-38.1])
- flat(k,14.21,27.4,-41.2,lip,h,k===1?0x636362:0xbdb7a4,[13.86,26.94,-41.2,lip-.45])
- flat(k,-5.3,5.13,-41.2,lip,h,k===1?0x636362:0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
+ flat(k,5.13,14.21,-41.2,-37.8,h,0x636362,[5.48,13.86,-41.2,-38.1])
+ flat(k,14.21,27.4,-41.2,lip,h,0x636362,[13.86,26.94,-41.2,lip-.45])
+ flat(k,-5.3,5.13,-41.2,lip,h,0x636362,[-4.87,5.48,-41.2,lip-.45])
  rect(k,12.05,13.61,-39.2,-37.5,h)
  if(k===3)continue
  const [first,second]=landings(k)
@@ -369,8 +369,44 @@ export function buildTour(b,scene){
    b(x+(u-x)*f,y+(h-y)*f+(post?.485:.56),z+(v-z)*f,t,post?.97:.81,t,white)
   }
  }
+ // 07:26 and 07:57. A single repeating grid across the blue tile,
+ // cropped back from the metal nosing. Keep the walking plane unchanged.
+ const treadTile=document.createElement('canvas')
+ treadTile.width=treadTile.height=256
+ const paint=treadTile.getContext('2d')
+ paint.fillStyle='#849ca8'
+ paint.fillRect(0,0,256,256)
+ paint.fillStyle='#475c69'
+ paint.fillRect(0,0,256,2)
+ paint.fillRect(0,0,2,256)
+ for(let i=16;i<256;i+=32)for(let j=16;j<256;j+=32){
+  paint.fillStyle='#abbac0'
+  paint.beginPath()
+  paint.arc(i,j,14,0,Math.PI*2)
+  paint.fill()
+  paint.fillStyle='#506875'
+  paint.beginPath()
+  paint.arc(i,j-1,12,0,Math.PI*2)
+  paint.fill()
+ }
+ const dots=new CanvasTexture(treadTile)
+ dots.colorSpace=SRGBColorSpace
+ dots.wrapS=dots.wrapT=RepeatWrapping
+ dots.anisotropy=4
+ const treadFace=new MeshStandardMaterial({map:dots,roughness:.78,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ function gripGrid(x,y,z,w,d){
+  const plane=new PlaneGeometry(w,d)
+  const uv=plane.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/.3,uv.getY(i)*d/.3)
+  const mesh=new Mesh(plane,treadFace)
+  mesh.rotation.x=-Math.PI/2
+  mesh.position.set(x,y+.0006,z)
+  mesh.receiveShadow=true
+  scene.add(mesh)
+ }
  for(const [l,r,n,s,y,c] of material){
   slab(l,r,n,s,y,c)
+  if(c===blue)gripGrid((l+r)/2,y,(n+s)/2,r-l,s-n)
   if(c===blue&&y>study[2])slab(l,r,n,s,y-.16,white,.147)
   if(c===wood&&n===30.14){
    // Boards cross the direction of travel and turn with the ramp.
@@ -396,8 +432,7 @@ export function buildTour(b,scene){
  }
  for(const {x,z,dx,dz,w,a,b:end,count,c,length,ex,ez} of runs){
   const n=count||Math.ceil(length/.105)
-  const lowerStudy=c===blue&&end<=study[2]
-  if(c===blue&&!lowerStudy){
+  if(c===blue&&end>study[2]){
    // The lower flight looks up at a plastered soffit, not blue tread undersides.
    const [soffit]=b(x+dx/2,(a+end)/2-.174,z+dz/2,dx?length:w,.324,dx?w:length,white)
    soffit.elements[dx?1:9]=(end-a)*(ex+ez)
@@ -421,7 +456,8 @@ export function buildTour(b,scene){
     for(const d of [-.036,-.018,0,.018,.036])b(x+dx*f+d,h+.0006,z,.003,.0012,w,0x382e2a)
     continue
    }
-   if(lowerStudy){
+   if(c===blue){
+    gripGrid(x+dx*f+ex*.03,h,z+dz*f+ez*.03,dx?length/n-.064:w-.024,dx?w-.024:length/n-.064)
     const noseX=x+dx*j/n,noseZ=z+dz*j/n,rise=(end-a)/count
     b(noseX-ex*.003,h-rise/2,noseZ-ez*.003,dx?.006:w-.012,rise-.014,dx?w-.012:.006,0x375367)
     for(const d of [.012,.031,.05])b(noseX+ex*d,h+.001,noseZ+ez*d,dx?.008:w-.012,.002,dx?w-.012:.008,0x8da2ab)
@@ -479,7 +515,7 @@ export function buildTour(b,scene){
     // Wall-mounted handrail with short brackets on the study flights.
     const ox=-ez*sign*.024,oz=x===-53.35?-.15:ex*sign*.024
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+dz+oz,.044,c===blue?metal:handrail)
-    if(lowerStudy){
+    if(c===blue){
      // Ascending, positive sign is the inside (left) wall on all three flights.
      const X=u+ox,Z=v+oz,N=Math.ceil(length/.61)
      for(const height of sign===1?[.91,.65]:[.91]){
@@ -494,15 +530,12 @@ export function buildTour(b,scene){
       const exit=dz>0
       b(X,(exit?end:a)+.455,Z+(exit?dz:0),.041,.91,.041,metal)
      }
-    }else if(c!==blue){
+    }else{
      const n=dx?4:2
      for(let i=0;i<n;i++){
       const f=(i+.5)/n
       bracket(u+dx*f+ox,a+(end-a)*f+.91,v+dz*f+oz,dx!==0)
      }
-    }else for(let i=0;i<=Math.ceil(length);i++){
-     const f=i/Math.ceil(length),y=a+(end-a)*f+.86
-     b(u+dx*f,y,v+dz*f,dx?.036:.16,.09,dx?.16:.036,metal)
     }
    }else if(x===-47.79||x===-46.73||x===-45.66)timberGuard(u,v,u+dx,v+dz,a,end)
    else rail(u,v,u+dx,v+dz,a,end,count?metal:white,!count)
@@ -2152,9 +2185,16 @@ export function buildTour(b,scene){
    b(x,y+1.67,-41.12,2.24,1.46,.078,glass)
    b(x,y+1.67,-41.06,.048,1.46,.04,metal)
   }
-  b(4.55,y+1.12,-41.02,.63,1.34,.31,red)
-  b(4.55,y+1.43,-40.85,.41,.071,.034,white)
-  b(4.55,y+2.57,-41.07,.064,1.56,.065,red)
+  for(const cx of [4.55,14.36]){
+   b(cx,y+1.12,-41.02,.63,1.34,.31,red)
+   b(cx,y+1.49,-40.859,.614,.016,.018,0x661f23)
+   b(cx-.184,y+1.638,-40.849,.112,.112,.035,0xaeb4b7)
+   b(cx-.184,y+1.638,-40.825,.079,.079,.019,0x86161c)
+   for(let j=0;j<4;j++)b(cx+.11,y+1.58+j*.034,-40.853,.166,.012,.024,0x612831)
+   b(cx-.27,y+1.05,-40.838,.022,.174,.055,metal)
+   b(cx-.369,y+2.21,-41.07,.054,2.31,.054,red)
+   b(cx-.329,y+1.08,-41.07,.095,.055,.054,red)
+  }
   wall(14.11,14.21,-37.66,-36.1,y,3.34,tile)
   // 06:32 and 07:10. The yellow corridor lines up with the first flight.
   wall(13.88,23.11,-41.31,-41.18,y,3.35,white)
@@ -2175,9 +2215,7 @@ export function buildTour(b,scene){
   }
   wall(7.62,11.94,-41.31,-41.18,y,3.35,white)
   wall(5.13,5.68,-41.31,-41.18,y,3.35,white)
-  b(14.36,y+1.12,-41.02,.63,1.34,.31,red)
-  b(14.36,y+1.43,-40.85,.41,.071,.034,white)
-  b(14.36,y+2.57,-41.07,.064,1.56,.065,red)
+
   // 06:39, 06:42 and 07:09. A common shaft, with the stack on
   // the left of the doors and the call plate below the map on the right.
   const lift=9.69
@@ -2222,28 +2260,23 @@ export function buildTour(b,scene){
  for(let k=1;k<=2;k++){
   const [first,second]=landings(k)
   for(const [x,h] of [[12.91,first],[6.65,second]]){
-   if(k===1){
-    const light=new Mesh(new PlaneGeometry(1.829,1.21),new MeshBasicMaterial({color:0xfffaed}))
-    light.position.set(x,h+1.978,-45.012)
-    scene.add(light)
-    for(let i=-7;i<=7;i++)b(x+i*.129,h+1.978,-44.977,i%7?.022:.047,1.23,.048,metal)
-    for(const dy of [1.36,2.595])b(x,h+dy,-44.983,1.86,.044,.095,metal)
-    b(x,h+1.32,-44.949,1.89,.046,.178,white)
-    continue
-   }
-   b(x,h+1.82,-45.01,1.8,1.52,.032,0xc8dee3)
-   for(let i=0;i<10;i++)b(x-.855+i*.19,h+1.82,-44.98,.033,1.53,.038,metal)
+   const light=new Mesh(new PlaneGeometry(1.829,1.21),new MeshBasicMaterial({color:0xfffaed}))
+   light.position.set(x,h+1.978,-45.012)
+   scene.add(light)
+   // 07:46–48. The upper light reads as two broad panes.
+   const half=k===1?7:1
+   for(let i=-half;i<=half;i++)b(x+i*.903/half,h+1.978,-44.977,i%half?.022:.047,1.23,.048,metal)
+   for(const dy of [1.36,2.595])b(x,h+dy,-44.983,1.86,.044,.095,metal)
+   b(x,h+1.32,-44.949,1.89,.046,.178,white)
   }
-  if(k===1){
-   for(const h of [.65,.91]){
-    line(12.031,first+h,-42.7,12.031,first+h,-42.871,.04,metal)
-    line(12.031,first+h,-42.871,11.94,first+h,-42.871,.04,metal)
-    line(7.62,second+h,-42.871,7.529,second+h,-42.871,.04,metal)
-    line(7.529,second+h,-42.871,7.529,second+h,-42.78,.04,metal)
-   }
-   // Short vertical returns at the open ends of the lower rail.
-   for(const [x,y] of [[12.031,study[1]],[7.529,study[2]]])b(x,y+.78,-41.2,.044,.26,.044,metal)
+  for(const h of [.65,.91]){
+   line(12.031,first+h,-42.7,12.031,first+h,-42.871,.04,metal)
+   line(12.031,first+h,-42.871,11.94,first+h,-42.871,.04,metal)
+   line(7.62,second+h,-42.871,7.529,second+h,-42.871,.04,metal)
+   line(7.529,second+h,-42.871,7.529,second+h,-42.78,.04,metal)
   }
+  // Short vertical returns at the open ends of the lower rail.
+  for(const [x,y] of [[12.031,study[k]],[7.529,study[k+1]]])b(x,y+.78,-41.2,.044,.26,.044,metal)
   for(const [x,z,u,v,h] of [[13.79,-42.7,13.79,-44.95,first],[13.79,-44.95,11.94,-44.95,first],[7.62,-44.95,5.77,-44.95,second],[5.77,-44.95,5.77,-42.78,second]]){
    line(x,h+.91,z,u,h+.91,v,.044,metal)
    for(const f of [.125,.375,.625,.875]){

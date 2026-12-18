@@ -360,19 +360,24 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,du,dv] of [[-48.43,19.72,-.05,0],[-47.79,18.49,0,-.05],[-47.12,19,.05,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lower landing edge',u,v])
    }
-   // 07:12–34. The 2F lift stair turns left twice. Check each
-   // rendered tread against walking height and the 3F soffit above.
-   for(const [u,v,du,dv,n,offset] of [[12.91,-41.2,0,-.3,5,0],[11.94,-43.91,-.288,0,15,5],[6.65,-42.78,0,.316,5,20]]){
-    for(let i=0;i<n;i++){
-     const x=u+(i+.5)*du,z=v+(i+.5)*dv,y=4.29+(offset+i+1)*.151
-     if(!(Math.abs(tourHeight(1,x,z)-y)<.001)||!solid(x,y-.01,z)||solid(x,y+.03,z)||solid(x,y+2.1,z))errors.push(['lift tread',offset+i+1])
+   // 07:12–34 and 07:44–59. Equal counts, independent rises.
+   const railCenters=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>m[5]>.039&&m[5]<.041)
+   for(const [floor,base,rise] of [[1,4.29,.151],[2,8.065,.1754]]){
+    for(const [u,v,du,dv,n,offset] of [[12.91,-41.2,0,-.3,5,0],[11.94,-43.91,-.288,0,15,5],[6.65,-42.78,0,.316,5,20]]){
+     for(let i=0;i<n;i++){
+      const x=u+(i+.5)*du,z=v+(i+.5)*dv,y=base+(offset+i+1)*rise
+      if(!(Math.abs(tourHeight(floor,x,z)-y)<.001)||!solid(x,y-.01,z)||solid(x,y+.03,z)||solid(x,y+2.1,z))errors.push(['lift tread',floor,offset+i+1])
+     }
+    }
+    const first=base+5*rise,second=base+20*rise
+    for(const [x,z,y] of [[12.031,-42.7855,first],[11.9855,-42.871,first],[7.5745,-42.871,second],[7.529,-42.8255,second]]){
+     for(const d of [.65,.91])if(!railCenters.some(m=>Math.hypot(m[12]-x,m[13]-y-d,m[14]-z)<.001))errors.push(['inner rail turn',floor,x,d])
+    }
+    for(const [x,y] of [[12.91,first],[6.65,second]]){
+     if(!solid(x,y+1.32,-44.92)||!solid(x,y+1.98,-44.98)||solid(x+.387,y+1.98,-44.98)!==(floor===1))errors.push(['landing window',floor,x])
+     if(!(Math.abs(tourHeight(floor,x,-43.91)-y)<.001))errors.push(['landing rise',floor,x])
     }
    }
-   const railCenters=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>m[5]>.039&&m[5]<.041)
-   for(const [x,z,y] of [[12.031,-42.7855,5.045],[11.9855,-42.871,5.045],[7.5745,-42.871,7.31],[7.529,-42.8255,7.31]]){
-    for(const d of [.65,.91])if(!railCenters.some(m=>Math.hypot(m[12]-x,m[13]-y-d,m[14]-z)<.001))errors.push(['inner rail turn',x,d])
-   }
-   for(const [x,y] of [[12.91,5.045],[6.65,7.31]])if(!solid(x,y+1.32,-44.92))errors.push(['window sill',x])
    // 06:46 and 06:56. Keep the equipment below the sightline in both wells.
    for(const [origin,dir] of [[14.21,1],[5.13,-1]]){
     const eye=origin+dir*1.18
