@@ -44,7 +44,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  routes.push([-1,vacantBay],[-1,[...vacantBay].reverse()])
  const stairExit=[[-.84,35.15],[-.84,40.8],[-9.2,40.8]]
  routes.push([-2,stairExit],[-2,[...stairExit].reverse()])
- const lowerEast=[[14,40.8],[22,40.8],[27,40.8],[30.95,40.8]]
+ const lowerEast=[[-9.2,40.8],[14,40.8],[22,40.8],[27,40.8],[30.95,40.8]]
  routes.push([-2,lowerEast],[-2,[...lowerEast].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -67,8 +67,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  }
  // B2 east aisle, looking back from the 02:39 opening.
  for(const off of [-1.3,0,1.3])for(const height of [.34,1.6,2.05]){
-  const origin=new T.Vector3(14,floorY(-2)+height,coreZ+6+off)
-  const ray=new T.Raycaster(origin,new T.Vector3(1,0,0),0,16.95)
+  const origin=new T.Vector3(-9.2,floorY(-2)+height,coreZ+6+off)
+  const ray=new T.Raycaster(origin,new T.Vector3(1,0,0),0,40.15)
   const hit=ray.intersectObjects(beamMeshes,false)[0]
   if(hit)window.eastObstructions.push(hit.point.toArray())
  }
@@ -76,6 +76,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  // and cars in both neighbouring numbered spaces beside the lift.
  const parkingMeshes=[]
  scene.traverse(o=>{if(o.isInstancedMesh&&o.parent!==scene)parkingMeshes.push(o)})
+ // 03:35. From B2, sightlines pass between rail bars to four scooter headlamps.
+ window.scooterViews=[]
+ for(const [i,x] of [4.23,4.36,4.25,4.31].entries()){
+  const origin=new T.Vector3(coreX+9.12-i*1.08,floorY(-2)+1.65,coreZ+6)
+  const delta=new T.Vector3(0,4.01-1.65,x-.754)
+  const ray=new T.Raycaster(origin,delta.clone().normalize(),0,delta.length()+.12)
+  const hit=ray.intersectObjects(parkingMeshes,false)[0]
+  window.scooterViews.push(hit?.object.geometry.type==='SphereGeometry'?delta.length()-hit.distance:null)
+ }
  window.stalls=[]
  for(const [z,dir] of [[-3.57,1],[-1.25,1],[6.38,-1],[8.5,-1]]){
   const origin=new T.Vector3(coreX-z,floorY(-2)+.75,coreZ+6)
@@ -367,6 +376,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ const views=await p.evaluate(()=>window.scooterViews)
+ assert.equal(views.length,4)
+ for(const gap of views)assert.ok(gap>.04&&gap<.065,"view from B2 to headlamp "+gap)
  const [empty,...cars]=await p.evaluate(()=>window.stalls)
  assert.ok(empty>8.6&&empty<8.9,'Stall 14 back wall '+empty)
  for(const d of cars)assert.ok(d>3.6&&d<4.5,'B2 parked car '+d)
