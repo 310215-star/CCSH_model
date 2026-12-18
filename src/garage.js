@@ -981,6 +981,7 @@ export function garage(){
   room.add(mesh)
  }
 
+ room.userData.staticGarage=true
  return room
 }
 

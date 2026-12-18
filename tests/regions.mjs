@@ -32,3 +32,10 @@ for(const camera of [new PerspectiveCamera(70,1,.1,500),new OrthographicCamera(-
  assert.equal(group.count,100)
  assert.equal(group.instanceMatrix,original)
 }
+import {boxDetail} from '../src/core/detail.js'
+const lod=boxDetail(group,registered.bounds)
+const eye=new PerspectiveCamera()
+assert.equal(lod(eye),group.geometry)
+eye.position.set(120,40,40)
+assert.equal(lod(eye).index.count,18)
+assert.equal(lod(new OrthographicCamera()),group.geometry)

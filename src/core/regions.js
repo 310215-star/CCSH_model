@@ -12,6 +12,7 @@ export function campusRegions(roofs,X,Z){
   const local=new Map(),bounds=new Float64Array(count*6)
   for(let i=0;i<count;i++){
    mesh.getMatrixAt(i,matrix)
+   matrix.premultiply(mesh.matrixWorld)
    box.copy(geometry.boundingBox).applyMatrix4(matrix).expandByScalar(.002)
    box.min.toArray(bounds,i*6)
    box.max.toArray(bounds,i*6+3)

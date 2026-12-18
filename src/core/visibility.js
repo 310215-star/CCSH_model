@@ -1,3 +1,4 @@
+import {boxDetail} from './detail.js'
 import {Frustum,Matrix4,InstancedBufferAttribute,DynamicDrawUsage} from 'three'
 
 // Positive support point of an AABB for each plane. No centre-only culls.
@@ -17,14 +18,16 @@ function update(attribute,length){
  attribute.needsUpdate=true
 }
 function visibilityLayer({mesh,cells,bounds}){
+ const detail=mesh.parent?.isScene?boxDetail(mesh,bounds):null,original=mesh.geometry
  const {instanceMatrix,instanceColor,count}=mesh
  const matrices=scratch(instanceMatrix),colors=scratch(instanceColor)
  const visible=new Uint8Array(count)
  // Keep the original ordering, including coincident trim and panes.
  mesh.computeBoundingSphere()
  return {
-  prepare(planes){
+  prepare(planes,camera){
    if(!mesh.visible)return
+   if(detail)mesh.geometry=detail(camera)
    visible.fill(0)
    for(const {region,indices} of cells){
     if(!region.visible)continue
@@ -51,6 +54,7 @@ function visibilityLayer({mesh,cells,bounds}){
    }
   },
   restore(){
+   mesh.geometry=original
    mesh.instanceMatrix=instanceMatrix
    mesh.instanceColor=instanceColor
    mesh.count=count
@@ -65,7 +69,7 @@ export function makeDraw(renderer,scene,regions,layers){
   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
   try{
-   for(const layer of active)layer.prepare(frustum.planes)
+   for(const layer of active)layer.prepare(frustum.planes,camera)
    renderer.render(scene,camera)
   }finally{
    // Picking and later reflection captures must still see the complete model.

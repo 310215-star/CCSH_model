@@ -1,8 +1,10 @@
+import {boundedLights} from './detail.js'
 import {makeDraw} from "./visibility.js"
 import {InstancedMesh,MeshStandardMaterial} from 'three'
 import {campusRegions} from './regions.js'
 
 export function buildCampusScene(scene,batches,finish,westShift,renderer,roofs,X,Z){
+ boundedLights(scene)
  const {register,regions}=campusRegions(roofs,X,Z)
  const layers=[]
  let windows
@@ -15,6 +17,12 @@ export function buildCampusScene(scene,batches,finish,westShift,renderer,roofs,X
   scene.add(mesh)
   layers.push(register(mesh))
  }
+ scene.updateMatrixWorld(true)
+ scene.traverse(object=>{
+  if(object.userData.staticGarage)for(const mesh of object.children){
+   if(mesh.isInstancedMesh&&mesh.count>=64&&mesh.instanceColor)layers.push(register(mesh))
+  }
+ })
  // Reflections and static shadows always see the complete campus.
  finish.capture(renderer,scene,windows,westShift)
  return {regions,layers,draw:makeDraw(renderer,scene,regions,layers)}
