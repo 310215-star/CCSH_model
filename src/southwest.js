@@ -11,17 +11,18 @@ export function southwest(box,block){
  for(let i=0;i<8;i++)box(-86-i*1.55,.012,60.2,.8,.02,2.8,0xeee9d8)
  // Concrete corner frame, recessed ventilation blocks and parapet.
  for(const y of [3.45,7.15]){
-  box(-76,y,48,7.2,.45,13,stone)
-  for(let k=0;k<3;k++)box(-79.5,y+.55+k*.24,48,.05,.045,13,steel)
-  for(let k=0;k<9;k++)box(-79.5,y+.6,42+k*1.5,.06,1.12,.06,steel)
+  box(-76,y,45.76,7.2,.45,8.52,stone)
+  for(let k=0;k<3;k++)box(-79.5,y+.55+k*.24,45.76,.05,.045,8.52,steel)
+  for(let k=0;k<6;k++)box(-79.5,y+.6,42+k*1.5,.06,1.12,.06,steel)
  }
- for(const x of [-79.3,-73])for(const z of [42,48,54])box(x,3.6,z,.56,7.2,.56,stone)
- block(-76,48,7.2,13)
- for(let j=0;j<2;j++){
-  const y=1.77+j*3.7
-  box(-76,y,51.6,6.1,3.3,.2,0x393936)
-  for(let i=0;i<=23;i++)box(-79+i*.26,y,51.8,.095,3.3,.18,trim)
-  for(let i=-6;i<=6;i++)box(-76,y+i*.25,51.82,6.12,.092,.15,trim)
+ for(const x of [-79.3,-73])for(const z of [42,49.52])box(x,3.6,z,.56,7.2,.56,stone)
+ block(-76,45.76,7.2,8.52)
+ // Ground-level screen and mirror are built together after the car lane cut.
+ {
+  const y=5.47
+  box(-76,y,49.48,6.1,3.3,.2,0x393936)
+  for(let i=0;i<=23;i++)box(-79+i*.26,y,49.68,.095,3.3,.18,trim)
+  for(let i=-6;i<=6;i++)box(-76,y+i*.25,49.7,6.12,.092,.15,trim)
  }
  // Street shutters, narrow side door and grille above.
  block(-80.15,41,1.7,11)
@@ -35,7 +36,7 @@ export function southwest(box,block){
   for(const y of [3.5,4.54,5.62])box(-81.05,y,z,.06,.052,w,trim)
  }
  // Slotted walls and stepped bench back.
- for(const [x,z,w,d,n] of [[-81,52.25,.36,11.5,19],[-75.33,58,11.34,.36,19]]){
+ for(const [x,z,w,d,n] of [[-81,54.69,.36,6.62,11],[-75.33,58,11.34,.36,19]]){
   box(x,.32,z,w,.64,d,stone)
   for(let i=0;i<n;i++){
    const t=(i+.5)/n-.5

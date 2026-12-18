@@ -185,3 +185,11 @@ for(const mesh of [...exposed,...stripes]){
   assert.ok(pt.x>=aperture.west-.001&&pt.x<=aperture.east+.001)
  }
 }
+
+// 162848 01:25–32. Mirror base stays inside the planter. No cross
+// screen between the approaching viewer and the pole.
+assert.equal(r.exports.entryFree(0,-77.62,51.85),false)
+assert.equal(r.exports.entryFree(0,-77.62,52.44),true)
+assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+77.38)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
+assert.ok(boxes.some(([x,y,z,w,h])=>x===-77.46&&z===49.58&&w===2&&h===.42))
+assert.ok(boxes.some(([x,y,z])=>x===-80.425&&z===50.75))

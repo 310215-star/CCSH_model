@@ -38,6 +38,7 @@ export function entryFree(level,x,z){
  if(level===0&&x>=ramps[0].start-.3&&x<=ramps[0].end+.3&&z>49.11&&z<50.43)return false
  // Test new parapets before overriding the original corner building footprint.
  if(level===0){
+  if(x> -78.69&&x< -76.26&&z>49.48&&z<51.93)return false
   if(x> -76.96&&x< -65.92&&Math.abs(z-51.59)<.45)return false
   if(x> -78.89&&x< -65.51&&Math.abs(z-54.24)<.45)return false
   if(Math.abs(x+65.89)<.44&&z>52.76&&z<54.65)return false
@@ -330,9 +331,6 @@ export function entranceGeometry(scene,b,block){
  board.position.set(-81.265,1.64,45.16);board.rotation.y=-Math.PI/2;scene.add(board)
  b(-81.25,1.02,45.15,.08,.33,.16,steel)
  b(-81.27,2.27,46.19,.1,.2,.14,0xbe3933)
- b(-80.39,1.14,49.44,.086,2.28,.86,0x303c49)
- b(-80.34,1.13,49.86,.056,2.26,.045,steel)
- b(-80.336,1.45,49.47,.024,.139,.27,ivory)
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
  b(-72.43,.039,52.89,12.86,.062,2.21,grey)
@@ -341,21 +339,15 @@ export function entranceGeometry(scene,b,block){
  for(let j=0;j<44;j++)b(-80.41+j*.043,.088,49.56,.018,.019,.3,steel)
  for(let i=0;i<33;i++)b(-80.43+i*.445,1.14,54.32,.22,1.54,.23,grey)
  b(-79.55,.215,54.24,2.16,.43,.24,grey)
- b(-80.62,.225,51.79,.23,.45,4.84,grey)
- b(-80.62,.91,51.2,.24,1.82,3.3,grey)
- b(-80.62,1.947,50.09,.24,.254,1.08,grey)
- b(-80.48,1.02,49.84,.036,1.69,.039,steel)
- b(-80.47,1.8,49.7,.046,.04,.32,steel)
- b(-80.46,1.76,49.86,.056,.185,.19,0x655e57)
+ b(-80.62,.225,52.78,.23,.45,2.86,grey)
+ b(-80.62,1.04,51.68,.24,2.08,2.9,grey)
+ b(-80.62,2.38,49.78,.24,.254,1.45,grey)
  for(let j=0;j<5;j++)b(-79.58,.072,50.02+j*.81,1.89,.004,.009,0x827e77)
  for(let i=0;i<3;i++)b(-80.62,1.14,52.99+i*.44,.24,1.54,.226,grey)
  for(const y of [.18,.257]){
-  b(-80.47,y,51.73,.034,.034,4.52,steel)
+  b(-80.47,y,52.68,.034,.034,2.62,steel)
   b(-73.28,y,53.99,14.4,.034,.034,steel)
  }
- b(-77.46,1.8,49.32,1.98,.56,.31,grey)
- for(let i=0;i<9;i++)b(-78.37+i*.226,2.69,49.32,.071,1.38,.25,grey)
- for(let i=0;i<7;i++)b(-77.46,2.08+i*.213,49.32,1.98,.062,.25,grey)
  block(-77.48,50.71,1.74,1.76)
  // Slotted corner fence follows the bend toward the open side gate.
  b(-77.48,.18,50.71,1.74,.36,1.76,grey)
@@ -374,8 +366,29 @@ export function entranceGeometry(scene,b,block){
  const disk=round.clone().rotateZ(Math.PI/2)
  b(-77.62,2.96,50.7,.14,.5,.5,grey,disk)
  b(-77.54,2.96,50.7,.022,.445,.445,0x91a3a5,disk)
- b(-77.38,1.84,51.83,.46,3.68,.49,grey)
- b(-77.38,.57,50.46,.45,.35,2.3,grey)
- for(let i=0;i<=10;i++)b(-77.38,2.15,49.39+i*.22,.19,2.86,.069,grey)
- for(let i=0;i<=13;i++)b(-77.38,.79+i*.215,50.49,.19,.07,2.33,grey)
+ // 170957 02:00–11. The mirror stands in front of the longitudinal
+ // screen. No transverse wall between it and the approach.
+ for(const x of [-76.23,-72.71,-69.19]){
+  b(x,1.74,49.86,.46,3.48,.48,grey)
+  for(let k=1;k<6;k++)b(x,.56*k,49.86,.464,.014,.486,steel)
+ }
+ for(const [x,width] of [[-77.46,2],[-74.47,3.06],[-70.95,3.06]]){
+  const n=Math.round(width/.17)
+  b(x,.31,49.52,width,.48,.34,grey)
+  b(x,.69,49.46,width,.28,.12,0x393936)
+  b(x,1.04,49.58,width,.42,.4,grey)
+  b(x,2.25,49.45,width,2,.09,0x2b2925)
+  for(let i=0;i<=n;i++)b(x-width/2+i*width/n,2.25,49.64,.061,2,.18,grey)
+  for(let i=0;i<=12;i++)b(x,1.25+i/6,49.64,width,.064,.18,grey)
+  for(let i=0;i<n;i++)b(x-width/2+(i+.5)*width/n,.69,49.55,.061,.28,.08,steel)
+ }
+ b(-73.72,3.33,49.98,9.62,.33,.62,grey)
+ // The dark leaf faces the planter. The open shutter remains passable.
+ b(-80.425,1.17,50.75,.09,2.2,1.03,0x303c49)
+ b(-80.369,1.51,50.7,.028,.158,.34,ivory)
+ b(-80.36,1.14,51.34,.075,2.18,.072,steel)
+ b(-80.36,1.85,51.34,.12,.21,.19,0x635c54)
+ b(-80.4,1.15,51.52,.26,2.3,.22,grey)
+ b(-80.35,.385,51.46,.07,.45,.067,steel)
+ b(-80.35,.21,51.69,.07,.056,.48,steel)
 }

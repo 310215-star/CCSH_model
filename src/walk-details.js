@@ -101,9 +101,13 @@ export function streetWalk(b,block){
  parapet(-66.38,51.01,.24,1.2,.96)
  parapet(-71.44,51.59,10.36,.22,.31)
  b(-71.45,.26,50.83,10.34,.26,1.3,0x584839)
+ const shrub=new T.IcosahedronGeometry(1,0)
  for(let j=0;j<36;j++){
   const x=-76.44+j*.286
-  for(let k=0;k<3;k++)b(x,.49+Math.sin(j+k)*.052,50.45+k*.354,.35,.35,.39,[0x466043,0x536b48,0x688249][(j+k)%3])
+  for(let k=0;k<5;k++){
+   const phase=j*5+k
+   b(x+.055*Math.sin(phase),.47+Math.sin(phase*3.8)*.055,50.36+k*.232,.24,.151,.224,[0x466043,0x536b48,0x688249][phase%3],shrub)
+  }
  }
  block(-71.45,50.83,10.34,1.3)
  // 170957 01:52–02:01. Rebuild the street screen after the
