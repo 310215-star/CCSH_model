@@ -1,3 +1,4 @@
+import {walkFinish,brickFace,coverFace} from './bicycle-walk.js'
 import * as T from 'three'
 // A separate seed keeps the campus layout independent of material detail.
 let seed=117
@@ -260,7 +261,10 @@ export function surfaces(){
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
+ const westBrick=new T.BoxGeometry(),westDrain=new T.BoxGeometry()
  function kind(c,w,h,d,base){
+  if(c===brickFace)return westBrick
+  if(c===coverFace)return westDrain
   if(c===sideTile)return sideFloor
   if(c===renaiWall)return courses
   if(c===renaiPier)return upright
@@ -296,6 +300,8 @@ export function surfaces(){
  [alloy,new T.MeshStandardMaterial({metalness:.28,roughness:.34})],[tile,cladding(512,10,14,1.4,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
  // One static low-resolution reflection of the west gallery. Hide the
  // reflecting floor itself when updating its cube to avoid feedback.
+ mats.set(westBrick,walkFinish(false))
+ mats.set(westDrain,walkFinish(true))
  const hallTarget=new T.WebGLCubeRenderTarget(64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const hallProbe=new T.CubeCamera(.15,220,hallTarget)
  // A separate local reflection for the lower stair lobby. Its view

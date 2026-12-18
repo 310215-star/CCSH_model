@@ -1,3 +1,4 @@
+import {pavingHeight,coverFace} from './bicycle-walk.js'
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
@@ -105,7 +106,7 @@ flat(0,-48.25,-43.61,53.87,54.6,.07,0x9c9990,[-48,-43.89,53.53,54.32])
 const gateGrade=x=>.07+.32*Math.max(0,Math.min(1,(x+43.64)/3.69))
 rect(0,-44.26,-38.27,52.92,54.02,gateGrade)
 rect(0,-39.56,-38.27,52,52.92,.39)
-rect(0,-38.27,-34.85,52.48,54.02,x=>.076+.314*Math.min(1,(-34.85-x)/3.55))
+rect(0,-38.27,-34.85,52.48,54.02,pavingHeight)
 // 170957 00:48–64. Single open red bay between the last step and sill.
 flat(0,-53.35,-48.03,38.42,44.8,.36,0x908d83,[-53.35,-48.03,39.26,44.8])
 // The stair bay and the raised outside paving share a level approach.
@@ -472,11 +473,7 @@ export function buildTour(b,scene){
  slab(-43.85,-43.61,49.93,52.58,1.19,0xbdbab0,.04)
  // 162848 00:57–01:01. A drain replaces the dividing wall as
  // the rising concrete path meets the brick terrace.
- for(let i=0;i<7;i++){
-  const x=-39.67+i*.2
-  b(x,.391,52.53,.195,.018,.27,0x838482)
-  for(let j=0;j<4;j++)b(x-.074+j*.048,.401,52.53,.012,.005,.21,0x494c50)
- }
+ b(-39.045,.387,52.6325,1.55,.018,.285,coverFace)
  // The two ends of one sloping slab use the walking profile.
  const [rampSlab]=b(-41.795,.171,53.47,3.69,.118,1.78,0xb0aba0)
  rampSlab.elements[1]=gateGrade(-39.95)-gateGrade(-43.64)

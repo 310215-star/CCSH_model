@@ -35,6 +35,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
  routes.push([3,[[17,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
+ const bikeRoute=[[-27,50.57],[-36,50.57],[-37.7,53.05],[-39.04,53.43],[-46.1,53.43]]
+ routes.push([0,bikeRoute],[0,[...bikeRoute].reverse()])
  routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -315,7 +317,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

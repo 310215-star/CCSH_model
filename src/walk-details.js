@@ -19,13 +19,8 @@ function chair(b,x,z,s){
 }
 // 162848 00:57–01:25. A low path runs outside the raised brick court.
 // Heights are relative to the model ground. Rise estimated from the kerb.
-export function pavingHeight(x){
- // 170957 01:09–12. Bicycles stand on the high side of the return.
- // The blend back into the east paving is an estimate beyond the shot.
- if(x<=-49)return .416
- if(x< -43.64)return .076
- return .076+.314*Math.max(0,Math.min(1,(-34.85-x)/3.55))
-}
+import {pavingHeight,bicyclePaving,walkEnd} from './bicycle-walk.js'
+export {pavingHeight}
 export function streetWalk(b,block){
  const edge=0xbdbab0
  // Clip the paving at the separate raised platform.
@@ -35,11 +30,11 @@ export function streetWalk(b,block){
   // strip next to the guard room keeps its own street alignment.
   const north=i<40?44.8:47.42
   if(i>=31&&i<40)continue
-  if(i>=40&&x< -34.85)continue
+  if(i>=40&&x<walkEnd)continue
   b(x,h/2-.002,north+2.88,dx,h-.004,5.76,0xc47c5c)
 
   for(let j=0;j<24;j++)b(x-dx/2+j%2*dx/2,h,north+.12+j*.24,.009,.005,.233,0xc5987e)
-  if(i<40?i%3===0:(i-69)%3===0){
+  if(i<40?i%3===0:(i-78)%3===0){
    const length=Math.min(3,(i<40?31:121)-i)*dx
    for(let j=0;j<=24;j++)b(x+(length-dx)/2,h+.001,north+j*.24,length,.004,.009,0xbd8569)
   }
@@ -49,26 +44,11 @@ export function streetWalk(b,block){
  b(-51.1375,.357,48.505,4.275,.11,4.11,0xc5987e)
  for(let i=0;i<12;i++)for(let j=0;j<11;j++)
   b(-53.1+i*.35,.414,46.62+j*.335,.341,.008,.325,[0xa96150,0xab6452,0xb06a56][(i+j*2)%3])
- // Raised brick return past the bicycle stands. Each strip takes its
- // height from the same grade function as the player.
- for(let i=0;i<37;i++){
-  const dx=8.79/37,x=-43.64+(i+.5)*dx,h=pavingHeight(x)
-  const end=52.48
-  b(x,h-.071,(46.3+end)/2,dx,.14,end-46.3,0xad6c58)
-  b(x-dx/2,h,(46.3+end)/2,.009,.005,end-46.3,0xc5987e)
-  for(let j=1;46.3+j*.24<end;j++)b(x,h,46.3+j*.24,dx,.004,.008,0xc79179)
- }
- // Continuation of the gate ramp beside the red paving.
- for(let i=0;i<16;i++){
-  const dx=3.42/16,x=-38.27+(i+.5)*dx,h=pavingHeight(x)
-  b(x,h-.059,53.435,dx,.118,1.91,stone)
-  b(x,h+.003,52.59,dx,.012,.226,metal)
-  for(let j=0;j<4;j++)b(x+dx*(j-1.5)/4,h+.01,52.59,.013,.004,.17,0x494c50)
- }
- b(-22.425,.064,53.5,24.85,.075,.64,stone)
- b(-24.135,.06,55.59,28.27,.1,2.37,0x61533e)
- b(-22.425,.11,53.87,24.85,.18,.14,0xb4ada3)
- for(let i=15;i<40;i++){
+ bicyclePaving(b)
+ b(-20.35,.064,53.5,20.7,.075,.64,stone)
+ b(-22.06,.06,55.59,24.12,.1,2.37,0x61533e)
+ b(-20.35,.11,53.87,20.7,.18,.14,0xb4ada3)
+ for(let i=19;i<40;i++){
   const x=-49.5+i
   b(x,.105,53.5,.016,.008,.63,metal)
   if(i%4===0)for(let j=0;j<12;j++)b(x+j*.036,.109,53.52,.018,.008,.39,metal)
@@ -145,10 +125,35 @@ export function streetWalk(b,block){
   b(x-3.275,3.42,45.38,6.55,.39,2.36,stone)
   const mid=x-3.275
   b(mid,1.64,44.47,6.55,3.28,.37,stone)
+  if(i===2||i===3){
+   // 162848 00:50–57, looking west. The single door is east of the bike pier.
+   block(mid,44.47,6.55,.37)
+   const left=x-6.18,right=x-.37
+   const start=i===2?left+1.29:left
+   if(i===2){
+    const door=left+.54
+    b(door,1.59,44.7,1.08,2.4,.07,0x84928a)
+    for(const side of [-1,1])b(door+side*.54,1.59,44.76,.056,2.4,.07,ivory)
+    for(const y of [.43,1.42,2.8])b(door,y,44.76,1.12,.065,.08,ivory)
+    b(door+.42,1.32,44.815,.055,.27,.04,metal)
+   }
+   const width=right-start,c=(start+right)/2
+   b(c,2.05,44.69,width,1.98,.06,0x77817b)
+   if(i===2)for(let j=0;j<46;j++)
+    b(start+(j+.5)*width/46,1.82,44.728,width/46,1.38,.014,[0xbeb7a5,0x958e81,0xa9a293][j%3])
+   for(let j=0;j<=4;j++)b(start+j*width/4,2.05,44.76,.058,2.01,.064,ivory)
+   for(const y of [1.06,2.52,3.04])b(c,y,44.76,width,.068,.085,ivory)
+   b(c,1.04,44.8,width,.073,.25,ivory)
+   b(c,2.11,44.81,.19,2.18,.28,stone)
+   for(const z of [45.05,45.39])b(mid,3.06,z,6.55,.094,.04,metal)
+   for(let j=0;j<16;j++)b(x-.2-.41*j,3.04,45.22,.036,.04,.38,metal)
+   for(const z of [45.14,45.25])b(mid,3.1,z,6.55,.056,.062,ivory)
+   continue
+  }
   b(mid,1.95,44.68,5.82,2.12,.05,0x637480)
   for(let j=0;j<=6;j++)b(mid-2.91+j*.97,1.95,44.734,.06,2.18,.066,ivory)
   for(const y of [.86,2.37,3.03])b(mid,y,44.735,5.87,.074,.085,ivory)
-  if(i===0||i===3){
+  if(i===0){
    b(mid,1.21,44.8,1.91,2.33,.13,0x525e5a)
    for(let k=-1;k<=1;k++)b(mid+k*.94,1.21,44.89,.066,2.39,.07,ivory)
    for(const k of [-1,1])b(mid+k*.1,1.09,44.97,.039,.35,.047,metal)
@@ -156,7 +161,17 @@ export function streetWalk(b,block){
  }
  // Red scooter corner, hose cabinet, grouped floor condensers.
  const fan=new T.CylinderGeometry(1,1,1,24).rotateX(Math.PI/2)
- for(const [x,z,y] of [[-20,44.98,2.27],[-30,45.15,.12],[-33.2,45.14,.99],[-34.42,45.14,.99],[-41,45.12,.14],[-42.4,45.12,.14]]){
+ for(const [x,z,base] of [[-20,44.98,2.27],[-30,45.15,.12],[-32.9,45.22],[-34.25,45.22],[-40.5,45.22],[-41.85,45.22]]){
+  const y=base??pavingHeight(x)+.23
+  if(base==null){
+   for(const side of [-1,1]){
+    b(x+side*.4,y+.36,44.83,.075,1.1,.08,metal)
+    b(x+side*.4,y-.098,45.15,.058,.048,.59,metal)[0].elements[9]=.18
+   }
+   for(let i=-6;i<=6;i++)b(x-.1+i*.052,y+.46,z+.32,.009,.72,.009,ivory)
+   const joint=y+1.42
+   b(x+.55,(joint+3.1)/2,z-.12,.05,3.1-joint,.05,ivory)
+  }
   b(x,y+.47,z,1.16,.88,.57,ivory)
   b(x-.1,y+.46,z+.294,.366,.366,.023,metal,fan)
   for(let i=-7;i<=7;i++)b(x-.1,y+.46+i*.046,z+.312,.752,.011,.018,ivory)
@@ -190,7 +205,7 @@ export function streetWalk(b,block){
   block(x,47.34,.62,1.7)
  }
  const tyre=new T.TorusGeometry(.33,.024,6,24).rotateY(Math.PI/2)
- for(const x of [-40,-40.71]){
+ for(const x of [-37.93,-38.57]){
   const lift=pavingHeight(x)-.076
   for(const z of [46.84,47.95]){
    b(x,lift+.43,z,1,1,1,0x333635,tyre)
@@ -198,6 +213,11 @@ export function streetWalk(b,block){
   }
   for(const [z,y,a,len] of [[47.14,.43,0,.6],[47.02,.68,-.94,.62],[47.41,.89,0,.64],[47.3,.69,1.22,.63],[47.58,.66,-.91,.61],[47.83,.78,1.24,.75]]){
    b(x,lift+y,z,.035,.035,len,0x495356)[0].makeRotationX(a).scale(new T.Vector3(.035,.035,len)).setPosition(x,lift+y,z)
+  }
+  b(x,lift+.83,46.85,.19,.025,.55,metal)
+  for(const side of [-1,1]){
+   b(x+side*.095,lift+.64,46.84,.015,.42,.02,metal)
+   b(x+side*.106,lift+.43,47.39+side*.15,.14,.037,.08,metal)
   }
   b(x,lift+1.135,47.71,.56,.038,.04,metal)
   b(x,lift+.99,47.2,.187,.064,.21,metal)

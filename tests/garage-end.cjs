@@ -124,10 +124,18 @@ const street={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({
  stdin:{contents:"export {streetWalk,pavingHeight} from './src/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
-const kerbs=[]
-street.exports.streetWalk(()=>[new street.exports.Matrix4()],(...args)=>kerbs.push(args))
+const kerbs=[],streetParts=[]
+street.exports.streetWalk((...args)=>{streetParts.push(args);return [new street.exports.Matrix4()]},(...args)=>kerbs.push(args))
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
 const {pavingHeight}=street.exports
+// 162848 00:50–59. Raised condensers flank the bicycle pier.
+const units=streetParts.filter(([x,,,w,h])=>x< -31&&w===1.16&&h===.88)
+assert.equal(units.length,4)
+assert.equal(units.filter(([x])=>x< -37.15).length,2)
+for(const [x,y] of units)assert.ok(Math.abs(y-.44-pavingHeight(x)-.26)<1e-6)
+for(const x of [-37.93,-38.57])assert.ok(obstructed(x,47.4))
+assert.equal(pavingHeight(-38.27),pavingHeight(-34.85))
+assert.ok(Math.abs(pavingHeight(-30.7)-.076)<1e-6)
 assert.equal(pavingHeight(-50),pavingHeight(-59))
 assert.ok(pavingHeight(-50)-pavingHeight(-48)>.25)
 assert.ok(obstructed(-49,48.58))
