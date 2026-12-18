@@ -1185,7 +1185,7 @@ function root(x,z){
 }
 const foliage=[]
 batches.set(finish.sprig,foliage)
-function crown(x,y,z,radius,minX=-Infinity){
+function crown(x,y,z,radius,minX=-Infinity,maxZ=Infinity){
  for(let j=0;j<9;j++){
   const angle=j*2.4+rand()*.68,up=rand()*1.8-.75,spread=.62*radius
   const size=radius*(1.15+rand()*.66)
@@ -1194,7 +1194,8 @@ function crown(x,y,z,radius,minX=-Infinity){
   // Clip the spread against the outer face of the white tiled gallery.
   // Include the rotated plane half-width so corners stay outside as well.
   const halfX=(Math.abs(mat.elements[0])+Math.abs(mat.elements[4]))*.5
-  mat.setPosition(Math.max(minX+halfX,x+Math.sin(angle)*spread),y+up*spread*.84,z+Math.cos(angle)*spread)
+  const halfZ=(Math.abs(mat.elements[2])+Math.abs(mat.elements[6]))*.5
+  mat.setPosition(Math.max(minX+halfX,x+Math.sin(angle)*spread),y+up*spread*.84,Math.min(maxZ-halfZ,z+Math.cos(angle)*spread))
   foliage.push([mat,new T.Color([0x618057,0x91ad66,0x447252,0x799856][j%4]).multiplyScalar(.9+up*.28)])
  }
 }
@@ -1306,7 +1307,7 @@ for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
   const a=j*2.4+x,h=8.35+(j%4)*.82
   const tip=new T.Vector3(x+Math.cos(a)*(byLanding?1.66:2.06),h,z+Math.sin(a)*(byLanding?.42:1.46))
   limb(new T.Vector3(x-.16,5.84+j*.22,z),tip,.16)
-  crown(tip.x,tip.y,tip.z,byLanding?1.21:1.62)
+  crown(tip.x,tip.y,tip.z,byLanding?1.21:1.62,-Infinity,byLanding?28.04:Infinity)
  }
 }
 seed=savedSeed

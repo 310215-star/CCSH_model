@@ -1,5 +1,6 @@
 // 123342 01:13–18 and 01:50–54. The end beyond the sightline is
 // provisional. Keep the bridge opening specific to the second floor.
+import {CylinderGeometry,SphereGeometry} from 'three'
 import {linkNorth,linkSouth} from './east-link.js'
 import {renaiWall,renaiPier} from './finishes.js'
 export const northLimit=-23.4
@@ -58,6 +59,18 @@ export function lowerRenai(box,k,y){
  }
  function parapet(a,c){
   const z=(a+c)/2,d=c-a
+  if(k===2){
+   // 01:51–54. Two tubular rails finish beside the louver support.
+   const tube=new CylinderGeometry(.028,.028,d,12).rotateX(Math.PI/2)
+   const cap=new SphereGeometry(.029,12,8)
+   b(46.12,.424,z,.19,.848,d,renaiWall)
+   for(const h of [1.055,1.245]){
+    box(46.106,y+h,z,1,1,1,steel,tube)
+    box(46.106,y+h,c,1,1,1,steel,cap)
+   }
+   for(let j=a+.08;j<c;j+=1.2)b(46.106,1.04,j,.037,.40,.037,steel)
+   return
+  }
   b(46.12,.34,z,.16,.68,d,renaiWall)
   for(const h of [.86,1.13])b(46.17,h,z,.05,.048,d,0xb1b6bb)
   for(let j=a+.08;j<c;j+=1.2)b(46.17,.91,j,.043,.48,.043,steel)
@@ -91,7 +104,20 @@ export function lowerRenai(box,k,y){
   }
  }else{
   parapet(northLimit,28.1)
-  b(46.135,1.44,28.035,.105,2.88,.114,steel)
+  b(46.262,1.44,28.035,.105,2.88,.114,steel)
+  b(46.17,.73,28.085,.26,.074,.083,frame)
+  for(const h of [.56,.74,.92,1.055])b(46.075,h,28.19,.05,h===1.055?.046:.028,.184,0x525051)
+  // Projecting open frames sit below the tiled coping, away from the aisle.
+  // Only the nearest two are clearly resolved in the return pan.
+  for(const z of [26.69,23.13]){
+   const metal=0x555252
+   for(const x of [45.41,46.003]){
+    for(const h of [.13,.737])b(x,h,z,.037,.039,1.49,metal)
+    for(const dz of [-.725,0,.725])b(x,.435,z+dz,.036,.64,.037,metal)
+   }
+   for(let i=-5;i<=5;i++)b(45.708,.129,z+i*.145,.618,.04,.033,metal)
+   for(const dz of [-.725,.725])b(45.708,.738,z+dz,.618,.037,.037,metal)
+  }
   b(46.115,2.21,2.35,.158,.09,51.5,steel)
   for(let j=0;j<7;j++)b(46.075,2.24+j*.096,2.35,.13,.052,51.5,steel)
  }

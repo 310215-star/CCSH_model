@@ -23,7 +23,14 @@ function flight(k,x,z,dx,dz,w,start,end,n){
  const sx=dx/n,sz=dz/n,wx=dx?Math.abs(sx):w,wz=dz?Math.abs(sz):w
  for(let i=0;i<n;i++){
   const u=x+sx*(i+.5),v=z+sz*(i+.5),h=start+(end-start)*(i+1)/n
-  flat(k,u-wx/2,u+wx/2,v-wz/2,v+wz/2,h,0xbeb5ab)
+  const landingFlight=k===2&&x!==sideStart
+  flat(k,u-wx/2,u+wx/2,v-wz/2,v+wz/2,h,landingFlight?0x928b80:0xbeb5ab)
+  if(landingFlight){
+   // 01:46 and 01:55. The dark riser sits back under a projecting lip.
+   const step=(end-start)/n
+   pieces.push([u-sx*.5,h-step*.5,v-sz*.5,dx?.008:w,step,dz?.008:w,0x766f65])
+   pieces.push([u-sx*.5,h-.013,v-sz*.5,dx?.026:w,.026,dz?.026:w,0x494541])
+  }
   pieces.push([u-sx*.39,h+.002,v-sz*.39,dx?.028:w-.06,.005,dz?.028:w-.06,0xcac6bb])
  }
 }
@@ -140,6 +147,10 @@ export function sharedStair(b,scene){
   rail(43.84,28.19,46.05,28.19,h,h)
   // Ribbed threshold between the landing and Renai corridor.
   for(let i=0;i<6;i++)b(46.06+i*.036,r+.006,28.99,.017,.012,1.74,ink)
+  if(k===2){
+   // Cross-ribbed strip remains flush with the sill.
+   for(let i=0;i<36;i++)b(46.15,r+.007,28.14+i*.048,.197,.01,.009,0x797776)
+  }
   if(k===3)b(46.047,h+.075,28.99,.022,.15,1.78,stone)
   // Inside corner at the intermediate landing.
   b(41.055,mid+.14,29.835,.18,.53,.18,stone)
@@ -149,6 +160,18 @@ export function sharedStair(b,scene){
   infill.elements[1]=join-mid
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
   if(k===2){
+   // 01:55.25–56.5. Return around the exposed corner at landing level.
+   // Both inclined handrails terminate at h+.88.
+   b(43.90,h+.88,29.8,.166,.046,.046,iron)
+   b(43.96,h+.88,29.84,.046,.046,.08,iron)
+   for(const dy of [.48,1.03,1.58,2.13]){
+    b(43.845,h+dy,30.44,.013,.008,.84,0x6f6b65)
+    b(43.27,h+dy,29.91,1.095,.008,.013,0x6f6b65)
+   }
+   b(43.26,h+1.72,29.896,.19,.39,.02,0x315744)
+   // End the wall at the top riser rather than leaving a slot at the turn.
+   b(46.11,y+1.01,29.94,.14,2.02,.12,0xe2dfd6)
+   b(46.11,y+2.05,29.94,.196,.06,.12,iron)
    b(46.11,y+1.01,31.14,.14,2.02,2.28,0xe2dfd6)
    b(46.11,y+2.05,31.14,.196,.06,2.3,iron)
   }else b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
