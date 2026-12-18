@@ -1304,7 +1304,10 @@ const savedSeed=seed
 const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
 for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-16.4:x<=0?-20.19:-22])]){
  const nearStudy=z===-22&&x>=0&&x<=26
- const h=(nearStudy?(x<=9?9.55:8.64):z===-22||z===-20.19?8.8:9.6)+rand()*2.55
+ // 08:28–46. The two study trees frame the tower and partly veil the
+ // court. Raise the branch tips without moving the trunks or the beds.
+ const lift=nearStudy&&x===9 ? .94 : nearStudy&&x===18 ? .24 : x===0&&z===-20.19 ? 1.04 : 0
+ const h=(nearStudy?(x<=9?9.55:8.64):z===-22||z===-20.19?8.8:9.6)+rand()*2.55+lift
  const base=z===-22?0:grade(x,z)
  block(x,z,.62,.62);root(x,z,base)
  limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
@@ -1323,6 +1326,13 @@ for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29
  if(nearStudy)tip.z=Math.max(-24.96,tip.z)
  limb(split,tip,.124);crown(tip.x,tip.y,tip.z,z===-22?1.52:1.06)
  crown(v.x,v.y,v.z,(z===-22?2.26:1.75)+rand()*.68)
+ if(lift&&j%2===0){
+  const keep=seed
+  const twig=v.clone().add(new T.Vector3(.86*Math.cos(a),.68,.47*Math.sin(a)))
+  limb(v,twig,.068)
+  crown(twig.x,twig.y,twig.z,1.1)
+  seed=keep
+ }
  }
 }
 // Open central axis to the library, with a smaller flowering tree by the pergola.

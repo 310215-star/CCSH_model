@@ -113,6 +113,10 @@ export function eastDeck(box,scene){
 function northGallery(box){
  const b=(x,y,z,w,h,d,c)=>box(x,upper+y,z,w,h,d,c)
  const tile=0xe3ddcc,stone=0x99968c,trim=0x454949
+ // 08:40–43 and 100912 00:01.5. The outer support behind the
+ // sink reaches the canopy, set back from the two taps.
+ b(21.51,1.975,-25.59,.264,1.446,.246,0xb3aa99)
+ b(21.51,2.627,-26.56,.3,.316,2.222,tile)
  // Transverse beams, tiled piers and a silver rail above the low wall.
  for(let x=21.9;x<46;x+=5.9){
   b(x,2.63,-26.56,.34,.35,2.24,tile)

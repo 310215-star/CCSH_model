@@ -440,6 +440,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     Math.abs(m[12]-11.94)<.001&&m[14]>-32.22&&m[14]<-28.36&&Math.abs(m[9])>.01)
    if(trims.length<20||new Set(trims.map(m=>Math.round(m[9]/m[10]*10))).size<8)errors.push(['irregular shelf',trims.length])
    for(let z=-33.5;z<-27.7;z+=.09)if(solid(12.47,13.98,z)||!solid(12.47,12.41,z))errors.push(['exit lane',z])
+   // 08:28–43. End supports, projecting sill and cables must survive
+   // the campus cuts without sealing either side of the through aisle.
+   if(!solid(3.94,14.31,-25.67)||!solid(4.123,13.31,-26.1)||!solid(21.51,14.45,-25.59))errors.push(['outer supports'])
+   if(!solid(14.68+.331,13.87,-27.456)||!solid(9.3,14.937,-27.205))errors.push(['sash and cable'])
+   if(tourMove(3,4.11,-26.48,4.11,-26.44)!==false)errors.push(['west return collision'])
+   for(const centre of [0,9,18]){
+    const heights=foliage.map(([m])=>m.elements).filter(a=>Math.abs(a[12]-centre)<4&&a[14]<-17&&a[14]>-25&&a[13]>7)
+     .map(a=>a[13]+Math.hypot(a[1],a[5])/2)
+    const tip=Math.max(...heights)
+    if(!(tip>14.8&&tip<16))errors.push(['study crown',centre,tip])
+   }
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=3.56;u<19.8;u+=.13){
     if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])

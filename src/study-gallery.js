@@ -8,6 +8,7 @@ const vertical=new CylinderGeometry(.5,.5,1,12)
 const tube=vertical.clone().rotateZ(Math.PI/2)
 const tile=0xe2dfd4,grout=0x777670,steel=0xbcc1c3,trim=0x555858
 export function galleryBlocked(x,z){
+ if(x>3.52&&x<4.51&&z> -26.46&&z< -25.39)return true
  return z< -27.01&&z> -27.91&&(posts.some(p=>Math.abs(x-p)<.43)||Math.abs(x-6.22)<.33)
 }
 export function galleryRail(b,level,scene,left,right){
@@ -21,25 +22,31 @@ export function galleryRail(b,level,scene,left,right){
   for(const i of [0,1,2,0,2,3])verts.push(corners[i][0],level+.003,corners[i][1])
  }
  const width=right-left,mid=(left+right)/2
- b(mid,.377,edge,width,.754,.17,0xd8d2c2)
+ b(mid,.377,edge,width,.754,.17,0xe0dac8)
  b(mid,.763,edge,width,.026,.187,tile)
- for(let j=1;j<10;j++)b(mid,.075*j,edge-.088,width,.008,.008,grout)
- for(let x=left+.31;x<right;x+=.31){
-  b(x,.377,edge-.088,.009,.75,.008,grout)
-  b(x,.778,edge,.009,.005,.18,grout)
+ for(let j=1;j<15;j++)b(mid,.05*j,edge-.088,width,.004,.006,grout)
+ for(let x=left+.205;x<right;x+=.205){
+  b(x,.377,edge-.088,.005,.75,.006,grout)
+  b(x,.778,edge,.005,.005,.18,grout)
  }
  // Main uprights anchor to the coping, with shorter posts between rails.
- const n=Math.ceil((width-.12)/1.16)
+ // 08:28 and 100912 00:01. Two short ties between full uprights.
+ const n=Math.ceil((width-.12)/1.78),pitch=(width-.12)/n
  for(let i=0;i<=n;i++){
-  const x=left+.06+i*(width-.12)/n
-  if(i)shadow(x,.78,x,1.16,.032)
-  if(i<n)shadow(x+(width-.12)/(2*n),.945,x+(width-.12)/(2*n),1.16,.026)
-  b(x,.97,edge,.043,.39,.043,steel,vertical)
-  b(x,.787,edge,.078,.027,.078,trim,vertical)
-  if(i<n)b(x+(width-.12)/(2*n),1.055,edge,.032,.21,.032,steel,vertical)
+  const x=left+.06+i*pitch
+  shadow(x,.78,x,1.16,.035)
+  b(x,.97,edge,.04,.39,.04,steel,vertical)
+  b(x,.787,edge,.074,.027,.074,trim,vertical)
+  if(i<n)for(const f of [1/3,2/3]){
+   shadow(x+pitch*f,.961,x+pitch*f,1.16,.026)
+   b(x+pitch*f,1.06,edge,.031,.202,.031,steel,vertical)
+  }
  }
- for(const [h,t] of [[.945,.044],[1.16,.054]])b(mid,h,edge,width,t,t,steel,tube)
- for(const [h,t] of [[.945,.044],[1.16,.054]])shadow(left+.54,h,right,h,t)
+ for(const [h,t] of [[.961,.043],[1.16,.055]]){
+  b(mid,h,edge,width,t,t,steel,tube)
+  b(mid,h+t*.24,edge-t*.426,width,.006,.006,0xf9f8ed,tube)
+  shadow(left+.54,h,right,h,t)
+ }
  const projected=new BufferGeometry()
  projected.setAttribute('position',new Float32BufferAttribute(verts,3))
  scene.add(new Mesh(projected,new MeshBasicMaterial({color:0x22232a,opacity:.36,transparent:true,side:DoubleSide,depthWrite:false})))
@@ -49,12 +56,27 @@ export function studyGallery(box,level,scene){
  const width=right-left,mid=(left+right)/2
  galleryRail(b,level,scene,left,right)
  // The roof stops short of the parapet. Maintain headroom at the door.
- b(12.88,2.52,-27.64,2.24,.54,.14,tile)
+ // The opening already has a head beam in studyBay.
+ // A square support interrupts the low wall on the west return.
+ b(3.94,1.73,-25.67,.286,1.96,.285,tile)
+ b(3.94,.414,-25.746,.326,.828,.159,0x9c9990)
+ // The low stone return comes farther into the walkway than the post.
+ b(4.123,.542,-25.86,.147,1.084,.605,0x9c9990)
+ b(4.123,1.092,-25.86,.163,.025,.631,0xb3aa99)
+ b(3.94,2.627,-26.57,.344,.32,2.06,tile)
+ for(let j=1;j<13;j++)b(3.94,.202*j,-25.815,.286,.006,.008,grout)
+ // Services run above the window transoms, carried by narrow hangers.
+ for(const z of [-27.205,-27.09])b(mid,2.487,z,width,.044,.046,0x636462)
+ for(let x=left+.25;x<right;x+=1.24){
+  b(x,2.448,-27.146,.026,.025,.252,trim)
+  for(const dz of [-.111,.111])b(x,2.613,-27.146+dz,.016,.333,.016,trim)
+ }
  b(mid,2.87,-26.95,width,.16,1.46,tile)
  b(mid,2.68,-26.28,width,.255,.13,tile)
  for(const x of posts){
   b(x,1.38,-27.48,.39,2.76,.4,tile)
-  b(x,.047,-27.48,.405,.094,.415,0x999589)
+  b(x,.061,-27.48,.43,.122,.437,0xb3aa99)
+  b(x,.135,-27.48,.407,.026,.42,0xcec9bd)
   b(x,2.62,-26.93,.34,.34,1.49,tile)
   for(let i=1;i<6;i++){
    b(x-.195+i*.065,1.38,-27.276,.007,2.6,.009,grout)
@@ -71,8 +93,8 @@ export function studyGallery(box,level,scene){
   b(x,.405,-27.646,w,.81,.076,tile)
   b(x,.835,-27.62,w,.05,.136,0xc7c4bb)
   b(x,2.495,-27.62,w,.59,.14,tile)
-  for(let j=1;j<11;j++)b(x,.074*j,-27.603,w,.007,.008,grout)
-  for(let a=l+.307;a<r;a+=.307)b(a,.405,-27.603,.008,.81,.008,grout)
+  for(let j=1;j<16;j++)b(x,.05*j,-27.603,w,.004,.007,grout)
+  for(let a=l+.205;a<r;a+=.205)b(a,.405,-27.603,.005,.81,.008,grout)
   // Keep the glazed study window open to views from inside.
   if(l>14)b(x,1.53,-27.651,w,1.34,.046,0x445463)
   else{
@@ -82,9 +104,34 @@ export function studyGallery(box,level,scene){
   }
   for(let j=0;j<=3;j++)b(l+w*j/3,1.53,-27.63,.032,1.34,.047,trim)
   b(x,1.94,-27.618,w,.038,.05,trim)
+  for(const h of [.881,2.173])b(x,h,-27.617,w,.044,.065,trim)
+  for(const u of [l+w/3,r-w/3]){
+   b(u+.034,1.405,-27.597,.024,1.043,.052,0xb2aea2)
+   b(u+.053,1.376,-27.555,.018,.148,.03,trim)
+   b(u+.066,1.437,-27.55,.026,.031,.047,steel)
+  }
   b(x,2.68,-27.35,w,.06,.057,trim)
   b(x,2.746,-26.87,.97,.074,.17,0xfffae2)
  }
+ // 08:41–43. A narrow sash projects out of the first bay east of
+ // the door. The gathered curtain is behind the opening.
+ const tilt=.195
+ for(const h of [.926,1.905]){
+  const [m]=b(14.68,h,-27.521,.676,.03,.032,trim)
+  m.makeRotationY(-tilt).scale({x:.676,y:.03,z:.032}).setPosition(14.68,level+h,-27.521)
+ }
+ for(const sign of [-1,1]){
+  b(14.68+sign*.331,1.416,-27.521+sign*.065,.033,1.006,.032,trim)
+ }
+ for(let i=0;i<7;i++){
+  const height=.97/7,u=14.823+.081*Math.cos(i*.85)
+  b(u,.93+(i+.5)*height,-27.594,.132,height+.004,.018,0xcecbbe)
+  b(u-.046,.93+(i+.5)*height,-27.58,.03,height+.004,.019,0xe7e4d7)
+ }
+ // Poster facing the entrance on the second pier towards the basin.
+ b(16.458,1.516,-27.473,.012,.51,.331,0xf6ede1)
+ b(16.448,1.501,-27.473,.01,.094,.226,0xd88856)
+ b(16.448,1.699,-27.473,.01,.049,.25,0xae5751)
  b(6.22,.307,-27.47,.164,.51,.164,0xb72f33,vertical)
  b(6.22,.584,-27.47,.05,.081,.05,trim,vertical)
  b(6.2,.64,-27.47,.135,.036,.04,0xbe3531)
