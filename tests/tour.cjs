@@ -17,6 +17,7 @@ routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille
 const cabinet=[[-53.36,33.26],grille[3]]
 assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
+routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -44,7 +45,12 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
      for(const x of [-59.2,-59.3,-59.34,-59.375])if(hit(x,y,z))errors.push(['grille obstruction',col,row,x])
     }
    }
-   if(!hit(-58.1,4.62,40.56))errors.push(['open south return'])
+   // 170957 00:28.5 resolves the high transom above the solid return.
+   for(let i=0;i<10;i++)for(let j=0;j<3;j++){
+    const x=-59.044+i*.232,y=4.395+j*.24
+    if(hit(x,y,40.56)||!hit(x-.116,y,40.56)||!hit(x,y-.12,40.56))errors.push(['south grille',i,j])
+    if(!hit(x,4.12,40.56))errors.push(['missing wall below grille',i])
+   }
    if(hit(-58.25,5.56,38.65))errors.push(['old divider at stair turn'])
    for(const z of [37.36,37.61,37.86]){
     const y=2.18-(z-37.36)*.5
@@ -65,6 +71,9 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
   // After all modules cut and rebuild the opening, the lower ceiling must
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
+   for(const [u,v,du,dv] of [[-60.14,36,-.05,0],[-59.81,35.74,0,-.05],[-59.81,36.16,0,.05]]){
+    if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
+   }
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
    for(const [u,v] of [[-55.1,38.55],[-54.96,38.55],[-54.23,39.33]]){
     if(!solid(u,4.61,v))errors.push(['missing guard',u,v])
@@ -104,7 +113,7 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

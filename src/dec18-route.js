@@ -25,7 +25,9 @@ export const cuts=[
  [-59.36,-50.68,.26,3.39,35.78,40.78],
  // 170957 00:12–28. Open the descending well below the high return.
  [-59.36,-54.1,3.38,6.61,35.68,38.61],
+ [-61.39,-59.17,3.68,6.63,34.68,36.81],
  [-60.56,-56.15,3.39,6.63,35.23,36.81],
+ [-59.18,-56.8,4.26,5.13,40.49,40.76],
  [-59.36,-54.18,3.38,3.7,38.61,40.6],
  [-59.36,-54.32,3.7,4.82,38.61,40.6],
  [-54.18,-53.02,3.38,3.71,35.9,38.61],
@@ -82,6 +84,7 @@ flight(0,-57.99,38.74,0,lastRiser-38.74,2.36,2.364,landingY,8,stone)
 // Looking south from the cabinet, east (left) leads to the upper
 // flight. West (right) opens directly onto the lower flight.
 flat(1,-59.18,-56.81,35.36,lastRiser,landingY,stone,[-58.84,-56.81,35.72,lastRiser])
+rect(1,-60.15,-58.82,35.72,36.18,landingY)
 flat(1,-56.81,-56.18,35.36,38.61,landingY,stone,[-56.81,-56.18,35.72,38.29])
 flat(1,-56.18,-53.02,35.88,38.61,landingY,stone,[-56.18,-53.02,36.2,38.29])
 
@@ -146,6 +149,7 @@ export function tourMove(k,x,z,u,v){
  if(k<0||k>3)return null
  if(k===0&&z>lastRiser&&v<=lastRiser&&u>=-58.84&&u<=-57.08&&surface(0,x,z)!==undefined)return 1
  if(k===1&&z<=lastRiser&&v>lastRiser&&u>=-58.84&&u<=-57.08&&surface(1,x,z)!==undefined)return 0
+ if(k===1&&inside(u,v,-61.39,-58.84,34.68,36.82)&&surface(1,u,v)===undefined)return false
  if(k===1&&v>lastRiser&&inside(u,v,-59.19,-56.81,lastRiser,38.74))return false
  if(k===1&&inside(u,v,-56.82,-56.36,36.65,38.61))return false
  if(k===1&&inside(u,v,-59.36,-54.19,35.68,38.61)&&surface(1,u,v)===undefined)return false
@@ -408,8 +412,15 @@ export function buildTour(b,scene){
  // 100416 01:02–12. High sill above the rail, solid cheek along the run.
  wall(-59.24,-56.8,40.51,40.6,.36,3.65,stone)
  wall(-56.8,-53.34,40.51,40.6,.36,3.04,stone)
- // The screen ends at the beam on the south side, 01:11.6–12.5.
- wall(-59.24,-56.8,40.51,40.6,4.01,1.64,stone)
+ // Reverse view 170957 00:28.5. Solid sill, three rows, solid beam.
+ wall(-59.24,-56.8,40.51,40.6,4.01,.25,stone)
+ wall(-59.24,-56.8,40.51,40.6,5.01,.64,stone)
+ for(let i=0;i<=10;i++)b(-59.16+i*.232,4.635,40.565,.096,.75,.132,0xb3bca2)
+ for(let j=0;j<=3;j++)b(-58,4.275+.24*j,40.565,2.36,.094,.132,0xb3bca2)
+ const southernLight=new Mesh(new PlaneGeometry(2.37,.75),new MeshBasicMaterial({color:0xfffdf2,toneMapped:false}))
+ southernLight.rotation.y=Math.PI
+ southernLight.position.set(-58,4.635,40.65)
+ scene.add(southernLight)
  wall(-59.18,-56.8,40.15,40.51,5.35,.32,stone)
  b(-58,5.308,40.326,1.2,.084,.19,metal)
  for(const z of [40.279,40.373])b(-58,5.247,z,1.14,.039,.034,0xfff7db)
@@ -547,23 +558,54 @@ export function buildTour(b,scene){
  line(-59.0,3.26,40.35,-56.85,3.26,40.35,.048,handrail)
  line(-59.0,3.26,40.35,-59.0,3.26,38.74,.047,handrail)
  for(const z of [38.99,40.06])bracket(-59,3.26,z,false)
- // 00:23–27. The grille returns at the stair edge, leaving a short
- // recess beyond the landing. The far room is not surveyed.
- slab(-60.56,-59.18,35.36,36.82,3.7,tile)
+ // 100416 01:24–29. The landing extends west into a short vestibule.
+ // Both door reveals stop beyond the threshold. Only the landing is walkable.
+ slab(-60.56,-59.18,35.36,36.82,3.7,stone)
  slab(-60.56,-56.18,35.28,36.82,6.67,stone)
- wall(-60.56,-59.18,35.28,35.39,3.7,2.93,stone)
- wall(-60.56,-59.17,36.82,36.95,3.7,2.93,stone)
- wall(-60.56,-60.51,35.39,36.82,3.7,2.93,0x353d40)
  b(-59.24,5.17,36.61,.26,2.94,.42,stone)
- b(-59.31,6.31,35.87,.12,.49,1,stone)
- for(const z of [35.46,36.33])b(-60.475,4.89,z,.04,2.35,.07,0x647572)
- b(-60.47,4.13,35.91,.05,.73,.72,0x434e4e)
- b(-60.44,4.53,35.91,.06,.09,.73,0x738783)
- for(let j=0;j<4;j++)b(-59.97,3.704,35.55+j*.32,1.13,.007,.011,grey)
- for(const x of [-58.88,-58.75])b(x,3.704,36.07,.017,.007,1.38,grey)
- b(-59.096,5.29,36.57,.034,.18,.19,0x355788)
- for(const d of [35.39,36.35])b(-59.32,4.86,d,.09,2.32,.073,0x386181)
- b(-59.32,6.04,35.87,.09,.08,1.03,0x386181)
+ wall(-60.56,-60.1,36.46,36.82,3.7,2.93,stone)
+ wall(-60.1,-59.29,36.46,36.56,3.7,.13,stone)
+ wall(-60.1,-59.29,36.46,36.56,6.36,.27,stone)
+ for(const x of [-60.1,-59.31])b(x,5.1,36.49,.052,2.57,.068,metal)
+ for(const h of [3.85,5.64,6.34])b(-59.7,h,36.49,.82,.056,.068,metal)
+ b(-59.7,5.1,36.54,.79,2.51,.025,0xbcd4df)
+ // Opposite door is partly open with a dark louvred panel.
+ wall(-60.56,-60.47,35.36,36.46,5.83,.8,stone)
+ wall(-60.56,-60.47,36.23,36.46,3.7,2.13,stone)
+ b(-60.48,4.755,36.014,.057,2.11,.45,0x354455)
+ for(let i=0;i<19;i++)b(-60.444,4.19+i*.061,36.03,.028,.054,.275,0x684533)
+ for(const y of [4.23,4.9,5.57,6.24])b(-60.467,y,36.345,.008,.011,.202,grey)
+ b(-60.451,4.875,36.356,.025,.083,.128,0xd4b984)
+ b(-60.445,6.161,35.5,.06,.101,.082,0xad3430)
+ for(let i=0;i<8;i++)b(-61.306,4.75,35.44+.12*i,.009,2.08,.005,0xcbe2f2)
+ for(let i=1;i<18;i++)b(-61.306,3.7+.12*i,35.89,.007,.005,1.04,0xcbe2f2)
+ b(-60.437,4.67,35.837,.042,.237,.035,metal)
+ b(-60.454,5.45,36.348,.029,.196,.196,0x345783)
+ const access=new Mesh(new TorusGeometry(.049,.008,6,20),new MeshStandardMaterial({color:white}))
+ access.rotation.y=Math.PI/2
+ access.position.set(-60.432,5.43,36.36)
+ scene.add(access)
+ b(-60.429,5.48,36.365,.016,.082,.016,white)
+ b(-60.429,5.45,36.335,.016,.015,.07,white)
+ b(-60.429,5.516,36.365,.018,.024,.024,white)
+ // Light blue tiled reveals and a raised edge at the side opening.
+ wall(-61.36,-61.31,35.36,36.46,3.7,2.17,0xadd6e6)
+ slab(-61.36,-60.54,35.36,36.46,5.95,white,.12)
+ slab(-61.36,-60.54,35.36,36.46,3.7,0xbad8e5)
+ for(const z of [35.36,36.43])b(-60.93,4.79,z,.82,2.18,.06,0x93b9cb)
+ wall(-60.56,-59.18,35.28,35.39,5.87,.76,stone)
+ for(const [l,r] of [[-60.56,-60.31],[-59.46,-59.18]])wall(l,r,35.28,35.39,3.7,2.17,stone)
+ for(const x of [-60.31,-59.46])b(x,4.79,35.39,.048,2.18,.1,metal)
+ slab(-60.31,-59.46,34.7,35.39,5.99,white,.12)
+ slab(-60.31,-59.46,34.7,35.39,3.74,0xbcdbe0)
+ wall(-60.31,-59.46,34.7,34.76,3.74,2.13,0x87afc5)
+ for(const x of [-60.31,-59.46])b(x,4.79,35.02,.05,2.18,.58,0xc2d4da)
+ for(let i=1;i<10;i++)b(-60.31+.085*i,4.79,34.764,.005,2.12,.007,0xabcad6)
+ for(let j=1;j<25;j++)b(-59.885,3.74+j*.085,34.764,.84,.005,.007,0xabcad6)
+ for(const z of [35.74,36.11])b(-59.91,6.29,z,1.18,.054,.038,metal)
+ for(let i=0;i<8;i++)b(-60.42+.15*i,6.285,35.925,.022,.028,.4,metal)
+ for(let i=0;i<3;i++)b(-59.91,6.335,35.83+i*.06,1.18,.038,.036,0x383638)
+ for(const x of [-60.39,-59.45])b(x,6.41,35.91,.03,.22,.027,metal)
  line(-59.08,4.61,36.82,-59.08,4.61,36.55,.048,handrail)
  line(-59.08,4.61,36.55,-59.15,4.61,36.55,.048,handrail)
  wall(-56.31,-56.18,35.32,35.88,3.7,2.96,stone)
