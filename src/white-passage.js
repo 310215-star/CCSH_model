@@ -54,9 +54,17 @@ export function whitePassage(b,y,scene){
  // 100416 02:14–02:42: the full exterior deck and its two
  // sloping guards now belong to dec18-route, not this level parapet.
  for(let i=1;i<104;i++)box(outer,.889,north+i*len/104,.247,.004,.005,0x898879)
- // Short level return beyond the corner column.
- for(const h of [1.04,1.25])box(outer,h,(bend+railZ)/2,.045,.045,railZ-bend,steel)
- for(let i=0;i<=20;i++)box(outer,1.057,bend+i*(railZ-bend)/20,i%5?.019:.043,.395,.025,steel)
+ // 100416 02:24–02:29. The rear pair stays level between tiled
+ // posts while the front handrails descend independently with the deck.
+ const start=bend+.22,stop=north+5*pitch-.22
+ const steelFinish=new MeshStandardMaterial({color:0xaab6c1,metalness:.44,roughness:.28})
+ for(const h of [1.39,1.85]){
+  const bar=new Mesh(new CylinderGeometry(.024,.024,stop-start,12),steelFinish)
+  bar.rotation.x=Math.PI/2
+  bar.position.set(outer,y+h,(start+stop)/2)
+  scene.add(bar)
+  for(const z of [start,stop])box(outer,h,z,.096,.096,.032,steel)
+ }
  for(let j=0;j<=5;j++){
   const d=north+j*pitch
   // 140832 39–45. Open span over the outer parapet at the two

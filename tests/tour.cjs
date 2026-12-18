@@ -362,6 +362,16 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(tourMove(0,u,v-.05,u,v)!==false)errors.push(['gate wall',u,v])
    }
   }
+  // The longitudinal shear gives the timber deck a continuous grade.
+  const timber=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+   m[12]===-47.79&&m[10]>.08&&m[14]>19.96&&m[14]<30.14&&m[5]===.135)
+  if(k===1){
+   if(timber.length!==97)errors.push(['wood plank count',timber.length])
+   for(const m of timber)for(const f of [-.5,0,.5]){
+    const tz=m[14]+m[10]*f,ty=m[13]+m[5]/2+m[9]*f
+    if(Math.abs(ty-tourHeight(1,m[12],tz))>.0001)errors.push(['wood slope',tz,ty])
+   }
+  }
   const slabs=solids.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
@@ -375,7 +385,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
     const onRamp=incline&&deck===0&&Math.abs(x-incline[12])<=incline[0]/2+.001&&
      Math.abs(z-incline[14])<=incline[10]/2&&Math.abs(incline[13]+incline[5]/2+(x-incline[12])*incline[1]/incline[0]-y)<.001
-    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!slabs.some(m=>
+    const onTimber=deck===1&&timber.some(m=>Math.abs(x-m[12])<=m[0]/2&&Math.abs(z-m[14])<=m[10]/2+.0001&&
+     Math.abs(m[13]+m[5]/2+(z-m[14])*m[9]/m[10]-y)<.0001)
+    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!onTimber&&!slabs.some(m=>
      Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }

@@ -317,6 +317,16 @@ export function buildTour(b,scene){
    b(x+(u-x)*f,y+(h-y)*f+.52,z+(v-z)*f,t,1.04,t,color)
   }
  }
+ // 100416 02:20–02:41. White infill has two rectangular rails.
+ // The two stainless grips are offset towards the walker, not part of it.
+ function timberGuard(x,z,u,v,y,h=y){
+  const bays=Math.max(1,Math.round(Math.hypot(u-x,v-z)/.12))
+  for(const dy of [.155,.965])line(x,y+dy,z,u,h+dy,v,.044,white)
+  for(let i=0;i<=bays;i++){
+   const f=i/bays,post=i===bays||i%10===0,t=post?.044:.024
+   b(x+(u-x)*f,y+(h-y)*f+(post?.485:.56),z+(v-z)*f,t,post?.97:.81,t,white)
+  }
+ }
  for(const [l,r,n,s,y,c] of material){
   slab(l,r,n,s,y,c)
   if(c===wood&&n===30.14){
@@ -337,7 +347,17 @@ export function buildTour(b,scene){
    const f=(j+.5)/n,h=a+(end-a)*(count?(j+1)/n:f)
    const t=count?.21:.135
    const [m]=b(x+dx*f,h-t/2,z+dz*f,dx?length/n:w,t,dx?w:length/n,count?c:[0x6b5146,0x805d4b,0x795747][j%3])
-   if(x===-47.79)for(const d of [-.036,-.018,0,.018,.036])b(x,h+.001,z+dz*f+d,w,.002,.003,0x46352f)
+   if(x===-47.79){
+    // 02:20–02:39. Match each plank and its transverse grooves to the
+    // continuous walking plane, including the two flush transitions.
+    const slope=(end-a)/dz
+    m.elements[9]=slope*m.elements[10]
+    for(const d of [-.036,-.018,0,.018,.036]){
+     const [groove]=b(x,h+slope*d+.0006,z+dz*f+d,w,.0012,.003,0x382e2a)
+     groove.elements[9]=slope*groove.elements[10]
+    }
+    continue
+   }
    if(x===siweiStair.top)for(const d of [.02,.035,.05])b(x+dx*(j+1)/n-d,h+.002,z,.008,.004,w-.19,0x625f55)
    else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
@@ -390,7 +410,8 @@ export function buildTour(b,scene){
      const f=i/Math.ceil(length),y=a+(end-a)*f+.86
      b(u+dx*f,y,v+dz*f,dx?.036:.16,.09,dx?.16:.036,metal)
     }
-   }else rail(u,v,u+dx,v+dz,a,end,count?metal:white,!count)
+   }else if(x===-47.79)timberGuard(u,v,u+dx,v+dz,a,end)
+   else rail(u,v,u+dx,v+dz,a,end,count?metal:white,!count)
    line(u,a-.06,v,u+dx,end-.06,v+dz,.14,count?stone:grey)
   }
  }
@@ -914,7 +935,7 @@ export function buildTour(b,scene){
  // 100416 02:04–02:23. Purple parapet on the gallery side,
  // pickets on the track side. No second white fence across the gallery.
  const edge=-46.832,insideEdge=-48.748
- rail(edge,30.14,edge,32.14,3.7,3.7,white,true)
+ timberGuard(edge,30.14,edge,32.14,3.7,3.7)
  // 140600 #224–232 and 100416 02:04. The timber-side pickets stop
  // against the sill. #227 shows a straight run between the two piers.
  const pierEast=-47.643,cutEnd=-43.235
@@ -929,7 +950,7 @@ export function buildTour(b,scene){
  for(let i=1;i<=6;i++)b(cutEnd,3.7+i*.52,32.2,.683,.009,.245,grey)
  b(pierEast+.014,5.72,32.44,.028,.19,.421,0xd8cfb0)
  b(pierEast+.033,5.72,32.44,.011,.135,.17,0x965675)
- rail(-49.29,30.16,insideEdge,30.16,3.7,3.7,white,true)
+ timberGuard(-49.29,30.16,insideEdge,30.16,3.7,3.7)
  // Replace the cropped pier below the transfer beam, behind the turn.
  b(-47.963,5.04,32.44,.64,2.68,.6,stone)
  b(-47.963,6.21,32.1,.64,.37,.72,stone)
@@ -969,11 +990,7 @@ export function buildTour(b,scene){
   grip(-46.93,h,30.14,-46.93,low+dy,19.96)
   grip(-46.93,h,32.035,-47.72,h,32.035)
   grip(-47.72,h,32.035,-47.72,h,32.16)
-  for(const x of [-48.65,-46.93]){
-   const offset=x===-48.65?-.1:.1
-   grip(x,low+dy,19.96,x+offset,low+dy,19.96)
-   grip(x+offset,low+dy,19.96,x+offset,low+dy-.17,19.96)
-  }
+  // Keep brackets under both rails all the way to the level landing.
   for(const side of [-1,1])for(let j=0;j<=8;j++){
    const z=30.14-10.18*j/8,y=h+(low-3.7)*j/8
    const x=-47.79+side*.86
@@ -983,9 +1000,9 @@ export function buildTour(b,scene){
  }
  // 02:39–42. The handrails wrap the end and return to the tile,
  // leaving the west side clear across the double stone threshold.
- rail(edge,18.11,edge,19.96,low,low,white,true)
- rail(-49.16,18.11,edge,18.11,low,low,white,true)
- rail(-49.16,19.93,insideEdge,19.93,low,low,white,true)
+ timberGuard(edge,18.11,edge,19.96,low,low)
+ timberGuard(-49.16,18.11,edge,18.11,low,low)
+ timberGuard(-49.16,19.93,insideEdge,19.93,low,low)
  for(const dy of [.7173,1.1773]){
   const h=low+dy
   grip(-46.93,h,19.96,-46.93,h,18.21)
@@ -994,6 +1011,12 @@ export function buildTour(b,scene){
   grip(-48.65,h,19.96,-48.65,h,19.83)
   grip(-48.65,h,19.83,-49.22,h,19.83)
   grip(-49.22,h,19.83,-49.22,h,20.02)
+ }
+ // Square stanchions continue above the white rail at the lower turn.
+ for(const [x,z,dx,dz] of [[-48.99,18.11,0,.10],[-47.42,18.11,0,.10],
+   [edge,18.42,-.098,0],[edge,19.67,-.098,0],[-49.04,19.93,0,-.10]]){
+  b(x,low+.58,z,.042,1.16,.042,white)
+  for(const dy of [.7173,1.1773])grip(x,low+dy,z,x+dx,low+dy,z+dz)
  }
  slab(-49.56,-49.16,18.04,19.96,low-.002,stone,.1)
  for(const [x,c] of [[-49.26,stone],[-49.46,0xc6c1b7]])b(x,low+.002,19,.198,.004,1.91,c)

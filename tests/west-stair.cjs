@@ -342,6 +342,17 @@ const glass=boxes.find(([x,y,z,w,h,d,c])=>Math.abs(z-24.92)<.001&&c===0x29333d)
 assert.ok(Math.abs(glass[1]-glass[4]/2-joints.at(-1)[1]-.052)<1e-5)
 // 140600 245–249: test both ends of each horizontal tube back
 // to the solid reveals, and the clear opening between the posts.
+// 100416 02:28. Rear bars are level, terminating on the two tiled posts.
+const fixedBars=rails.filter(m=>m.position.x===-53.94&&m.geometry.parameters.height>3)
+assert.equal(fixedBars.length,2)
+for(const bar of fixedBars){
+ assert.ok(Math.abs(bar.rotation.x-Math.PI/2)<1e-6)
+ assert.ok(Math.abs(bar.geometry.parameters.height-3.48)<1e-6)
+ for(const sign of [-1,1]){
+  const z=bar.position.z+sign*1.75
+  assert.ok(boxes.some(([x,y,d,w,h,l])=>h>3&&Math.abs(x-bar.position.x)<w/2&&Math.abs(d-z)<l/2))
+ }
+}
 const upperTubes=rails.filter(r=>r.geometry.parameters.height>1.8&&Math.abs(r.position.z-31.206)<.001)
 assert.equal(upperTubes.length,2)
 for(const r of upperTubes){
