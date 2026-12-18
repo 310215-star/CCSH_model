@@ -263,7 +263,7 @@ export const sideTile=0x424442,renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
  const sideFloor=new T.BoxGeometry(),polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
- const galleryFloor=new T.BoxGeometry()
+ const galleryFloor=new T.BoxGeometry(),liftFloor=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
  const stoneColors=new Set([0xc4c2ba,0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
@@ -280,6 +280,7 @@ export function surfaces(){
   if(c===basementRiser||c===basementStone||c===basementStrip)return chips
   if(stoneColors.has(c))return stone
   if(c===0x585b61)return slate
+  if(c===0x55565a)return liftFloor
   if(c===0xb1b6bb||c===0x65578b||c===0x777363)return alloy
   if(glassColors.has(c)&&h>.45)return pane
   if((c===0x918c85||c===0x65666a)&&(h<.1||h===.21&&d>2))return polished
@@ -411,6 +412,29 @@ export function surfaces(){
    #include <opaque_fragment>`)
  }
  mats.set(sideFloor,side)
+ // 140600 #95–109. Project the reflected eye ray onto the parapet
+ // and the street opening. This models soft daylight without a new cube
+ // capture or reflections of the unrelated west-wing corridor.
+ const lobby=mats.get(slate).clone()
+ lobby.roughness=.31
+ lobby.customProgramCacheKey=()=> 'secondLiftFloor'
+ lobby.onBeforeCompile=s=>{
+  mats.get(slate).onBeforeCompile(s)
+  s.vertexShader='varying vec3 liftPoint;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;liftPoint=p;')
+  s.fragmentShader='varying vec3 liftPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 ray=reflect(normalize(liftPoint-cameraPosition),vec3(0.,1.,0.));
+   if(ray.z>.05 && ray.y>0.){
+    vec2 slope=ray.xy/ray.z;
+    vec2 opening=liftPoint.xy+slope*(43.66-liftPoint.z);
+    float guard=slope.y*(40.47-liftPoint.z);
+    float sky=smoothstep(-7.5,-4.76,opening.x)*(1.-smoothstep(-1.56,1.05,opening.x))
+              *smoothstep(.12,.79,guard)*(1.-smoothstep(5.68,8.2,opening.y));
+    float gloss=.12+.57*pow(1.-ray.y,2.);
+    outgoingLight+=vec3(.92,.95,1.)*sky*gloss*(.55+.45*texture2D(map,vMapUv).r);
+   }
+   #include <opaque_fragment>`)
+ }
+ mats.set(liftFloor,lobby)
  const renaiTarget=new T.WebGLCubeRenderTarget(96,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const renaiProbe=new T.CubeCamera(.07,100,renaiTarget)
  mats.set(galleryFloor,galleryStone(renaiTarget))

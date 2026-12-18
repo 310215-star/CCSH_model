@@ -149,7 +149,11 @@ export function galleryDetails(box,wings,scene){
   // 123342 00:01–04. Slate runs to the up flight. A narrow stone
   // perimeter returns at the lift jamb and widens at the bridge threshold.
   if(k===1){
-   b(-3.71,.004,37.25,7.54,.008,4.32,0x585b61)
+   // 163307 00:16–20. Pale border separates the lobby and study tiles.
+   const depth=edge-.16-35.09,centre=35.09+depth/2
+   b(-2.96,.004,centre,6.04,.008,depth,0x55565a)
+   b(-6.182,.004,centre,.404,.008,depth,0xcfc7b6)
+   b(-8.227,.004,centre,3.686,.008,depth,0x585b61)
    b(-3.56,.011,35.08,3.72,.014,.38,stone)
    b(-.012,.012,35.83,.255,.014,1.85,stone)
    b(.085,.012,37.96,.55,.014,2.48,stone)
@@ -294,7 +298,7 @@ export function galleryDetails(box,wings,scene){
   }
   // 164050 00:18–00:31. Turn left off the bridge into a wider seating bay.
   if(k===1){
-   secondStudy(b)
+   secondStudy(b,scene,y)
 
   }
   if(k===2){

@@ -230,30 +230,88 @@ export function streetWalk(b,block){
 
 }
 export const officeEdge=40.55
-export function secondStudy(b){
+export function secondStudy(b,scene,base){
  // The tables face the sign backing across the void, with the bridge aisle behind.
  // 163307 00:41–49. Wall behind the trolley, opening past the far table.
- b(-10.19,1.7,37.69,.22,3.4,5.92,stone)
- b(-10.05,1.67,37.52,.06,.95,2.67,0xddd5bf)
- b(-10,1.67,37.52,.052,.85,2.56,0x99394a)
- for(let j=0;j<3;j++)b(-9.967,1.48+j*.17,37.52,.012,.033,2.13,0xeadbbf)
- for(const x of [-8.71,-6.66]){
-  table(b,x,39.49,.86,1.41,.77,0x964752)
-  for(const dx of [-.36,.36])b(x+dx,.31,39.49,.045,.05,1.31,0x86434c)
-  chair(b,x,38.52,-1)
+ // 140600 #148–153. Two recessed high windows above the old school plate.
+ for(const [y,h] of [[1.145,2.29],[3.14,.52]])b(-10.19,y,37.69,.22,h,5.92,stone)
+ for(const [l,r] of [[34.73,35.98],[36.67,38.55],[39.24,40.65]])
+  b(-10.19,2.585,(l+r)/2,.22,.59,r-l,stone)
+ for(const z of [36.325,38.895]){
+  b(-10.256,2.585,z,.046,.59,.69,0x586262)
+  for(const sign of [-1,1]){
+   b(-10.17,2.585,z+sign*.327,.13,.59,.036,metal)
+   b(-10.17,2.585+sign*.276,z,.13,.038,.69,metal)
+  }
+  b(-10.105,2.28,z,.123,.022,.74,metal)
  }
- for(const x of [-8.02,-7.42])table(b,x,39.49,.51,1.36,.42,0x494749)
- table(b,-9.6,38.45,.57,.99,.22,wood)
- for(const x of [-9.83,-9.37])b(x,.54,38.92,.044,.72,.04,metal)
- b(-9.6,.9,38.92,.5,.044,.04,metal)
- for(const x of [-9.8,-9.4])for(const z of [38.06,38.84])b(x,.085,z,.08,.17,.15,0x383637)
- for(let j=0;j<5;j++)for(let i=0;i<7;i++){
-  const u=-9.73+i*.45,h=.4+j*.48
-  b(u,h,43.59,.444,.469,.08,0x888782)
-  for(let n=0;n<3;n++)b(u,h+.08+n*.034,43.54,.11,.012,.016,metal)
+ b(-10.05,1.67,36.62,.06,.68,1.88,0xddd5bf)
+ b(-10,1.67,36.62,.052,.64,1.84,0xa0395c)
+ if(scene&&typeof document!=='undefined'){
+  const canvas=document.createElement('canvas')
+  canvas.width=920;canvas.height=320
+  const g=canvas.getContext('2d')
+  g.fillStyle='#b74567';g.fillRect(0,0,920,320)
+  g.textAlign='center'
+  g.fillStyle='#403154';g.font='bold 62px sans-serif'
+  g.fillText('國立臺南家齊女子高級中學',460,80,894)
+  g.fillText('健康路一段342號',590,221,638)
+  g.fillStyle='#54345b';g.fillRect(0,101,920,53);g.fillRect(236,239,684,58)
+  g.fillStyle='#f4dfd4';g.font='bold 40px sans-serif'
+  g.fillText("National Tainan Chia-Chi Girls' Senior High School",460,141,890)
+  g.fillText('No. 342, Sec. 1, Jiankang Rd.',579,281,650)
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+  const plate=new T.Mesh(new T.PlaneGeometry(1.84,.64),new T.MeshStandardMaterial({map}))
+  plate.rotation.y=Math.PI/2
+  plate.position.set(-9.972,base+1.67,36.62);scene.add(plate)
  }
- b(-9.93,.88,39.55,.25,1.76,.7,ivory)
- for(const dz of [-.16,.16])b(-9.79,1.57,39.55+dz,.045,.12,.12,0xa03e41)
+ // 163307 00:39–45, looking south. From the cart toward the lift:
+ // low bench, table with a chair, two benches, table, outer bench.
+ for(let i=0;i<4;i++)b(-10.073,.49+i*.5,37.69,.012,.009,5.9,0x726e63)
+ b(-10.059,.68,35.33,.036,.16,.46,0xd4f1a5)
+ const z=39.31
+ for(const x of [-9.03,-7.25]){
+  b(x,.775,z,.735,.046,1.73,x< -8?0x85414c:0x743b41)
+  for(const dx of [-.312,.312])for(const dz of [-.78,.78])
+   b(x+dx,.386,z+dz,.043,.772,.045,0x914956)
+  for(const dz of [-.78,.78])b(x,.16,z+dz,.625,.041,.042,0x914956)
+  b(x,.16,z,.042,.042,1.56,0x914956)
+ }
+ chair(b,-9.03,38.31,-1)
+ for(const x of [-9.67,-8.38,-7.90,-6.61]){
+  for(let i=-4;i<=4;i++)b(x+i*.048,.417,z,.046,.037,1.75,i%2?0x413e3d:0x353434)
+  for(const side of [-1,1]){
+   b(x+side*.196,.206,z,.04,.412,1.75,0x333538)
+   b(x,.363,z+side*.849,.43,.081,.052,0x37393b)
+   for(let j=0;j<4;j++)b(x+side*.217,.074+j*.083,z,.006,.008,1.65,0x212023)
+  }
+ }
+ // Trolley forward of the west bench, not occupying the same footprint.
+ const cart=-9.64
+ b(cart,.221,36.98,.57,.067,1.22,wood)
+ for(const end of [36.41,37.55]){
+  for(const x of [cart-.245,cart+.245]){
+   b(x,.555,end,.036,.69,.036,0x667783)
+   b(x,.102,end,.064,.19,.184,0x373635)
+   b(x,.103,end,.078,.108,.106,0x999693)
+  }
+  for(const h of [.45,.66,.899])b(cart,h,end,.52,.032,.034,metal)
+ }
+ // Panel pairs behind the rail have two banks of vertical vents.
+ for(let j=0;j<7;j++)for(let i=0;i<5;i++){
+  const u=-9.67+i*.62,h=.29+j*.394
+  b(u,h,43.59,.611,.382,.08,0x928f85)
+  for(const dx of [-.107,.107])for(let n=-2;n<=2;n++)
+   b(u+dx,h+n*.027,43.543,.048,.014,.016,metal)
+ }
+ b(-9.927,.89,38.04,.294,1.78,.66,ivory)
+ for(const dz of [-.16,.16])b(-9.768,1.57,38.04+dz,.045,.12,.12,0xa03e41)
+ b(-9.77,1.14,38.04,.028,.31,.41,0x9e505a)
+ b(-9.75,1.07,38.04,.022,.26,.36,ivory)
+ b(-9.90,.91,38.43,.074,1.82,.072,0x962735)
+ b(-9.76,.73,38.30,.02,.16,.028,metal)
+ b(-9.77,1.421,38.04,.026,.012,.65,metal)
+ b(-8.98,.318,40.38,.41,.146,.021,0xbad28d)
 }
 // 100912 #529–560. Positions shared by the metal seats and walking limits.
 const cafeX=[-9.05,-11.05],cafeZ=33.74

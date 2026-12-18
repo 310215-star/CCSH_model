@@ -225,6 +225,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
    // Approach the street-facing guardrail, look over the void, return to the lift.
    await walk('d',1.78);await walk('s',3.78)
    assert.deepEqual(await p.evaluate(()=>[canWalk(-4.5,40.03),canWalk(-4.5,42),canWalk(-8.87,39.55)]),[true,false,false])
+   // 163307 00:41–45: one chair at the west table. Walk past the
+   // near ends of all four benches and turn toward the bridge.
+   assert.deepEqual(await p.evaluate(()=>[-9.03,-8.38,-7.90,-7.25,-6.61,-6.08].map(u=>canWalk(u,39.31))),
+    [false,false,false,false,false,true])
+   assert.deepEqual(await p.evaluate(()=>[-9.03,-8.38,-7.90,-7.25,-6.61].map(u=>canWalk(u,38.08))),
+    [false,true,true,true,true])
+   assert.ok(await p.evaluate(()=>Array.from({length:101},(_,i)=>canWalk(-8.89+i*.081,37.62)).every(Boolean)))
    await walk('w',3.78);await walk('a',1.78)
   }
   if(k===2){
