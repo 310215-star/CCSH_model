@@ -1204,7 +1204,7 @@ function limb(a,b,d){
  batches.get(branch).push([m,new T.Color(0x685346)])
 }
 const savedSeed=seed
-for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32].map(x=>[x,-22])]){
+for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-18:-22])]){
  const h=(z===-22?8.8:9.6)+rand()*2.55
  block(x,z,.62,.62);root(x,z)
  limb(new T.Vector3(x,0,z),new T.Vector3(x,6,z),.64)
@@ -1227,7 +1227,7 @@ for(let j=0;j<8;j++){
  crown(u,h,v,1.23)
 }
 // Round crowns flanking the Siwei entrance, 140832 frames 149–155.
-for(const [x,z,h] of [[-44.3,-22.5,8.6],[-31,-20.42,7.4]]){
+for(const [x,z,h] of [[-42.77,-16.76,8.6],[-31,-17.9,7.4]]){
  tree(x,z)
  for(let i=0;i<7;i++){
   const a=i*2.4,tip=new T.Vector3(x+1.52*Math.sin(a),h+Math.sin(3*a),z+1.47*Math.cos(a))
@@ -1235,10 +1235,10 @@ for(const [x,z,h] of [[-44.3,-22.5,8.6],[-31,-20.42,7.4]]){
   crown(tip.x,tip.y,tip.z,2.04)
  }
 }
-const galleryTreeLimit=westShift-53.78
+const galleryTreeLimit=-46.38
 // Foreground tree beside the western bend, outside the lane envelope.
 {
- const x=-48.15,z=17.2
+ const x=-45.18,z=17.2
  block(x,z,.46,.46)
  limb(new T.Vector3(x,grade(x,z),z),new T.Vector3(x,4,z),.48)
  for(let i=0;i<12;i++){
@@ -1250,7 +1250,7 @@ const galleryTreeLimit=westShift-53.78
 }
 // Foreground canopy between the roller shutters and the lane start.
 {
- const x=-47.49,z=22.7,base=grade(x,z)
+ const x=-45.49,z=22.7,base=grade(x,z)
  block(x,z,.42,.42)
  limb(new T.Vector3(x,base,z),new T.Vector3(x,2.35,z),.32)
  for(let i=0;i<11;i++){
@@ -1510,15 +1510,31 @@ subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==fini
 westLink(box,grade)
 eastDeck(box)
 import {hallCollision} from './hall-collision.js'
+import {buildTour,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
+buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
 for(let i=foliage.length-1;i>=0;i--){
  const m=foliage[i][0].elements
  if(m[12]>11&&m[12]<48&&m[13]>11.7&&m[14]>-28&&m[14]<-25.2){foliage.splice(i,1);continue}
  if(m[12]>44&&m[13]>10&&m[14]>-28&&m[14]<29&&m[12]<49)foliage.splice(i,1)
 }
+const tourStart=views.length
+views.push(
+ ['12/18 · B1 往永福路出口',-53.44,13,1.57,-.13,0,1],
+ ['12/18 · 一樓紅磚梯口',-46.1,44.22,1.57,-.06],
+ ['12/18 · 二樓木坡道入口',westShift-55.25,33.26,0,-.27,5.35,0,true],
+ ['12/18 · 白磚走廊回望坡道',-50.48,19,-1.65,-.19,5.35,0,true],
+ ['12/18 · 電梯旁木橋',-50.5,-10.6,-1.57,-.12,5.35,0,true],
+ ['12/18 · 四維樓二樓外廊',-34,-21.8,-1.57,-.07,5.35,0,true],
+ ['12/18 · 信義樓坡道與短階',-25.3,-26,-1.57,-.1,5.35,0,true],
+ ['12/18 · 二樓黃牆與格櫃',12.85,-28.1,0,-.1,5.35,0,true],
+ ['12/18 · 教資中心二樓梯廳',18.45,-39.08,-.31,.01,5.35,0,true],
+ ['12/18 · 教資中心三樓',13,-39,3.14,-.11,9.05,0,true],
+ ['12/18 · 教資中心四樓',13,-39,3.14,-.11,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
-for(const i of [109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()].filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
+for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
  const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
  deck=level?-level:upper?Math.round((h-1.65)/3.7):0
@@ -1573,6 +1589,8 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 function free(u,v){
+ const route=tourMove(deck,x,z,u,v)
+ if(route!==null)return route!==false
  const west=westMove(deck,x-westShift,z,u-westShift,v)
  if(west!==null)return !!west
  const a=u-coreX,d=coreZ-v
@@ -1598,7 +1616,8 @@ function free(u,v){
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 function move(u,v){
  if(!free(u,v))return
- deck=westMove(deck,x-westShift,z,u-westShift,v)??deck
+ const nextTour=tourMove(deck,x,z,u,v)
+ deck=nextTour??westMove(deck,x-westShift,z,u-westShift,v)??deck
  if(active!==null||v<=coreZ&&z>coreZ&&Math.abs(u-coreX)<3.82){
   const next=stairStep(deck,active,u-coreX,coreZ-v)
   if(!next)return
@@ -1612,6 +1631,8 @@ function move(u,v){
  x=u;z=v
 }
 function walkHeight(){
+ const route=tourHeight(deck,x,z)
+ if(route!==undefined)return route
  const localX=x-westShift
  if((localX< -56||deck===2&&inTableBay(localX,z)||deck===1&&localX< -53.3&&z<31.06)&&(deck===1||deck===2))return westY(deck,localX,z)
  if(active!==null)return tread(active,x-coreX,coreZ-z)
@@ -1675,6 +1696,10 @@ function frame(now){
     (x>coreX?'往北上階':'往南上階')):
   floor+'　'+(near?(deck===4?'五樓 · 左側下樓':deck===3?'右上五樓 · 左下三樓':deck===-2?'面向電梯，右側上 B1':deck===-1?'左下 B2 · 右上 1F':'面向電梯，右上左下'):deck<0?'地下停車區':'沿廊可走往連橋')
  if(x-westShift< -56&&(deck===1||deck===2))routeHint.textContent=(z<32.16?'操場側白磚梯':z>34.52?'健康路側方孔牆梯':'永福路端 · 往北白磚梯，往南方孔牆梯')+'　2F ↔ 3F · 位置推估'
+ if(tourHeight(deck,x,z)!==undefined){
+  routeHint.hidden=topView
+  routeHint.textContent=(deck===0?'西棟一樓 · 往西上二樓':z< -41.19?'教資中心 · 往上走請循扶手轉彎':floor+' · '+(z>12?'木坡道與白磚走廊':x< -42?'西側連廊與木橋':x<6?'四維樓與信義樓外廊':'教資中心'))+' · 高差推估'
+ }
  if(deck<0&&active===null){
   const aisle=coreZ+(deck===-1?13:6)
   const ramp=ramps[-deck-1]

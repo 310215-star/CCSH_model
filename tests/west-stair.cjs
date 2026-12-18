@@ -507,7 +507,7 @@ for(const x of [-55.72,-55.33])for(const z of [31.66,31.86,32.14,32.32,33.18]){
 }
 // One rail with four bars reaches the actual pier. No extra post halfway.
 for(const x of [-54.47,-53.96,-53.2]){
- const span=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-31.648)<d/2)
+ const span=boxes.filter(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-32.22)<d/2)
  assert.equal(span.filter(([,b,,,t,,color])=>color===0x65578b&&t===.035&&b>4.3&&b<5).length,4)
  assert.ok(!span.some(([,b,,,t])=>Math.abs(b-5.55)<t/2))
 }
@@ -533,12 +533,8 @@ for(const z of [31.1425,31.4275,31.7125,31.9975]){
 }
 
 // 140832 34–48. Keep the near cap clear above the tiled parapet.
-const outerRails=rails.filter(r=>Math.abs(r.position.x+53.46)<.001&&r.geometry.parameters.height>7.8)
-assert.equal(outerRails.length,2)
-for(const rail of outerRails){
- assert.ok(Math.abs(Math.sin(rail.rotation.x)*rail.geometry.parameters.height-7.84)<1e-6)
- assert.ok(Math.abs(Math.cos(rail.rotation.x)*rail.geometry.parameters.height-.61)<1e-6)
-}
+// Replaced by the bypass in tests/tour.cjs. No floating duplicate rail.
+assert.ok(!rails.some(r=>Math.abs(r.position.x+53.46)<.001&&r.geometry.parameters.height>7.8))
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+53.94)<.05&&z>20&&z<26&&y>4&&y<4.4&&h<.5))
 for(const x of [-57,-55.25])assert.ok(boxes.some(([a,b,c,w,h,d,color])=>
  Math.abs(x-a)<w/2&&Math.abs(29-c)<d/2&&Math.abs(b+h/2-westY(1,x,29))<.001&&color===0xfffdf9))

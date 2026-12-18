@@ -1,0 +1,59 @@
+// Walk both directions through the December 18 route with the live move
+// function. Catch jumps, unconnected thresholds and walls across the path.
+const {chromium}=require('playwright-core')
+const fs=require('fs')
+const assert=require('node:assert/strict')
+const route=[
+ [-57,47.8],[-79.41,47.8],[-79.41,55.06],[-46.1,55.06],[-46.1,44.22],[-55.35,44.22],[-55.35,41.54],[-52.94,41.54],[-52.94,36.9],[-53.36,36.9],[-53.36,33.26],
+ [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-27.94],[12.85,-27.94],
+ [12.85,-39.42],[20.37,-39.42],[20.37,-45.35],[15.55,-45.35],[15.55,-39.42],
+ [20.37,-39.42],[20.37,-45.35],[15.55,-45.35],[15.55,-39.42],[12.95,-39.42],[12.95,-26.83],[18.1,-26.83]]
+const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-25.55],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ try{
+ const p=await browser.newPage({viewport:{width:512,height:288}})
+ const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ window.walkTour=([k,points])=>{
+  active=null;deck=k;[x,z]=points[0]
+  let count=0,max=0
+  const errors=[]
+  const obstacles=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9]&&m[13]+m[5]/2>0)
+  const seen=new Set()
+  const slabs=obstacles.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
+  const gaps=[]
+  for(const [u,v] of points.slice(1)){
+   const a=x,c=z,n=Math.ceil(Math.hypot(u-a,v-c)/.052)
+   for(let j=1;j<=n;j++){
+    const h=walkHeight(),tx=a+(u-a)*j/n,tz=c+(v-c)*j/n
+    move(tx,tz)
+    if(Math.hypot(tx-x,tz-z)>.001)return {block:[x,z,deck,u,v,h],errors}
+    const y=walkHeight()
+    max=Math.max(max,Math.abs(y-h))
+    if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
+    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!slabs.some(m=>
+     Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
+     if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
+    }
+    if(count++%3===0&&deck>=0)for(const m of obstacles){
+     if(Math.abs(x-m[12])>m[0]/2+.06||Math.abs(z-m[14])>m[10]/2+.06||m[13]+m[5]/2<y+.35||m[13]-m[5]/2>y+1.76||seen.has(m))continue
+     seen.add(m);errors.push(['clip',x,z,y,m[12],m[13],m[14],m[0],m[5],m[10]])
+    }
+   }
+  }
+  return {deck,count,max,errors,gaps}
+ }
+ `
+ const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
+ await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
+ await p.goto('file://'+process.cwd()+'/index.html')
+ const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
+ console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
+ for(const [i,t] of logs.entries()){
+  assert.equal(t.block,undefined)
+  assert.equal(t.deck,[3,-1,1,1][i])
+  assert.deepEqual(t.errors,[])
+  assert.deepEqual(t.gaps,[])
+ }
+ }finally{await browser.close()}
+})()

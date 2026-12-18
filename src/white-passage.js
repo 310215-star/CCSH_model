@@ -45,24 +45,8 @@ export function whitePassage(b,y,scene){
  box(outer-.26,.065,bend+.884,.32,.13,.016,0x928f87)
  for(let j=0;j<11;j++)box(outer-.26,.134+j*.066,bend+.884,.32,.008,.008,dark)
  box(outer-.24,.49,bend+.884,.008,.71,.01,dark)
- // 140832 34–46. Clear tiled cap in front of the sloping outer
- // rails. Only model the visible run; the destination is unknown.
- const start=bend-2*pitch,offset=.48,run=bend-start
- const barMaterial=new MeshStandardMaterial({color:0xcac8bd,roughness:.39,metalness:.24})
- const height=d=>.76+.61*(d-start)/run
- for(const lift of [0,-.19]){
-  const bar=new Mesh(new CylinderGeometry(.023,.023,Math.hypot(run,.61),10),barMaterial)
-  bar.rotation.x=Math.atan2(run,.61)
-  bar.position.set(outer+offset,y+height(start+run/2)+lift,start+run/2)
-  scene.add(bar)
- }
- for(let i=0;i<=48;i++){
-  const d=start+i*run/48,post=i%8===0,w=post?.047:.019
-  const top=height(d)-(post?0:.19)
-  box(outer+offset,(top+.48)/2,d,w,top-.48,w,steel)
- }
- box(outer+offset,.48,start+run/2,.05,.05,run,steel)
- for(let i=0;i<=6;i++)box(outer+offset/2,.48,start+i*run/6,offset,.052,.052,steel)
+ // 100416 02:14–02:42: the full exterior deck and its two
+ // sloping guards now belong to dec18-route, not this level parapet.
  for(let i=1;i<104;i++)box(outer,.889,north+i*len/104,.247,.004,.005,0x898879)
  // Short level return beyond the corner column.
  for(const h of [1.04,1.25])box(outer,h,(bend+railZ)/2,.045,.045,railZ-bend,steel)
@@ -123,8 +107,6 @@ export function whitePassage(b,y,scene){
   box(inner+.77,.59,22.085+j*.255,.024,1.15,.248,0xd068d6)
   box(inner+.785,.99,22.155+j*.255,.009,.068,.022,steel)
  }
- box(-55.28,1.32,north+.1,2.22,2.64,.14,0x586569)
- for(const x of [-56.32,-55.28,-54.24])box(x,1.36,north+.2,.052,2.72,.06,steel)
  // 140600 245–249 / 140832 11–14. Full-depth tiled return to
  // the beam. The vertical grille ends at the two inner reveals.
  const left=-55.48,right=-54.14,postLeft=-56.36

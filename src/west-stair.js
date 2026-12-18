@@ -414,7 +414,7 @@ export function westStair(b,scene){
    b(-55.01,h+.001,32.14,2.22,.002,.029,0xa9a59a)
    // One continuous guard between the timber threshold and the pier.
    // The two metal bars across the lower passage remain visible behind it.
-   const left=-54.51,right=-53.01,railZ=31.648
+   const left=-54.51,right=-53.01,railZ=32.22
    const center=(left+right)/2,length=right-left
    b(center,h+.268,railZ,length,.536,.17,stone)
    b(center,h+.55,railZ,length,.039,.2,0xccc6b6)

@@ -50,8 +50,8 @@ export function northApron(scene,grade,box,block,limb,crown){
  // Lower forks partly obscure the first-floor gallery in both views.
  for(const x of [-44,-31,-20,-12,0,9,18,26]){
   for(const s of [-1,1]){
-   const end=new T.Vector3(x+s*1.58,6.55+Math.sin(x+s),-21.6+s*.61)
-   limb(new T.Vector3(x===-44?-44.3:x,3.75,x===-44?-22.5:x===-31?-20.42:-22),end,.154)
+   const end=new T.Vector3(x+s*1.58,6.55+Math.sin(x+s),(x<=-31?-17.6:-21.6)+s*.61)
+   limb(new T.Vector3(x===-44?-42.77:x,3.75,x===-44?-16.76:x===-31?-17.9:-22),end,.154)
    crown(end.x,end.y,end.z,1.87)
   }
  }
@@ -72,14 +72,14 @@ export function northApron(scene,grade,box,block,limb,crown){
  for(let i=0;i<8;i++)crown(cx+1.55*Math.sin(i*2.4),.39,cz+.85*Math.cos(i*2.4),.56)
  block(cx,cz,4,2.43)
  // Tall tree beside the west wing, distinct from the tree by the plaque.
- const tx=-47.03,tz=-15.68,base=grade(tx,tz)
+ const tx=-43.83,tz=-15.68,base=grade(tx,tz)
  block(tx,tz,1.33,1.33)
  box(tx,base+.09,tz,1.32,.34,1.32,0x716b5e)
  const fork=new T.Vector3(tx,2.87,tz)
  limb(new T.Vector3(tx,base,tz),fork,.58)
  for(let j=0;j<14;j++){
   const end=new T.Vector3(tx+Math.sin(j*2.4)*1.66,5.84+Math.sin(j*1.17)*1.95,tz+Math.cos(j*2.4)*1.62)
-  limb(fork,end,.184);crown(end.x,end.y,end.z,1.8)
+  limb(fork,end,.184);crown(end.x,end.y,end.z,1.8,-45.39)
  }
  // Low blue sections and five yellow panels. No inferred text or function.
  const z=-18.8
@@ -95,7 +95,7 @@ export function northApron(scene,grade,box,block,limb,crown){
  }
  block(-13.9,z,9.46,1.75)
  // Two unequal crowns at the change from the round stair to the long flight.
- for(const [x,v,h,r] of [[-26.65,-19.7,4.35,1.68],[-24.43,-18.75,1.47,.84]]){
+ for(const [x,v,h,r] of [[-26.65,-18.55,4.35,1.68],[-24.43,-18.75,1.47,.84]]){
   const y=grade(x,v)
   block(x,v,.34,.34)
   for(const s of [-1,1]){
