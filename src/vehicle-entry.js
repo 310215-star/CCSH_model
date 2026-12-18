@@ -130,6 +130,7 @@ export function entranceGeometry(scene,b,block){
   // The rear of the slot is set back from the face of the coping.
   // Build the retaining wall in the same plane as the slot backing.
   span(a,screenEnd,-1.49,.39,3.32,.16)
+  // Deep reveal under the long coping, with a return at the first post.
   const pipeEnd=e-1.14
   // A continuous four-sided section avoids visible steps at grazing angles.
   function wall(l,h,centerZ,thick,lower,upper){
@@ -147,6 +148,9 @@ export function entranceGeometry(scene,b,block){
   wall(screenEnd,e,north-.079,.158,floor,x=>rampY(r,x)+.84)
   wall(screenEnd,e,north-.14,.28,x=>rampY(r,x)+1.42,()=>.64)
   wall(screenEnd,e,north-.33,.08,floor,()=>.64)
+  // Reveal and jambs cast a shadow above the red main.
+  for(const x of [screenEnd+.08,e-.12])
+   b(x,rampY(r,x)+1.13,north-.14,.15,.62,.28,grey)
   const pipe=new T.CylinderGeometry(.068,.068,1,12)
   const joint=new T.Vector3(pipeEnd,rampY(r,pipeEnd)+1.02,north-.19)
   function tube(p,q){
@@ -198,6 +202,10 @@ export function entranceGeometry(scene,b,block){
   const texture=new T.CanvasTexture(notice);texture.colorSpace=T.SRGBColorSpace
   const panel=new T.Mesh(new T.PlaneGeometry(.43,1.15),new T.MeshBasicMaterial({map:texture}))
   panel.position.set(e-.283,1.34,pier);panel.rotation.y=-Math.PI/2;scene.add(panel)
+  const warning=panel.clone()
+  warning.rotation.y=0
+  warning.position.set(screenEnd+1.65,1.37,north-.117)
+  scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
   const coping=x=>.25-1.66*(x-a)/len
   wall(a,e,z+w+.085,.17,floor,coping)
@@ -222,7 +230,7 @@ export function entranceGeometry(scene,b,block){
   b(e-.34,-.39,z,.026,.24,.33,ivory)
 
   // 170957 02:22–02:30. A bright first bay beyond the drain.
-  const lamp=new T.PointLight(0xfff3da,8,7,2)
+  const lamp=new T.PointLight(0xfff3da,29,9,2)
   lamp.position.set(e+1.5,-.95,z)
   scene.add(lamp)
   b(e+1.4,-.32,z,.22,.08,1.65,0xfffae5)

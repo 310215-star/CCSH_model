@@ -512,9 +512,9 @@ export function garage(){
   part(3.56,4.54,z+.31,.066,2.84,.066,0xe0b450)
  }
  for(const x of [5.88,8.05])part(x,5.43,13,.075,.084,55,0xd8af4e)
- for(let z=-12.5;z<50;z+=5){
+ for(let z=-12.5;z<53;z+=5){
   part(7,5.5,z,1.58,.055,.56,0xf9faf4)
-  const light=new T.PointLight(0xfffdf0,10,6)
+  const light=new T.PointLight(0xfffdf0,z>37?24:10,6)
   light.position.set(7,5.32,z);room.add(light)
  }
  // Evaluate the entrance falloff over the surface. The long floor
@@ -529,6 +529,14 @@ export function garage(){
    '#include <color_fragment>',`#include <color_fragment>
     float shade=smoothstep(24.,42.,garagePoint.z)*smoothstep(1.,4.,garagePoint.x)*smoothstep(2.8,3.05,garagePoint.y);
     diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.46,.42),shade);
+    // 170957 02:22–02:36. Continuous daylight across both slab joints.
+    float entry=smoothstep(32.,49.,garagePoint.z)*smoothstep(3.,4.8,garagePoint.x)
+        *smoothstep(2.98,3.09,garagePoint.y);
+    vec2 uvLane=garagePoint.xz;
+    float marks=sin(uvLane.x*19.+sin(uvLane.y*2.))*sin(uvLane.x*25.-uvLane.y*.8);
+    float tracks=1.-smoothstep(.03,.22,abs(abs(uvLane.x-7.)-.72));
+    float pavement=1.-smoothstep(.01,.06,abs(garagePoint.y-3.1));
+    diffuseColor.rgb*=mix(1.,2.45+pavement*(1.35+.35*marks-.68*tracks),entry);
     // 03:13–03:15. Light concrete beyond the B2 doorway.
     float spill=(1.-smoothstep(2.,7.,abs(garagePoint.z+2.72)))*
       (1.-smoothstep(0.,5.,garagePoint.x))*step(-6.01,garagePoint.x)*

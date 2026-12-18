@@ -279,7 +279,10 @@ export function buildTour(b,scene){
  }
  b(-60.81,-1.98,46.73,.61,.9,.024,0xcfcab9)
  b(-60.81,-1.56,46.75,.37,.07,.026,red)
- b(-61.43,-.55,47.8,.48,.48,2.72,stone)
+ // The drain portal and its fascia are built together in vehicle-entry.
+ // Run the tray below the ceiling past the first light, clear of the lane.
+ for(const dz of [-.18,.18])b(-56.5,-.59,47.52+dz,9.3,.08,.036,metal)
+ for(let i=0;i<32;i++)b(-61.08+i*.29,-.615,47.52,.028,.028,.36,metal)
  // Fence returns on both sides of the sliding gate. The route back
  // to B1 branches before the gate. Keep its clear width unobstructed.
  for(const side of [-1,1]){
