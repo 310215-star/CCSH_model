@@ -96,10 +96,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   const stray=members.filter(e=>[12,13,14].every(i=>e[i]===0)&&[0,5,10].every(i=>e[i]===1))
   const slope=members.filter(e=>Math.abs(e[1]-.89)<.0001&&Math.abs(e[12]-(rampStart+rampEnd)/2)<.001)
   const saved=deck;deck=0
-  // Separate the original structural slab and outer rails from the
-  // inner handrail runs and two continuous top grips.
-  const structure=slope.filter(e=>Math.abs(e[14]-rampZ)<.001||Math.abs(e[14]-rampZ-.87)<.001)
-  const checks=[stray.length,structure.length,slope.length-structure.length,goals.length,free(goals[0].bx,fieldZ),free(goals[0].bx-6,fieldZ)]
+  const structure=slope.filter(e=>Math.abs(e[14]-rampZ)<.001)
+  const frames=[-1,1].map(side=>slope.filter(e=>Math.abs(e[14]-rampZ-side*.855)<.001).length)
+  const grips=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&
+   Math.abs(o.geometry.parameters.height-Math.hypot(27.968,.89))<.001&&Math.abs(Math.abs(o.position.z-rampZ)-.76)<.001)
+  const checks=[stray.length,structure.length,slope.length,...frames,grips.length,goals.length,free(goals[0].bx,fieldZ),free(goals[0].bx-6,fieldZ)]
   deck=saved;return checks
  }
  window.courtObstructions=()=>solids.filter(([a,b,c,w,h,d])=>
@@ -165,7 +166,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  })
  assert.ok(await p.evaluate(()=>officeCrossing()))
  assert.deepEqual(await p.evaluate(()=>courtObstructions()),[])
- assert.deepEqual(await p.evaluate(()=>courtCheck()),[0,7,5,6,false,true])
+ assert.deepEqual(await p.evaluate(()=>courtCheck()),[0,1,5,2,2,4,6,false,true])
  assert.deepEqual(await p.evaluate(()=>bridgeGuards()),[0,3480,3962])
  assert.ok(await p.evaluate(()=>boardAlignment().every(Boolean)))
  let pos=await p.evaluate(()=>pose()),maxRise=0

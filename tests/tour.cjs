@@ -429,9 +429,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
   }
   // The longitudinal shear gives the timber deck a continuous grade.
+  const inclineBoards=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>m[14]===-24.03&&m[10]===1.74&&m[5]===.024)
   const timber=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
    m[10]>.08&&m[5]===.135&&((m[12]===-47.79&&m[14]>19.96&&m[14]<30.14)||(m[12]===-46.73&&m[14]>-17.53&&m[14]<-11.73)))
   if(k===1){
+   if(inclineBoards.length!==153)errors.push(['north ramp boards',inclineBoards.length])
+   for(const m of inclineBoards)for(const f of [-.5,0,.5]){
+    const u=m[12]+m[0]*f,h=m[13]+m[5]/2+m[1]*f
+    if(Math.abs(h-tourHeight(1,u,-24.03))>.0001)errors.push(['north ramp grade',u,h])
+   }
    if(timber.length!==153||timber.filter(m=>m[12]===-46.73).length!==56)errors.push(['wood plank count',timber.length])
    for(const m of timber)for(const f of [-.5,0,.5]){
     const tz=m[14]+m[10]*f,ty=m[13]+m[5]/2+m[9]*f
@@ -451,9 +457,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
     const onRamp=incline&&deck===0&&Math.abs(x-incline[12])<=incline[0]/2+.001&&
      Math.abs(z-incline[14])<=incline[10]/2&&Math.abs(incline[13]+incline[5]/2+(x-incline[12])*incline[1]/incline[0]-y)<.001
+    const onNorth=deck===1&&inclineBoards.some(m=>Math.abs(x-m[12])<=m[0]/2+.0001&&Math.abs(z-m[14])<=m[10]/2&&
+     Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]-y)<.0001)
     const onTimber=deck===1&&timber.some(m=>Math.abs(x-m[12])<=m[0]/2&&Math.abs(z-m[14])<=m[10]/2+.0001&&
      Math.abs(m[13]+m[5]/2+(z-m[14])*m[9]/m[10]-y)<.0001)
-    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!onTimber&&!slabs.some(m=>
+    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!onNorth&&!onTimber&&!slabs.some(m=>
      Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }

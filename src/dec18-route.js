@@ -15,6 +15,10 @@ const lastRiser=36.82,corner=-56.18,landingY=3.7
 const low=3.7-4*3.7/22
 export const rampZ=-24.03
 const north=2.79,high=3.68,study=[0,3.68,8.065,12.45]
+// The supporting slab, wearing surface, rails and feet share this profile.
+export const northRamp={start:-24.288,end:3.68,low:north,high,board:.024}
+const rampLength=northRamp.end-northRamp.start
+const rampHeight=x=>north+(high-north)*Math.max(0,Math.min(1,(x-northRamp.start)/rampLength))
 const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
@@ -155,11 +159,11 @@ flat(1,-38.51,-24.3,-23,-20.73,north,basementStone,[-38.15,-24.64,-22.68,-21.1])
 // 05:11.12. First two treads project into the lower corridor.
 const shortStart=-25.2,shortRun=2.7,shortCount=10
 flight(1,shortStart,-27.95,shortRun,0,2.47,north,high,shortCount,stone)
-flat(1,-26.5,-24.3,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
+flat(1,-26.5,northRamp.start,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
 rect(1,-26.09,-24.65,-30.32,-28.68,north)
 rect(1,-24.66,-20.55,-30.32,-29.78,north)
-rect(1,-24.32,3.68,rampZ-.53,rampZ+.56,(x)=>north+.89*(x+24.288)/27.968)
+rect(1,-24.32,northRamp.end,rampZ-.53,rampZ+.56,rampHeight)
 flat(1,-22.5,14,-29.4,-26.51,high,stone,[-22.5,13.58,-28.82,-27.02])
 flat(1,3.68,5.68,-26.51,rampZ+.91,high,0x564841,[3.68,5.36,-27.6,rampZ+.55])
 // The video stops at the stair entrance. Stop navigation at the visible landings.
@@ -1650,18 +1654,48 @@ export function buildTour(b,scene){
  }
  b(-24.58,north+1.63,-29.27,.31,3.26,.28,0xc69876)
  for(let j=-2;j<=2;j++)b(-24.58+j*.06,north+1.63,-29.27,.006,3.26,.287,0x755548)
- // Parallel north routes, retaining the existing inclined deck.
- for(let i=0;i<153;i++){
-  const f=(i+.5)/153
-  const x=-24.288+27.968*f,y=north+.89*f
-  b(x,y+.008,rampZ,.179,.015,1.74,i%2?0x51423e:0x5c4c46)
-  for(let j=-3;j<=3;j++)b(x+j*.023,y+.016,rampZ,.004,.002,1.73,0x271f20)
-  b(x,y+.53,rampZ+.87,.021,.91,.028,white)
+ // 04:48–05:08. Grooved cross-boards lie on one continuous incline.
+ {
+  const {start:west,end:east,board}=northRamp
+  const pitch=rampLength/153,grade=(high-north)/rampLength
+  for(let i=0;i<153;i++){
+   const x=west+(i+.5)*pitch,y=rampHeight(x)
+   const [plank]=b(x,y-board/2,rampZ,pitch,board,1.74,i%2?0x644c42:0x59463f)
+   plank.elements[1]=pitch*grade
+   for(let j=-4;j<=4;j++){
+    const u=x+j*pitch/9
+    const [groove]=b(u,rampHeight(u)+.0006,rampZ,.003,.0012,1.734,0x302320)
+    groove.elements[1]=.003*grade
+   }
+  }
+  // White pickets terminate at their top frame. The stainless grips
+  // sit inboard, supported from the posts, not across the pickets.
+  for(const side of [-1,1]){
+   const z=rampZ+side*.855,inner=z-side*.095
+   for(const h of [.093,.837])line(west,north+h,z,east,high+h,z,.039,white)
+   for(let i=0;i<=240;i++){
+    const x=west+rampLength*i/240,y=rampHeight(x)
+    if(i%12){
+     b(x,y+.465,z,.019,.744,.023,white)
+     continue
+    }
+    b(x,y+.538,z,.046,1.076,.048,white)
+    for(const h of [.628,1.078]){
+     b(x,y+h-.054,(inner+z)/2,.032,.029,.121,metal)
+     b(x,y+h-.029,inner,.032,.06,.03,metal)
+    }
+   }
+   for(const h of [.628,1.078]){
+    grip(west,north+h,inner,east,high+h,inner)
+    grip(west,north+h,inner,west,north+h,z)
+    grip(east,high+h,inner,east,high+h,z)
+   }
+   // Close the reveal where wood meets the stone apron.
+   b(west-.049,north+.512,z,.098,1.024,.05,white)
+  }
+  b(west-.013,north+.001,rampZ,.038,.003,1.69,metal)
+  rail(east,rampZ-.855,east,-26.51,high,high,white,true)
  }
- rail(-24.29,rampZ-.83,3.68,rampZ-.83,north,high,white,true)
- line(-24.29,north+1.072,rampZ-.79,3.68,high+1.072,rampZ-.79,.049,metal)
- rail(3.68,rampZ-.83,3.68,-26.51,high,high,white,true)
- line(-24.29,north+1.075,rampZ+.83,3.68,high+1.075,rampZ+.83,.049,metal)
  // Exposed gallery edge and pipe visible from the ramp at 04:58.
  b(-9.42,3.49,-26.51,26.12,.31,.16,tile)
  for(let j=0;j<13;j++)b(-9.42,3.36+j*.096,-26.421,26.12,.009,.013,0x766e61)

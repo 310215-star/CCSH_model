@@ -529,21 +529,17 @@ function slopingRun(x0,x1,y0,y1,z,h,d,color){
  const [matrix]=box(0,0,0,Math.hypot(x1-x0,y1-y0),h,d,color)
  matrix.makeRotationZ(Math.atan2(y1-y0,x1-x0)).scale(new T.Vector3(Math.hypot(x1-x0,y1-y0),h,d)).setPosition((x0+x1)/2,(y0+y1)/2,z)
 }
-// Keep the ramp outside the round-window wall, with a continuous
-// outer handrail, kick plate and posts supported at the stair treads.
-const rampStart=X(364),rampEnd=X(440)
-const rampBottom=2.68,rampTop=3.57,outerZ=rampZ+.87
-slopingRun(rampStart,rampEnd,rampBottom,rampTop,rampZ,.22,1.82,light)
-for(const [dy,h,col] of [[-.09,.15,0xebe6d7],[.08,.09,0x514f49],[.24,.04,metal],[.48,.043,metal],[.73,.043,metal],[1.13,.058,white]]){
- slopingRun(rampStart,rampEnd,rampBottom+dy,rampTop+dy,outerZ,h,.068,col)
-}
-for(let j=0;j<=20;j++){
- const u=rampStart+(rampEnd-rampStart)*j/20,v=rampBottom+(rampTop-rampBottom)*j/20
- box(u,v+.6,outerZ,.048,1.08,.064,white)
- if(j%5===0){
-  box(u,v/2,rampZ+.57,.255,v,.26,light);block(u,rampZ+.57,.255,.26)
-  box(u,v-.18,rampZ,.31,.18,1.91,stone)
- }
+// Structural support only. The wearing surface and both guards are
+// built after the facade cuts, using the same ramp dimensions.
+const {start:rampStart,end:rampEnd}=northRamp
+const rampBottom=northRamp.low-.11,rampTop=northRamp.high-.11
+const [rampSlab]=box((rampStart+rampEnd)/2,(rampBottom+rampTop-northRamp.board)/2,
+ rampZ,rampEnd-rampStart,.22-northRamp.board,1.82,light)
+rampSlab.elements[1]=rampTop-rampBottom
+for(let j=0;j<=4;j++){
+ const u=rampStart+(rampEnd-rampStart)*j/4,v=rampBottom+(rampTop-rampBottom)*j/4
+ box(u,v/2,rampZ+.57,.255,v,.26,light);block(u,rampZ+.57,.255,.26)
+ box(u,v-.18,rampZ,.31,.18,1.91,stone)
 }
 // Clearance under the slope decreases toward Siwei. Include the
 // cross-beams and existing step height before allowing a ground walk.
@@ -1272,7 +1268,8 @@ function crown(x,y,z,radius,minX=-Infinity,maxZ=Infinity){
   // Include the rotated plane half-width so corners stay outside as well.
   const halfX=(Math.abs(mat.elements[0])+Math.abs(mat.elements[4]))*.5
   const halfZ=(Math.abs(mat.elements[2])+Math.abs(mat.elements[6]))*.5
-  const galleryEdge=z>=-25&&z< -18&&x> -5&&x<34&&y>7?-25.31:-Infinity
+  const galleryEdge=x>=-24.3&&x<=4.2&&z>=-24&&z<=-16&&y>2.6&&y<8?-23.05:
+   z>=-25&&z< -18&&x> -5&&x<34&&y>7?-25.31:-Infinity
   const leafZ=Math.max(galleryEdge+halfZ,Math.min(maxZ-halfZ,z+Math.cos(angle)*spread))
   mat.setPosition(Math.max(minX+halfX,x+Math.sin(angle)*spread),y+up*spread*.84,leafZ)
   foliage.push([mat,new T.Color([0x618057,0x91ad66,0x447252,0x799856][j%4]).multiplyScalar(.9+up*.28)])
@@ -1716,7 +1713,7 @@ sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
 import {galleryLean} from "./renai-gallery.js"
-import {buildTour,rampZ,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+import {buildTour,rampZ,northRamp,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
