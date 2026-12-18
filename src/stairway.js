@@ -129,17 +129,87 @@ function flights(put,scene){
  }
 }
 
-export function lift(put){
+// 123342 00:00–01.4. Blue leaves recessed between the stone returns.
+// Model the vision panels as openings with the interior sill behind them.
+function secondLift(b,h,scene){
+ const granite=0x9c9990,blue=0x6ed4eb,steel=0xb1b6bb,edge=0x434542
+ for(const sign of [-1,1]){
+  const center=sign*.298
+  b(sign*1.18,h/2,-.025,1.06,h,.19,granite)
+  for(let i=1;i<=6;i++)b(sign*1.18,i*.56,-.123,1.048,.009,.008,0x78736b)
+  b(sign*.626,1.14,-.033,.048,2.28,.166,steel)
+  b(center,.43,.011,.59,.86,.066,blue)
+  b(center,2.07,.011,.59,.34,.066,blue)
+  for(const dx of [-.209,.209])b(center+dx,1.38,.011,.172,1.04,.066,blue)
+  b(center,1.38,.052,.25,1.04,.014,0x263b43)
+  for(const dx of [-.12,.12])b(center+dx,1.38,-.023,.018,1.04,.022,edge)
+  for(const height of [.86,1.90])b(center,height,-.023,.25,.021,.022,edge)
+  b(center,1.405,.032,.202,.75,.012,0x526770)
+  for(const height of [1.02,1.09,1.16])b(center,height,.004,.23,.014,.019,0x242c36)
+  b(center-.055,1.39,.016,.018,.72,.013,steel)
+ }
+ b(0,2.265,-.03,1.28,.055,.163,steel)
+ b(0,(h+2.3)/2,-.025,1.31,h-2.3,.19,granite)
+ b(0,.013,-.07,1.32,.026,.21,steel)
+ b(1.249,1.263,-.138,.128,.83,.032,steel)
+ b(1.249,1.515,-.159,.079,.195,.014,0x2e2a39)
+ for(const height of [.937,1.034,1.19,1.29]){
+  b(1.249,height,-.164,.069,.071,.023,edge)
+  b(1.249,height,-.18,.04,.043,.01,0xb8ae99)
+ }
+ b(1.124,1.069,-.159,.082,.157,.067,0xede3c8)
+ if(!scene||typeof document==='undefined')return
+ function plate(x,y,size,background,paint){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=128
+  const c=canvas.getContext('2d')
+  c.fillStyle=background;c.fillRect(0,0,128,128);paint(c)
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+  const panel=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map}))
+  panel.position.set(coreX+x,floorY(1)+y,coreZ+.13)
+  scene.add(panel)
+ }
+ plate(.902,1.49,.196,'#bba984',c=>{
+  c.fillStyle='#211d18';c.font='112px sans-serif';c.textAlign='center';c.fillText('2',64,104)
+ })
+ plate(1.245,2.244,.226,'#25457d',c=>{
+  c.strokeStyle=c.fillStyle='white';c.lineWidth=8;c.lineCap='round'
+  c.beginPath();c.arc(45,17,10,0,Math.PI*2);c.fill()
+  c.beginPath();c.arc(48,81,32,-.1,Math.PI*1.39);c.stroke()
+  c.beginPath();c.moveTo(45,33);c.lineTo(50,67);c.lineTo(83,67);c.lineTo(99,100);c.lineTo(113,95)
+  c.moveTo(48,45);c.lineTo(77,45);c.stroke()
+ })
+}
+export function lift(put,scene){
  for(const k of [-2,-1,0,1,2,3,4]){
   const stone=k<0?0xe6e2db:0x9c9990
   const base=floorY(k),h=(floorY(k+1)??18.5)-base
   const b=(u,y,d,w,t,l,c)=>put(u,base+y,d,w,t,l,c)
   b(0,h/2,1.29,3.42,h,2.44,stone)
+  if(k===1){
+   secondLift(b,h,scene)
+   b(3.677,1.32,.566,.044,.11,.223,0xddd1ad)
+   for(const d of [.47,1.45,2.17]){
+    const height=.92+lowerRise(d)
+    b(3.655,height-.08,d,.15,.034,.038,0x626464)
+    b(3.59,height-.04,d,.032,.11,.033,0x626464)
+   }
+   function lowerRise(d){
+    const profile=profiles.get(k)
+    return profile.rise*(.25+(profile.lower-.75)*(d-.18)/(run-.36))
+   }
+  }
   for(const side of [-1,1]){
-   b(side*.293,1.12,.006,.58,2.24,.09,k<0?0x3299bd:0x77d1e5)
-   b(side*.294,1.47,-.043,k<0?.235:.18,k<0?.98:.82,.02,0x19393e)
-   b(side*.636,1.15,-.005,.08,2.30,.14,0x74797b)
-   if(k>=1&&side===1){
+   if(k!==1){
+    b(side*.293,1.12,.006,.58,2.24,.09,k<0?0x3299bd:0x77d1e5)
+    b(side*.294,1.47,-.043,k<0?.235:.18,k<0?.98:.82,.02,0x19393e)
+    b(side*.636,1.15,-.005,.08,2.30,.14,0x74797b)
+   }
+   if(k===1&&side===1){
+    // Stone return behind the rail, stopping at the lobby opening.
+    b(3.78,h/2,.655,.16,h,1.31,stone)
+    for(let j=1;j<=6;j++)b(3.695,j*.56,.655,.011,.009,1.31,0x78736b)
+   }else if(k>1&&side===1){
     // B1 108–116: the court is visible across the low wall at the east return.
     b(3.78,.34,.68,.16,.68,1.36,stone)
     for(let j=0;j<3;j++)b(3.78,.76+j*.2,.68,.045,.046,1.36,0x65578b)
@@ -182,6 +252,10 @@ export function lift(put){
    b(3.678,1.28,.62,.055,.09,.12,0xd8c9a9)
    b(-1.13,1.11,-.085,.54,.53,.08,0xd7e8b3)
    b(-1.13,1.11,-.14,.23,.16,.03,0x599078)
+  }
+  if(k===1){
+   for(const side of [-1,1])b(side*2.72,h-.54,.04,2.01,.2,.35,stone)
+   continue
   }
   b(0,2.28,-.005,1.36,.08,.16,0x74797b)
   b(.83,1.19,-.025,.14,.65,.12,0xb1b6bb)
@@ -273,7 +347,7 @@ export const coreX=-3.56,coreZ=34.8
 export function installCore(box,scene,garage){
  const put=(u,h,d,w,t,l,c)=>box(coreX+u,h,coreZ-d,w,t,l,c)
  flights(put,scene)
- lift(put)
+ lift(put,scene)
  const parking=garage()
  parking.rotation.y=-Math.PI/2
  parking.position.set(coreX,floorY(-2),coreZ+6)

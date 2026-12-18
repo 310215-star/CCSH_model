@@ -123,6 +123,16 @@ export function galleryDetails(box,wings,scene){
   // Butt the three slabs together instead of coplanar overlapping faces.
   b((westEnd-7.68)/2,-.12,(33.94+coreZ)/2,-7.68-westEnd,.24,coreZ-33.94,stone)
   b(14.1,-.11,(31.57+streetEdge)/2,5.4,.22,streetEdge-31.57,0x494950)
+  // 123342 00:01–04. Slate runs to the up flight. A narrow stone
+  // perimeter returns at the lift jamb and widens at the bridge threshold.
+  if(k===1){
+   b(-3.71,.004,37.25,7.54,.008,4.32,0x585b61)
+   b(-3.56,.011,35.08,3.72,.014,.38,stone)
+   b(-.012,.012,35.83,.255,.014,1.85,stone)
+   b(.085,.012,37.96,.55,.014,2.48,stone)
+   b(.49,.021,37.945,.08,.014,2.41,0x514e4b)
+   for(let j=0;j<59;j++)b(.49,.03,36.76+j*.041,.077,.006,.009,0x99918b)
+  }
   if(k===3)fourthLobby(b)
   else b(bridgeWest,3.02,bridgeZ,.55,.72,bridgeWidth+1.76,stone)
   if(k===4){
@@ -171,8 +181,13 @@ export function galleryDetails(box,wings,scene){
    b(.17,.565,side,.29,.037,courtEdge-coreZ,0xc3c0b6)
    b(.25,1.56,coreZ-.2,.35,3.12,.36,stone)
    b(.34,1.53,streetEdge+.17,.36,3.06,.34,stone)
-   for(let n=0;n<4;n++)b(.21,.58+n*.18,side,.042,.042,1.93,purple)
-   for(const z of [coreZ+.08,side,courtEdge-.08])b(.21,.82,z,.05,.68,.05,purple)
+   if(k===1){
+    for(const h of [.725,.899,1.073])b(.21,h,side,.027,.027,1.93,0x544e69)
+   }else for(let n=0;n<4;n++)b(.21,.58+n*.18,side,.042,.042,1.93,purple)
+   for(const z of [coreZ+.08,side,courtEdge-.08]){
+    if(k===1)b(.21,.827,z,.033,.523,.033,0x544e69)
+    else b(.21,.82,z,.05,.68,.05,purple)
+   }
    if(k===2){thirdRoomShell(b);timeline(scene,y,thirdRoom.front)}
    for(const z of [courtEdge,streetEdge]){
     if(k===1){
@@ -185,7 +200,9 @@ export function galleryDetails(box,wings,scene){
     for(let n=0;n<5;n++)b(mid,.22+n*.225,z,length,.028,.036,purple)
     for(let n=0;n<=9;n++)b(postX(n),.56,z,.038,1.12,.041,purple)
     if(k!==1)b(mid,.78,z+inner,length,.036,.038,steel)
-    for(let n=0;n<=9;n++)b(postX(n),.76,z+inner/2,.045,.05,.17,steel)
+    if(k===1){
+     for(let n=1;n<9;n++)for(const height of [.584,.858])b(postX(n),height,z+inner/2,.035,.035,.109,steel)
+    }else for(let n=0;n<=9;n++)b(postX(n),.76,z+inner/2,.045,.05,.17,steel)
     if(street&&k!==1){
      for(let n=0;n<36;n++)b(mid,.05+n*.019,z+.035,length,.016,.025,0xb9a6c9)
     }
