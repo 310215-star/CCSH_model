@@ -71,10 +71,12 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // After all modules cut and rebuild the opening, the lower ceiling must
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
+   const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const z of [35.13,35.46])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
+   if(!solid(-53.95,4.71,34.46))errors.push(['missing fire box'])
    for(const [u,v,du,dv] of [[-60.14,36,-.05,0],[-59.81,35.74,0,-.05],[-59.81,36.16,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
-   const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
    for(const [u,v] of [[-55.1,38.55],[-54.96,38.55],[-54.23,39.33]]){
     if(!solid(u,4.61,v))errors.push(['missing guard',u,v])
     for(let d=0;d<.41;d+=.025)if(solid(u,5.13,v+d))errors.push(['blocked view',u,v+d])

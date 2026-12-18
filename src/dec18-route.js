@@ -2,7 +2,7 @@
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
 import {carOpening} from './vehicle-entry.js'
-import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
+import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
@@ -629,15 +629,83 @@ export function buildTour(b,scene){
  b(-55.44,7.06,38.49,2.2,.32,.18,stone)
  b(-56.75,6.47,38.85,.23,.63,.71,stone)
  slab(-56.68,-54.36,36.83,38.41,7.2,white,.075)
- // Service tray over the landing, parallel to the approach from the lockers.
- for(const x of [-54.05,-53.55])b(x,6.56,37.32,.045,.1,2.54,grey)
- for(let j=0;j<12;j++)b(-53.8,6.5,36.09+j*.22,.5,.04,.04,metal)
- for(let j=0;j<6;j++){
-  const x=-54+j*.077
-  b(x,6.55,37.32,.04,.04,2.54,j%2?grey:0x3c3831)
-  line(x,6.55,38.55,x+.16,6.6,38.84,.036,grey)
+ // 100416 01:33 and 01:46–48. A ladder tray from the vestibule
+ // rounds the return and passes between the riser and the stone pier.
+ function tray(points,height){
+  const section=(i,offset)=>{
+   const [x,z]=points[i]
+   const normal=(j,k)=>{
+    const dx=points[k][0]-points[j][0],dz=points[k][1]-points[j][1]
+    const len=Math.hypot(dx,dz)
+    return [-dz/len,dx/len]
+   }
+   const [a,b]=normal(Math.max(0,i-1),i||1)
+   const [c,d]=normal(i===points.length-1?i-1:i,Math.min(points.length-1,i+1))
+   const scale=offset/(1+a*c+b*d)
+   return [x+(a+c)*scale,z+(b+d)*scale]
+  }
+  for(let i=1;i<points.length;i++){
+   for(const off of [-.185,.185,-.13,-.085,-.04,.005]){
+    const [x,z]=section(i-1,off),[u,v]=section(i,off)
+    const edge=Math.abs(off)>.16,h=height+(edge?0:.012)
+    line(x,h,z,u,h,v,edge?.043:.028,edge?metal:0x383839)
+   }
+   const [x,z]=points[i-1],[u,v]=points[i],n=Math.ceil(Math.hypot(u-x,v-z)/.22)
+   for(let j=0;j<n;j++){
+    const ends=[-.185,.185].map(o=>{
+     const [a,b]=section(i-1,o),[c,d]=section(i,o)
+     return [a+(c-a)*j/n,b+(d-b)*j/n]
+    })
+    line(ends[0][0],height-.022,ends[0][1],ends[1][0],height-.022,ends[1][1],.026,metal)
+   }
+  }
  }
- for(const z of [36.32,37.98])for(const x of [-54.05,-53.55])b(x,6.87,z,.02,.62,.02,metal)
+ tray([[-59.32,35.925],[-54.05,35.925],[-53.56,35.925],[-53.28,35.645],[-53.28,33.45],[-53,33.17],[-52.36,33.17]],6.29)
+ tray([[-53.8,35.925],[-53.8,38.55],[-53.62,38.84]],6.29)
+ // Close each unobserved end at a ceiling penetration.
+ for(const [x,z,alongX] of [[-52.36,33.17,true],[-53.62,38.84,false]]){
+  for(const d of [-.185,.185,-.13,-.085,-.04,.005])
+   b(x+(alongX?0:d),6.748,z+(alongX?d:0),.038,.935,.038,metal)
+  for(let j=0;j<5;j++)b(x,6.31+.21*j,z,alongX?.03:.39,.025,alongX?.39:.03,metal)
+ }
+ for(const x of [-58.62,-57.22,-55.74,-54.12]){
+  for(const z of [35.73,36.12])b(x,6.403,z,.014,.278,.014,grey)
+ }
+ slab(-56.18,-54.18,35.68,36.82,6.67,stone)
+ b(-54.105,6.83,36.24,.15,.64,1.15,stone)
+ b(-53.47,6.79,34.87,1.31,.36,.22,stone)
+ b(-53.43,6.775,33.13,1.69,.42,.23,stone)
+ for(const z of [33.62,35.34,36.47,37.98]){
+  const x=z<36?-53.28:-53.8
+  for(const sign of [-1,1])b(x+sign*.2,6.726,z,.015,.938,.015,grey)
+  b(x,6.238,z,.48,.034,.036,grey)
+ }
+ // Speaker and terminal on the north wall facing the stair.
+ for(const x of [-56.75,-56.54])b(x,5.77,35.436,.171,.228,.083,0xcabf9f)
+ for(let j=0;j<9;j++)b(-56.75,5.709+j*.016,35.481,.12,.006,.009,grey)
+ line(-56.54,5.866,35.45,-56.34,6.28,35.77,.015,grey)
+ // The previous electrical doors sat inside the reveal. Bring them
+ // to its east face and run the conduit back to the red riser.
+ for(const z of [35.13,35.46]){
+  b(-54.151,5.45,z,.057,.722,.319,0xd4cbb2)
+  b(-54.115,5.43,z+.116,.022,.107,.021,0x393834)
+  b(-54.12,5.727,z,.009,.047,.12,white)
+ }
+ const riser=new Mesh(new CylinderGeometry(.065,.065,3.48,14),new MeshStandardMaterial({color:0x96372d}))
+ riser.position.set(-54.064,5.44,34.726)
+ scene.add(riser)
+ for(const h of [4.05,5.18,6.3])b(-54.065,h,34.726,.145,.044,.145,0x653b32)
+ for(let j=0;j<3;j++){
+  const h=5.855+j*.036
+  line(-54.144,h,35.48,-54.144,h,34.794,.018,grey)
+  line(-54.144,h,34.794,-54.144,6.71,34.794,.018,grey)
+ }
+ b(-53.996,4.72,34.445,.2,1.74,.418,0xd6cdb7)
+ b(-53.883,5.102,34.445,.028,.023,.402,grey)
+ b(-53.882,4.7,34.445,.029,.11,.224,0x963731)
+ b(-53.88,4.61,34.601,.029,.166,.022,grey)
+ b(-53.86,5.362,34.445,.069,.123,.123,0xec3031)
+ b(-54.25,4.814,35.695,.149,.093,.062,0xdac49c)
  // The low white landing and the timber entry are separated by a post.
  b(-49.51,4.09,30.63,.31,.77,.31,stone)
  rail(-49.51,30.64,-49.51,31.17,3.7,3.7,metal)
