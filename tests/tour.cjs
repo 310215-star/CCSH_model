@@ -72,6 +72,16 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 03:02–11. Enclosed high window between two open spans.
+   if(solid(-51.5,3.09,11.431)||solid(-49.25,4.6,11.423))errors.push(["orphaned pier trim"])
+   for(const z of [4.8,1.3,-.4]){
+    if(!solid(-49.22,3.72,z))errors.push(['missing parapet',z])
+    for(let x=-49.35;x<-47.15;x+=.05)if(solid(x,4.63,z))errors.push(['blocked tree view',x,z])
+   }
+   if(!solid(-49.22,4.45,8.8)||!solid(-49.22,5.28,8.57))errors.push(['missing high window bay'])
+   for(const z of [10.8,6.8,2.8,-1.2]){
+    if(tourMove(1,-51.04,z,-51.08,z)!==false||!solid(-51.42,4.52,z))errors.push(['gallery pier',z])
+   }
    // 100416 02:39–44. The opening must survive final scene cuts.
    for(const h of [3.39,4.19,5.11]){
     for(let x=-52.76;x<=-51.3;x+=.05)if(solid(x,h,19.31))errors.push(['blocked door',x,h])

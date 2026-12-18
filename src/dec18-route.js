@@ -36,7 +36,9 @@ export const cuts=[
  [-49.16,-46.25,2.84,6.36,17.9,31.47],
  [-50.02,-47.85,3.027,5.87,18.04,19.96],
  [-49.99,-46.35,3.68,6.38,31.02,32.14],
- [-51.92,-49.05,2.8,6.26,-14.5,11.42],
+ [-51.92,-49.05,2.8,6.26,-14.5,11.44],
+ // Clear legacy infill behind the 2F parapet only, retaining upper floors.
+ [-49.05,-47.12,3.02,6.26,-3.16,11.44],
  [-49.35,-45.36,2.59,6.17,-23.15,-7.1],
  [-51.3,-47.78,2.59,6.18,-22.92,-18.6],
  [-45.36,-23.94,2.56,5.94,-23.2,-20.51],
@@ -97,7 +99,7 @@ flat(1,-49.16,-46.765,30.14,32.14,3.7,wood,[-50.64,-47.11,30.14,31.86])
 flight(1,-47.79,30.14,0,-10.18,2.05,3.7,low,0,wood)
 flat(1,-49.16,-46.76,18.04,19.96,low,wood,[-50.7,-47.11,18.48,19.96])
 // White corridor continues past the old artificial end wall.
-flat(1,-51.89,-49.16,-14.4,11.42,low,0xfffdf9,[-51.1,-49.72,-13.94,11.84])
+flat(1,-51.89,-49.16,-14.4,11.44,low,0xfffdf9,[-51.1,-49.72,-13.94,11.84])
 flat(1,-49.16,-45.66,-11.73,-9.56,low,wood,[-50.45,-46,-11.73,-9.94])
 flight(1,-46.73,-11.73,0,-9,2.14,low,north,0,wood)
 flat(1,-47.8,-45.66,-23,-20.73,north,wood,[-47.47,-45.66,-22.66,-20.73])
@@ -166,6 +168,7 @@ export function tourMove(k,x,z,u,v){
  if(b!==undefined){
   if(k===0&&v>=44.32&&v<44.8&&u>=-53.35&&u<=-48.03)return false
   if(k===0&&u< -53.06&&v>40.32&&v<44.8)return false
+  if(k===1&&v>=-1.7&&v<=11.44&&u< -51.055&&Math.abs(v-10.8+4*Math.round((10.8-v)/4))<.48)return false
   if(k===1&&u> -49.84&&u< -49.3&&v> -9.62&&v< -7.04)return false
   if(k===1&&inside(u,v,10.53,11.84,-41.2,-40.32))return false
   if(k>0&&v> -39.27&&v< -37.8&&(Math.abs(u-14.35)<.34||Math.abs(u-19.24)<.34))return false
@@ -830,15 +833,59 @@ export function buildTour(b,scene){
   for(const h of [.12,.96,2.32])b(x,y+h,z,axis?1.63:.14,.09,axis?.14:1.63,white)
  }
 
- wall(-51.99,-51.84,-14.4,11.2,low,3.04)
- slab(-52,-49.12,-14.4,11.2,low+3.17,tile)
+ wall(-51.99,-51.84,-14.4,11.44,low,3.04)
+ slab(-52,-49.12,-14.4,11.44,low+3.17,tile)
  for(let j=0;j<=6;j++){
   const z=10.8-j*4
-  b(-51.68,low+1.52,z,.48,3.04,.48,tile)
+  if(j>=4)b(-51.68,low+1.52,z,.48,3.04,.48,tile)
   b(-50.5,low+2.91,z,2.72,.28,.4,white)
-  if(j<5)door(-51.8,z-1.4,low)
+  if(j===4)door(-51.8,z-1.4,low)
  }
- for(const [n,s] of [[-14.4,-11.73],[-7.16,11.21]]){
+ // 100416 02:59–03:12. Tiled outer parapet, a high window bay,
+ // then an open tree-facing span. Keep the lift approach independent.
+ function courses(x,n,s,h){
+  const z=(s+n)/2
+  b(x,low+.065,z,.017,.13,s-n,0x989389)
+  for(let i=.14;i<h;i+=.079)b(x,low+i,z,.007,.005,s-n,0x878374)
+  for(let i=n+.2;i<s;i+=.2)b(x,low+(h+.13)/2,i,.008,h-.13,.005,0x878374)
+ }
+ function pier(x,z,w){
+  b(x,low+1.52,z,w,3.04,.44,tile)
+  b(x,low+.068,z,w+.026,.136,.462,0x96928a)
+  for(let i=1;i<=12;i++)b(x,low+i*.242,z,w+.01,.006,.45,0x817d73)
+  for(const sign of [-1,1]){
+   for(let i=.08;i<w-.02;i+=.08)b(x-w/2+i,low+1.58,z+sign*.222,.005,2.88,.007,0x878477)
+   for(let i=-2;i<=2;i++)b(x+sign*(w/2+.002),low+1.58,z+i*.084,.007,2.88,.005,0x878477)
+  }
+ }
+ for(const z of [10.8,6.8,2.8,-1.2])pier(-51.63,z,.64)
+ for(const z of [10.8,6.8,2.8])pier(-49.28,z,.42)
+ for(const [n,s] of [[-3.16,6.8],[10.8,11.44]]){
+  wall(-49.32,-49.15,n,s,low,.85)
+  b(-49.235,low+.868,(n+s)/2,.218,.036,s-n,0xf2eee4)
+  courses(-49.324,n,s,.85)
+  for(let d=n+.2;d<s;d+=.2)b(-49.235,low+.887,d,.216,.003,.005,grey)
+ }
+ wall(-49.32,-49.15,6.8,10.8,low,1.91)
+ wall(-49.32,-49.15,6.8,10.8,low+2.71,.33)
+ for(const [n,s] of [[6.8,7.95],[9.65,10.8]])wall(-49.32,-49.15,n,s,low+1.91,.8)
+ courses(-49.324,6.8,10.8,1.91)
+ b(-49.22,low+2.31,8.8,.042,.8,1.7,0xbacbc6)
+ for(const z of [7.95,8.8,9.65])b(-49.255,low+2.31,z,.14,.81,.047,metal)
+ for(const h of [1.91,2.71])b(-49.255,low+h,8.8,.18,.045,1.74,white)
+ for(const z of [8.8,4.8,.8]){
+  courses(-51.836,z-1.78,z+1.78,1.26)
+  b(-51.812,low+1.88,z,.058,1.25,3.45,0x73756c)
+  for(let i=-3;i<=3;i++)b(-51.76,low+1.88,z+i*.57,.063,1.26,.032,metal)
+  for(const h of [1.26,2.5])b(-51.762,low+h,z,.14,.047,3.5,white)
+ }
+ const extinguisher=new Mesh(new CylinderGeometry(.075,.075,.51,14),new MeshStandardMaterial({color:0xb31625}))
+ extinguisher.position.set(-51.49,low+.456,7.105)
+ scene.add(extinguisher)
+ b(-51.49,low+.727,7.105,.09,.054,.08,grey)
+ b(-51.49,low+.46,7.18,.074,.25,.01,white)
+ b(-51.49,low+.31,7.071,.17,.048,.124,metal)
+ for(const [n,s] of [[-14.4,-11.73],[-7.16,-3.16]]){
   wall(-49.32,-49.16,n,s,low,.87)
   rail(-49.22,n,-49.22,s,low+.24)
  }

@@ -94,10 +94,12 @@ export function whitePassage(b,y,scene){
    for(let k=0;k<16;k++)box(inner+.066,.12+k*.052,center,.007,.005,3.48,dark)
    for(let k=-8;k<=8;k++)box(inner+.067,.54,center+k*.197,.009,.84,.005,dark)
   }else if(j===0){
-   box(inner+.055,1.19,d+1.06,.06,2.38,1.05,0x586364)
-   for(const h of [.18,1.01,2.21])box(inner+.1,h,d+1.06,.05,.035,1.08,steel)
-   box(inner+.095,1.83,d+2.64,.08,1.34,1.78,0x708182)
-   box(inner+.15,1.83,d+2.64,.06,1.35,.052,tile)
+   // 100416 02:59. The first recess is a high window with a tiled sill.
+   box(inner+.095,1.88,d+1.96,.08,1.24,3.42,0x74776b)
+   for(let i=-3;i<=3;i++)box(inner+.15,1.88,d+1.96+i*.56,.06,1.25,.036,steel)
+   for(const h of [1.26,2.5])box(inner+.14,h,d+1.96,.135,.05,3.44,tile)
+   for(let j=1;j<16;j++)box(inner+.052,j*.079,d+1.96,.009,.005,3.46,dark)
+   for(let j=-8;j<=8;j++)box(inner+.052,.64,d+1.96+j*.2,.009,1.28,.005,dark)
   }
  }
  // The previous outer posts were in world coordinates and shifted
@@ -123,7 +125,11 @@ export function whitePassage(b,y,scene){
  box(inner-1.07,1.935,19.3125,.027,.53,.59,0xc2bda1)
  for(let i=0;i<6;i++)box(inner-1.05,1.935,19.05+i*.105,.015,.53,.018,dark)
  for(const d of [18.0625,18.6875,19.9375])box(inner+.074,1.16,d,.045,2.32,.625,0x282f30)
- box(inner+.17,2.55,19,.29,.5,2.5,tile)
+ // 02:54. Two transom lights below the tiled lintel.
+ box(inner+.117,2.475,19,.048,.35,2.5,0x687372)
+ for(const d of [17.75,19,20.25])box(inner+.151,2.475,d,.06,.38,.044,steel)
+ for(const h of [2.306,2.647])box(inner+.151,h,19,.066,.044,2.5,steel)
+ box(inner+.17,2.8,19,.29,.26,2.5,tile)
  for(const d of [17.75,18.375,19,19.625,20.25])box(inner+.136,1.15,d,.085,2.3,.045,steel)
  for(const d of [18.0625,18.6875,19.9375]){
   box(inner+.115,1.61,d,.04,1.3,.58,0x485c5d)

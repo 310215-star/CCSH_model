@@ -1313,6 +1313,18 @@ for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
   crown(tip.x,tip.y,tip.z,byLanding?1.21:1.62,-Infinity,byLanding?28.04:Infinity)
  }
 }
+// 100416 03:07–12. Canopy outside the open 2F bay, clear of the parapet.
+{
+ const x=-46.57,z=.62
+ block(x,z,.48,.48)
+ const fork=new T.Vector3(x+.15,3.48,z)
+ limb(new T.Vector3(x,grade(x,z),z),fork,.56)
+ for(let j=0;j<10;j++){
+  const tip=new T.Vector3(x+1.17*Math.cos(j*2.4),5.52+.83*Math.sin(j*1.7),z+2.08*Math.sin(j*2.4))
+  limb(fork,tip,.19)
+  crown(tip.x,tip.y,tip.z,1.74,-48.98)
+ }
+}
 seed=savedSeed
 for(let i=0;i<4*12*5;i++)rand()
 // Three parking levels in the 114 handbook. The two bays follow the 115 schematic.
