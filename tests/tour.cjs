@@ -27,6 +27,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,u===-3.99?-35.22:-34.14],[u,-27.94]]])
  const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-25.32],[1.2,-25.206]]
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
+ const yellowTurn=[[4.62,-27.95],[25.99,-27.95],[12.85,-27.95],[12.85,-34.12],[12.85,-27.95],[4.62,-27.95]]
  const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-37],[12.85,-37],[12.85,-27.91]]
  routes.push([1,doorPath],[1,[...doorPath].reverse()])
  for(const level of [2,3]){
@@ -244,9 +245,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.17,.05]]){
     if(tourMove(1,u,v,u,v+dv)!==false)errors.push(['fixture boundary',u,v])
    }
-   for(const u of [3.1]){
+   for(const u of [5.73]){
     if(!solid(u,floorY+0.43,-29.28)||solid(u,floorY+0.43,-29.15))errors.push(['blocked door reveal',u])
    }
+   // 06:10–14. Walk straight beyond the yellow turn. No court-side piers.
+   for(let u=14.28;u<26.08;u+=.12){
+    if(!solid(u,floorY+.55,-26.59)||solid(u,floorY+1.65,-26.59)||solid(u,floorY+1.55,-27.95))errors.push(['east gallery',u])
+   }
+   for(const u of [2.13,6.44,11.55,14.18,18.3,22.42]){
+    if(!solid(u,floorY+1.49,-29.02)||tourMove(1,u,-28.54,u,-28.58)!==false)errors.push(['window pier',u])
+   }
+   if(!solid(14.18,floorY+1.43,-28.785)||!solid(13.99,floorY+1.7,-31.2)||
+    tourMove(1,17,-27.03,17,-26.99)!==false||tourMove(1,26.11,-27.95,26.15,-27.95)!==false)errors.push(['yellow corner'])
    // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
    if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
    for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
@@ -521,12 +531,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const h of await p.evaluate(()=>window.exitBeam))assert.ok(h>=2.50&&h<2.56,"B2 beam "+h)
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  routes.push([1,[[-50.14,33.26],[-50.14,38.86],[-50.14,33.26],[-52.61,33.26],[-52.61,30.43]]])
+ routes.push([1,yellowTurn],[1,[...yellowTurn].reverse()])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2,-2,-2,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

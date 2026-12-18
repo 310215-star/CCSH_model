@@ -30,7 +30,11 @@ const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
 // 05:25.7. The left flight starts past a level guard, behind the first riser on the right.
 const downSetback=1.08
+// 06:10–14. Through gallery continues beyond the yellow turn.
+const galleryEnd=26.54
+const galleryPiers=[2.13,6.44,11.55,14.18,18.3,22.42,26.32]
 export const cuts=[
+ [14.09,galleryEnd,high-.16,high+3.25,-29.51,-24.62],
  [-5.28,-2.87,1.65,high+2.68,-34.65-downSetback,-34.64],
  ...wellCuts,
  [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
@@ -177,7 +181,7 @@ rect(1,-24.32,northRamp.end,northRamp.endZ-.53,rampZ+.56,(x,z)=>{
  const dz=z-rampAxis(x)
  if(dz>=-.530001&&dz<=.560001)return rampHeight(x)
 })
-flat(1,-22.5,14,-29.4,-26.51,high,stone,[-22.5,13.58,-28.82,-27.02])
+flat(1,-22.5,galleryEnd,-29.4,-26.51,high,stone,[-22.5,galleryEnd-.42,-28.82,-27.02])
 flat(1,northRamp.end,5.68,-26.51,northRamp.endZ+.91,high,0x423a35,[northRamp.end,5.25,-27.6,northRamp.endZ+.48])
 // The video stops at the stair entrance. Stop navigation at the visible landings.
 const cooler=1.56
@@ -307,7 +311,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
-  if(k===1&&v< -28.55&&v> -29.37&&[-.44,3.82,11.55].some(p=>Math.abs(u-p)<.48))return false
+  if(k===1&&v< -28.55&&v> -29.37&&[-.44,...galleryPiers].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
@@ -1764,7 +1768,7 @@ export function buildTour(b,scene){
  wall(-.53,6.77,-29.49,-29.38,high,3.2)
  wall(7.75,11.82,-29.49,-29.38,high,1.034)
  wall(7.75,11.82,-29.49,-29.38,high+2.65,.55)
- slab(-26.52,14,-29.48,-26.49,high+3.25,white)
+ slab(-26.52,galleryEnd,-29.48,-26.49,high+3.25,white)
  // 05:13–23. The first continuous parapet has no intervening piers.
  const grout=0x777567,trim=0x4b4a45
  wall(-22.5,-1.48,-26.67,-26.51,high,.93)
@@ -1800,12 +1804,18 @@ export function buildTour(b,scene){
   b(x,high+2.68,-28.47,.043,.034,.25,trim)
  }
  wall(1.31,3.68,-26.67,-26.51,high,.92)
- wall(5.68,14,-26.67,-26.51,high,.93)
- for(let i=1;i<12;i++)b(9.84,high+i*.078,-26.676,8.32,.006,.012,grout)
- for(let i=1;i<36;i++)b(5.68+i*.233,high+.465,-26.677,.006,.93,.012,grout)
- for(const h of [1.04,1.222])grip(5.71,high+h,-26.59,14,high+h,-26.59)
- for(let i=0;i<=7;i++)b(5.72+i*1.17,high+1.08,-26.59,.039,.29,.039,metal)
- for(let i=5;i<9;i++)b(-22.25+4*i,high+2.95,-27.97,.44,.24,2.9,white)
+ wall(5.68,galleryEnd,-26.67,-26.51,high,.93)
+ {
+  const span=galleryEnd-5.68,x=5.68+span/2
+  for(let i=1;i<12;i++)b(x,high+i*.078,-26.676,span,.006,.012,grout)
+  for(let u=5.91;u<galleryEnd;u+=.233)b(u,high+.465,-26.677,.006,.93,.012,grout)
+  b(x,high+.938,-26.59,span,.033,.18,tile)
+  for(const h of [1.04,1.222])grip(5.71,high+h,-26.59,galleryEnd,high+h,-26.59)
+  for(let i=0;i<=18;i++)b(5.72+i*(span-.08)/18,high+1.08,-26.59,.039,.29,.039,metal)
+ }
+ for(const x of [-2.25,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
+ // Continue the tiled room side opposite the open parapet.
+ wall(14.11,galleryEnd,-29.49,-29.38,high,3.2)
  // Close the narrow service recess at its last visible bay.
  wall(-20.56,-20.42,-30.76,-29.39,north,3.42,tile)
 
@@ -2004,12 +2014,13 @@ export function buildTour(b,scene){
  b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
  for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)
  for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,-26.84,.006,.78,.01,grout)
- for(const x of [3.82,11.55]){
+ for(const x of galleryPiers){
   b(x,high+1.521,-29.09,.444,3.042,.563,tile)
   b(x,high+.062,-29.09,.46,.124,.575,trim)
   for(let j=1;j<13;j++)b(x,high+j*.23,-29.09,.45,.006,.575,grout)
   for(let j=-2;j<=2;j++)b(x+j*.074,high+1.58,-28.802,.005,2.91,.008,grout)
-  if(x===11.55)continue
+  for(const side of [-1,1])for(let j=1;j<7;j++)b(x+side*.223,high+1.58,-29.37+j*.081,.006,2.91,.006,grout)
+  if(x!==6.44)continue
   const center=x-.714
   b(center,high+1.17,-29.284,.952,2.34,.112,0x756958)
   for(const dx of [-.41,.41])b(center+dx,high+1.16,-29.22,.023,2.15,.023,0xb69b64)
@@ -2017,20 +2028,61 @@ export function buildTour(b,scene){
   b(center-.329,high+1.053,-29.19,.036,.184,.064,metal)
  }
  // Stop each sill at the adjacent door reveal.
- for(const [a,d] of [[-.21,2.63],[4.05,6.47],[7.75,11.34]]){
+ for(const [a,d] of [[-.21,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
   const x=(a+d)/2,w=d-a
   b(x,high+1.83,-29.285,w,1.64,.055,glass)
+  b(x,high+1.023,-29.176,w,.052,.234,0xb4b0a2)
+  b(x,high+2.295,-29.221,w,.052,.076,metal)
+  b(x,high+.065,-29.105,w,.13,.039,trim)
   b(x,high+.517,-29.235,w,1.034,.238,tile)
   for(let j=1;j<=12;j++)b(x,high+j*.078,-29.111,w,.006,.012,grout)
   for(let u=a+.228;u<d;u+=.228)b(u,high+.51,-29.109,.006,1.02,.012,grout)
   for(let j=-2;j<=2;j++)b(x+j*(w-.04)/4,high+1.83,-29.222,.047,1.64,.07,metal)
   for(const y of [1.025,2.24,2.635])b(x,high+y,-29.219,w,.044,.076,metal)
  }
- for(const z of [-28.52,-28.42])b(3.22,high+2.72,z,17.03,.039,.041,metal)
- for(let j=0;j<12;j++)b(-4.72+j*1.42,high+2.86,-28.47,.018,.3,.02,metal)
- // 05:34 and 05:51. Provisionally treat the return view as the same cooler.
+ // 06:06. Narrow tiled reveal separates the study transom and first sash.
+ b(7.866,high+1.58,-29.27,.17,3.16,.225,tile)
+ for(let j=1;j<40;j++)b(7.866,high+j*.078,-29.155,.172,.006,.009,grout)
+ for(const z of [-28.52,-28.42])b(10.63,high+2.72,z,31.82,.039,.041,metal)
+ for(let j=0;j<23;j++)b(-4.72+j*1.42,high+2.86,-28.47,.018,.3,.02,metal)
+ // 06:10–14. Tiled jamb and sign on the east side of the yellow passage.
+ b(13.943,high+.072,-33.4,.046,.144,7.98,trim)
+ b(14.18,high+1.43,-28.785,.395,.223,.025,white)
+ const plaque=document.createElement('canvas')
+ plaque.width=320;plaque.height=180
+ const g=plaque.getContext('2d')
+ g.fillStyle='#eeeae2';g.fillRect(0,0,320,180)
+ g.fillStyle='#31446e';g.fillRect(121,16,78,82)
+ g.fillStyle='#ffffff';g.font='65px sans-serif';g.textAlign='center';g.fillText('♿',160,81)
+ for(const [cx,c] of [[76,'#262e49'],[244,'#ac3558']]){
+  g.fillStyle=c;g.beginPath();g.arc(cx,37,10,0,Math.PI*2);g.fill()
+  g.fillRect(cx-12,51,24,38)
+  for(const dx of [-10,3])g.fillRect(cx+dx,85,7,24)
+  if(cx>160){g.beginPath();g.moveTo(cx,47);g.lineTo(cx-21,90);g.lineTo(cx+21,90);g.fill()}
+ }
+ g.fillStyle='#ae2846';g.font='bold 57px sans-serif';g.fillText('←',76,158);g.fillText('→',244,158)
+ const map=new CanvasTexture(plaque);map.colorSpace=SRGBColorSpace
+ const signFace=new Mesh(new PlaneGeometry(.385,.216),new MeshStandardMaterial({map}))
+ signFace.position.set(14.18,high+1.43,-28.769);scene.add(signFace)
+ b(14.62,high+2.28,-29.03,.042,.218,.57,0x995236)
+ for(const x of [12.43,13.47])for(const z of [-30.41,-33.46,-36.25]){
+  b(x,high+3.11,z,.09,.086,.253,metal)
+  b(x,high+3.057,z,.072,.024,.212,0xfff5d7)
+ }
+ // Orange service pipe drops beside the distant parapet.
+ b(20.42,high+1.771,-26.79,.095,2.03,.095,0xd16737)
+ b(20.42,high+.805,-26.704,.095,.095,.18,0xd16737)
+ b(20.42,high+1.195,-26.79,.109,.043,.109,metal)
+ b(17.34,high+2.74,-26.79,6.16,.095,.095,0xd16737)
+ for(const x of [14.3,16.25,18.3,20.38])b(x,high+2.92,-26.79,.035,.36,.038,metal)
+ // 05:50–56. Cooler immediately before the tiled pier, then a second window bay.
+ b(2.29,high+.326,-28.725,.11,.652,.14,red)
+ b(cooler,high+1.43,-28.85,.676,.031,.51,metal)
+ b(cooler,high+.872,-28.59,.53,.448,.029,0xa99778)
+ b(cooler,high+1.073,-28.56,.53,.096,.04,0x283437)
  b(cooler,high+.709,-28.852,.655,1.418,.49,0xaababb)
  b(cooler,high+1.18,-28.59,.584,.29,.044,0x374547)
+ for(const dx of [-.213,-.15])b(cooler+dx,high+1.116,-28.552,.035,.035,.028,metal)
  b(cooler,high+1.245,-28.56,.287,.071,.023,0x7f9285)
  b(cooler-.21,high+1.054,-28.55,.038,.038,.04,red)
  b(cooler,high+.643,-28.522,.631,.063,.254,metal)
