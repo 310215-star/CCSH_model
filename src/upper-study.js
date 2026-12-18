@@ -64,7 +64,7 @@ export function upperStudy(box,y,k,scene){
  if(fourth){
   b(11.68,1.39,-35.96,.15,2.78,3.18,ink)
   b(11.68,2.78,-33.21,.14,.18,2.32,ink)
-  b(13.943,1.45,-31.08,.029,.55,.4,0xbfc0b9)
+  b(11.68,2.72,-33.67,.56,.16,1.4,ink)
  }
  // Tiled pier and the opaque board beside the glazed opening.
  b(10.505,1.19,-37.399,1.51,2.31,.092,0x515559)

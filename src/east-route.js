@@ -1,7 +1,7 @@
 import {renaiCorner,cornerStart,cornerFree} from './renai-corner.js'
 import {renaiFloor} from './finishes.js'
 import {renaiGallery,renaiObstacle} from './renai-gallery.js'
-import {studyBay,studyCut,studyFree} from './north-study.js'
+import {studyBay,studyCut,studyFree,passageEnd} from './north-study.js'
 import {Matrix4} from 'three'
 import {galleryRail} from './study-gallery.js'
 import {galleryFixtures} from './gallery-fixtures.js'
@@ -24,7 +24,7 @@ const northSink=20.8
 const holders=[24.4,27.2,33.6,41.67]
 export function eastFree(x,z){
  if(studyFree(x,z)||x>3.95&&x<12.22&&z> -27.14&&z< -25.9)return true
- if(x<12.19&&x>11.74&&z>-32.38&&z<-27.45)return false
+ if(x<12.22&&x>11.74&&z>=passageEnd&&z<-27.45)return false
  if(z>-26.2&&z<-25.4&&holders.some(a=>Math.abs(x-a)<1.02))return false
  if(Math.abs(x-northSink)<1.32&&z>-26.44&&z<-25.4)return false
  if(z> -26.04&&z< -25.4&&x>28.58&&x<33.02)return false
@@ -96,7 +96,7 @@ export function eastDeck(box,scene){
  path(11.74,48.17,-27.68,-25.45,upper)
  path(46.04,48.17,-25.45,28.1,upper)
 
- studyBay(box,upper)
+ studyBay(box,upper,scene)
  northGallery(box)
 
  const at=(x,y,z,w,h,d,c,g)=>box(x,upper+y,z,w,h,d,c,g)

@@ -39,6 +39,14 @@ for(let i=0;i<=410;i++){
  assert.ok(eastFree(x,-33.15))
  assert.equal(eastRise(x,-33.15),upperRise)
 }
+// 08:21–26 and 100912. Both closed ends, lattice and bench.
+for(let j=0;j<=50;j++){
+ const z=-32.84+j*.1
+ for(const x of [11.61,11.9,12.14])assert.equal(eastFree(x,z),false)
+ assert.ok(eastFree(12.38,z))
+}
+assert.equal(eastFree(10.82,-32.56),false)
+assert.ok(eastFree(10.25,-32.56))
 assert.equal(eastFree(11.9,-31),false)
 assert.equal(eastFree(9,-29.2),false)
 assert.equal(eastFree(12.88,-25.46),false)

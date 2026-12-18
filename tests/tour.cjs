@@ -431,6 +431,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!solid(47.79,13.3,18.15)||solid(47.79,13.3,22.65))errors.push(['south cabinet and clear recess'])
    if(!solid(46.37,13.03,15.99)||solid(46.37,13.03,22.65))errors.push(['south trough'])
    if(!solid(47.79,13.3,-8.65)||!solid(47.74,13.45,-14.67))errors.push(['renai fittings'])
+   // The ends are solid, while the central cells use angled boards.
+   for(const z of [-32.57,-28.02]){
+    if(!solid(11.66,13.89,z)||!solid(11.943,13.89,z))errors.push(['shelf end',z])
+   }
+   if(!solid(10.99,12.91,-32.65)||solid(10.99,12.91,-33.15))errors.push(['short bench'])
+   const trims=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+    Math.abs(m[12]-11.94)<.001&&m[14]>-32.22&&m[14]<-28.36&&Math.abs(m[9])>.01)
+   if(trims.length<20||new Set(trims.map(m=>Math.round(m[9]/m[10]*10))).size<8)errors.push(['irregular shelf',trims.length])
+   for(let z=-33.5;z<-27.7;z+=.09)if(solid(12.47,13.98,z)||!solid(12.47,12.41,z))errors.push(['exit lane',z])
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=3.56;u<19.8;u+=.13){
     if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
