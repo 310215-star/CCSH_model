@@ -2,7 +2,7 @@ import {pavingHeight,coverFace} from './bicycle-walk.js'
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
-import {studyGallery,galleryBlocked} from './study-gallery.js'
+import {studyGallery,galleryBlocked,westGalleryEnd} from './study-gallery.js'
 import {upperStudy} from './upper-study.js'
 import {studyWells,wellCuts,lip} from './study-wells.js'
 import {xinyiStudy,studyBlocked} from './xinyi-study.js'
@@ -66,8 +66,8 @@ export const cuts=[
  [-59.36,-54.32,3.7,4.82,38.61,40.6],
  [-54.18,-53.02,3.38,3.71,35.68,38.61],
 
- [3.5,11.74,12.28,12.45,-27.68,-25.39],
- [3.5,19.82,12.45,15.56,-27.68,-25.39],
+ [westGalleryEnd,11.74,12.28,12.45,-27.68,-25.39],
+ [westGalleryEnd,19.82,12.45,15.56,-27.68,-25.39],
  [-49.16,-46.25,2.84,6.36,17.9,31.47],
  [-50.02,-47.85,3.027,5.87,18.04,19.96],
  [-49.99,-46.35,3.68,6.38,31.02,32.14],
@@ -549,9 +549,8 @@ export function buildTour(b,scene){
  slab(-59.18,-55.45,36.82,38.55,6.68,white)
 
  // 08:30. Westward sightline from the fourth-floor study exit.
- slab(3.5,11.74,-27.68,-25.45,study[3],stone)
+ slab(westGalleryEnd,11.74,-27.68,-25.45,study[3],stone)
  studyGallery(b,study[3],scene)
- rail(3.62,-27.67,3.62,-25.51,study[3])
  // 00:15. Shut roller door ahead, pedestrian route turns before the gate.
  for(let i=0;i<44;i++)b(-80.78,.025+i*.049,47.8,.074,.048,2.57,i%2?0x939a9c:0xa7adae)
  // Garage exit and the bend back to the covered ground link.

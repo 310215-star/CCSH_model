@@ -2,8 +2,9 @@ import {CylinderGeometry,BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMat
 
 // 100416 08:27–46 & 100912 frames 20–55. Shared set-out from the
 // west return to the first basin. Column spacing is estimated.
-const left=3.5,right=19.82,edge=-25.51
-const posts=[3.76,6.72,9.66,11.72,14.11,16.66,19.54]
+export const westGalleryEnd=-7.9
+const left=westGalleryEnd,right=19.82,edge=-25.51
+const posts=[-7.64,-4.79,-1.94,.91,3.76,6.72,9.66,11.72,14.11,16.66,19.54]
 const vertical=new CylinderGeometry(.5,.5,1,12)
 const tube=vertical.clone().rotateZ(Math.PI/2)
 const tile=0xe2dfd4,grout=0x777670,steel=0xbcc1c3,trim=0x555858
@@ -55,6 +56,11 @@ export function studyGallery(box,level,scene){
  const b=(x,y,z,w,h,d,c,g)=>box(x,y+level,z,w,h,d,c,g)
  const width=right-left,mid=(left+right)/2
  galleryRail(b,level,scene,left,right)
+ // 08:31.2. The rail continues beyond the return. The distant pale
+ // backdrop is a provisional limit, not a confirmed dead end.
+ b(left+.07,1.4,-26.56,.14,2.8,2.24,0xdcd8bd)
+ for(let z=-27.57;z< -25.49;z+=.092)b(left+.147,1.4,z,.017,2.8,.027,0xbcbba7)
+ b(left+.167,1.63,-26.14,.026,.31,.49,0xa23d31)
  // The roof stops short of the parapet. Maintain headroom at the door.
  // The opening already has a head beam in studyBay.
  // A square support interrupts the low wall on the west return.
@@ -88,7 +94,7 @@ export function studyGallery(box,level,scene){
   }
  }
  const glass=new MeshStandardMaterial({color:0x637d8b,roughness:.17,transparent:true,opacity:.38,side:DoubleSide,depthWrite:false})
- for(const [l,r] of [[3.95,6.53],[6.91,9.47],[9.85,11.53],[14.3,16.47],[16.85,19.35]]){
+ for(const [l,r] of [[-7.45,-4.98],[-4.6,-2.13],[-1.75,.72],[1.1,3.57],[3.95,6.53],[6.91,9.47],[9.85,11.53],[14.3,16.47],[16.85,19.35]]){
   const x=(l+r)/2,w=r-l
   b(x,.405,-27.646,w,.81,.076,tile)
   b(x,.835,-27.62,w,.05,.136,0xc7c4bb)
@@ -96,7 +102,7 @@ export function studyGallery(box,level,scene){
   for(let j=1;j<16;j++)b(x,.05*j,-27.603,w,.004,.007,grout)
   for(let a=l+.205;a<r;a+=.205)b(a,.405,-27.603,.005,.81,.008,grout)
   // Keep the glazed study window open to views from inside.
-  if(l>14)b(x,1.53,-27.651,w,1.34,.046,0x445463)
+  if(l>14||l<3.5)b(x,1.53,-27.651,w,1.34,.046,0x445463)
   else{
    const pane=new Mesh(new PlaneGeometry(w,1.34),glass)
    pane.position.set(x,level+1.53,-27.65)

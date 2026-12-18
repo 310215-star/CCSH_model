@@ -3,7 +3,7 @@ import {renaiFloor} from './finishes.js'
 import {renaiGallery,renaiObstacle} from './renai-gallery.js'
 import {studyBay,studyCut,studyFree,passageEnd} from './north-study.js'
 import {Matrix4} from 'three'
-import {galleryRail} from './study-gallery.js'
+import {galleryRail,westGalleryEnd} from './study-gallery.js'
 import {galleryFixtures} from './gallery-fixtures.js'
 // The route order is observed. Widths, exact junctions and step count are estimates.
 // Rectangles are [west,east,north,south]. Positive Z points toward Jiankang Rd.
@@ -23,7 +23,7 @@ const plan=[
 const northSink=20.8
 const holders=[24.4,27.2,33.6,41.67]
 export function eastFree(x,z){
- if(studyFree(x,z)||x>3.95&&x<12.22&&z> -27.14&&z< -25.9)return true
+ if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -27.14&&z< -25.9)return true
  if(x<12.22&&x>11.74&&z>=passageEnd&&z<-27.45)return false
  if(z>-26.2&&z<-25.4&&holders.some(a=>Math.abs(x-a)<1.02))return false
  if(Math.abs(x-northSink)<1.32&&z>-26.44&&z<-25.4)return false
@@ -38,7 +38,7 @@ export function eastFree(x,z){
  return plan.slice(0,3).some(([a,b,c,d])=>x>a+.32&&x<b-.32&&z>c+.32&&z<d-.32)
 }
 export function eastRise(x,z){
- if(studyFree(x,z)||x>3.95&&x<12.22&&z> -27.14&&z< -25.9)return upperRise
+ if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -27.14&&z< -25.9)return upperRise
  if(x<11.74||z>=foot)return 0
  if(z<=28.1||x>=46.04)return upperRise
  if(x<43.84)return 0

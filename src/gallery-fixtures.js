@@ -30,10 +30,15 @@ export function galleryFixtures(b,x,holders){
  b(30.8,0,-25.676,1,1,1,0xdcd6c8,new ExtrudeGeometry(panel,{depth:.265,curveSegments:40,bevelEnabled:false}))
  b(30.8,.377,-25.543,3.8,.754,.266,tile)
  for(let j=1;j<10;j++)b(30.8,j*.075,-25.682,3.8,.008,.012,grout)
- for(let j=-6;j<=6;j++)b(30.8+j*.31,.377,-25.682,.009,.754,.012,grout)
+ for(let j=-10;j<=10;j++)b(30.8+j*.155,.377,-25.682,.009,.754,.012,grout)
  for(const u of [29.03,32.57]){
   b(u,1.37,-25.614,.26,2.74,.41,stone)
-  for(let j=1;j<11;j++)b(u,j*.075,-25.822,.26,.008,.01,grout)
+  b(u,.377,-25.824,.26,.754,.008,tile)
+  for(let j=1;j<=10;j++){
+   b(u,j*.075,-25.831,.26,.008,.01,grout)
+   for(const sign of [-1,1])b(u+sign*.132,j*.075,-25.614,.006,.008,.41,grout)
+  }
+  b(u,.377,-25.831,.007,.754,.01,grout)
  }
  // Two empty racks, a red planter past the opening, and a final empty rack.
  for(const u of holders){
