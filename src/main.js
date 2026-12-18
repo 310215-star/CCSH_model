@@ -1267,10 +1267,16 @@ for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29
  limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
  for(let j=0;j<6;j++){
  const a=j*2.4+x*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
+ // 164050 01:05–06. Keep the eastern tips outside the louver line.
+ if(x===42.69&&z>0){
+  v.x=Math.min(v.x,43.52)
+  v.y-=.84
+ }
  const split=new T.Vector3(x+(v.x-x)*.52,6.9+rand(),z+(v.z-z)*.53)
  limb(new T.Vector3(x,4+rand()*2,z),split,.31)
  limb(split,v,.22)
  const tip=v.clone().add(new T.Vector3(1.48*Math.sin(a),-1.15,-1.48*Math.cos(a)))
+ if(x===42.69&&z>0)tip.x=Math.min(tip.x,44.5)
  if(nearStudy)tip.z=Math.max(-24.96,tip.z)
  limb(split,tip,.124);crown(tip.x,tip.y,tip.z,z===-22?1.52:1.06)
  crown(v.x,v.y,v.z,(z===-22?2.26:1.75)+rand()*.68)

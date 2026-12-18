@@ -5,7 +5,11 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  try{
  const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
  const errors=[]
- p.on('console',m=>{if(m.text().startsWith('touch-check'))console.log(m.text())})
+ p.on('console',m=>{
+  if(m.text().startsWith('touch-check'))console.log(m.text())
+  // GPU program failures can leave a blank material without throwing a page error.
+  if(m.type()==='error'&&/shader|WebGLProgram|feedback loop/i.test(m.text()))errors.push(m.text())
+ })
  p.on('pageerror',e=>errors.push(e.message))
  await p.addInitScript(()=>{
   const proto=CanvasRenderingContext2D.prototype,translate=proto.translate,rotate=proto.rotate

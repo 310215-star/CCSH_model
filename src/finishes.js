@@ -176,12 +176,85 @@ function terrazzo(){
  }
  return mat
 }
+// 164050 01:03–06. A narrow grout joint disappears under standard
+// mip filtering. Integrate its width over the screen pixel in each axis.
+function galleryCeramic(vertical){
+ const m=cladding(512,vertical?20:5,vertical?5:20,1.2,.38)
+ const setup=m.onBeforeCompile
+ m.customProgramCacheKey=()=>vertical?'renaiPier':'renaiCourses'
+ m.onBeforeCompile=s=>{
+  setup(s)
+  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+   #include <map_fragment>
+   vec2 pitch=${vertical?'vec2(.06,.24)':'vec2(.24,.06)'};
+   vec2 loc=vMapUv*1.2/pitch;
+   vec2 width=max(fwidth(loc),vec2(.0001));
+   vec2 halfJoint=.0025/pitch;
+   vec2 dist=abs(fract(loc+.5)-.5);
+   vec2 coverage=clamp((min(dist+.5*width,halfJoint)-max(dist-.5*width,-halfJoint))/width,0.,1.);
+   coverage=mix(coverage,2.*halfJoint,smoothstep(.45,1.,width));
+   float grout=1.-(1.-coverage.x)*(1.-coverage.y);
+   diffuseColor.rgb*=mix(vec3(1.12,1.09,1.05),vec3(.085,.081,.075),grout);
+  `)
+ }
+ return m
+}
+export const galleryTube=new T.CylinderGeometry(.5,.5,1,20).rotateX(Math.PI/2)
+function brushedTube(target){
+ const m=new T.MeshStandardMaterial({metalness:.8,roughness:.22})
+ m.onBeforeCompile=s=>{
+  s.uniforms.railView={value:target.texture}
+  s.vertexShader='varying vec3 railPoint;\n'+s.vertexShader.replace('#include <worldpos_vertex>',`
+   #include <worldpos_vertex>
+   railPoint=(instanceMatrix*vec4(position,1.)).xyz;`)
+  s.fragmentShader='varying vec3 railPoint;uniform samplerCube railView;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 axis=transformDirectionByInverseViewMatrix(normal,viewMatrix);
+   vec3 ray=reflect(normalize(railPoint-cameraPosition),axis);
+   outgoingLight+=textureLod(railView,ray,1.55).rgb*.83;
+   #include <opaque_fragment>`)
+ }
+ return m
+}
+function galleryStone(target){
+ const m=terrazzo(),setup=m.onBeforeCompile
+ m.roughness=.34
+ m.customProgramCacheKey=()=>'renaiTerrazzo'
+ m.onBeforeCompile=s=>{
+  setup(s)
+  s.uniforms.renaiView={value:target.texture}
+  s.vertexShader='varying vec3 galleryPoint;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vMapUv*=.4;vBumpMapUv=vMapUv;galleryPoint=p;')
+  s.fragmentShader='varying vec3 galleryPoint;uniform samplerCube renaiView;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+    float grain=texture2D(map,vMapUv,-.46).r;
+    float feldspar=smoothstep(.622,.787,grain);
+    float basalt=1.-smoothstep(.44,.634,grain);
+    diffuseColor.rgb=vec3(.49,.46,.41)+.83*feldspar-.292*basalt;
+  `).replace('#include <opaque_fragment>',`
+   if(abs(galleryPoint.y-12.45)<.02 && galleryPoint.x>46.){
+    vec3 n=transformDirectionByInverseViewMatrix(normal,viewMatrix);
+    vec3 eye=normalize(cameraPosition-galleryPoint);
+    vec3 ray=reflect(-eye,n);
+    vec3 offset=galleryPoint-vec3(47.07,13.45,24.);
+    vec3 limit=mix(vec3(-1.02,-1.02,-9.),vec3(.98,1.78,5.95),step(vec3(0.),ray));
+    vec3 hit=(limit-offset)/(ray+vec3(.000001));
+    float t=max(.01,min(hit.x,min(hit.y,hit.z)));
+    float blend=1.-smoothstep(5.,9.,abs(offset.z));
+    vec3 local=normalize(offset+ray*t);
+    vec3 bounce=textureLod(renaiView,normalize(mix(ray,local,blend)),1.85).rgb;
+    float fresnel=pow(1.-clamp(dot(eye,n),0.,1.),3.);
+    float edges=smoothstep(.0,.33,1.-abs(offset.x));
+    outgoingLight=(outgoingLight*vec3(1.31,1.18,1.06)+bounce*(.069+.30*fresnel))*mix(.69,1.,edges);
+   }
+   #include <opaque_fragment>`)
+ }
+ return m
+}
 // The corridor walls use narrow courses, with the same tile turned
 // vertically at piers. Use world-space UVs instead of extruded grout.
 export const sideTile=0x424442,renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=0xedece7
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
  const sideFloor=new T.BoxGeometry(),polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
+ const galleryFloor=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
  const stoneColors=new Set([0xc4c2ba,0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
@@ -191,7 +264,8 @@ export function surfaces(){
   if(c===sideTile)return sideFloor
   if(c===renaiWall)return courses
   if(c===renaiPier)return upright
-  if(c===renaiFloor||c===basementRiser||c===basementStone||c===basementStrip)return chips
+  if(c===renaiFloor)return galleryFloor
+  if(c===basementRiser||c===basementStone||c===basementStrip)return chips
   if(stoneColors.has(c))return stone
   if(c===0x585b61)return slate
   if(c===0xb1b6bb||c===0x65578b||c===0x777363)return alloy
@@ -323,6 +397,10 @@ export function surfaces(){
    #include <opaque_fragment>`)
  }
  mats.set(sideFloor,side)
+ const renaiTarget=new T.WebGLCubeRenderTarget(96,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const renaiProbe=new T.CubeCamera(.07,100,renaiTarget)
+ mats.set(galleryFloor,galleryStone(renaiTarget))
+ mats.set(galleryTube,brushedTube(renaiTarget))
  function capture(r,scene,windows,westShift){
   southOpening.set(westShift-57.52,3.7,41.25)
   windows.visible=false;probe.position.set(1,5,4)
@@ -332,6 +410,16 @@ export function surfaces(){
   const passage=scene.children.find(m=>m.geometry===sideFloor)
   if(passage)passage.visible=false
   probe.update(r,scene);windows.visible=true
+  const galleryMesh=scene.children.find(m=>m.geometry===galleryFloor)
+  if(galleryMesh){
+   const railMesh=scene.children.find(m=>m.geometry===galleryTube)
+   if(railMesh)railMesh.visible=false
+   galleryMesh.visible=false
+   renaiProbe.position.set(47.07,13.45,24)
+   renaiProbe.update(r,scene)
+   galleryMesh.visible=true
+   if(railMesh)railMesh.visible=true
+  }
   if(passage){
    sideProbe.update(r,scene)
    passage.visible=true
@@ -370,8 +458,8 @@ export function surfaces(){
   }
  }
  const beforeCladding=seed
- mats.set(courses,cladding(512,5,20,1.44,.42))
- mats.set(upright,cladding(512,20,5,1.44,.42))
+ mats.set(courses,galleryCeramic(false))
+ mats.set(upright,galleryCeramic(true))
  seed=beforeCladding
  return {kind,mats,sprig,pane,capture,bakeContacts,stoneMap:mats.get(stone).map}
 }

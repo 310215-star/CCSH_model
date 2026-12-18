@@ -2,7 +2,7 @@
 // estimated spacing. Positive z goes south, the court is to the west.
 import {CylinderGeometry} from 'three'
 import {cornerEnd} from './renai-corner.js'
-import {renaiPier,renaiWall,renaiFloor} from './finishes.js'
+import {renaiPier,renaiWall,renaiFloor,galleryTube} from './finishes.js'
 const pipe=new CylinderGeometry(.5,.5,1,12),run=pipe.clone().rotateX(Math.PI/2),tap=pipe.clone().rotateZ(Math.PI/2)
 // 164050 01:04–06, looking north. Two clear piers precede the cabinet.
 // From the other end, 100912 #255–274 passes the table before the extinguisher.
@@ -105,7 +105,7 @@ export function renaiGallery(box,y){
   const z=(a+c)/2,d=c-a
   b(46.05,.36,z,.16,.72,d,renaiWall)
   b(46.05,.74,z,.19,.04,d,tile)
-  for(const h of [.945,1.16])b(46.05,h,z,.053,.05,d,metal,run)
+  for(const h of [.945,1.16])b(46.05,h,z,.053,.05,d,metal,galleryTube)
   const n=Math.ceil(d/1.28)
   for(let j=0;j<=n;j++){
    b(46.05,.95,a+j*d/n,.045,.46,.045,metal,pipe)
@@ -189,7 +189,7 @@ export function renaiGallery(box,y){
  }
  b(46.12,1.36,28.035,.112,2.72,.13,tile)
  b(46.066,.35,28.13,.187,.7,.13,renaiWall)
- for(const h of [.945,1.16])b(46.095,h,28.07,.072,.072,.126,metal,run)
+ for(const h of [.945,1.16])b(46.095,h,28.07,.072,.072,.126,metal,galleryTube)
  b(46.12,1.77,26.05,.135,.051,4.05,tile)
  for(let i=0;i<10;i++){
   const [m]=b(46.1,1.96+.063*i,12.57,.142,.028,30.92,0xc5c3b5)
