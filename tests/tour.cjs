@@ -30,6 +30,17 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const z of [37.36,37.61,37.86]){
+    const y=2.18-(z-37.36)*.5
+    // Probe the former wall plane in front of the projecting elbow.
+    if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
+   }
+   // Open steelwork over the car ramp, including the shared corner.
+   if(!hit(-56.877,3.08,38.807))errors.push(['missing corner upright'])
+   const rods=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+    Math.abs(m[12]+55.075)<.001&&Math.abs(m[14]-38.807)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+3.45)<.001)
+   rods.sort((a,b)=>a[13]-b[13])
+   if(rods.length!==3||Math.abs(rods[0][10])>.02||Math.abs(rods[1][10])>.02||Math.abs(rods[2][10])<.03)errors.push(['well guard profile',rods.length])
    for(const h of [-5,-4,-3]){
     if(!hit(-53.94,h,36.9)||!hit(-53.74,h,36.5))errors.push(['missing ramp pier or inset',h])
     if(hit(-53.94,h,36.5)||hit(-53.74,h,36.9))errors.push(['blocked ramp recess',h])

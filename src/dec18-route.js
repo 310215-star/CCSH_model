@@ -212,23 +212,41 @@ export function buildTour(b,scene){
   }
   for(const sign of [-1,1]){
    const u=x+ez*sign*(w/2-.067),v=z-ex*sign*(w/2-.067)
-   if(x===-57.99&&sign===-1){
-    // Ascending north: open well on the right, perforated wall on the left.
-    const [m]=b(u,(a+end)/2+.15,v+dz/2,.13,.62,length,stone)
-    m.elements[9]=a-end
-    for(const h of [.55,.73,.91])line(u,a+h,v,u,end+h,v+dz,.041,h===.91?metal:grey)
-    for(let i=0;i<=3;i++)b(u,a+(end-a)*i/3+.68,v+dz*i/3,.04,.47,.04,grey)
-   }else if(x===-53.35&&sign===-1){
-    // Solid sloping curb with three dark steel rails on the well side.
-    const [m]=b(u+dx/2,(a+end)/2+.17,v,length,.57,.13,stone)
-    m.elements[1]=a-end
-    for(const h of [.56,.75,.93])line(u,a+h,v,u+dx,end+h,v,.044,0x484545)
-    for(let i=0;i<=4;i++)b(u+dx*i/4,a+(end-a)*i/4+.68,v,.047,.55,.047,0x484545)
+   if((x===-57.99||x===-53.35)&&sign===-1){
+    // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
+    // thinner infills. Both runs meet the same square corner upright.
+    const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
+    const [m]=b(u+dx/2,(a+end)/2+.157,v+dz/2,alongX?length:.13,.58,alongX?.13:length,stone)
+    m.elements[alongX?1:9]=a-end
+    const count=alongX?6:3,steel=0x575552
+    for(const [h,t] of [[.535,.016],[.725,.016],[.93,.033]]){
+     line(u,a+h,v,finishX,end+h,finishZ,t,steel)
+     if(alongX){
+      line(finishX,end+h,finishZ,-56.877,end+h,finishZ,t,steel)
+      line(-56.877,end+h,finishZ,-56.877,end+h,38.74,t,steel)
+     }
+    }
+    for(let i=1;i<=count;i++){
+     const f=i/count
+     if(alongX&&i===count)continue
+     b(u+dx*f,a+(end-a)*f+.685,v+dz*f,.034,.507,.034,steel)
+    }
+    if(alongX){
+     b(u,a+.685,v,.034,.507,.034,steel)
+     b(-56.877,end+.685,v,.041,.507,.041,steel)
+     b(-56.846,end+.157,38.773,.19,.58,.198,stone)
+    }
    }else if(c===blue||(x===-53.35&&sign===1)||x===-57.99){
     // Wall-mounted handrail with short brackets on the study flights.
-    const ox=-ez*sign*.024,oz=ex*sign*.024
+    const ox=-ez*sign*.024,oz=x===-53.35?-.15:ex*sign*.024
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+dz+oz,.044,c===blue?metal:handrail)
-    for(let i=0;i<=Math.ceil(length);i++){
+    if(c!==blue){
+     const n=dx?4:2
+     for(let i=0;i<n;i++){
+      const f=(i+.5)/n
+      bracket(u+dx*f+ox,a+(end-a)*f+.91,v+dz*f+oz,dx!==0)
+     }
+    }else for(let i=0;i<=Math.ceil(length);i++){
      const f=i/Math.ceil(length),y=a+(end-a)*f+.86
      b(u+dx*f,y,v+dz*f,dx?.036:.16,.09,dx?.16:.036,metal)
     }
@@ -339,8 +357,8 @@ export function buildTour(b,scene){
  b(-51.85,4.98,42.1,.16,1.25,.77,white)
  for(const z of [41.9,42.28])b(-51.94,5.39,z,.035,.11,.11,red)
  // Maintain the open sightline through the square screen at the turn.
- for(let j=0;j<8;j++)b(-59.22,1.28+.27*j,37.58,.13,.068,2.1,tile)
- for(let j=0;j<9;j++)b(-59.22,2.24,36.51+.27*j,.13,2.02,.07,tile)
+ for(let j=0;j<8;j++)b(-59.28,1.28+.27*j,37.58,.13,.068,2.1,tile)
+ for(let j=0;j<9;j++)b(-59.28,2.24,36.51+.27*j,.13,2.02,.07,tile)
  // 00:48–01:02. The dispenser sits against a pier beyond the red tiles.
  // Leave the stair exit on the left of the dispenser. The sill is
  // on the red floor side of the passage, not across the walking lane.
@@ -425,10 +443,15 @@ export function buildTour(b,scene){
  for(let j=0;j<15;j++)b(-59.25,4.88,36.84+.27*j,.14,1.79,.073,tile)
  for(let j=0;j<8;j++)b(-59.25,3.99+.27*j,38.73,.14,.069,3.82,tile)
  // 100416 01:08–12. Floor marker above the handrail under the sill.
+ for(const h of [2.73,3.28])b(-59.177,h,39.63,.009,.012,1.76,grey)
  b(-59.16,3.65,39.58,.04,.47,.36,white)
- b(-59.133,3.65,39.58,.017,.4,.31,0xe3c252)
- for(const h of [3.77,3.65,3.53])b(-59.12,h,39.58,.013,.036,.183,0x393430)
- for(const j of [-1,1])b(-59.12,3.65+j*.061,39.58+j*.074,.013,.124,.036,0x393430)
+ b(-59.133,3.75,39.58,.017,.196,.31,0xe3c252)
+ b(-59.133,3.55,39.58,.017,.196,.31,0xe9dfce)
+ b(-59.12,3.55,39.58,.013,.151,.037,0xb44236)
+ b(-59.12,3.485,39.58,.013,.025,.11,0xb44236)
+ b(-59.12,3.61,39.617,.013,.028,.052,0xb44236)
+ for(const h of [3.82,3.75,3.68])b(-59.12,h,39.58,.013,.036,.183,0x393430)
+ for(const j of [-1,1])b(-59.12,3.75+j*.035,39.58-j*.074,.013,.07,.036,0x393430)
  wall(-59.18,-58.62,35.28,35.39,3.7,2.96,stone)
  wall(-57.38,corner,35.28,35.39,3.7,2.96,stone)
  wall(-58.62,-57.38,35.28,35.39,6.24,.42,stone)
@@ -451,12 +474,18 @@ export function buildTour(b,scene){
  for(let i=0;i<15;i++)b(-50.46+.056*i,4.89,36.53,.053,2.31,.092,i%2?white:0xb5c7be)
  b(-51.42,4.9,36.95,.068,2.28,.91,0xbfc5ba)
  // The rail wraps the landing and returns onto both rakes.
- for(const x of [-58.81,-57.78,-56.95])b(x,3.22,40.43,.046,.085,.17,handrail)
- line(-56.85,3.26,40.35,-56.8,3.274,40.53,.045,handrail)
+ function bracket(x,y,z,south){
+  const wx=south?x:-59.18,wz=south?40.51:z
+  b(x,y-.0525,z,.019,.105,.019,metal)
+  line(x,y-.105,z,wx,y-.105,wz,.019,metal)
+  b(wx,y-.105,wz,south?.061:.028,.061,south?.028:.061,handrail)
+ }
+ for(const x of [-58.81,-57.78,-56.95])bracket(x,3.26,40.35,true)
+ line(-56.85,3.26,40.35,-56.8,3.274,40.383,.045,handrail)
  line(-59,3.26,38.74,-59.08,3.274,38.74,.045,handrail)
  line(-59.0,3.26,40.35,-56.85,3.26,40.35,.048,handrail)
  line(-59.0,3.26,40.35,-59.0,3.26,38.74,.047,handrail)
- for(const z of [38.99,40.06])b(-59.11,3.21,z,.23,.047,.05,metal)
+ for(const z of [38.99,40.06])bracket(-59,3.26,z,false)
  // 00:23–27. The grille returns at the stair edge, leaving a short
  // recess beyond the landing. The far room is not surveyed.
  slab(-60.56,-59.18,35.36,36.82,3.7,tile)
@@ -810,7 +839,35 @@ function buildCarOpening(box,segment,wall){
  wall(-56.8,-53.36,35.91,36.045,-.76,4.31,enamel)
  wall(-53.59,-53.475,36.03,37.8,-5.75,9.3,enamel)
  wall(-53.5,-53.36,37.8,38.71,-.76,4.31,enamel)
- wall(-56.91,-56.775,36.03,38.74,-.76,4.32,enamel)
+ // 100416 01:05–08. The white rake is the return flight. The service
+ // rack is visible through the opening beneath it, beyond the steel guard.
+ wall(-56.91,-56.775,36.03,38.74,-.76,2.14,enamel)
+ wall(-56.91,-56.775,36.03,36.82,1.38,2.18,enamel)
+ wall(-56.91,-56.775,38.55,38.74,1.38,.7,enamel)
+ const [fascia]=box(-56.808,2.74,37.78,.065,.41,1.92,enamel)
+ fascia.elements[9]=-1.336
+ const fire=0xc74332
+ for(const z of [37.36,37.61,37.86]){
+  const y=2.18-(z-37.36)*.5
+  // Stagger the returns so each pipe enters the north partition.
+  const elbow=-57.25+(z-37.36)*.72
+  box((-59.19+elbow)/2,y,z,elbow+59.19,.073,.073,fire)
+  box(elbow,y,(z+36.74)/2,.073,.073,z-36.74,fire)
+  box(elbow,y,z,.103,.103,.103,fire)
+  for(const x of [-58.64,-57.97,-57.42])box(x,y,z,.072,.114,.114,0x96302a)
+ }
+ for(const x of [-58.71,-57.76,-57.36]){
+  for(const z of [37.18,37.99]){
+   const soffit=2.364+(38.74-z)*1.336/1.92-.24
+   box(x,(1.76+soffit)/2,z,.025,soffit-1.76,.025,metal)
+  }
+  box(x,1.782,37.585,.062,.044,.85,metal)
+  box(x,1.846,37.86,.033,.089,.042,grey)
+  box(x,1.91,37.61,.033,.215,.042,grey)
+  box(x,1.97,37.36,.033,.335,.042,grey)
+ }
+ for(let i=0;i<10;i++)box(-58.08,2.47,37.18+i*.078,2.21,.028,.039,0x65707a)
+ for(const x of [-58.71,-57.76,-57.36])box(x,2.43,37.585,.051,.071,.83,metal)
  wall(-56.8,-53.48,38.735,38.81,-.75,.97,stone)
  // Recess above the car lane. The service tray turns into the side wall.
  wall(-56.22,-55.98,36.03,36.68,-5.4,8.95,enamel)
