@@ -104,6 +104,19 @@ assert.equal(washFree(33.24,32.55),true)
 assert.equal(washFree(33.24,32.36),false)
 assert.equal(washFree(35.38,34.14),false)
 
+// 164050 00:53–55. Straight passage beyond the fourth-floor turn.
+{
+ const {sharedMove,sharedY}=read('src/shared-stair.js')
+ for(let i=0;i<170;i++){
+  const x=45.2+i*.05
+  assert.equal(sharedMove(3,x,33.45,x+.05,33.45),3)
+  assert.equal(sharedY(3,x,33.45),11.1)
+ }
+ assert.equal(sharedMove(3,53.78,33.45,53.82,33.45),false)
+ assert.equal(sharedMove(3,47.9,33.63,47.9,33.67),false)
+ assert.equal(sharedMove(4,47.82,33.45,47.87,33.45),false)
+ assert.equal(washFree(36.45,34.14),true)
+}
 // Aisle by the wash station. Keep the lens inside near the stone wall.
 const {railLean}=read('src/dec18-route.js')
 assert.ok(railLean(2,-27.1,32.08,0,-.36)>.43)

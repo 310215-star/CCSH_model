@@ -73,6 +73,8 @@ for(let k=0;k<=4;k++){
   flat(k,39,band-.21,32.28,34.56,y,ink)
   flat(k,band-.21,band+.21,32.28,34.56,y,stone)
   flat(k,band+.21,48.2,32.28,34.56,y,ink)
+  // 164050 00:51–55. Straight ahead beyond the left turn.
+  flat(k,48.2,sideStart,32.28,34.56,y,0x434647)
  }else if(k)flat(k,39,48.2,32.28,34.56,y,ink)
  if(k===4)break
  const high=y+rises[k],h=high-(k===3?.15:0)
@@ -129,10 +131,12 @@ export function sharedMove(k,x,z,u,v){
  if(u>41.08&&u<43.12&&v>32&&v<33.05||u>44.15&&u<45.6&&v>33.95)return false
  if(k===2&&u>screenX-.38&&u<48.5&&v>=32.28&&v<screenEnd+.33)return false
  if(k===2&&u>sideStart-.32&&(u>sideEnd-.36||v<32.92||v>33.92))return false
- if(k!==2&&u>47.84)return false
+ if(k===3&&u>45.75&&v>=32.28){
+  if(u>sideStart-.31||v<33.02||v>34.12||u>47.15&&u<48.68&&v>33.64)return false
+ }else if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[[37.42,39,11.14,12.49,31.87,32.17],...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
+export const sharedCuts=[[37.42,39,11.14,12.49,31.87,32.17],...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideEnd,7.18,14.48,32.28,34.56]]
 export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -335,7 +339,7 @@ export function sharedStair(b,scene){
    for(let i=0;i<6;i++)b(40.82,y+1.71-i*.072,34.39,.42,.015,.02,glass)
   }
   b(47.83,y+2.65,33.42,.96,.06,.18,0xf8eed3)
-  if(k!==2)b(48.18,y+1.5,33.42,.12,3,2.28,tile)
+  if(k!==2&&k!==3)b(48.18,y+1.5,33.42,.12,3,2.28,tile)
  }
  // East side corridor. Split the frosted window from its upper lights.
  const floor=floorY(2),midX=(48.2+sideStart)/2,len=sideStart-48.2
@@ -390,10 +394,31 @@ export function sharedStair(b,scene){
  for(let j=0;j<25;j++)b(48.31+j*.236,floor+2.72,33.42,.036,.03,.68,iron)
  for(const x of [49.15,51.53,53.51])b(x,floor+2.89,33.42,.025,.32,.024,ink)
  const top=floor+sideCount*sideRise
- for(const z of [32.48,34.36])b((sideStart+sideEnd)/2,9.8,z,sideEnd-sideStart,4.8,.2,stone)
- // Close the exposed plenum where the low corridor meets the tall stairwell.
- b(sideStart,11.30,33.42,.11,1.78,2.26,stone)
- b((sideStart+sideEnd)/2,12.15,33.42,sideEnd-sideStart,.1,2.26,tile)
+ // 164050 00:53.5. A white return screens the north side. The
+ // upstairs destination is unseen. Keep the far flight visual only.
+ const fourth=floorY(3),end=sideEnd
+ b(47.12,fourth+1.5,32.449,2.16,3,.342,0xe5e5db)
+ b(46.1,fourth+1.5,32.33,.12,3,.58,0xe5e5db)
+ b(47.91,fourth+.26,34.21,.84,.49,.48,0xb1aa97)
+ b(47.91,fourth+.54,34.21,.89,.074,.51,0x645749)
+ for(const z of [32.48,34.36])b((sideStart+end)/2,10.92,z,end-sideStart,7.04,.2,stone)
+ for(const z of [32.55,34.49])b((48.2+sideStart)/2,fourth+1.56,z,sideStart-48.2,3.12,.14,z<33?0xc3c1b8:0x85857f)
+ b((48.2+end)/2,14.36,33.42,end-48.2,.21,2.28,stone)
+ for(let i=0;i<15;i++)b(48.33+i*.39,fourth+.002,33.51,.009,.004,1.77,0x57595a)
+ for(let i=0;i<5;i++)b(midX,fourth+.002,32.76+i*.38,len,.004,.008,0x57595a)
+ // Sloping underside leaves headroom over the existing third-floor flight.
+ b(sideStart,10.69,33.42,.11,.44,2.26,stone)
+ const [slab]=b((sideStart+sideTop)/2,fourth+.66,33.42,sideRun,.19,1.77,stone)
+ slab.elements[1]=1.62
+ for(let i=0;i<10;i++){
+  const x=sideStart+(i+.5)*sideRun/10,h=fourth+(i+1)*.162
+  b(x,h-.116,33.42,sideRun/10,.232,1.76,0x565754)
+  b(x-.15,h-.012,33.42,.035,.024,1.76,0xaaa89b)
+ }
+ b((sideTop+end)/2,fourth+1.5,33.42,end-sideTop,.24,1.76,stone)
+ b(end-.063,fourth+1.64,33.42,.126,3.28,1.9,0x454643)
+ b(end-.14,fourth+2.52,33.42,.05,.98,1.43,0xbec9c7)
+ for(const z of [33.08,33.76])b(end-.18,fourth+2.52,z,.044,1,.033,iron)
  hand(sideStart,32.69,sideTop,32.69,floor,top,-1)
  b(sideTop+.72,top+.88,32.69,1.44,.046,.046,iron)
  // 02:03.47. Only the head of the stairs is visible. The dark
