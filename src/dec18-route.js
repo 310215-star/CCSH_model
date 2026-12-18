@@ -32,6 +32,7 @@ export const cuts=[
  // pier in front of the planter, leaving the canopy column intact.
  [-50.64,-49.57,.42,3.24,46.45,48.84],
  [-48.25,-43.61,.069,.26,50.77,51.84],
+ [-43.64,-38.27,.055,2.24,52.48,54.58],
  [-49.02,-48.03,.26,3.19,44.8,45.79],
  [-52.8,-48.72,.065,2.5,53.89,54.92],
  [-48.03,-45.92,.39,3.32,38.62,40.34],
@@ -99,6 +100,12 @@ flat(0,-65.99,-45.9,51.84,53.87,.07,0x9c9990,[-66.1,-45.95,52.2,53.53])
 flat(0,-45.9,-43.61,51.84,53.87,.07,0x9c9990,[-45.95,-43.89,51.84,53.53])
 flat(0,-48.25,-43.61,50.77,51.84,.07,0x9c9990,[-48,-43.89,50.7,51.84])
 flat(0,-48.25,-43.61,53.87,54.6,.07,0x9c9990,[-48,-43.89,53.53,54.32])
+// 170957 01:08–12. Facing east, the short outdoor ramp lies between
+// the gate wall and the bike terrace. The covered slope runs north.
+const gateGrade=x=>.07+.32*Math.max(0,Math.min(1,(x+43.64)/3.69))
+rect(0,-44.26,-38.27,52.92,54.02,gateGrade)
+rect(0,-39.56,-38.27,52,52.92,.39)
+rect(0,-38.27,-34.85,52.48,54.02,x=>.076+.314*Math.min(1,(-34.85-x)/3.55))
 // 170957 00:48–64. Single open red bay between the last step and sill.
 flat(0,-53.35,-48.03,38.42,44.8,.36,0x908d83,[-53.35,-48.03,39.26,44.8])
 // The stair bay and the raised outside paving share a level approach.
@@ -234,6 +241,9 @@ export function tourMove(k,x,z,u,v){
  }
  if(k===0&&inside(u,v,-53.36,-52.6,41.66,43.75))return false
  if(k===0&&inside(u,v,-50.26,-48.04,44.95,46.08))return false
+ if(k===0&&inside(u,v,-43.94,-39.56,52.17,52.92))return false
+ if(k===0&&inside(u,v,-44.08,-34.85,54.02,54.92))return false
+ if(k===0&&inside(u,v,-44.19,-43.38,49.38,52.91))return false
  if(k===0&&inside(u,v,-48.49,-43.72,54.37,54.95))return false
  if(k===0&&inside(u,v,-81.46,-80.42,45.44,49.31))return false
  if(k<0||k>3)return null
@@ -280,6 +290,8 @@ export function tourMove(k,x,z,u,v){
   return k
  }
  if(a===undefined)return null
+ if(k===0&&x>=-39.56&&(v<52.48||u> -38.27&&v<=54.02))return null
+ if(k===0&&x> -43.9&&v>=52.48)return false
  if(k===0&&(z>50.38||x> -48.4||z>=46.45&&v>=46.45&&v<=49.86&&u< -53.06))return null
  if(k===1&&((x< -49.9&&z>32.7)||(x< -49.9&&z>18&&z<20)||(x< -49.7&&z>11.5&&z<12)||(x< -52&&z>40.65&&z<41.04)))return null
  if(k===3&&(z> -37.75||u>12.07&&u<13.68&&v<=-41.19))return null
@@ -449,10 +461,40 @@ export function buildTour(b,scene){
   const x=-46.1+side*2.42
   b(x,1.15,54.64,.41,2.3,.45,stone)
   b(x,.99,54.4,.17,.16,.04,metal)
-  if(side<0)continue
-  b(x+side*1.75,.37,54.64,3.24,.74,.32,stone)
-  for(let i=1;i<=12;i++)b(x+side*(.16+i*.25),1.24,54.64,.127,1.1,.14,grey)
  }
+ // 170957 01:08.9. A solid wall and two recessed rails flank the
+ // narrow return. The top stays level as the paving rises.
+ wall(-43.5,-34.85,54.36,54.56,.06,1.44,stone)
+ slab(-43.5,-34.85,54.33,54.59,1.55,0xbdbab0,.05)
+ wall(-43.83,-39.82,52.45,52.62,.06,1.36,stone)
+ slab(-43.83,-39.82,52.42,52.65,1.46,0xbdbab0,.04)
+ wall(-43.82,-43.64,49.93,52.58,.06,1.09,stone)
+ slab(-43.85,-43.61,49.93,52.58,1.19,0xbdbab0,.04)
+ // 162848 00:57–01:01. A drain replaces the dividing wall as
+ // the rising concrete path meets the brick terrace.
+ for(let i=0;i<7;i++){
+  const x=-39.67+i*.2
+  b(x,.391,52.53,.195,.018,.27,0x838482)
+  for(let j=0;j<4;j++)b(x-.074+j*.048,.401,52.53,.012,.005,.21,0x494c50)
+ }
+ // The two ends of one sloping slab use the walking profile.
+ const [rampSlab]=b(-41.795,.171,53.47,3.69,.118,1.78,0xb0aba0)
+ rampSlab.elements[1]=gateGrade(-39.95)-gateGrade(-43.64)
+ slab(-39.95,-38.27,52.48,54.36,.39,0xb0aba0,.118)
+ for(let i=1;i<8;i++){
+  const x=-43.64+i*.65
+  b(x,gateGrade(x)+.001,53.47,.009,.004,1.76,grey)
+ }
+ // Recess in the street wall and the low curb beneath the rail.
+ wall(-43.42,-39.89,54.32,54.36,.42,.024,grey)
+ wall(-43.45,-39.82,54.27,54.36,.06,.32,stone)
+ for(const x of [-43.4,-42.25,-41.1,-39.94])b(x,.965,54.334,.012,1.064,.056,grey)
+ // Continuous stainless rail bends down to the low path.
+ line(-44.04,.998,49.8,-44.04,.917,50.77,.043,metal)
+ line(-44.04,.917,50.77,-44.04,.917,52.38,.043,metal)
+ for(const z of [50.2,51.1,52.18])b(-43.93,z<51?.95:.917,z,.24,.037,.037,metal)
+ line(-44.04,.917,52.38,-43.82,.917,52.38,.043,metal)
+ for(const y of [.67,.89])b(-43.83,y,54.407,.18,.034,.08,metal)
  // 170957 00:58. Short fins over a sill, then an inset panel
  // immediately west of the gate. Retain the lower pipe along the path.
  wall(-52.8,-50.35,53.88,54.2,.42,.31,stone)

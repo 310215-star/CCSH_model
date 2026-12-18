@@ -20,7 +20,11 @@ function chair(b,x,z,s){
 // 162848 00:57–01:25. A low path runs outside the raised brick court.
 // Heights are relative to the model ground. Rise estimated from the kerb.
 export function pavingHeight(x){
- return x<=-49?.416:.076
+ // 170957 01:09–12. Bicycles stand on the high side of the return.
+ // The blend back into the east paving is an estimate beyond the shot.
+ if(x<=-49)return .416
+ if(x< -43.64)return .076
+ return .076+.314*Math.max(0,Math.min(1,(-34.85-x)/3.55))
 }
 export function streetWalk(b,block){
  const edge=0xbdbab0
@@ -31,11 +35,11 @@ export function streetWalk(b,block){
   // strip next to the guard room keeps its own street alignment.
   const north=i<40?44.8:47.42
   if(i>=31&&i<40)continue
-  if(i>=40&&x< -43.61)continue
+  if(i>=40&&x< -34.85)continue
   b(x,h/2-.002,north+2.88,dx,h-.004,5.76,0xc47c5c)
 
   for(let j=0;j<24;j++)b(x-dx/2+j%2*dx/2,h,north+.12+j*.24,.009,.005,.233,0xc5987e)
-  if(i<40?i%3===0:(i-52)%3===0){
+  if(i<40?i%3===0:(i-69)%3===0){
    const length=Math.min(3,(i<40?31:121)-i)*dx
    for(let j=0;j<=24;j++)b(x+(length-dx)/2,h+.001,north+j*.24,length,.004,.009,0xbd8569)
   }
@@ -45,15 +49,31 @@ export function streetWalk(b,block){
  b(-51.1375,.357,48.505,4.275,.11,4.11,0xc5987e)
  for(let i=0;i<12;i++)for(let j=0;j<11;j++)
   b(-53.1+i*.35,.414,46.62+j*.335,.341,.008,.325,[0xa96150,0xab6452,0xb06a56][(i+j*2)%3])
- b(-26.8,.064,53.5,33.6,.075,.64,stone)
- b(-26.8,.06,55.34,33.6,.1,2.87,0x61533e)
- b(-26.8,.11,53.87,33.6,.18,.14,0xb4ada3)
- for(let i=6;i<40;i++){
+ // Raised brick return past the bicycle stands. Each strip takes its
+ // height from the same grade function as the player.
+ for(let i=0;i<37;i++){
+  const dx=8.79/37,x=-43.64+(i+.5)*dx,h=pavingHeight(x)
+  const end=52.48
+  b(x,h-.071,(46.3+end)/2,dx,.14,end-46.3,0xad6c58)
+  b(x-dx/2,h,(46.3+end)/2,.009,.005,end-46.3,0xc5987e)
+  for(let j=1;46.3+j*.24<end;j++)b(x,h,46.3+j*.24,dx,.004,.008,0xc79179)
+ }
+ // Continuation of the gate ramp beside the red paving.
+ for(let i=0;i<16;i++){
+  const dx=3.42/16,x=-38.27+(i+.5)*dx,h=pavingHeight(x)
+  b(x,h-.059,53.435,dx,.118,1.91,stone)
+  b(x,h+.003,52.59,dx,.012,.226,metal)
+  for(let j=0;j<4;j++)b(x+dx*(j-1.5)/4,h+.01,52.59,.013,.004,.17,0x494c50)
+ }
+ b(-22.425,.064,53.5,24.85,.075,.64,stone)
+ b(-24.135,.06,55.59,28.27,.1,2.37,0x61533e)
+ b(-22.425,.11,53.87,24.85,.18,.14,0xb4ada3)
+ for(let i=15;i<40;i++){
   const x=-49.5+i
   b(x,.105,53.5,.016,.008,.63,metal)
   if(i%4===0)for(let j=0;j<12;j++)b(x+j*.036,.109,53.52,.018,.008,.39,metal)
-  for(let j=0;j<3;j++)b(x+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
  }
+ for(let i=6;i<40;i++)for(let j=0;j<3;j++)b(-49.5+i+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
  // A break in the kerb allows the camera to leave the red pavers.
  b(-54.8,.034,51.71,22.4,.072,2.3,edge)
  b(-72.45,.033,52.88,12.9,.072,2.22,edge)
@@ -171,15 +191,16 @@ export function streetWalk(b,block){
  }
  const tyre=new T.TorusGeometry(.33,.024,6,24).rotateY(Math.PI/2)
  for(const x of [-40,-40.71]){
+  const lift=pavingHeight(x)-.076
   for(const z of [46.84,47.95]){
-   b(x,.43,z,1,1,1,0x333635,tyre)
-   for(let i=0;i<6;i++)b(x,.43,z,.009,.648,.009,metal)[0].makeRotationX(i*Math.PI/6).scale(new T.Vector3(.009,.648,.009)).setPosition(x,.43,z)
+   b(x,lift+.43,z,1,1,1,0x333635,tyre)
+   for(let i=0;i<6;i++)b(x,lift+.43,z,.009,.648,.009,metal)[0].makeRotationX(i*Math.PI/6).scale(new T.Vector3(.009,.648,.009)).setPosition(x,lift+.43,z)
   }
   for(const [z,y,a,len] of [[47.14,.43,0,.6],[47.02,.68,-.94,.62],[47.41,.89,0,.64],[47.3,.69,1.22,.63],[47.58,.66,-.91,.61],[47.83,.78,1.24,.75]]){
-   b(x,y,z,.035,.035,len,0x495356)[0].makeRotationX(a).scale(new T.Vector3(.035,.035,len)).setPosition(x,y,z)
+   b(x,lift+y,z,.035,.035,len,0x495356)[0].makeRotationX(a).scale(new T.Vector3(.035,.035,len)).setPosition(x,lift+y,z)
   }
-  b(x,1.135,47.71,.56,.038,.04,metal)
-  b(x,.99,47.2,.187,.064,.21,metal)
+  b(x,lift+1.135,47.71,.56,.038,.04,metal)
+  b(x,lift+.99,47.2,.187,.064,.21,metal)
   block(x,47.4,.58,1.86)
  }
 

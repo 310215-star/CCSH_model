@@ -22,6 +22,7 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
 routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
 const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
+const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
 ;(async()=>{
  for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,-34.14],[u,-27.94]]])
  const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-24.03],[1.2,-24.03]]
@@ -34,6 +35,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
  routes.push([3,[[17,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
+ routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -266,6 +268,19 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
    }
   }
   const seen=new Set()
+  // Check the actual transformed top face along the gate ramp.
+  const incline=[...batches.values()].flat().map(([m])=>m.elements).find(m=>
+   Math.abs(m[12]+41.795)<.001&&Math.abs(m[14]-53.47)<.001&&Math.abs(m[0]-3.69)<.001)
+  if(k===0){
+   if(!incline)errors.push(['missing side ramp'])
+   else for(let u=-43.64;u< -39.95;u+=.05){
+    const top=incline[13]+incline[5]/2+(u-incline[12])*incline[1]/incline[0]
+    if(Math.abs(top-tourHeight(0,u,53.43))>.001)errors.push(['ramp grade',u,top])
+   }
+   for(const [u,v] of [[-43.75,51.5],[-42.1,52.43],[-41.5,54.15]]){
+    if(tourMove(0,u,v-.05,u,v)!==false)errors.push(['gate wall',u,v])
+   }
+  }
   const slabs=solids.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
@@ -277,7 +292,9 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
     const y=walkHeight()
     max=Math.max(max,Math.abs(y-h))
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
-    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!slabs.some(m=>
+    const onRamp=incline&&deck===0&&Math.abs(x-incline[12])<=incline[0]/2+.001&&
+     Math.abs(z-incline[14])<=incline[10]/2&&Math.abs(incline[13]+incline[5]/2+(x-incline[12])*incline[1]/incline[0]-y)<.001
+    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!slabs.some(m=>
      Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }
@@ -298,7 +315,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
