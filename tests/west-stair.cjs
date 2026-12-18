@@ -4,8 +4,10 @@ const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {westMove,westY,westStair}=m.exports
 const boxes=[],officeGlazing=[]
+const covers=[]
 const cheeks=[] ,seats=[],slopes=[], rails=[], bends=[], posts=[]
 westStair((...b)=>boxes.push(b),{add(mesh){
+ if(mesh.geometry.type==='PlaneGeometry'&&mesh.material.color.getHex()===0xcb46bd)covers.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.color.getHex()===0xc4c2ba)cheeks.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.transparent&&mesh.position.z===34.43){
   const {width,height,depth}=mesh.geometry.parameters
@@ -322,7 +324,22 @@ for(const z of [22.34,22.96,26.88]){
  assert.equal(westMove(1,-55.29,z,-55.23,z),1)
 }
 assert.equal(westMove(1,-54.64,27.45,-54.59,27.45),0)
-assert.ok(boxes.some(([x,y,z,w,h,d,c])=>c===0x9857aa&&z+d/2<22.96))
+// 100416 02:33. Continuous fabric inside the two reveals, above the floor.
+assert.equal(covers.length,1)
+const cover=covers[0]
+cover.updateMatrixWorld()
+const bounds=cover.geometry.clone().applyMatrix4(cover.matrixWorld)
+bounds.computeBoundingBox()
+const {min,max}=bounds.boundingBox
+assert.ok(min.z>20.69&&max.z<22.74&&max.z-min.z>1.95)
+assert.ok(min.y>westY(1,-55.2,21.73)&&max.x< -55.74&&max.x-min.x>.04)
+assert.ok(boxes.some(([x,y,z,w,h,d,c])=>c===0x29292b&&Math.abs(z-21.51)<.001&&x<min.x&&y-h/2>=max.y))
+assert.ok(boxes.some(([x,y,z,w,h,d,c])=>c===0x606864&&z===21.73&&d>1.9))
+// 140832 #46. Uppermost course meets the sill below the shorter glazing.
+const joints=boxes.filter(([x,y,z,w,h,d])=>Math.abs(z-24.92)<.001&&h===.005&&d===3.48)
+assert.equal(joints.length,24)
+const glass=boxes.find(([x,y,z,w,h,d,c])=>Math.abs(z-24.92)<.001&&c===0x29333d)
+assert.ok(Math.abs(glass[1]-glass[4]/2-joints.at(-1)[1]-.052)<1e-5)
 // 140600 245–249: test both ends of each horizontal tube back
 // to the solid reveals, and the clear opening between the posts.
 const upperTubes=rails.filter(r=>r.geometry.parameters.height>1.8&&Math.abs(r.position.z-31.206)<.001)

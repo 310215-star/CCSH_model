@@ -1,4 +1,4 @@
-import {CylinderGeometry,Mesh,MeshStandardMaterial} from 'three'
+import {PlaneGeometry,CylinderGeometry,Mesh,MeshStandardMaterial} from 'three'
 import {basementRiser} from './finishes.js'
 // 140832 frames 9–50 and 140600 frames 244–248.
 // The short timber strip overlooks a separate, lower passage. Only the
@@ -84,15 +84,17 @@ export function whitePassage(b,y,scene){
   }
   box((inner+outer)/2,3.12,d,outer-inner,.32,.43,tile)
   if(j===3){
-   // Continuous sill and dark sliding lights before the purple cabinet.
-   const center=d+1.96
-   box(inner+.06,1.72,center,.09,1.5,3.46,0x445463)
-   for(let k=-2;k<=2;k++)box(inner+.117,1.72,center+k*.856,.055,1.55,.044,tile)
-   for(const h of [.96,2.48])box(inner+.126,h,center,.13,.055,3.49,tile)
-   box(inner+.055,.49,center,.019,.96,3.48,0xf0eee3)
-   box(inner+.066,.06,center,.023,.12,3.48,0x928f87)
-   for(let k=0;k<16;k++)box(inner+.066,.12+k*.052,center,.007,.005,3.48,dark)
-   for(let k=-8;k<=8;k++)box(inner+.067,.54,center+k*.197,.009,.84,.005,dark)
+   // 140832 #46 and 100416 02:27. About 24 horizontal courses
+   // below the sliding sash, with the vertical tiles on the return.
+   const center=d+pitch/2,rows=24,skirt=.12,sill=skirt+rows*.052
+   const head=2.48,sash=(head+sill)/2
+   box(inner+.06,sash,center,.09,head-sill,3.46,0x29333d)
+   for(let k=-2;k<=2;k++)box(inner+.117,sash,center+k*.856,.055,head-sill,.038,steel)
+   for(const h of [sill,head])box(inner+.126,h,center,.13,.044,3.49,steel)
+   box(inner+.055,sill/2,center,.019,sill,3.48,0xf0eee3)
+   box(inner+.066,skirt/2,center,.023,skirt,3.48,0x928f87)
+   for(let k=0;k<rows;k++)box(inner+.066,skirt+k*.052,center,.007,.005,3.48,dark)
+   for(let k=-8;k<=8;k++)box(inner+.067,(sill+skirt)/2,center+k*.197,.009,sill-skirt,.005,dark)
   }else if(j===0){
    // 100416 02:59. The first recess is a high window with a tiled sill.
    box(inner+.095,1.88,d+1.96,.08,1.24,3.42,0x74776b)
@@ -102,9 +104,7 @@ export function whitePassage(b,y,scene){
    for(let j=-8;j<=8;j++)box(inner+.052,.64,d+1.96+j*.2,.009,1.28,.005,dark)
   }
  }
- // The previous outer posts were in world coordinates and shifted
- // twice, leaving them suspended over the bend. The six outer piers
- // above already meet the parapet at local x=outer.
+ // Longitudinal beams above the window bays.
  for(let j=0;j<4;j++){
   const d=north+1.97+j*3.92
   box(inner+.16,2.92,d,.63,.43,3.92,tile)
@@ -159,11 +159,32 @@ export function whitePassage(b,y,scene){
  for(let j=-2;j<=2;j++)box(inner+.112,1.88,win+j*.525,.045,1.2,.033,steel)
  for(let j=1;j<16;j++)box(inner+.052,j*.079,win,.009,.005,2.14,dark)
  for(let j=-5;j<=5;j++)box(inner+.052,.64,win+j*.2,.009,1.28,.006,dark)
- box(inner+.39,.59,21.73,.74,1.18,1.96,0x9857aa)
- for(let j=0;j<6;j++){
-  box(inner+.77,.59,20.92+j*.324,.024,1.15,.32,0xc247bd)
-  box(inner+.785,.99,21.02+j*.324,.009,.068,.022,steel)
+ // 100416 02:29–02:34. The covered bay is between the two piers.
+ // The film shows one draped face. What it conceals is unknown.
+ const bayZ=21.73
+ box(inner+.35,.59,bayZ,.61,1.16,1.94,0x9857aa)
+ box(inner+.38,1.17,bayZ,.69,.035,1.96,0x805370)
+ // The window continues behind a short, dark-framed white panel.
+ box(inner+.065,1.88,bayZ,.04,1.22,1.98,0x606864)
+ for(const offset of [-.97,0,.97])box(inner+.104,1.88,bayZ+offset,.044,1.24,.041,steel)
+ for(const h of [1.26,2.50])box(inner+.11,h,bayZ,.09,.049,2,tile)
+ box(inner+.184,1.39,bayZ-.22,.055,.404,.61,0x29292b)
+ box(inner+.214,1.39,bayZ-.22,.009,.363,.569,0xe4e8e5)
+ // Local plane +Z faces the ramp after the quarter turn. Vary fold
+ // depth below the top seam and keep the hem clear of the floor.
+ const cloth=new PlaneGeometry(1.96,1.16,80,14)
+ const pos=cloth.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const u=pos.getX(i),v=(.58-pos.getY(i))/1.16
+  const ripple=Math.sin(22*u+v)+.48*Math.sin(41*u-2*v)+.32*Math.cos(13*u+3*v)
+  pos.setZ(i,.029*v+(.004+.017*v)*ripple)
+  pos.setY(i,pos.getY(i)+v*v*(.009+.008*Math.cos(12*u)))
  }
+ cloth.computeVertexNormals()
+ const cover=new Mesh(cloth,new MeshStandardMaterial({color:0xcb46bd,roughness:.97}))
+ cover.rotation.y=Math.PI/2
+ cover.position.set(inner+.722,y+.596,bayZ)
+ scene.add(cover)
  // 140600 245–249 / 140832 11–14. Full-depth tiled return to
  // the beam. The vertical grille ends at the two inner reveals.
  const left=-55.48,right=-54.14,postLeft=-56.36
