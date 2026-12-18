@@ -5,7 +5,7 @@ import {cornerEnd} from './renai-corner.js'
 import {renaiPier,renaiWall} from './finishes.js'
 const pipe=new CylinderGeometry(.5,.5,1,12),run=pipe.clone().rotateX(Math.PI/2),tap=pipe.clone().rotateZ(Math.PI/2)
 const sinks=[-5.6,22.65]
-const tables=[-5.6,22.65,28.87]
+const tables=[-5.6,22.65,27.65]
 // #296–304. Only the eye moves. Fade out by the trough, post and landing.
 export function galleryLean(k,x,z,yaw,pitch){
  if(k!==3||x<46.34)return 0
@@ -51,6 +51,21 @@ export function renaiGallery(box,y){
    b(47.706,1.47,p,.028,.42,.15,0xb13230)
   }
  }
+ // 164050 00:59.6–01:04. The last table continues past the landing.
+ // A tiled pier divides the two window groups behind it.
+ b(47.93,1.37,28.88,.41,2.74,.36,renaiPier)
+ b(47.93,.059,28.88,.43,.118,.38,black)
+ b(47.71,1.56,28.88,.022,.235,.174,0xddd8c3)
+ b(48.13,.46,29,.16,.92,1.98,renaiWall)
+ b(48.115,.061,29,.21,.122,1.98,black)
+ b(48.12,2.53,29,.17,.42,1.98,renaiWall)
+ b(48.08,1.62,29,.06,1.4,1.98,0x586262)
+ b(47.97,.933,29,.27,.058,1.98,tile)
+ for(const z of [27.84,28.49,29.16,29.84])b(48,1.64,z,.087,1.4,.046,metal)
+ for(const h of [.99,2.02,2.31])b(48,h,28.89,.09,.049,2.2,metal)
+ for(const x of [47.3,47.61])b(x,2.485,27.4,.038,.078,5.04,grout)
+ for(let i=0;i<24;i++)b(47.455,2.444,25+i*.21,.35,.025,.026,metal)
+ for(const z of [25.4,27.88,29.54])b(47.455,2.61,z,.022,.34,.022,black)
  // #181–195. Red riser, hose cabinet, then dispenser before the tables.
  b(47.745,.99,-14.67,.29,1.28,.56,0x9d3033)
  b(47.59,1.38,-14.67,.026,.052,.37,tile)
@@ -107,6 +122,10 @@ export function renaiGallery(box,y){
     b(47.8,.37,z+d,.066,.74,.06,black)
     b(47.8,.037,z+d,.47,.074,.052,black)
    }
+  }else if(z===27.65){
+   b(47.8,.77,z,.49,.049,1.94,0xaba9a0)
+   for(const dz of [-.88,.88])b(47.8,.56,z+dz,.4,.033,.034,black)
+   b(47.99,.24,z,.033,.033,1.76,black)
   }else b(47.8,.77,z,.49,.049,2.04,0xaba9a0)
   b(47.8,.706,z,.4,.076,1.97,black)
   if(z!==sinks[0])for(const s of [-1,1])for(const x of [47.61,47.99])b(x,.35,z+s*.88,.039,.7,.039,black)
@@ -133,6 +152,9 @@ export function renaiGallery(box,y){
   b(46.12,1.36,post,.112,2.72,.13,tile)
  }
  b(46.12,1.36,28.035,.112,2.72,.13,tile)
+ b(46.066,.35,28.13,.187,.7,.13,renaiWall)
+ for(const h of [.945,1.16])b(46.095,h,28.07,.072,.072,.126,metal,run)
+ b(46.12,1.77,26.05,.135,.051,4.05,tile)
  for(let i=0;i<10;i++){
   const [m]=b(46.1,1.96+.063*i,12.57,.142,.028,30.92,0xc5c3b5)
   m.elements[1]=.054

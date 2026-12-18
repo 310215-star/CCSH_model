@@ -116,6 +116,11 @@ assert.equal(washFree(35.38,34.14),false)
  assert.equal(sharedMove(3,47.9,33.63,47.9,33.67),false)
  assert.equal(sharedMove(4,47.82,33.45,47.87,33.45),false)
  assert.equal(washFree(36.45,34.14),true)
+ // 164050 00:58–64. Only the east edge of the landing steps up.
+ assert.ok(Math.abs(sharedY(3,46.05,29)-sharedY(3,46.03,29)-.15)<1e-6)
+ assert.equal(sharedMove(3,47.31,28.86,47.35,28.86),false)
+ assert.equal(sharedMove(3,47.11,28.11,47.11,28.07),null)
+ assert.equal(sharedMove(3,47.11,28.07,47.11,28.11),3)
 }
 // Aisle by the wash station. Keep the lens inside near the stone wall.
 const {railLean}=read('src/dec18-route.js')

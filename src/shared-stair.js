@@ -3,6 +3,7 @@ import {band,fourthTurn} from './fourth-turn.js'
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
+import {renaiObstacle} from './renai-gallery.js'
 import {renaiFloor,sideTile} from './finishes.js'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
@@ -90,7 +91,7 @@ for(let k=0;k<=4;k++){
   }
  }
  flat(k,43.84,46.04,28.1,29.88,h)
- flat(k,46.04,48.17,limit(k),30.04,high,k===1||k===2?renaiFloor:stone)
+ flat(k,46.04,48.17,limit(k),30.04,high,k?renaiFloor:stone)
  const next=floorY(k+1),{n,split,mid}=bend(h,next)
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
  if(k===1){
@@ -124,6 +125,7 @@ export function sharedMove(k,x,z,u,v){
  if(a!==undefined&&Math.abs(a-b)>.205)return false
  if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.37&&v>27.54&&v<30.06||v>29.11&&v<30.06&&u>45.79))return false
  if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
+ if(k===3&&v>=28.1&&v<=30.04&&renaiObstacle(u,v))return false
  if(k===3&&Math.abs(u-41.16)<.38&&v>33.83)return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
@@ -145,14 +147,15 @@ export function sharedStair(b,scene){
   matrix.elements[dx?1:9]=(end-start)*Math.sign(dx||dz)
  }
  // The parapet and handrail share the same slope as the tread run.
- function rail(x,z,u,v,h,end){
+ function rail(x,z,u,v,h,end,highWall=false){
   const dx=u-x,dz=v-z,span=Math.hypot(dx,dz)
   function run(offset,t,w,color){
    const [matrix]=b((x+u)/2,(h+end)/2+offset,(z+v)/2,dx?span:w,t,dz?span:w,color)
    matrix.elements[dx?1:9]=(end-h)*Math.sign(dx||dz)
   }
   run(.14,.53,.15,stone)
-  for(const dy of [.56,.74,.92])run(dy,.028,.032,iron)
+  if(highWall)run(.582,.36,.15,stone)
+  for(const dy of (highWall?[.92]:[.56,.74,.92]))run(dy,.028,.032,iron)
   run(1.055,.046,.05,iron)
   const n=Math.ceil(span/1.18)
   for(let i=0;i<=n;i++){
@@ -177,7 +180,7 @@ export function sharedStair(b,scene){
  for(let k=0;k<4;k++){
   const y=floorY(k),r=y+rises[k],h=r-(k===3?.15:0),next=floorY(k+1)
   const {mid}=bend(h,next)
-  rail(43.84,28.19,41.1,28.19,h,mid)
+  rail(43.84,28.19,41.1,28.19,h,mid,k===3)
   rail(41.1,28.19,39.39,28.19,mid,mid)
   rail(39.39,28.19,39.39,29.88,mid,mid)
   rail(39.39,29.88,39.39,32.28,mid,next)
@@ -205,7 +208,13 @@ export function sharedStair(b,scene){
    // Cross-ribbed strip remains flush with the sill.
    for(let i=0;i<36;i++)b(46.15,r+.007,28.14+i*.048,.197,.01,.009,0x797776)
   }
-  if(k===3)b(46.047,h+.075,28.99,.022,.15,1.78,stone)
+  if(k===3){
+   b(46.047,h+.075,28.99,.022,.15,1.78,stone)
+   b(46.044,r-.009,29,.036,.018,1.74,iron)
+   // 164050 01:07–08. Top rail on the closed stair stringer.
+   b(40.245,mid+.477,28.19,1.71,.164,.15,stone)
+   b(39.39,mid+.477,29.035,.15,.164,1.69,stone)
+  }
   // Inside corner at the intermediate landing.
   b(41.055,mid+.14,29.835,.18,.53,.18,stone)
   b(41.055,mid+.73,29.835,.05,.68,.05,iron)
@@ -213,7 +222,7 @@ export function sharedStair(b,scene){
   const [infill]=b(41.9083,(mid+join)/2-.18,30.01,1.6166,.36,.19,stone)
   infill.elements[1]=join-mid
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
-  if(k===1||k===2){
+  if(k>=1){
    // 01:55.25–56.5. Return around the exposed corner at landing level.
    // Both inclined handrails terminate at h+.88.
    b(43.90,h+.88,29.8,.166,.046,.046,iron)
@@ -243,6 +252,7 @@ export function sharedStair(b,scene){
   if(k){
    const bottom=29.88+counts[k]*.30
    if(k===3){
+    b(44.0225,h+.88,29.88,.171,.046,.046,iron)
     hand(44.085,29.88,44.085,31.95,h,y+.16,-1)
     b(44.085,y+1.04,32.08,.046,.046,.26,iron)
     b(44.04,y+1.04,32.21,.112,.046,.046,iron)
@@ -255,9 +265,18 @@ export function sharedStair(b,scene){
    b(43.84,y+1.47,32.13,.32,2.94,.3,stone)
   }
   if(k===3){
-   b(47.12,r+1.36,29.97,2.12,2.72,.12,tile)
-   b(48.1,r+1.36,29.03,.14,2.72,1.92,tile)
+   // 164050 00:59–01:02. Metal coping below the classroom windows.
+   b(47.12,r+.51,29.97,2.12,1.02,.12,0xe2dfd6)
+   b(47.12,r+1.042,29.97,2.17,.044,.165,iron)
    b(47.11,r+2.8,29.06,2.12,.16,1.94,tile)
+   // Only the visible return behind the half wall is modelled.
+   b(47.11,r+2.8,30.78,2.12,.16,1.5,tile)
+   b(47.11,r+1.36,31.48,2.12,2.72,.1,tile)
+   b(48.12,r+1.36,30.76,.1,2.72,1.54,tile)
+   b(48.04,r+1.66,30.76,.067,1.31,1.48,glass)
+   for(const dz of [-.71,0,.71])b(47.99,r+1.66,30.76+dz,.048,1.34,.042,iron)
+   b(47.99,r+2.04,30.76,.048,.044,1.48,iron)
+   b(47.11,r-.08,30.76,2.12,.16,1.54,stone)
   }else if(k){
    lowerRenai(b,k,r,scene)
   }else{
