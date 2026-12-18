@@ -1,3 +1,4 @@
+import {band,fourthTurn} from './fourth-turn.js'
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
@@ -48,7 +49,7 @@ function flight(k,x,z,dx,dz,w,start,end,n){
    pieces.push([A+sx*.13,h+.001,B+sz*.13,dx?.023:w-edge,.002,dz?.023:w-edge,0xb1b6bb])
    continue
   }
-  const landingFlight=(k===2||k===1&&x===44.94)&&x!==sideStart
+  const landingFlight=(k===2||(k===1||k===3)&&x===44.94)&&x!==sideStart
   flat(k,u-wx/2,u+wx/2,v-wz/2,v+wz/2,h,landingFlight?0x928b80:0xbeb5ab)
   if(landingFlight){
    // 01:46 and 01:55. The dark riser sits back under a projecting lip.
@@ -68,6 +69,10 @@ for(let k=0;k<=4;k++){
   flat(k,39,40.63,32.49,34.56,y,ink)
   flat(k,40.63,41.12,32.49,34.56,y,0xbeb5ab)
   flat(k,41.12,48.2,32.49,34.56,y,sideTile)
+ }else if(k===3){
+  flat(k,39,band-.21,32.28,34.56,y,ink)
+  flat(k,band-.21,band+.21,32.28,34.56,y,stone)
+  flat(k,band+.21,48.2,32.28,34.56,y,ink)
  }else if(k)flat(k,39,48.2,32.28,34.56,y,ink)
  if(k===4)break
  const high=y+rises[k],h=high-(k===3?.15:0)
@@ -117,6 +122,7 @@ export function sharedMove(k,x,z,u,v){
  if(a!==undefined&&Math.abs(a-b)>.205)return false
  if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.37&&v>27.54&&v<30.06||v>29.11&&v<30.06&&u>45.79))return false
  if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
+ if(k===3&&Math.abs(u-41.16)<.38&&v>33.83)return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
  if(v>=29.58&&v<32.28&&(u>40.8&&u<44.15||u>45.73&&u<46.36))return false
@@ -126,7 +132,7 @@ export function sharedMove(k,x,z,u,v){
  if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
+export const sharedCuts=[[37.42,39,11.14,12.49,31.87,32.17],...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
 export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -232,10 +238,16 @@ export function sharedStair(b,scene){
   if(k!==2)b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
   if(k){
    const bottom=29.88+counts[k]*.30
-   hand(43.96,29.88,43.96,bottom,h,y,-1)
-   b(43.96,y+.765,bottom,1,1,1,iron,foot)
-   b(43.96,y+.65,bottom-.09,.046,.046,.18,iron)
-   b(43.9,y+.65,bottom-.18,.14,.046,.046,iron)
+   if(k===3){
+    hand(44.085,29.88,44.085,31.95,h,y+.16,-1)
+    b(44.085,y+1.04,32.08,.046,.046,.26,iron)
+    b(44.04,y+1.04,32.21,.112,.046,.046,iron)
+   }else{
+    hand(43.96,29.88,43.96,bottom,h,y,-1)
+    b(43.96,y+.765,bottom,1,1,1,iron,foot)
+    b(43.96,y+.65,bottom-.09,.046,.046,.18,iron)
+    b(43.9,y+.65,bottom-.18,.14,.046,.046,iron)
+   }
    b(43.84,y+1.47,32.13,.32,2.94,.3,stone)
   }
   if(k===3){
@@ -263,20 +275,26 @@ export function sharedStair(b,scene){
   if(k===2){officeLanding(b,y,scene);counterGallery(b,y)}
   else b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
   b(43.6,y+3.07,33.42,9.2,.13,2.28,tile)
+  if(k===3)fourthTurn(b,y)
   if(k!==2){
-   for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
-   for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
-   b(40.9,y+1.61,34.49,3.58,1.46,.09,glass)
-  for(let j=0;j<5;j++)b(39.13+j*.89,y+1.61,34.43,.046,1.5,.05,iron)
-  b(40.9,y+.86,34.43,3.6,.08,.26,tile)
+   if(k!==3){
+    for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
+    for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
+   }
+   const end=k===3?41.6:42.69,width=end-39.11,mid=end-width/2
+   b(mid,y+1.61,34.49,width,1.46,.09,glass)
+   for(let j=0;j<5;j++)b(39.13+j*(width-.04)/4,y+1.61,34.43,.046,1.5,.05,iron)
+   b(mid,y+.86,34.43,width,.08,.26,tile)
   }
   // 01:29–32. Facing south, the extinguisher is left of centre on 3F.
-  const fireX=k===2?40.85:39.45
-  if(k!==2)b(fireX,y+.37,34.37,.18,.65,.18,0xb42b28)
-  b(fireX,y+.39,34.275,.12,.19,.014,0xeee8df)
-  b(fireX,y+.73,34.37,.19,.065,.06,ink)
-  b(fireX,y+.69,34.37,.058,.12,.058,iron)
-  b(fireX+.11,y+.48,34.37,.032,.44,.032,ink)
+  if(k!==3){
+   const fireX=k===2?40.85:39.45
+   if(k!==2)b(fireX,y+.37,34.37,.18,.65,.18,0xb42b28)
+   b(fireX,y+.39,34.275,.12,.19,.014,0xeee8df)
+   b(fireX,y+.73,34.37,.19,.065,.06,ink)
+   b(fireX,y+.69,34.37,.058,.12,.058,iron)
+   b(fireX+.11,y+.48,34.37,.032,.44,.032,ink)
+  }
   if(k!==2){
    b(45.26,y+1.53,34.42,.1,3.06,.1,0xa22e23)
    b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
@@ -302,7 +320,7 @@ export function sharedStair(b,scene){
     b(42.05,y+h,32.26,.104,.06,.104,0xbc401a)
     b(42.05,y+h,32.16,.025,.025,.22,iron)
    }
-  }else{
+  }else if(k!==3){
   b(42.1,y+.85,32.32,.72,1.7,.52,iron)
   b(42.1,y+1.12,32.6,.57,.7,.05,ink)
   b(42.1,y+.85,32.68,.52,.05,.22,iron)
