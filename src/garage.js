@@ -1,3 +1,4 @@
+import {carOpening} from './vehicle-entry.js'
 import {aggregate} from './finishes.js'
 import * as T from 'three'
 
@@ -27,7 +28,11 @@ export function garage(){
  for(const [lo,hi] of [[east,-3.73],[-1.71,west]])part(1,-.12,(lo+hi)/2,20,.24,hi-lo,gray)
  part(2.5,-.12,-2.72,17,.24,2.02,gray)
  part(-8.455,-.12,-2.72,1.09,.24,2.02,gray)
- part(2.5,6.03,mid,17,.23,len,gray)
+ // World (x,z) maps to garage (z,x) about (-3.56,40.8).
+ const l=-3.56-carOpening.east,h=-3.56-carOpening.west
+ const n=carOpening.north-40.8,s=carOpening.south-40.8
+ for(const [a,b] of [[east,l],[h,west]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,6.03,(l+h)/2,b-a,.23,h-l,gray)
  for(const [a,b] of [[east,-3.82],[3.82,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
  const shells=new Map()
@@ -93,12 +98,15 @@ export function garage(){
   part(3.24,2.71,z,.5,.27,hi-lo,white)
  }
  for(let z=-15;z<=50;z+=5){
-  part(2.5,5.76,z,17,.35,.43,white)
+  if(z>l&&z<h){
+   for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,5.76,z,b-a,.35,.43,white)
+  }else part(2.5,5.76,z,17,.35,.43,white)
   if(z!==0)part(-7.5,5.76,z,3,.35,.43,white)
   for(const x of [-3.38,3.42]){
-   if(x>0||z!==0)part(x,1.55,x<0&&z===45?44.03:z,.71,3.1,.57,white)
+   const columnZ=x<0&&z===45?44.03:x<0&&z>l&&z<h?l-.32:z
+   if(x>0||z!==0)part(x,1.55,columnZ,.71,3.1,.57,white)
    if(z!==0&&z<=stallEnd)part(x,4.56,z,.68,2.93,.56,white)
-   if(x>0||z!==0)part(x-Math.sign(x)*.38,1.43,x<0&&z===45?44.03:z,.06,.18,.12,red)
+   if(x>0||z!==0)part(x-Math.sign(x)*.38,1.43,columnZ,.06,.18,.12,red)
   }
   if(z<stallEnd)part(z>=5?9.59:9.98,4.56,z,z>=5?2.82:2,2.92,.48,white)
   if(z<=40)part(7,5.47,z,.23,.06,1.6,0xfffbe8)

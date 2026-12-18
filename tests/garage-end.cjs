@@ -146,3 +146,23 @@ for(const [u,s] of [[-1.42,.45],[.87,.39],[-2.46,2.13],[-3.25,2.4],[-3.12,3.1]])
 for(let s=.05;s<6;s+=.05)assert.ok(garageFree(-2,2.72,s))
 for(let u=-7;u<3;u+=.05)assert.ok(garageFree(-2,u,5.65))
 for(const [u,s] of [[-2.46,2.87],[-1.4,1],[0,.93]])assert.ok(garageFree(-2,u,s))
+
+// The opening below the west stair exposes the same graded car ramp.
+// Check the north extension and the transverse strips against the driving surface.
+const aperture=r.exports.carOpening
+const width=carRamp.z-carRamp.half-aperture.north
+const exposed=surfaces.filter(m=>m.geometry.parameters?.depth===width&&m.geometry.parameters.height===.16)
+assert.equal(exposed.length,1)
+const stripes=surfaces.filter(m=>m.geometry.parameters?.height===.01&&m.geometry.parameters.depth>5.68)
+assert.ok(stripes.length>=6)
+for(const mesh of [...exposed,...stripes]){
+ mesh.updateMatrix()
+ const pos=mesh.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  if(pos.getY(i)<0)continue
+  const pt=mesh.localToWorld(new mesh.position.constructor().fromBufferAttribute(pos,i))
+  const offset=mesh===exposed[0]?0:.007
+  assert.ok(Math.abs(pt.y-r.exports.rampY(carRamp,pt.x)-offset)<1e-5)
+  assert.ok(pt.x>=aperture.west-.001&&pt.x<=aperture.east+.001)
+ }
+}

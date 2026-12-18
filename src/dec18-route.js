@@ -1,6 +1,7 @@
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
+import {carOpening} from './vehicle-entry.js'
 import {Matrix4,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
@@ -11,6 +12,7 @@ const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
 export const cuts=[
+ [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
  [-66,-43.56,.065,3.04,54.45,56.51],
  // Avoid two coincident walking surfaces at the red bay and along the fence.
  [-53.36,-48.03,.26,3.39,38.36,44.83],
@@ -121,6 +123,13 @@ function landings(k){
 function surface(k,x,z){
  for(const p of areas)if(k===p.k&&inside(x,z,p.l-1e-6,p.r+1e-6,p.n-1e-6,p.s+1e-6))
   return typeof p.h==='function'?p.h(x,z):p.h
+}
+// A downward glance over the car ramp moves only the eye, never the feet.
+export function railLean(k,x,z,yaw,pitch){
+ if(k!==0)return 0
+ const fade=Math.min(1,(x+56.62)/.34,(-54.28-x)/.34,(39.55-z)/.5,(z-38.74)/.27,
+  (Math.cos(yaw)-.42)/.53,(-pitch-.33)/.58)
+ return .34*Math.max(0,fade)
 }
 export function tourHeight(k,x,z){return surface(k,x,z)}
 export function tourMove(k,x,z,u,v){
@@ -401,27 +410,8 @@ export function buildTour(b,scene){
  slab(-54.15,-53.35,38.74,40.51,3.55,white,.18)
  b(-57.97,2.87,40.56,.74,.13,.1,white)
  for(const x of [-58.71,-57.47])b(x,3.22,40.47,.043,.092,.23,metal)
- // The landing does not close the well. A tray turns down the far wall;
- // the treads seen below the rail are visual evidence only, no floor link.
- wall(-56.8,-53.36,35.91,36.03,.27,3.28,white)
- wall(-53.48,-53.36,36.03,38.71,.27,3.28,white)
- for(let j=0;j<11;j++){
-  const x=-56.64+j*.284
-  b(x,.34+j*.079,37.44,.284,.16,2.8,0xbeb5ab)
-  b(x-.12,.425+j*.079,37.44,.034,.009,2.79,grey)
- }
- for(const z of [36.79,37.89]){
-  b(-53.5,2.29,z,.05,.96,.78,glass)
-  b(-53.56,2.29,z,.13,.05,.83,grey)
-  for(const d of [-.4,.4])b(-53.55,2.3,z+d,.11,1,.045,grey)
- }
- for(const z of [36.13,36.49]){
-  b(-55.3,1.87,z,3.43,.046,.046,grey)
-  b(-56.49,2.66,z,.046,1.57,.046,grey)
- }
- for(let j=0;j<13;j++)b(-56.61+j*.25,1.87,36.31,.04,.044,.41,metal)
- for(let j=0;j<7;j++)b(-56.49,1.91+j*.23,36.31,.044,.04,.41,metal)
- for(let j=0;j<4;j++)b(-55.1,1.94,36.17+j*.086,3.16,.04,.04,0x59564e)
+ // 170957 00:39–45. The stripes belong to the actual B2 vehicle ramp.
+ buildCarOpening(b,line,wall)
  // The high return above the first flight now forms its ceiling.
  wall(-53.49,-53.35,38.74,40.51,3.13,.42,stone)
 
@@ -777,4 +767,70 @@ export function buildTour(b,scene){
   for(let i=0;i<7;i++)b(x,h-.66+i*.059,-33.43,.45,.016,.019,metal)
   b(x,h-.83,-33.03,.81,.075,.93,metal)
  }
+}
+
+// Looking north over the dark rail. The return on the right is recessed
+// below the awning windows. Only the portion visible from above is modeled.
+function buildCarOpening(box,segment,wall){
+ // Keep the services in the opening above the ramp, clear of the car lane.
+ const offset=-4.38
+ const b=(x,y,z,...args)=>box(x,y+offset,z,...args)
+ const line=(x,y,z,u,h,v,...args)=>segment(x,y+offset,z,u,h+offset,v,...args)
+ const enamel=0xe3e3da,frame=0x444942,pane=0x35413c,steel=0x797b77
+ wall(-56.8,-53.36,35.91,36.045,-.76,4.31,enamel)
+ wall(-53.59,-53.48,36.03,37.8,-5.75,9.3,enamel)
+ wall(-53.5,-53.36,37.8,38.71,-.76,4.31,enamel)
+ wall(-56.91,-56.775,36.03,38.74,-.76,4.32,enamel)
+ wall(-56.8,-53.48,38.735,38.81,-.75,.97,stone)
+ // Recess above the car lane. The service tray turns into the side wall.
+ wall(-56.22,-55.98,36.03,36.68,-5.4,8.95,enamel)
+ wall(-54.01,-53.48,36.03,36.96,-5.72,3.08,enamel)
+ wall(-54.01,-53.48,36.84,36.96,-2.64,6.19,enamel)
+ wall(-54.01,-53.91,36.03,36.84,-2.64,6.19,enamel)
+ b(-54.02,1.51,36.47,.032,.96,.64,0x878986)
+ for(const z of [36.14,36.8])b(-54.042,1.51,z,.026,1,.036,white)
+ wall(-56.8,-56.22,36.03,36.62,-5.4,8.95,0x807e78)
+ for(let j=0;j<9;j++)b(-56.51,.43+j*.18,36.628,.58,.014,.012,0x565650)
+ // Two top-hung lights tilt outward over the well, with a dark reveal.
+ {
+  const z=37.29
+  b(-53.591,2.235,z,.042,1.14,.573,0x1c2320)
+  for(const d of [-.279,.279])b(-53.62,2.235,z+d,.065,1.16,.032,frame)
+  for(const h of [1.69,2.25,2.79]){
+   b(-53.62,h,z,.063,.04,.56,frame)
+   if(h===1.69)continue
+   const [m]=b(-53.717,h-.235,z,.026,.51,.501,pane)
+   m.elements[4]=.194
+   m.elements[5]=.47
+   m.elements[1]=-.011
+   for(const d of [-.25,.25])line(-53.62,h,z+d,-53.814,h-.47,z+d,.031,frame)
+   b(-53.814,h-.47,z,.038,.037,.53,frame)
+  }
+ }
+ // Ladder tray comes down the back wall, bends out over the ramp
+ // and turns diagonally into the side wall. Both sides share the bends.
+ const bends=[[-55.38,36.085],[-54.48,36.085],[-54.04,36.36]]
+ for(const [x,z] of bends.slice(0,2)){
+  b(x,4.86,z,.04,6.06,.06,steel)
+  for(const y of [1.8,1.96])line(x,y,z,x,y,z+.58,.033,steel)
+ }
+ for(let j=0;j<33;j++)b(-54.93,2.05+j*.18,36.1,.9,.024,.031,steel)
+ for(const y of [1.8,1.96])for(const dz of [.025,.58]){
+  for(let j=1;j<bends.length;j++){
+   const [x,z]=bends[j-1],[u,v]=bends[j]
+   line(x,y,z+dz,u,y,v+dz,.028,steel)
+  }
+ }
+ for(let j=0;j<9;j++){
+  const x=-55.38+j*.16,z=36.11+Math.max(0,x+54.48)*.625
+  b(x,1.82,z+.277,.026,.027,.555,steel)
+  for(const d of [0,.55])b(x,1.88,z+d,.024,.17,.024,steel)
+ }
+ for(const d of [0,.05,.1]){
+  const cable=0x383935
+  line(-54.7+d,7.89,36.15,-54.7+d,2.1,36.15,.024,cable)
+  line(-54.7+d,2.1,36.15,-54.61+d,1.89,36.42+d,.024,cable)
+  line(-54.61+d,1.89,36.42+d,-54.045,1.89,36.72+d,.024,cable)
+ }
+ for(const y of [1.97,2.01])line(-56.8,y,36.066,-54.62,y,36.066,.021,grey)
 }

@@ -1555,7 +1555,7 @@ eastDeck(box)
 sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
-import {buildTour,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+import {buildTour,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
@@ -1581,6 +1581,7 @@ views.push(['二樓 · 東棟共用梯',44.94,33.54,0,-.32,5.35,0,true],['三樓
 views.push(['一樓 · 跑道旁長坡',-45.24,29.49,-1.57,-.2],['仁愛樓一樓 · 共用梯',47,29,1.57,-.04],['五樓 · 東棟共用梯',40.2,33.43,0,-.55,16.45,0,true])
 views.push(['西棟方格牆梯 · 一樓起步',-52.49,39.67,1.57,.03],
  ['西棟方格牆梯 · 二樓共用平台',-53.36,36.52,2.52,-.19,5.35,0,true])
+views.push(['西棟方格牆梯 · 俯看汽車坡道',-55.3,39.02,-.11,-1.24])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
@@ -1706,7 +1707,11 @@ function frame(now){
  previousFrame=state
  if(!topView){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075))
  for(let i=0;i<steps;i++){move(x+dx/steps,z);move(x,z+dz/steps)}
- if(f||s)lookout=0;cam.position.set(x,lookout||1.65+walkHeight(),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ if(f||s)lookout=0
+ const lean=lookout?0:railLean(deck,x,z,yaw,pitch)
+ cam.position.set(x,lookout||1.65+walkHeight(),z-lean)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ }
  else{
   const unit=input.scale()
   const w=innerWidth*unit/2,h=innerHeight*unit/2

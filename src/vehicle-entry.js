@@ -6,6 +6,9 @@ export const ramps=[
  {level:-1,z:47.8,half:1.35,start:-78.5,end:-61.56,drop:3.1},
  {level:-2,z:40.8,half:3,start:-79,end:-50.06,drop:6.2,lowerRun:7,lowerGrade:.15}
 ]
+// Shared opening below the west stair. Only the exposed shoulder is
+// wider here. Keep the existing through lane and its driving limits.
+export const carOpening={west:-56.8,east:-53.48,north:36.03,south:38.74}
 export function rampY(r,x){
  if(r.lowerRun){
   const split=r.end-r.lowerRun,rise=r.lowerRun*r.lowerGrade
@@ -67,9 +70,24 @@ export function entranceGeometry(scene,b,block){
   const {start:a,end:e,half:w,z,drop}=r,mid=(a+e)/2,len=e-a,car=r.level===-2
   slope(r,a,e,z,w*2,0,.16,car?0x908b82:0xaaa59b)
   b((-82+a)/2,-.07,z,a+82,.14,2*w,grey)
+  const {west,east,north:openNorth}=carOpening
+  const edge=z-w
+  if(car){
+   slope(r,west,east,(openNorth+edge)/2,edge-openNorth,0,.16,0x908b82)
+   slope(r,west,east,openNorth+.08,.16,.09,.1,0xc1b9aa)
+   b((west+east)/2,-drop/2,openNorth-.09,east-west,drop,.18,ivory)
+   for(const x of [west-.09,east+.09])b(x,-drop/2,(openNorth+edge)/2,.18,drop,edge-openNorth,ivory)
+  }
   for(const s of [-1,1]){
    const side=z+s*(w+.09)
-   if(car&&s===1){
+   if(car&&s===-1){
+    for(const [l,h] of [[a,west],[east,e]]){
+     b((l+h)/2,1.52-drop/2,side,h-l,drop+3.08,.18,grey)
+     slope(r,l,h,z-w+.08,.16,.09,.1,0xc1b9aa)
+    }
+    continue
+   }
+   if(car){
     // The last run is open to the B1 guard. Only the low curb below
     // follows the slope here (162848 01:43 and 01:48).
     const end=ramps[0].end
@@ -81,7 +99,7 @@ export function entranceGeometry(scene,b,block){
     points.lineTo(e,-drop-.1)
     points.closePath()
     b(0,0,side-.09,1,1,1,grey,new T.ExtrudeGeometry(points,{depth:.18,bevelEnabled:false}))
-   }else if(car)b(mid,-drop/2-.01,side,len,drop+.07,.18,grey)
+   }
    slope(r,a,e,z+s*(w-.08),.16,.09,.1,0xc1b9aa)
    if(car)b(mid,1.52,side,len,3.08,.18,grey)
   }
@@ -90,7 +108,10 @@ export function entranceGeometry(scene,b,block){
   for(let i=-w+.06;i<w;i+=.047)b(e-.1,-drop+.05,z+i,.24,.017,.014,steel)
   if(car){
    // 01:43: dark transverse strips end immediately before the drain.
-   for(let x=e-.51;x>a+.12;x-=.42)slope(r,x,x+.112,z,5.68,.007,.01,0x534e51)
+   for(let x=e-.51;x>a+.12;x-=.42){
+    const extra=x>=west&&x+.112<=east?edge-openNorth:0
+    slope(r,x,x+.112,z-extra/2,5.68+extra,.007,.01,0x534e51)
+   }
    for(let x=a+.5;x<ramps[0].end-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
    for(const s of [-1,1])slope(r,a,ramps[0].end,z+s*2.64,.08,.017,.012,ivory)
    for(let x=a+3;x< -44.56;x+=5){
@@ -98,7 +119,8 @@ export function entranceGeometry(scene,b,block){
     // The covered approach meets the garage soffit at the B1 landing.
     const underside=x<ramps[0].end?3.12:-.285
     const h=underside-.145
-    b(x,h,z,.28,.29,5.96,grey)
+    const trim=x>=west&&x<=east?carOpening.south-edge:0
+    b(x,h,z+trim/2,.28,.29,5.96-trim,grey)
     b(x,h-.17,z,.12,.065,1.24,0xfffce7)
    }
    // Daylight spilling through the street opening along the upper ramp.
