@@ -86,6 +86,20 @@ export function entranceGeometry(scene,b,block){
   mesh.rotation.z=angle
   mesh.position.set((x1+x2)/2+Math.sin(angle)*height/2,(rampY(r,x1)+rampY(r,x2))/2+offset-Math.cos(angle)*height/2,z)
   if(r.level===-2&&(color===0x908b82||color===0x534e51)){
+   // 170957 00:42.75. Local daylight fades under the lip, without
+   // lightening the entire underground lane or moving the driving plane.
+   mesh.material.customProgramCacheKey=()=> 'rampOpening'
+   mesh.material.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 rampPoint;\n'+s.vertexShader.replace('#include <worldpos_vertex>',`
+     #include <worldpos_vertex>
+     rampPoint=(modelMatrix*vec4(position,1.)).xyz;`)
+    s.fragmentShader='varying vec3 rampPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+     vec2 p=rampPoint.xz;
+     float spill=smoothstep(-56.85,-55.85,p.x)*(1.-smoothstep(-54.26,-53.37,p.x))
+       *smoothstep(36.03,36.83,p.y)*(1.-smoothstep(38.43,40.1,p.y));
+     outgoingLight+=spill*(diffuseColor.rgb*.46+vec3(.023,.021,.018));
+     #include <opaque_fragment>`)
+   }
    const {position,uv}=mesh.geometry.attributes
    for(let i=0;i<uv.count;i++){
     const u=(x1+x2)/2+position.getX(i)*Math.cos(angle)
@@ -138,9 +152,11 @@ export function entranceGeometry(scene,b,block){
   for(let i=-w+.06;i<w;i+=.047)b(e-.1,-drop+.05,z+i,.24,.017,.014,steel)
   if(car){
    // 01:43: dark transverse strips end immediately before the drain.
-   for(let x=e-.51;x>a+.12;x-=.42){
-    const extra=x>=west&&x+.112<=east?edge-openNorth:0
-    slope(r,x,x+.112,z-extra/2,5.68+extra,.007,.01,0x534e51)
+   // The visible bands cover approximately 35% of the pitch.
+   const pitch=.42,grip=pitch*.35
+   for(let x=e-.51;x>a+.12;x-=pitch){
+    const extra=x>=west&&x+grip<=east?edge-openNorth:0
+    slope(r,x,x+grip,z-extra/2,5.68+extra,.007,.01,0x534e51)
    }
    for(let x=a+.5;x<ramps[0].end-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
    for(const s of [-1,1])slope(r,a,ramps[0].end,z+s*2.64,.08,.017,.012,ivory)

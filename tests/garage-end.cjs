@@ -161,6 +161,11 @@ const exposed=surfaces.filter(m=>m.geometry.parameters?.depth===width&&m.geometr
 assert.equal(exposed.length,1)
 const stripes=surfaces.filter(m=>m.geometry.parameters?.height===.01&&m.geometry.parameters.depth>5.68)
 assert.ok(stripes.length>=6)
+for(const [i,m] of stripes.entries()){
+ const width=m.geometry.parameters.width*Math.cos(m.rotation.z)
+ assert.ok(Math.abs(width-.147)<1e-5)
+ if(i)assert.ok(Math.abs(stripes[i-1].position.x-m.position.x-.42)<1e-5)
+}
 for(const mesh of [...exposed,...stripes]){
  mesh.updateMatrix()
  const pos=mesh.geometry.attributes.position

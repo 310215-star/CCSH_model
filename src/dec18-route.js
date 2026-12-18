@@ -1641,7 +1641,9 @@ function buildCarOpening(box,segment,wall){
  for(const x of [-58.71,-57.76,-57.36])box(x,2.43,37.585,.051,.071,.83,metal)
  wall(-56.8,-53.48,38.735,38.81,-.75,.97,stone)
  // Recess above the car lane. The service tray turns into the side wall.
- wall(-56.22,-55.98,36.03,36.68,-5.4,8.95,enamel)
+ // 00:42.50–43.25. Five full strip intervals are visible between jambs.
+ const jamb=-56.46
+ wall(jamb,jamb+.29,36.03,36.59,-5.4,8.95,enamel)
  // 170957 42.5 s: a narrow pier, inset face and a shadow gap behind
  // the pier. Leave the ramp surface visible right up to the return.
  wall(-54.01,-53.83,36.84,36.96,-5.72,3.08,enamel)
@@ -1651,8 +1653,8 @@ function buildCarOpening(box,segment,wall){
  wall(-54.01,-53.89,36.17,36.84,-5.72,.37,enamel)
  wall(-53.77,-53.59,36.96,37.8,-2.76,6.31,enamel)
  wall(-53.61,-53.59,37.01,37.78,-5.76,.32,0x98958c)
- wall(-56.8,-56.22,36.03,36.62,-5.4,8.95,0x807e78)
- for(let j=0;j<11;j++)b(-56.51,-.79+j*.25,36.628,.58,.014,.012,0x565650)
+ wall(-56.8,jamb,36.03,36.57,-5.4,8.95,0x807e78)
+ for(let j=0;j<34;j++)b((-56.8+jamb)/2,-5.1+j*.25,36.578,jamb+56.8,.014,.012,0x565650)
  // Two top-hung lights tilt outward over the well, with a dark reveal.
  {
   const z=37.42,face=-53.77,top=3.41
@@ -1671,28 +1673,39 @@ function buildCarOpening(box,segment,wall){
  }
  // Ladder tray comes down the back wall, bends out over the ramp
  // and turns diagonally into the side wall. Both sides share the bends.
- const bends=[[-55.38,36.085],[-54.48,36.085],[-53.99,36.36]]
+ const bends=[[-55.53,36.085],[-54.63,36.085],[-53.99,36.36]]
  for(const [x,z] of bends.slice(0,2)){
   b(x,4.86,z,.04,6.06,.06,steel)
   for(const y of [1.8,1.96])line(x,y,z,x,y,z+.58,.033,steel)
  }
- for(let j=0;j<33;j++)b(-54.93,2.05+j*.18,36.1,.9,.024,.031,steel)
+ for(let j=0;j<33;j++)b(-55.08,2.05+j*.18,36.1,.9,.024,.031,steel)
  for(const y of [1.8,1.96])for(const dz of [.025,.58]){
   for(let j=1;j<bends.length;j++){
    const [x,z]=bends[j-1],[u,v]=bends[j]
    line(x,y,z+dz,u,y,v+dz,.028,steel)
   }
  }
- for(let j=0;j<9;j++){
-  const x=-55.38+j*.16,z=36.11+Math.max(0,x+54.48)*.625
+ for(let j=0;j<11;j++){
+  const x=-55.53+j*.154,z=36.11+Math.max(0,x+54.63)*.43
   b(x,1.82,z+.277,.026,.027,.555,steel)
   for(const d of [0,.55])b(x,1.88,z+d,.024,.17,.024,steel)
  }
+ // Support brackets, cross ties and the two light tags on the tray.
+ for(const x of [-55.53,-54.63]){
+  b(x,2.16,36.12,.105,.31,.073,frame)
+  b(x,2.04,36.405,.034,.042,.64,steel)
+  b(x,2,36.665,.032,.112,.032,steel)
+ }
+ // Carry the outer bracket into the return just above the recess.
+ b(-54.019,2.02,36.646,.039,.41,.613,frame)
+ line(-54.63,2.153,36.665,-54.01,2.153,36.94,.03,steel)
+ for(const x of [-54.62,-54.32,-54.02])b(x,2.046,36.67+(x+54.62)*.455,.028,.224,.031,steel)
+ for(const y of [1.8,1.96])b(-55.075,y,36.675,.126,.061,.025,0xc2b764)
  for(const d of [0,.05,.1]){
   const cable=0x383935
-  line(-54.7+d,7.89,36.15,-54.7+d,2.1,36.15,.024,cable)
-  line(-54.7+d,2.1,36.15,-54.61+d,1.89,36.42+d,.024,cable)
-  line(-54.61+d,1.89,36.42+d,-53.99,1.89,36.72+d,.024,cable)
+  line(-54.85+d,7.89,36.15,-54.85+d,2.1,36.15,.024,cable)
+  line(-54.85+d,2.1,36.15,-54.76+d,1.89,36.42+d,.024,cable)
+  line(-54.76+d,1.89,36.42+d,-53.99,1.89,36.72+d,.024,cable)
  }
- for(const y of [1.97,2.01])line(-56.8,y,36.066,-54.62,y,36.066,.021,grey)
+ for(const y of [1.97,2.01])line(-56.8,y,36.066,-54.77,y,36.066,.021,grey)
 }
