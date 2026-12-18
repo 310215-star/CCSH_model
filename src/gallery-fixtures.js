@@ -56,3 +56,34 @@ export function galleryFixtures(b,x,holders){
   }
  }
 }
+
+// 100912 #79–101. The wall steps back opposite the round opening.
+// The strip in the floor is flush. No visible route through the back.
+export function galleryRecess(b,finish){
+ const cream=0xe3ded1,base=0x52504c,frame=0x888b87
+ function jamb(x,z,d){
+  b(x,1.35,z,.18,2.7,d,cream)
+  b(x,.063,z,.19,.126,d+.012,base)
+  for(let i=1;i<13;i++)b(x,i*.2,z,.183,.006,d+.003,grout)
+ }
+ // The visible return stops at a recessed wall. Its depth is estimated.
+ b(30.75,-.11,-28.13,5.9,.22,.9,finish)
+ b(30.75,2.87,-28.13,5.9,.15,.9,cream)
+ b(30.75,1.36,-28.495,5.9,2.72,.17,cream)
+ b(30.75,.067,-28.397,5.9,.134,.034,base)
+ for(const x of [27.94,33.56])jamb(x,-28.04,.84)
+ for(let j=1;j<13;j++)b(30.75,.2*j,-28.405,5.52,.005,.009,grout)
+ for(let i=1;i<68;i++)b(28.03+.08*i,1.35,-28.404,.004,2.42,.01,grout)
+ // Tiled knee wall and aluminium sliding lights beyond the planter.
+ for(const [l,r] of [[22.11,27.59],[33.91,39.39],[39.81,45.29]]){
+  const x=(l+r)/2,w=r-l
+  b(x,.425,-27.635,w,.85,.09,cream)
+  b(x,.869,-27.593,w,.038,.174,0xc6c4bb)
+  b(x,1.58,-27.655,w,1.39,.044,0x445463)
+  b(x,2.45,-27.631,w,.36,.09,cream)
+  for(let i=1;i<=11;i++)b(x,i*.07,-27.585,w,.005,.008,grout)
+  for(let u=l+.155;u<r;u+=.155)b(u,.425,-27.585,.004,.85,.008,grout)
+  for(let i=0;i<=8;i++)b(l+w*i/8,1.58,-27.61,.043,1.4,.064,frame)
+  for(const y of [.91,1.98,2.26])b(x,y,-27.611,w,.044,.062,frame)
+ }
+}

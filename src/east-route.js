@@ -1,10 +1,10 @@
 import {renaiCorner,cornerStart,cornerFree} from './renai-corner.js'
-import {renaiFloor} from './finishes.js'
+import {renaiFloor,basementStone} from './finishes.js'
 import {renaiGallery,renaiObstacle} from './renai-gallery.js'
 import {studyBay,studyCut,studyFree,passageEnd} from './north-study.js'
 import {Matrix4} from 'three'
 import {galleryRail,westGalleryEnd} from './study-gallery.js'
-import {galleryFixtures} from './gallery-fixtures.js'
+import {galleryFixtures,galleryRecess} from './gallery-fixtures.js'
 // The route order is observed. Widths, exact junctions and step count are estimates.
 // Rectangles are [west,east,north,south]. Positive Z points toward Jiankang Rd.
 // 164050 +00:54–01:10. North flight, landing, then a single raised
@@ -23,6 +23,7 @@ const plan=[
 const northSink=20.8
 const holders=[24.4,27.2,33.6,41.67]
 export function eastFree(x,z){
+ if(x>28.36&&x<33.14&&z> -28.06&&z<=-27.36)return true
  if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -27.14&&z< -25.9)return true
  if(x<12.22&&x>11.74&&z>=passageEnd&&z<-27.45)return false
  if(z>-26.2&&z<-25.4&&holders.some(a=>Math.abs(x-a)<1.02))return false
@@ -51,6 +52,7 @@ export function openings(batches,shapes,extra=[]){
  const cuts=plan.map(([a,b,c,d],i)=>[a,b,11.08,i===4?14.18:15.24,c,d])
  cuts.push([cornerStart,46.04,12.41,15.24,-25.45,-21.95],studyCut,[48.16,48.35,12.45,15.24,-25.45,28.1],...extra)
  cuts.push([43.9,46.05,13.17,14.92,-24.9,28.1],[48.16,53.2,11.08,14.18,32.28,34.56],[41.2,43.84,12.28,16.6,28.1,29.88],[46.04,48.17,12.42,15.18,30.04,32.28])
+ cuts.push([39.81,45.29,12.45,15.1,-27.95,-27.68],[27.8,33.7,12.23,15.24,-28.58,-27.68])
  subtractBoxes(batches,shapes,cuts)
 }
 
@@ -93,7 +95,10 @@ export function eastDeck(box,scene){
   box((a+b)/2,y+2.87,(c+d)/2,b-a,.15,d-c,tile)
  }
  path(11.74,14.02,-52,-27.68,upper)
- path(11.74,48.17,-27.68,-25.45,upper)
+ path(11.74,19.82,-27.68,-25.45,upper)
+ box(30.88,upper-.11,-26.565,22.12,.22,2.23,basementStone)
+ box(30.88,upper+2.87,-26.565,22.12,.15,2.23,tile)
+ path(41.94,48.17,-27.68,-25.45,upper)
  path(46.04,48.17,-25.45,28.1,upper)
 
  studyBay(box,upper,scene)
@@ -102,6 +107,7 @@ export function eastDeck(box,scene){
  const at=(x,y,z,w,h,d,c,g)=>box(x,upper+y,z,w,h,d,c,g)
  for(const [l,r] of [[21.78,28.9],[32.7,cornerStart]])galleryRail(at,upper,scene,l,r)
  galleryFixtures(at,northSink,holders)
+ galleryRecess(at,basementStone)
  renaiCorner(at)
  renaiGallery(box,upper)
  for(let z=-50;z<-34.5;z+=3.45){

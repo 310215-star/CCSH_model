@@ -35,7 +35,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[-7.43,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
- routes.push([3,[[17,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
+ routes.push([3,[[17,-26.62],[29,-26.62],[29,-27.96],[32.7,-27.96],[32.7,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
  const bikeRoute=[[-27,50.57],[-36,50.57],[-37.7,53.05],[-39.04,53.43],[-46.1,53.43]]
  routes.push([0,bikeRoute],[0,[...bikeRoute].reverse()])
  routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
@@ -452,6 +452,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!(tip>14.8&&tip<16))errors.push(['study crown',centre,tip])
    }
    // 08:27–08:46. Test the whole length, including the two previous seams.
+   for(let u=28.4;u<33.14;u+=.15){
+    if(!solid(u,12.4,-27.96)||solid(u,13.8,-27.96)||!solid(u,13.8,-28.49))errors.push(['recess',u])
+   }
    if(!solid(-7.83,13.9,-26.61))errors.push(["west boundary"])
    for(let u=-7.44;u<19.8;u+=.13){
     if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
