@@ -21,9 +21,11 @@ assert.equal(garageFree(-1,-51.92,11.65),true)
 assert.equal(garageFree(-1,-51.92,14.35),false)
 assert.equal(garageFree(-1,-53.25,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
-for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-32,south))
-for(const [u,south] of [[-32,9.47],[-30.52,10],[-33.53,10],[-36.8,10]])
+for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
+for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
  assert.equal(garageFree(-1,u,south),false)
+for(const z of [5,12,19,26,33,40])assert.equal(garageFree(-1,-z,13.95),false)
+for(const z of [8.5,15.5,22.5,29.5,36.5])assert.ok(garageFree(-1,-z,13.95))
 // The first open railing is accessible from the B1 aisle only.
 for(const u of [-43,-50]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
