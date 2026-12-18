@@ -7,6 +7,7 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
   const js=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('src/main.js','utf8')+`
   window.checkApron=()=>{
    active=null;deck=0;x=-32;z=-14.6
+   if(free(-25.47,-17.93)||!free(-23.42,-17.93))throw Error('stone table and brick path')
    let count=0
    for(const v of [-14.6,-16.6]){
     for(let i=0;i<=160;i++){

@@ -18,6 +18,14 @@ export function northApron(scene,grade,box,block,limb,crown){
  for(let i=-44;i<39;i+=2){
   g.fillStyle='#6a655952';g.fillRect(i,-22,.035,3.8)
  }
+ // 04:34–37. Brick approach on the east side of the stone table.
+ g.fillStyle='#ad8971';g.fillRect(-24.1,-21.95,2.16,7.85)
+ g.fillStyle='#765740'
+ for(let j=0;j<49;j++){
+  const z=-21.94+j*.16
+  g.fillRect(-24.1,z,2.16,.018)
+  for(let i=0;i<7;i++)g.fillRect(-24.1+i*.31+j%2*.155,z,.021,.16)
+ }
  let n=651
  const random=()=>((n=n*16807%2147483647)/2147483647)
  for(let i=0;i<32000;i++){
@@ -72,6 +80,29 @@ export function northApron(scene,grade,box,block,limb,crown){
  soil.receiveShadow=true;scene.add(soil)
  for(let i=0;i<8;i++)crown(cx+1.55*Math.sin(i*2.4),.39,cz+.85*Math.cos(i*2.4),.56)
  block(cx,cz,4,2.43)
+ // Provisional positions from the downward pan. Seat bases follow the grade.
+ function rock(x,z,y,rx,h,rz,angle){
+  const mesh=new T.Mesh(new T.DodecahedronGeometry(1,0),new T.MeshStandardMaterial({color:0x74877d,flatShading:true}))
+  mesh.position.set(x,grade(x,z)+y,z)
+  mesh.rotation.y=angle;mesh.scale.set(rx,h,rz)
+  mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+ }
+ const sx=-25.47,sz=-17.93
+ rock(sx,sz,.3,.28,.47,.27,0)
+ rock(sx,sz,.727,.64,.115,.45,-.72)
+ block(sx,sz,1,.78)
+ for(let j=0;j<5;j++){
+  const a=j*2*Math.PI/5-.26,x=sx+.93*Math.cos(a),z=sz+.85*Math.sin(a)
+  rock(x,z,.19,.25,.32,.23,a)
+  block(x,z,.4,.41)
+ }
+ const trunk=new T.Vector3(sx,1.04,-16.21)
+ limb(new T.Vector3(sx,grade(sx,-16.21),-16.21),trunk,.34)
+ block(sx,-16.21,.45,.46)
+ for(const sign of [-1,1]){
+  const tip=new T.Vector3(sx+sign*.95,5.76,-15.92)
+  limb(trunk,tip,.214);crown(tip.x,tip.y,tip.z,1.73)
+ }
  // Tall tree beside the west wing, distinct from the tree by the plaque.
  const tx=-43.83,tz=-15.68,base=grade(tx,tz)
  block(tx,tz,1.33,1.33)
@@ -95,8 +126,8 @@ export function northApron(scene,grade,box,block,limb,crown){
   block(x,v,1,.08)
  }
  block(-13.9,z,9.46,1.75)
- // Two unequal crowns at the change from the round stair to the long flight.
- for(const [x,v,h,r] of [[-26.65,-18.55,4.35,1.68],[-24.43,-18.75,1.47,.84]]){
+ // 04:35. The smaller shrub is beyond the seats near the running track.
+ for(const [x,v,h,r] of [[-24.42,-15.58,1.47,.67]]){
   const y=grade(x,v)
   block(x,v,.34,.34)
   for(const s of [-1,1]){

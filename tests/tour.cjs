@@ -74,6 +74,11 @@ routes.push([1,siwei],[0,[...siwei].reverse()])
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 04:29. Left frosted panel, open bars on right, no passage through the guard.
+   if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
+   if(tourMove(1,-24.66,-21.86,-24.6,-21.86)!==false||tourMove(1,-24.83,-22.8,-24.77,-22.8)!==false)errors.push(['gallery edge'])
+   // Probe the fifth vertical. The axis-aligned solid filter excludes rotated handrails.
+   if(!solid(-24.38,3.31,-23-5*1.68/11)||tourMove(1,-24.68,-23.8,-24.63,-23.8)!==false)errors.push(['gallery return rail'])
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3

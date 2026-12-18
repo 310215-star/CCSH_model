@@ -109,7 +109,7 @@ flight(1,-46.73,-11.73,0,-9,2.14,low,north,0,wood)
 flat(1,-47.8,-45.66,-23,-20.73,north,wood,[-47.47,-45.66,-22.66,-20.73])
 flight(1,-45.66,-21.86,8.66,0,2.26,north,north,0,wood)
 flat(1,-37.15,-33.96,-24.16,-23,north,stone,[-36.78,-34.42,-23.65,-22.29])
-flat(1,-37,-24.3,-23,-20.73,north,0xfffdf9,[-37,-24.64,-22.68,-21.1])
+flat(1,-37,-24.3,-23,-20.73,north,stone,[-37,-24.64,-22.68,-21.1])
 {
  const {top,foot,exit,z,count,bottom}=siweiStair
  flat(1,-37,top,-20.73,-17.39,north,0xfffdf9,[-36.64,top,-21.38,-17.81])
@@ -151,6 +151,9 @@ function surface(k,x,z){
 }
 // A downward glance over the car ramp moves only the eye, never the feet.
 export function railLean(k,x,z,yaw,pitch){
+ // 04:35. Lean over the south rail only while looking down at the stone seats.
+ if(k===1)return -.38*Math.max(0,Math.min(1,(x+25.54)/.36,(-24.62-x)/.26,
+  (z+21.61)/.45,(-Math.cos(yaw)-.7)/.26,(-pitch-.56)/.55))
  if(k!==0)return 0
  const fade=Math.min(1,(x+56.62)/.34,(-54.28-x)/.34,(39.55-z)/.5,(z-38.74)/.27,
   (Math.cos(yaw)-.42)/.53,(-pitch-.33)/.58)
@@ -166,6 +169,7 @@ export function tourMove(k,x,z,u,v){
   }
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
+  if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.65,-24.3,-24.98,-23.36)))return false
   if(k===1&&u< -36.51&&u> -37.43&&v> -21.08&&v< -17.32)return false
   if(k===1&&u>top-.38&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
@@ -1122,7 +1126,19 @@ export function buildTour(b,scene){
  wall(-34.11,-33.95,-24.26,-23,north,3.24)
  slab(-37.24,-33.95,-24.26,-23,north+3.38,tile)
  // Covered entrance beside the eastbound stair.
- wall(-33.95,-26.54,-23.19,-23.01,north,3.22,white)
+ wall(-33.95,-30.79,-23.19,-23.01,north,3.22,white)
+ wall(-28.11,-26.54,-23.19,-23.01,north,3.22,white)
+ wall(-30.79,-28.11,-23.19,-23.01,north,1.035,white)
+ wall(-30.79,-28.11,-23.19,-23.01,north+2.35,.87,white)
+ b(-29.45,north+1.69,-23.16,2.68,1.32,.042,0x394241)
+ for(let j=0;j<=6;j++)b(-30.79+j*2.68/6,north+1.69,-23.105,.044,1.32,.075,0x524838)
+ for(const h of [1.05,2.33])b(-29.45,north+h,-23.09,2.69,.05,.085,0x524838)
+ b(-29.45,north+1.012,-23.04,2.69,.051,.26,tile)
+ b(-30.46,north+2.69,-22.89,6.56,.055,.055,red)
+ for(const x of [-30.95,-27.95]){
+  b(x,north+2.945,-21.84,.32,.55,2.19,0xbd926f)
+  line(x,north+2.22,-22.82,x,north+2.7,-21.87,.18,0xbd926f)
+ }
  for(const x of [-36.34,-35.36]){
   b(x,north+1.13,-24.05,.97,2.26,.078,0x584b40)
   for(const d of [-.415,.415])b(x+d,north+1.15,-24,.014,2.07,.022,0xc3ab6d)
@@ -1132,17 +1148,36 @@ export function buildTour(b,scene){
  b(-35.85,north+.045,-23.93,2.03,.09,.31,stone)
  for(const x of [-36.95,-33.95,-30.95,-27.95])b(x,north+1.61,-22.91,.35,3.22,.36,0xbc8864)
  slab(-37.14,-26.54,-23.15,-20.7,north+3.38,tile)
- // The banner faces the gallery. Stair users see the backs of the panels.
- for(let j=0;j<7;j++){
-  const x=-33.95+(j+.5)*9.6/7
-  b(x,north+.444,-20.812,1.315,.747,.034,0xbacfd0)
-  b(x,north+.924,-20.812,1.315,.187,.034,white)
-  for(const sign of [-1,1])b(x+sign*.664,north+.536,-20.8,.037,1.072,.042,0x653c56)
+ // 100416 04:18–31. Both rails meet at a closed hinged panel.
+ const plum=0x653c56
+ for(const h of [.065,.69,.835,1.015]){
+  b(-29.15,north+h,-20.775,9.6,.04,.042,plum)
+  b(-24.38,north+h,-21.875,.042,.04,2.2,plum)
  }
- for(const h of [.06,.815,.934,1.065])b(-29.15,north+h,-20.775,9.6,.042,.042,0x653c56)
- b(-29.55,north+.51,-20.857,8.54,.83,.029,0x973f4c)
- for(let i=0;i<6;i++)b(-31.44+i*.8,north+.55,-20.88,.63,.16,.022,0xe6b64a)
- rail(-24.38,-20.85,-24.38,-24.68,north,north,0x653c56)
+ for(const z of [-22.975,-21.99,-21.91,-20.775])
+  b(-24.38,north+.52,z,.055,1.04,.043,plum)
+ b(-24.38,north+.38,-22.48,.032,.59,.906,0xc5dcda)
+ for(let j=1;j<=7;j++)b(-24.38,north+.38,-21.91+j*.14,.033,.61,.026,plum)
+ for(const h of [.14,.64,.855])b(-24.416,north+h,-21.95,.041,.098,.116,0x727779)
+ for(const z of [-22.87,-22.36,-21.51,-21.04])b(-24.38,north+.928,z,.032,.18,.03,plum)
+ for(const x of [-33.95,-30.76,-27.71,-25.61,-24.38])
+  b(x,north+.52,-20.775,.046,1.04,.04,plum)
+ b(-24.99,north+.38,-20.775,1.16,.57,.034,0xc5dcda)
+ for(const [left,right,base,accent] of [[-33.88,-30.9,0x84648d,0xd8bbd6],[-30.61,-25.76,0xb63734,0xf09534]]){
+  const w=right-left,x=(left+right)/2
+  b(x,north+.515,-20.824,w,.938,.029,base)
+  for(let j=0;j<3;j++)line(right-.04,north+.13+j*.113,-20.847,right-w*.74,north+.76+j*.07,-20.847,.048,accent)
+  for(let j=0;j<Math.floor(w/.52);j++)b(left+.19+j*.52,north+.982,-20.803,.013,.098,.078,white)
+ }
+ for(const x of [-30.95,-27.95,-25.61]){
+  const z=x===-25.61?-20.79:-22.91,d=x===-25.61?.285:.365
+  if(x===-25.61)b(x,north+1.61,z,.28,3.22,.28,0xc69876)
+  for(let j=1;j<15;j++)b(x,north+j*.215,z,d,.007,d,0x76533d)
+  for(const dx of [-.095,0,.095])b(x+dx,north+1.61,z,.006,3.22,d,0x76533d)
+ }
+ b(-24.42,north+1.61,-23,.27,3.22,.26,0xc69876)
+ slab(-26.54,-24.28,-23.15,-20.7,north+3.38,tile)
+ rail(-24.38,-23,-24.38,-24.68,north,north,plum,true)
  rail(-26.44,-23,-26.44,-29.3,north,north,0x653c56)
  // 03:58–04:16. A broad level apron, an L-shaped solid guard,
  // and the brick pier between the stair mouth and covered passage.
