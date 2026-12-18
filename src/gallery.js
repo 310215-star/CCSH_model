@@ -64,11 +64,12 @@ export function noticeBoard(box,block){
 export function galleryFree(x,z,wings,deck){
  if(deck===1){
   if(x>courtNotch.x-.24&&x< -7.3&&z<courtNotch.z+.24)return false
-  // 163307 00:27–33. Use the landing and both wash bays up to the
+  // 163307 00:27–33. Use the landing and all four wash bays up to the
   // actual obstructions checked by hallCollision, including the pier.
-  const {right,north,bay}=wings.west
+  const {right,north}=wings.west
   if(x>right+.49&&x< -7.62&&z>=34.02&&z<35.96)return true
-  if(x>right-2*bay&&x< -7.62&&z<34.02&&z>north+.29)return true
+  if(x> -47.6&&x< -43.235&&z<32.48)return false
+  if(x> -47.6&&x< -7.62&&z<34.02&&z>north+.29)return true
   if(x>right+.28&&x<courtNotch.x-.24&&z>30.56&&z<=north+.29)return true
  }
  if(deck===3&&x>14.61&&x<15.82&&z>39.59&&z<40.95)return false

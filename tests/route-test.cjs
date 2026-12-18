@@ -227,6 +227,14 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
     [-10.22,31.61],[-13.5,32.23],[-16.4,32.29],[-16.4,32.84],[-19.1,32.01]]
     .map(([u,v])=>canWalk(u,v))),[false,true,true,false,false,false,true,false])
    await walk('s',2.78);await walk('a',10.85)
+   // Second pair in the reverse order, 140600 #200–232. The player
+   // can approach each rim but cannot walk through it or the extinguisher.
+   assert.deepEqual(await p.evaluate(()=>[[-36.5,32.28],[-36.5,32.64],
+    [-38.51,31.99],[-39.68,32.23],[-39.68,32.72],[-37.33,34.08],
+    [-37.33,33.73],[-41.83,32.08],[-43.23,31.99],[-45,32.05],[-45,32.61]].map(([u,v])=>canWalk(u,v))),
+    [false,true,false,false,true,false,true,true,false,false,true])
+   await walk('w',.51);await walk('a',30)
+   await walk('d',30);await walk('s',.51)
    await walk('d',10.85);await walk('s',2.62);await walk('d',2.22)
    // Approach the street-facing guardrail, look over the void, return to the lift.
    await walk('d',1.78);await walk('s',3.78)

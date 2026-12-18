@@ -941,7 +941,20 @@ export function buildTour(b,scene){
  // pickets on the track side. No second white fence across the gallery.
  const edge=-46.832,insideEdge=-48.748
  rail(edge,30.14,edge,32.14,3.7,3.7,white,true)
- rail(edge,32.14,-47.72,32.14,3.7,3.7,white,true)
+ // 140600 #224–232 and 100416 02:04. The timber-side pickets stop
+ // against the sill. #227 shows a straight run between the two piers.
+ const pierEast=-47.643,cutEnd=-43.235
+ for(const [y,t,d,col] of [[.27,.54,.16,stone],[.553,.026,.19,0xc4c2ba],
+  [.76,.026,.044,0x65578b],[.955,.026,.044,0x65578b],[1.18,.046,.044,0x65578b]]){
+  b((pierEast+cutEnd)/2,3.7+y,32.22,cutEnd-pierEast,t,d,col)
+ }
+ for(const x of [pierEast+.036,-46.23,-46.113,-44.76,-44.643])
+  b(x,4.57,32.22,.034,.64,.038,0x65578b)
+ // Terminate against the court pier, closing the gap behind the guard.
+ b(cutEnd,5.55,32.2,.68,3.7,.242,stone)
+ for(let i=1;i<=6;i++)b(cutEnd,3.7+i*.52,32.2,.683,.009,.245,grey)
+ b(pierEast+.014,5.72,32.44,.028,.19,.421,0xd8cfb0)
+ b(pierEast+.033,5.72,32.44,.011,.135,.17,0x965675)
  rail(-49.29,30.16,insideEdge,30.16,3.7,3.7,white,true)
  // Replace the cropped pier below the transfer beam, behind the turn.
  b(-47.963,5.04,32.44,.64,2.68,.6,stone)
@@ -978,10 +991,10 @@ export function buildTour(b,scene){
   grip(-49.242,h,31.206,-48.65,h,31.206)
   grip(-48.65,h,31.206,-48.65,h,30.14)
   grip(-48.65,h,30.14,-48.65,low+dy,19.96)
-  grip(-46.93,h,32.12,-46.93,h,30.14)
+  grip(-46.93,h,32.035,-46.93,h,30.14)
   grip(-46.93,h,30.14,-46.93,low+dy,19.96)
-  grip(-46.93,h,32.12,-47.72,h,32.12)
-  grip(-47.72,h,32.12,-47.72,h,32.18)
+  grip(-46.93,h,32.035,-47.72,h,32.035)
+  grip(-47.72,h,32.035,-47.72,h,32.16)
   for(const x of [-48.65,-46.93]){
    const offset=x===-48.65?-.1:.1
    grip(x,low+dy,19.96,x+offset,low+dy,19.96)

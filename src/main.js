@@ -2,7 +2,7 @@ import {eastSecondBay} from './zhongxiao.js'
 import {yanxiangCourt} from './yanxiang.js'
 import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
 import {siwei,siweiCut,siweiHeight} from './siwei.js'
-import {secondWash,westService} from './west-service.js'
+import {secondWash,westService,westClassBay,westCourtRail} from './west-service.js'
 import {guardRoom,guardApron} from './guard-room.js'
 import * as T from 'three'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
@@ -300,18 +300,21 @@ for(const [name,l,t,b,e,n] of roofs){
   const westSecond=wing===wings.west&&k===1
   face(u,officeBay||westSecond?-.0175:.014,depth*.53,span,.035,depth-.15,westSecond||washRun||officeRun?0x65666a:officeBay?0x918c85:k===4&&wing===wings.west?0xbcb7ae:0x585b61)
   // 3F 47 and 2F 120: alternating doors, windows and short shoe racks.
-  face(u,1.44,.24,span-.03,2.86,.06,0xaca99e)
+  face(u,1.44,.24,span-.03,2.86,.06,westSecond?0xd8d4ca:0xaca99e)
   const service=wing===wings.west&&k===2
   if(service&&j===7)westService(face,u-span/2,depth)
   const eastDoor=washRun&&j===9
-  const door=washRun||j%2===0&&!(service&&(j===6||j===8))
+  const westPair=westSecond&&(j===6||j===7)
+  const door=westSecond&&j>=5&&j<=10?westPair:(washRun||j%2===0&&!(service&&(j===6||j===8)))
   const inset=eastDoor?.65:washRun&&door?.2:0
   const ww=span-(door?1.38+inset:.36),wx=u+(door?(eastDoor?-1:1)*(.54+inset/2):0)
   face(wx,1.92,.289,ww,1.49,.062,0x627583)
   const panes=Math.round(ww/.75)
   for(let q=0;q<=panes;q++)face(wx+ww*(q/panes-.5),1.92,.33,.048,1.55,.062,white)
   for(const h of [1.16,2.32,2.67])face(wx,h,.33,ww+.07,.045,.095,white)
-  if(door){
+  if(westPair){
+   westClassBay(face,u-span/2,j===6)
+  }else if(door){
    const dx=eastDoor?u+span/2-.59-inset:u-span/2+.59+inset
    face(dx,1.33,.305,1.05,2.66,.08,white)
    face(dx,1.32,.36,.91,2.44,.06,0x799198)
@@ -332,7 +335,7 @@ for(const [name,l,t,b,e,n] of roofs){
    if(!officeBay)face(u-span/2+.16,.036,depth/2,.49,.01,depth-.24,0xb6b1a6)
    face(wx,1.72,.33,ww,.78,.015,0xaebbbd)
    face(wx,1.215,.33,ww,.16,.015,0x91a6ac)
-  }else if(!officeBay)face(u-span/2,westSecond?-.003:.036,depth/2,.28,.01,depth-.24,westSecond?0x9c9990:0xb6b1a6)
+  }else if(!officeBay)face(u-span/2,westSecond?-.003:.036,depth/2,westSecond?.47:.28,.01,depth-.24,westSecond?0x9c9990:0xb6b1a6)
 
 
   face(u,3.22,depth-.11,span,.12,.22,0x918c85)
@@ -343,6 +346,14 @@ for(const [name,l,t,b,e,n] of roofs){
   }
   if(westSecond&&j>=bays-2){
    secondWash(face,u-span/2,span,depth,j===bays-1)
+   continue
+  }
+  if(westPair){
+   secondWash(face,u-span/2,span,depth,j===6,true)
+   continue
+  }
+  if(westSecond&&j>=5){
+   westCourtRail(face,u-span/2,span,depth,j)
    continue
   }
   if(washRun){

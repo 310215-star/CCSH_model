@@ -207,41 +207,57 @@ function foliage(b,x,z,y){
  }
 }
 
-// 140600 #169–184. The short tub is east of the pier, the open
-// trough is west. Local v is distance inward from the court parapet.
-export function secondWash(face,start,width,depth,east){
+// 140600 #169–184, #204–218. The low tub is east of the first pier
+// and west of the second. Local v is measured inward from the parapet.
+export function secondWash(face,start,width,depth,low,western=false){
  const stone=0x9c9990,metal=0xb1b6bb
- const b=(x,y,v,w,h,d,c=stone)=>face(start+x,y,depth-v,w,h,d,c)
- if(east){
+ const b=(x,y,v,w,h,d,c=stone)=>face(start+(western?width-x:x),y,depth-v,w,h,d,c)
+ if(low&&western){
+  // #220: suspended planter before the last open bay.
+  const pot=width-.79
+  b(pot,.427,.247,.191,.254,.186,0x807698)
+  b(pot,.551,.247,.211,.034,.207,0x9f91ac)
+  for(const x of [pot-.069,pot+.069])b(x,.661,.137,.016,.309,.025,0x736d79)
+  foliage(b,pot,.247,.39)
+ }
+ if(low&&!western){
   b(width-.53,.162,.358,.35,.324,.35,0x453e34)
   foliage(b,width-.53,.358,.165)
  }
- const a=east?.5:width-3.26,end=east?2.04:width-.23
- const u=(a+end)/2,w=end-a,top=east?.5:.84
- const l=east?end:0,r=east?width:a
+ const a=low?.5:width-(western?3.52:3.26),end=low?(western?1.94:2.04):width-.23
+ const u=(a+end)/2,w=end-a,top=low?.5:.84
+ const l=low?end:0,r=low?width:a
  b((l+r)/2,.275,0,r-l,.55,.2)
  for(const y of [.76,.965,1.19])b((l+r)/2,y,0,r-l,y>1?.047:.026,.044,0x65578b)
  for(let j=0;j<=2;j++)for(const offset of j===1?[-.058,.058]:[0])
   b(l+(r-l)*j/2+offset,.87,0,.033,.65,.036,0x65578b)
  b(u,.675,0,w,1.35,.2)
  b(u,1.351,0,w+.015,.032,.22,0xb8b4aa)
- const left=east?a+.49:a+.04,right=end-.04,mid=(left+right)/2,length=right-left
+ const left=low?a+.49:a+.04,right=end-.04,mid=(left+right)/2,length=right-left
  b(mid,top-.21,.407,length,.075,.655)
  b(mid,top-.169,.408,length-.16,.012,.48,0x5a5954)
  b(mid,top-.121,.706,length,.242,.082)
  b(mid,top+.004,.706,length,.008,.086,0xc4c2ba)
  b(mid,top-.228,.659,length-.16,.037,.016,0x534f4d)
  for(const x of [left+.042,right-.042])b(x,top/2,.396,.084,top,.644)
- if(east){
+ if(low){
   b(mid,.147,.706,length,.294,.082)
   b(a+.236,.334,.41,.36,.668,.36,0x40403e)
   foliage(b,a+.236,.41,.6)
-  b(mid+.33,.578,.695,.163,.157,.17,0xc07541)
-  b(mid+.33,.698,.695,.105,.102,.12,0x476328)
-  b(mid-.27,.406,.44,.18,.145,.18,0xd1cbc0)
-  b(mid-.27,.522,.44,.12,.088,.13,0x41603b)
+  if(western){
+   for(const x of [end+.29,end+.6]){
+    b(x,.109,.32,.23,.218,.234,0x904735)
+    foliage(b,x,.32,.06)
+   }
+   b(mid+.19,.585,.69,.12,.17,.11,0xc2a64c)
+  }else{
+   b(mid+.33,.578,.695,.163,.157,.17,0xc07541)
+   b(mid+.33,.698,.695,.105,.102,.12,0x476328)
+   b(mid-.27,.406,.44,.18,.145,.18,0xd1cbc0)
+   b(mid-.27,.522,.44,.12,.088,.13,0x41603b)
+  }
  }else{
-  for(const x of [.68,.96]){
+  if(!western)for(const x of [.68,.96]){
    b(x,.188,.306,.231,.368,.213,0xd4d1be)
    b(x,.417,.306,.154,.07,.076,0xe2decd)
    b(x+.076,.379,.306,.078,.05,.066,0x4a4841)
@@ -255,18 +271,84 @@ export function secondWash(face,start,width,depth,east){
    b(mid+offset,.355,.294,.056,.442,.056,0x777875)
    b(mid+offset,.547,.294,.124,.069,.124,0x514f52)
   }
-  for(let i=0;i<5;i++){
+  if(!western)for(let i=0;i<5;i++){
    const x=mid+(i-2)*.401
    b(x,1.218,.112,.38,.168,.018,i%2?0xddd2bb:0xb1c1c2)
    for(let j=-1;j<=1;j++)b(x,1.218+j*.032,.125,.206,.009,.009,0x475c6b)
   }
-  b(right-.22,.93,.694,.072,.18,.074,0x734672)
-  b(right-.22,1.04,.694,.036,.041,.04,metal)
+  if(western){
+   for(const dx of [-.91,.06,.96])b(mid+dx,1.235,.117,.31,.14,.034,0xd3d4c9)
+   for(const [dx,c] of [[.64,0x417666],[1.17,0x6e647a],[-.54,0x8f4d48]]){
+    b(mid+dx,.946,.167,.067,.201,.082,c)
+    b(mid+dx,1.064,.167,.04,.046,.045,metal)
+   }
+   b(right-.28,.937,.68,.118,.198,.12,0x56596d)
+  }else{
+   b(right-.22,.93,.694,.072,.18,.074,0x734672)
+   b(right-.22,1.04,.694,.036,.041,.04,metal)
+  }
  }
- for(const x of east?[mid-.23,mid+.14]:[mid-.96,mid,mid+.96]){
-  const h=east?.87:1.063
+ for(const x of low?[mid-.23,mid+.14]:[mid-.96,mid,mid+.96]){
+  const h=low?.87:1.063
   b(x,h,.19,.042,.046,.208,metal)
   b(x,h-.042,.285,.046,.114,.044,metal)
   b(x,h+.05,.166,.102,.04,.046,metal)
  }
+}
+
+// 140600 #190–203 and #218–230. Paired posts between piers.
+// The fourth, low bar on the old generic railing is absent.
+export function westCourtRail(face,start,width,depth,j){
+ // At the last bay the guard runs in front of the timber bridge
+ // and is installed with its pier after the deck cuts.
+ if(j===5)return
+ const mid=start+width/2,paint=0x65578b
+ face(mid,.275,depth,width,.55,.20,0x9c9990)
+ face(mid,.556,depth,width,.024,.215,0xc4c2ba)
+ for(const h of [.76,.955,1.18])face(mid,h,depth,width,h>1?.046:.026,.044,paint)
+ for(const pos of [1/3,2/3])for(const d of [-.058,.058])
+  face(start+width*pos+d,.868,depth,.034,.64,.038,paint)
+ for(let i=1;i<=6;i++){
+  face(start+.16,i*.52,depth-.09,.683,.009,.693,0x726e69)
+ }
+ if(j===10){
+  // #190. Narrow dark box suspended from the top rail.
+  const hook=start+1.47
+  face(hook,.927,depth-.13,.12,.431,.136,0x373638)
+  face(hook,.956,depth-.206,.064,.262,.022,0x52504f)
+  for(const off of [-.045,.045])face(hook+off,1.163,depth-.066,.014,.121,.017,0x343033)
+  face(hook,1.226,depth-.038,.108,.013,.088,0x373638)
+ }
+
+}
+
+// 140600 #206–222. The extinguisher precedes paired leaves; the next
+// doorway has a red notice and a visible dark recess at the left edge.
+export function westClassBay(face,start,notice){
+ const b=(x,y,z,w,h,d,c)=>face(start+x,y,z,w,h,d,c)
+ const frame=0xc6c7be
+ b(.64,1.36,.316,1.16,2.72,.073,frame)
+ b(.64,2.512,.36,1.044,.276,.026,0x64737a)
+ if(notice){
+  b(.64,1.16,.361,1.05,2.32,.025,0x343a3c)
+  b(.43,1.16,.395,.626,2.32,.052,frame)
+  b(.43,1.65,.428,.535,1.21,.022,0x586262)
+  b(.43,1.82,.445,.32,.588,.018,0xaf3435)
+  b(.43,1.82,.456,.141,.16,.01,0xd1a254)
+  b(.68,1.02,.455,.04,.202,.046,0x555552)
+  for(const h of [.31,.67])b(.96,h,.385,.34,.051,.029,0x766e68)
+  for(const x of [.873,1.04])b(x,.488,.392,.124,.28,.038,x<1?0x644a76:0x4f666c)
+ }else{
+  for(const x of [.38,.9]){
+   b(x,1.14,.37,.508,2.28,.044,0xbcbeb6)
+   b(x,1.63,.404,.429,.996,.034,0x879595)
+   b(x<.5?.556:.724,1.04,.46,.032,.315,.078,0x787d7d)
+  }
+  b(1.335,.273,.485,.173,.49,.172,0xad2328)
+  b(1.335,.553,.485,.084,.077,.08,0x313335)
+  b(1.335,.61,.485,.175,.038,.037,0x423b3a)
+  b(1.335,.878,.339,.124,.453,.022,0xe3dfd2)
+  b(1.335,.029,.485,.228,.058,.228,0x6e2021)
+ }
+ b(.64,2.83,.341,.33,.109,.021,0x454347)
 }

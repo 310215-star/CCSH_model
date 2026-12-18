@@ -312,6 +312,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,du,dv] of [[-50.4,31.47,0,-.05],[-47.13,31.55,.05,0],[-48.45,26,-.05,0],[-47.13,23,.05,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['timber edge',u,v])
    }
+   // 140600 #226. Continuous purple sill between landing piers.
+   for(const [x,z] of [[-47.26,32.22],[-46.35,32.22],[-45.1,32.22],[-43.84,32.22]]){
+    if(!solid(x,4.02,z)||!solid(x,4.88,z)||solid(x,4.55,z))errors.push(['east parapet',x,z])
+   }
    // 100416 01:56. Looking south, the east leaf opens into the room.
    for(const y of [4.15,5.2]){
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])

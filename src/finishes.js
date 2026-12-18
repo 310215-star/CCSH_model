@@ -302,6 +302,9 @@ export function surfaces(){
   vec3 env=textureLod(court,ray,1.1).rgb;
   float f=pow(1.-clamp(dot(eye,n),0.,1.),3.);
   outgoingLight=outgoingLight*.61+env*vec3(.61,.79,.92)*(.32+.55*f);
+  // Frosted 2F classroom glazing opposite the open west gallery.
+  if(pointWS.x< -10.3 && pointWS.x> -47.9 && abs(pointWS.z-34.31)<.05 && abs(pointWS.y-5.62)<.8)
+   outgoingLight=mix(outgoingLight,vec3(.39,.45,.45),.45);
   #include <opaque_fragment>`)
  }
  const southOpening=new T.Vector3()
@@ -373,6 +376,14 @@ export function surfaces(){
     }
     outgoingLight*=mix(vec3(1.),vec3(.6,.64,.73),blend);
     outgoingLight+=reflected*(.045+.29*grazing+blend*(.14+.32*grazing));
+   }
+   // 140600 #205–230. Soft highlights across the 2F slate break
+   // under each pier. Limit the effect to the two long gallery strips.
+   if(abs(tileWS.y-3.7)<.012 && axis.y>.8 && tileWS.x> -47.6 && tileWS.x< -10.3 && tileWS.z<34.2 && tileWS.z>31.65){
+    float crossBay=abs(fract((tileWS.x+10.304)/4.72738+.5)-.5);
+    float light=smoothstep(.045,.36,crossBay);
+    float court=1.-smoothstep(31.85,34.18,tileWS.z);
+    outgoingLight+=vec3(.91,.96,1.)*(.012+light*(.016+.072*court)*(.36+grazing));
    }
    vec3 stair=tileWS-turnCenter-vec3(-2.35,0.,5.);
    if(abs(stair.y+1.1)<.06 && axis.y>.8 && abs(stair.x)<.86 && stair.z> -3.58 && stair.z<4.52){
