@@ -8,7 +8,8 @@ const east=[[47,25],[47,29],[40.2,29],[40.2,33.42]]
 for(let i=1;i<=3;i++)east.push([44.94,33.42],[44.94,29],[47,29],[47,25],[47,29],[40.2,29],[40.2,33.42])
 const film1=[[-3.56,37.94],[13.33,37.94],[13.33,33.58],[40.2,33.58],[44.94,33.58],[44.94,29],[47,29],[47,26],[47,29],[40.2,29],[40.2,33.58],[44.94,33.58],[44.94,29],[47,29],[47,26],[47,29],[44.94,29],[44.94,33.58],[50.5,33.58]]
 const film2=[[-53.36,33.26],[-53.36,36.9],[-52.94,36.9],[-52.94,41.02],[-52.54,41.02],[-52.54,44.23],[-55.35,44.23],[-55.35,47.22],[-49.84,47.22],[-49.84,48.75],[-51.62,48.75],[-51.62,50.42],[-51.62,48.75],[-49.84,48.75],[-49.84,47.22],[-46.1,47.22],[-46.1,29.49],[-30,29.49],[-46.1,29.49],[-46.1,55.06],[-79.41,55.06],[-79.41,47.8],[-53,47.8]]
-const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()]]
+const link=[[36,33.58],[38.31,33.58],[38.31,25.47],[47,25.47],[47,29]]
+const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()]]
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -43,7 +44,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
   const errors=[]
   const obstacles=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9]&&m[13]+m[5]/2>0)
   const seen=new Set()
-  const slabs=obstacles.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
+  const slabs=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[2]&&!m[4]&&!m[6]&&!m[8]).filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
    const a=x,c=z,n=Math.ceil(Math.hypot(u-a,v-c)/.052)
@@ -55,7 +56,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
     max=Math.max(max,Math.abs(y-h))
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
     if((sharedY(deck,x,z)??tourHeight(deck,x,z))!==undefined&&count%3===0&&!slabs.some(m=>
-     Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
+     Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[1]*(x-m[12])/m[0]+m[9]*(z-m[14])/m[10]+m[5]/2-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }
     if(count++%3===0&&deck>=0)for(const m of obstacles){
@@ -77,7 +78,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[4,0,2,-1,1][i])
+  assert.equal(t.deck,[4,0,2,-1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

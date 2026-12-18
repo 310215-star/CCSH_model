@@ -1293,6 +1293,19 @@ for(const [x,z] of [[29,-15.4],[34.4,-12.5]]){
 }
 import {northApron} from './north-apron.js'
 northApron(scene,grade,box,block,limb,crown)
+// 123342 00:42 and 01:20–26. Two trunks just outside the steel link.
+for(const [x,z] of [[42.12,23.56],[42.92,23.24],[36.65,29.55]]){
+ const base=grade(x,z)
+ block(x,z,.45,.45)
+ const fork=new T.Vector3(x-.22,7.62,z-.08)
+ limb(new T.Vector3(x,base,z),fork,.59)
+ for(let j=0;j<8;j++){
+  const a=j*2.4+x,h=8.35+(j%4)*.82
+  const tip=new T.Vector3(x+Math.cos(a)*2.06,h,z+Math.sin(a)*1.46)
+  limb(new T.Vector3(x-.16,5.84+j*.22,z),tip,.16)
+  crown(tip.x,tip.y,tip.z,1.62)
+ }
+}
 seed=savedSeed
 for(let i=0;i<4*12*5;i++)rand()
 // Three parking levels in the 114 handbook. The two bays follow the 115 schematic.
@@ -1529,10 +1542,11 @@ block(-47.01,21.43,.48,.48)
 block(-47.64,30,1.6,.22)
 block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
-import {sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
+import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)
 eastDeck(box)
 sharedStair(box)
+outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
 import {buildTour,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)

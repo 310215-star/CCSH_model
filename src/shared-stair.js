@@ -3,6 +3,8 @@
 import {TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
+import {outsideLink,linkOpening,linkNorth,linkSouth} from './east-link.js'
+export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
 const surfaces=[],pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
@@ -39,10 +41,12 @@ for(let k=0;k<=4;k++){
  flight(k,40.2,29.88,0,2.4,1.8,mid,next,n-split)
 }
 export function sharedY(k,x,z){
+ if(k===1&&outside.y(x,z)!==undefined)return outside.y(x,z)
  if(x<39||x>51.6||z<21||z>34.56)return
  return surfaces.find(s=>s.k===k&&inside(x,z,s.a-1e-7,s.b+1e-7,s.c-1e-7,s.d+1e-7))?.y
 }
 export function sharedMove(k,x,z,u,v){
+ if(k===1){const cross=outside.move(x,z,u,v);if(cross!==null)return cross}
  if(k<0||Math.max(x,u)<38.9||Math.min(z,v)>34.7)return null
  const a=sharedY(k,x,z)
  let j=k
@@ -67,7 +71,7 @@ export function sharedMove(k,x,z,u,v){
  if(k===2&&u>51.22||k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
+export const sharedCuts=[linkOpening,[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
 export function sharedStair(b){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -149,7 +153,8 @@ export function sharedStair(b){
   }else{
    b(47.1,r+2.94,25.53,2.14,.13,9.06,tile)
    b(47.1,r+1.45,21,2.14,2.9,.1,tile)
-   rail(46.14,21,46.14,28.1,r,r)
+   rail(46.14,21,46.14,k===1?linkNorth:28.1,r,r)
+   if(k===1)rail(46.14,linkSouth,46.14,28.1,r,r)
    for(let i=0;i<3;i++){
     const z=22.52+i*3.01
     b(48.1,r+1.42,z,.13,2.84,2.99,tile)
