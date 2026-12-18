@@ -57,6 +57,8 @@ export const cuts=[
  // Clear legacy infill behind the 2F parapet only, retaining upper floors.
  [-49.05,-47.12,3.02,6.26,-7.16,11.44],
  [-49.35,-45.36,2.59,6.17,-23.15,-7.1],
+ // Open the 2F sightline from the bridge to the screened landing.
+ [-51.07,-49.34,2.89,6.18,-18.61,-14.50],
  [-54.85,-47.78,2.79,6.18,-22.92,-18.6],
  [-54.85,-50.52,1.29,2.79,-20.37,-18.77],
  [-50.65,-47.78,3.25,6.18,-24.72,-22.92],
@@ -337,6 +339,10 @@ export function buildTour(b,scene){
     b(x,y+.001,(s+n)/2,.006,.002,s-n,0x362d26)
     for(const d of [-.04,-.02,.02,.04])b(x+d,y+.001,(s+n)/2,.003,.002,s-n,0x513e33)
    }
+  }else if(c===wood&&n===-11.73){
+   // 03:27. Board grooves continue across the turn.
+   for(let j=0;j<Math.ceil((s-n)/.018);j++)
+    b((l+r)/2,y+.0006,n+(j+.5)*.018,r-l,.0012,.003,0x382e2a)
   }else if(c===wood){
    const count=Math.ceil((s-n)/.105)
    for(let i=0;i<count;i++)b((l+r)/2,y+.002,n+(i+.5)*(s-n)/count,r-l,.004,.007,0x382d28)
@@ -348,7 +354,7 @@ export function buildTour(b,scene){
    const f=(j+.5)/n,h=a+(end-a)*(count?(j+1)/n:f)
    const t=count?.21:.135
    const [m]=b(x+dx*f,h-t/2,z+dz*f,dx?length/n:w,t,dx?w:length/n,count?c:[0x6b5146,0x805d4b,0x795747][j%3])
-   if(x===-47.79){
+   if(x===-47.79||x===-46.73){
     // 02:20–02:39. Match each plank and its transverse grooves to the
     // continuous walking plane, including the two flush transitions.
     const slope=(end-a)/dz
@@ -411,7 +417,7 @@ export function buildTour(b,scene){
      const f=i/Math.ceil(length),y=a+(end-a)*f+.86
      b(u+dx*f,y,v+dz*f,dx?.036:.16,.09,dx?.16:.036,metal)
     }
-   }else if(x===-47.79)timberGuard(u,v,u+dx,v+dz,a,end)
+   }else if(x===-47.79||x===-46.73)timberGuard(u,v,u+dx,v+dz,a,end)
    else rail(u,v,u+dx,v+dz,a,end,count?metal:white,!count)
    line(u,a-.06,v,u+dx,end-.06,v+dz,.14,count?stone:grey)
   }
@@ -1169,18 +1175,25 @@ export function buildTour(b,scene){
  for(const [z,endZ,endX] of [[-9.62,-9.725,-45.72],[-11.65,-11.545,-47.76]]){
   grip(-49.26,low,z,-49.26,low+1.048,z)
   grip(-49.26,low+1.048,z,endX,low+1.048,z)
-  grip(endX,low+1.048,z,endX,low+1.01,z)
-  for(const h of [.61,.86]){
-   grip(-49.22,low+h,endZ,-49.22,low+h,z)
-   grip(-49.22,low+h,endZ,endX-.11,low+h,endZ)
-  }
+  grip(endX,low+1.048,z,endX,low+.95,z)
+  const lower=low+.61
+  grip(-49.22,lower,endZ,-49.22,lower,z)
+  grip(-49.22,lower,endZ,endX-.11,lower,endZ)
  }
- rail(-49.19,-9.62,-45.72,-9.62,low,low,white,true,true)
- rail(-49.19,-11.65,-47.76,-11.65,low,low,white,true,true)
- rail(-45.72,-11.73,-45.72,-9.62,low,low,white,true)
+ timberGuard(-49.19,-9.62,-45.72,-9.62,low)
+ timberGuard(-49.19,-11.65,-47.76,-11.65,low)
+ timberGuard(-45.72,-11.73,-45.72,-9.62,low)
  rail(-47.74,-22.95,-47.74,-20.73,north)
- for(const h of [.61,.86]){
+ for(const h of [.61,1.048]){
+  if(h>1){
+   grip(-45.83,low+h,-9.62,-45.83,low+h,-9.725)
+   grip(-47.76,low+h,-11.65,-47.76,low+h,-11.545)
+  }
   grip(-45.83,low+h,-9.725,-45.83,low+h,-11.545)
+  for(const z of [-10.04,-11.21]){
+   grip(-45.83,low+h,z,-45.72,low+h,z)
+   if(h>1)grip(-45.72,low+h,z,-45.72,low+.95,z)
+  }
   grip(-47.87,low+h,-11.545,-47.62,low+h,-11.545)
   for(const u of [-47.62,-45.83]){
    grip(u,low+h,-11.545,u,low+h,-11.73)
@@ -1195,7 +1208,7 @@ export function buildTour(b,scene){
  rail(-47.76,-22.94,-45.66,-22.94,north,north,white,true)
  for(const z of [-11,-16,-21])b(-46.87,1.34,z,.19,2.68,.19,stone)
  // Wrap the approach grips around the landing without a second fence.
- for(const h of [.61,.86]){
+ for(const h of [.61,1.048]){
   grip(-47.62,north+h,-20.73,-47.62,north+h,-22.82)
   grip(-47.62,north+h,-22.82,-45.66,north+h,-22.82)
   grip(-45.83,north+h,-20.73,-45.83,north+h,-20.82)
@@ -1212,7 +1225,18 @@ export function buildTour(b,scene){
  slab(lobby,-47.8,-22.92,-18.6,low,0xfffdf9)
  slab(-54.85,-47.8,-22.92,-18.6,6.18,white,.19)
  wall(-54.85,-54.7,-22.92,-18.6,1.29,4.76,0x797874)
- wall(-54.85,-47.81,-18.77,-18.6,2.79,3.26,0xbdbab2)
+ wall(-54.85,lobby,-18.77,-18.6,2.79,3.26,0xbdbab2)
+ // The return stops at the sill, keeping the upper landing visible.
+ wall(lobby,-47.81,-18.77,-18.6,low,.88,tile)
+ b(-49.165,low+.895,-18.685,2.71,.03,.21,white)
+ wall(lobby,-47.81,-18.77,-18.6,low+2.68,.34,white)
+ // A shallow side bay between the two tiled columns. No bridge exit.
+ wall(-51.07,-50.94,-18.6,-14.5,low,3.15,0x8e8981)
+ slab(-51.07,-47.8,-18.6,-14.5,6.18,white,.19)
+ slab(-51.07,-47.8,-18.6,-14.5,low,stone)
+ wall(-48.19,-47.99,-18.6,-14.5,low,.84,tile)
+ b(-48.09,low+.858,-16.55,.23,.036,4.1,white)
+ for(let j=1;j<=9;j++)b(-47.985,low+j*.084,-16.55,.011,.006,4.1,grey)
  wall(-54.85,lobby,-21.96,-21.83,2.79,3.26,0x989790)
  wall(-54.85,lobby,-20.36,-20.23,1.29,3.17,stone)
  const risers=10,rise=.157,step=(lobby-back)/risers
@@ -1249,7 +1273,11 @@ export function buildTour(b,scene){
  b(-51.43,5.76,-20.31,.39,.47,3.1,white)
  b(-49.58,5.83,-20.7,3.62,.32,.32,white)
  for(const z of [-19.08,-21.59])pier(-48.11,z,.45)
- for(const z of [-15.5,-11.91])b(-47.91,low+1.43,z,.27,2.97,.28,tile)
+ for(const z of [-15.5,-11.91])pier(-48.035,z,.39)
+ // 03:30–03:35. Fixed horizontal bars above the tiled parapet,
+ // independent of the deck handrails that descend towards Siwei.
+ for(const h of [1.13,1.53,1.93])grip(-48.04,low+h,-15.5,-48.04,low+h,-19.08)
+ for(const z of [-16.7,-17.9])grip(-48.04,low+.86,z,-48.04,low+1.93,z)
  for(const z of [-18.89,-19.75,-20.87,-21.59]){
   grip(-47.935,low,z,-47.935,low+1.74,z)
   b(-47.935,low+.017,z,.09,.034,.09,metal)

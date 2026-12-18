@@ -212,6 +212,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(u,y-.04,-19.66)||Math.abs(tourHeight(1,u,-21.85)-2.79)>.001)errors.push(['Siwei parallel paths',u])
     if(tourMove(1,u,-20.30,u,-20.35)!==false)errors.push(['Siwei guard',u])
    }
+   if(solid(-49.9,4.6,-16.55)||solid(-48.1,4.65,-16.55)||!solid(-48.1,3.46,-16.55)||
+      solid(-49.3,4.5,-18.69)||!solid(-49.3,3.6,-18.69))errors.push(['bridge sightline and sill'])
    // 100416 03:35–45. Landing precedes the two flights behind the grille.
    for(const z of [-19.55,-21.08])for(let u=-48.52;u> -50.46;u-=.1){
     if(!solid(u,3.01,z)||solid(u,3.42,z)||solid(u,4.52,z))errors.push(['stair lobby',u,z])
@@ -382,9 +384,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   }
   // The longitudinal shear gives the timber deck a continuous grade.
   const timber=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-   m[12]===-47.79&&m[10]>.08&&m[14]>19.96&&m[14]<30.14&&m[5]===.135)
+   m[10]>.08&&m[5]===.135&&((m[12]===-47.79&&m[14]>19.96&&m[14]<30.14)||(m[12]===-46.73&&m[14]>-20.73&&m[14]<-11.73)))
   if(k===1){
-   if(timber.length!==97)errors.push(['wood plank count',timber.length])
+   if(timber.length!==183||timber.filter(m=>m[12]===-46.73).length!==86)errors.push(['wood plank count',timber.length])
    for(const m of timber)for(const f of [-.5,0,.5]){
     const tz=m[14]+m[10]*f,ty=m[13]+m[5]/2+m[9]*f
     if(Math.abs(ty-tourHeight(1,m[12],tz))>.0001)errors.push(['wood slope',tz,ty])
