@@ -101,6 +101,8 @@ export function entranceGeometry(scene,b,block){
      outgoingLight+=spill*(diffuseColor.rgb*.46+vec3(.023,.021,.018));
      #include <opaque_fragment>`)
    }
+  }
+  if(color===0xaaa59b||color===0x908b82||color===0x534e51){
    const {position,uv}=mesh.geometry.attributes
    for(let i=0;i<uv.count;i++){
     const u=(x1+x2)/2+position.getX(i)*Math.cos(angle)
@@ -193,7 +195,13 @@ export function entranceGeometry(scene,b,block){
   holes(gate,screenEnd,.34,.66,.41)
   holes(gate,screenEnd,1.23,3.21,.15)
   span(gate,screenEnd,3.31,.23,.2,.5)
-  span(gate,screenEnd,1.65,.61,3.35,.08,0x484744)
+  span(gate,screenEnd,1.65,.61,3.35,.08,0x252421)
+  // Recess the perforations behind the solid sill. The long pipe slot
+  // starts only after the solid end return.
+  span(gate,web-.18,.65,.215,.035,.43,0x534e47)
+  span(gate,web-.18,.356,.215,.04,.43,0x726e65)
+  for(let j=0;j<3;j++)span(web-2.3,screenEnd+.19,1.26+j*.043,.04,.035,.041,steel)
+  b(web+.012,2.24,north-.085,.47,2.05,.24,grey)
   span(web-.18,screenEnd,.33,.18,.88,.36)
   span(screenEnd,e,1.95,.295,2.82,.33)
   // The rear of the slot is set back from the face of the coping.
@@ -214,12 +222,18 @@ export function entranceGeometry(scene,b,block){
   }
   const floor=x=>rampY(r,x)-.16
   wall(a,screenEnd,north-.12,.24,floor,()=>.335)
+  // Vertical reveal at the foot of the first opening.
+  wall(web-.18,screenEnd,north-.15,.3,floor,()=>.66)
   wall(screenEnd,e,north-.079,.158,floor,x=>rampY(r,x)+.84)
   wall(screenEnd,e,north-.14,.28,x=>rampY(r,x)+1.42,()=>.64)
   wall(screenEnd,e,north-.33,.08,floor,()=>.64)
   // Reveal and jambs cast a shadow above the red main.
   for(const x of [screenEnd+.08,e-.12])
    b(x,rampY(r,x)+1.13,north-.14,.15,.62,.28,grey)
+  for(let j=0;j<5;j++){
+   const u=screenEnd+.78+2.22*j
+   b(u,rampY(r,u)+1.02,north-.192,.046,.166,.16,steel)
+  }
   const pipe=new T.CylinderGeometry(.068,.068,1,12)
   const joint=new T.Vector3(pipeEnd,rampY(r,pipeEnd)+1.02,north-.19)
   function tube(p,q){
@@ -238,7 +252,7 @@ export function entranceGeometry(scene,b,block){
   b(e-.05,.17,z,.46,.56,2.94,grey)
   b(e+.12,.461,z,.17,.046,2.95,steel)
   block(e-.05,z,.46,2.94)
-  const columns=[a+1,e-5.45,e-.18]
+  const columns=[screenEnd+.15,e-.18]
   for(const x of columns){
    b(x,1.68,z+w+.27,.52,3.36,.52,grey)
    for(let j=1;j<6;j++)b(x,j*.565,z+w+.27,.526,.012,.526,steel)
@@ -276,7 +290,7 @@ export function entranceGeometry(scene,b,block){
   warning.position.set(screenEnd+1.65,1.37,north-.117)
   scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
-  const coping=x=>.25-1.66*(x-a)/len
+  const coping=x=>.31-1.66*(x-a)/len
   wall(a,e,z+w+.085,.17,floor,coping)
   wall(a,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
   wall(a,e,z+w+.56,.76,x=>coping(x)-.48,coping)
@@ -295,11 +309,19 @@ export function entranceGeometry(scene,b,block){
   for(const s of [-1,1])b(e,-1.44,z+s*1.31,.46,3.4,.22,grey)
   b(e,-.39,z,.52,.44,2.75,0xb3aba0)
   b(e-.28,-.39,z,.07,.39,2.73,steel)
+  for(const side of [-1,1]){
+   b(e-.29,-1.84,z+side*1.302,.063,2.51,.055,steel)
+   b(e-.296,-.59,z+side*.73,.07,.043,1.1,ivory)
+  }
+  b(e-.32,-.394,z,.019,.37,.216,0xd4cbb9)
+  // Crossbars and outer frame of the threshold drain.
+  for(const dx of [-.214,-.10,.014])b(e+dx,-drop+.059,z,.017,.012,2*w,steel)
+  for(const dz of [-.68,0,.68])b(e-.10,-drop+.059,z+dz,.24,.012,.019,steel)
   for(const s of [-1,1])b(e-.322,-.39,z+s*1.356,.026,.39,.043,ivory)
   b(e-.34,-.39,z,.026,.24,.33,ivory)
 
   // 170957 02:22–02:30. A bright first bay beyond the drain.
-  const lamp=new T.PointLight(0xfff3da,29,9,2)
+  const lamp=new T.PointLight(0xfff3da,16,8,2)
   lamp.position.set(e+1.5,-.95,z)
   scene.add(lamp)
   b(e+1.4,-.32,z,.22,.08,1.65,0xfffae5)
@@ -366,23 +388,8 @@ export function entranceGeometry(scene,b,block){
  const disk=round.clone().rotateZ(Math.PI/2)
  b(-77.62,2.96,50.7,.14,.5,.5,grey,disk)
  b(-77.54,2.96,50.7,.022,.445,.445,0x91a3a5,disk)
- // 170957 02:00–11. The mirror stands in front of the longitudinal
- // screen. No transverse wall between it and the approach.
- for(const x of [-76.23,-72.71,-69.19]){
-  b(x,1.74,49.86,.46,3.48,.48,grey)
-  for(let k=1;k<6;k++)b(x,.56*k,49.86,.464,.014,.486,steel)
- }
- for(const [x,width] of [[-77.46,2],[-74.47,3.06],[-70.95,3.06]]){
-  const n=Math.round(width/.17)
-  b(x,.31,49.52,width,.48,.34,grey)
-  b(x,.69,49.46,width,.28,.12,0x393936)
-  b(x,1.04,49.58,width,.42,.4,grey)
-  b(x,2.25,49.45,width,2,.09,0x2b2925)
-  for(let i=0;i<=n;i++)b(x-width/2+i*width/n,2.25,49.64,.061,2,.18,grey)
-  for(let i=0;i<=12;i++)b(x,1.25+i/6,49.64,width,.064,.18,grey)
-  for(let i=0;i<n;i++)b(x-width/2+(i+.5)*width/n,.69,49.55,.061,.28,.08,steel)
- }
- b(-73.72,3.33,49.98,9.62,.33,.62,grey)
+ // 170957 02:12–18. Looking downhill the screen is on the left.
+ // The mirror stands beside the open hedge, without a second screen.
  // The dark leaf faces the planter. The open shutter remains passable.
  b(-80.425,1.17,50.75,.09,2.2,1.03,0x303c49)
  b(-80.369,1.51,50.7,.028,.158,.34,ivory)
