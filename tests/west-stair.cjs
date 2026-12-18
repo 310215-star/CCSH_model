@@ -349,7 +349,9 @@ for(let j=0;j<3;j++){
 
 // 121318 135–158. Confirm both ends of each inclined centre rail,
 // not just its centre or the height of a nearby stair tread.
-const railRuns=slopes.filter(o=>o.geometry.parameters.depth===.045)
+const railRuns=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height<.05)
+const rakeFascias=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height===.56)
+assert.equal(rakeFascias.length,2)
 assert.equal(railRuns.length,9)
 for(const mesh of railRuns){
  const a=mesh.geometry.attributes.position

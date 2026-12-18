@@ -843,12 +843,10 @@ export function westStair(b,scene){
    for(let j=0;j<=11;j++)b(-58.99,top+.04+.28*j,grilleStart+.42,.14,.092,.84,stone)
    b(-58.99,top+1.61,z0-.06,.18,3.22,.16,stone)
    slab(-59.55,base,35.52+shift/2,1.1,shift,stone)
-   b(-62.15,5.25,z0,4.1,3.1,.16,wall)
-   b(-59.55,6.53,z0,1.1,.54,.16,wall)
-   b(-60.1,base+1.55,35+shift/2,.14,3.1,1.04+shift,wall)
-   b(-59.52,base+.185,35.5+shift,1.14,.37,.15,stone)
-   for(const y of [.45,.68,.91])b(-59.52,base+y,35.5+shift,1.14,.048,.052,0x514944)
-   b(-59.96,base+.65,35.5+shift,.05,.59,.05,0x514944)
+   b(-63.08,5.25,z0,2.24,3.1,.16,wall)
+   // The lower return and its guard are built with the 2F landing
+   // in dec18-route. End the old partition before the opening.
+   b(-60.1,base+1.55,35.08,.14,3.1,1.2,wall)
    // 121318 138–143. Dark reveals and a thin light front face
    // preserve the depth of each opening even at grazing angles.
    for(const [depth,d,color] of [[.148,z0-.006,0x66635d],[.012,z0+.074,0xd2d1ca]]){
@@ -1060,6 +1058,10 @@ export function westStair(b,scene){
    b(-55.812,base+1.735,recessZ+.335,.02,3.47,1.47,0x39332f)
    for(let j=0;j<8;j++)b(-55.89,base+1.735,recessZ-.4+j*.21,.094,3.47,.074,0x817d74)
    for(let j=0;j<17;j++)b(-55.89,base+.04+j*.21,recessZ+.335,.094,.074,1.47,0x817d74)
+   // 170957 00:12 and 100416 01:43. The solid end panel leaves
+   // only a narrow vertical band of perforations next to the door.
+   b(-57.48,base+1.72,z+2.005,1.16,3.44,.18,stone)
+   for(let j=1;j<8;j++)b(-57.48,base+j*.47,z+1.91,1.16,.012,.012,0x77736d)
    // Horizontal joint in the terrazzo, continuous up the return.
    b(-58.09,base+.001,recessZ-.96,1.62,.002,.008,0x766f64)
    // Solid jamb at the end of the perforated wall. Switch faces the stair.
@@ -1096,6 +1098,11 @@ export function westStair(b,scene){
     underside.rotation.z=Math.atan2(dy,length)
     underside.position.set((turn+edge)/2,origin+dy/2-.325,z+leg*side)
     scene.add(underside)
+    // Cap the exposed tread ends with a continuous inclined face.
+    const cheek=new Mesh(new BoxGeometry(length,.56,.045).applyMatrix4(
+     new Matrix4().makeShear(dy/length,0,0,0,0,0)),new MeshStandardMaterial({color:stone}))
+    cheek.position.set((turn+edge)/2,origin+dy/2-.121,z+leg*side-1)
+    scene.add(cheek)
     // 121318 136–158. The central divider is sloped, with plumb
     // end faces at both landings and three square-section rails.
     const axis=z+leg*side*.068

@@ -27,6 +27,15 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
   let count=0,max=0
   const errors=[]
   const obstacles=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9]&&m[13]+m[5]/2>0)
+  // After all modules cut and rebuild the opening, the lower ceiling must
+  // stay below eye level and both arms of the 2F guard must remain intact.
+  if(k===1){
+   const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const [u,v] of [[-55.1,38.55],[-54.96,38.55],[-54.23,39.33]]){
+    if(!solid(u,4.61,v))errors.push(['missing guard',u,v])
+    for(let d=0;d<.41;d+=.025)if(solid(u,5.13,v+d))errors.push(['blocked view',u,v+d])
+   }
+  }
   const seen=new Set()
   const slabs=obstacles.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
