@@ -1,6 +1,7 @@
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
+import {studyWells,wellCuts,lip} from './study-wells.js'
 import {xinyiStudy,studyBlocked} from './xinyi-study.js'
 import {carOpening} from './vehicle-entry.js'
 import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
@@ -14,6 +15,7 @@ const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
 export const cuts=[
+ ...wellCuts,
  [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
  [-66,-43.56,.065,3.04,54.45,56.51],
  // 100416 01:09–15. Clear the old second lattice and the partition
@@ -150,7 +152,9 @@ for(const k of [1,2,3]){
   if(k===1)rect(1,7.04,12.19,-38.16,-28.79,h)
   else rect(k,9.3,12.2,-34.9,-33.65,h)
  }
- flat(k,5.13,27.3,-41.2,-37.8,h,0xbdb7a4,[6.23,26.94,-41.2,-38.1])
+ flat(k,5.13,14.21,-41.2,-37.8,h,0xbdb7a4,[5.48,13.86,-41.2,-38.1])
+ flat(k,14.21,27.4,-41.2,lip,h,0xbdb7a4,[13.86,26.94,-41.2,lip-.45])
+ if(k===1)flat(k,-5.3,5.13,-41.2,lip,h,0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
  rect(k,12.05,13.61,-39.2,-37.5,h)
  if(k===3)continue
  const [first,second]=landings(k)
@@ -221,8 +225,8 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u> -49.59&&u< -47.39&&v>=-11.73&&v< -11.34)return false
   if(k>0&&inside(u,v,13.79,14.94,-41.2,-40.57))return false
   if(k>0&&inside(u,v,7.42,11.69,-41.2,-40.67))return false
-  if(k>0&&v> -39.27&&v< -37.8&&(Math.abs(u-14.35)<.34||Math.abs(u-19.24)<.34))return false
 
+  if(k===1&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
   if(k===1&&studyBlocked(u,v))return false
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
@@ -1516,19 +1520,24 @@ export function buildTour(b,scene){
    b(13.42,y+.98,-36.3,.05,.5,.52,0x394346)
    b(13.32,y+.76,-36.3,.25,.048,.55,white)
   }
-  slab(5.13,27.4,-41.18,-37.81,y+3.34,white)
-  for(const [l,r] of [[23.1,27.4]]){
-   wall(l,r,-41.31,-41.18,y,3.22)
-   wall(l,r,-37.92,-37.81,y,.97,stone)
-   for(const x of [l+.65,r-.66])b(x,y+1.67,-41.12,1.16,1.37,.078,glass)
-  }
-  for(const x of [5.22,27.26])rail(x,-41.18,x,-37.85,y)
-  for(const x of [14.35,19.24]){
-   b(x,y+.52,-38.43,.16,1.04,1.16,stone)
-   for(let j=0;j<14;j++)b(x,y+1.12+j*.138,-38.43,.138,.071,1.15,grey)
-  }
-
-  wall(16.85,23.1,-37.92,-37.81,y,.96,stone)
+  slab(5.13,14.21,-41.18,-37.81,y+3.34,white)
+  slab(14.21,27.4,-41.18,lip,y+3.34,white)
+  wall(23.1,27.4,-41.31,-41.18,y,3.22)
+  for(const x of [23.75,26.74])b(x,y+1.67,-41.12,1.16,1.37,.078,glass)
+  rail(27.26,-41.18,27.26,lip,y)
+  slab(-5.3,5.13,-41.18,lip,y+3.34,white)
+  wall(-5.3,5.13,-41.31,-41.18,y,3.34,white)
+  if(k>1)slab(-5.3,5.13,-41.18,lip,y,stone)
+  if(k===1){
+   wall(5.13,6.75,-37.92,-37.8,y,3.34,tile)
+   rail(-5.16,-41.18,-5.16,lip,y)
+   for(const x of [-4.1,-1.12,1.86]){
+    b(x,y+1.67,-41.12,2.24,1.46,.078,glass)
+    b(x,y+1.67,-41.06,.048,1.46,.04,metal)
+   }
+   b(4.55,y+1.12,-41.02,.63,1.34,.31,red)
+   b(4.55,y+1.43,-40.85,.41,.071,.034,white)
+  }else rail(5.22,-41.18,5.22,-37.85,y)
   // Recessed seating visible straight ahead on both upper landings.
   if(k>1){
    slab(5.22,7.95,-37.82,-34.04,y,stone)
@@ -1547,7 +1556,7 @@ export function buildTour(b,scene){
    }
    rect(k,6.03,7.5,-38.21,-36.82,y)
   }
-  wall(14.12,16.85,-37.92,-37.81,y,.96,stone)
+  wall(14.11,14.21,-37.66,-36.1,y,3.34,tile)
   // 06:32 and 07:10. The yellow corridor lines up with the first flight.
   wall(13.88,23.11,-41.31,-41.18,y,3.35,white)
   if(k===3){
@@ -1610,14 +1619,8 @@ export function buildTour(b,scene){
  }
  slab(5.5,14.02,-45.22,-41.18,15.58,white)
  wall(14.11,18.2,-32.52,-32.4,3.48,8.88)
- wall(18.09,18.2,-37.81,-32.46,3.48,8.88)
- for(const h of [3.7,8.08,12.45])for(let j=0;j<4;j++){
-  const x=14.8+j*.91
-  b(x,h-.49,-33.1,.78,.61,.58,white)
-  b(x,h-.48,-33.41,.48,.44,.026,grey)
-  for(let i=0;i<7;i++)b(x,h-.66+i*.059,-33.43,.45,.016,.019,metal)
-  b(x,h-.83,-33.03,.81,.075,.93,metal)
- }
+ wall(18.09,18.2,-35.92,-32.46,3.48,8.88)
+ studyWells(b,study.slice(1))
 }
 
 // Looking north over the dark rail. The return on the right is recessed

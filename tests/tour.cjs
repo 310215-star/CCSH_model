@@ -162,6 +162,15 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
    for(const [u,v,du,dv] of [[-48.43,19.72,-.05,0],[-47.79,18.49,0,-.05],[-47.12,19,.05,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lower landing edge',u,v])
    }
+   // 06:46 and 06:56. Keep the equipment below the sightline in both wells.
+   for(const [origin,dir] of [[14.21,1],[5.13,-1]]){
+    for(let j=0;j<5;j++){
+     const u=origin+dir*(1.18+j*1.93)
+     if(!solid(u,3.1,-36.47)||!solid(u,4.44,-39.02))errors.push(['unit or parapet missing',u])
+     for(const h of [1,3.68,5.04,7,9,13.4,16])if(solid(u,h,-37.58))errors.push(['blocked light well',u,h])
+     if(tourMove(1,u,-39.4,u,-39.35)!==false)errors.push(['entered equipment void',u])
+    }
+   }
    // 06:32 and 07:34. Both axes must remain clear after all scene cuts.
    for(const [x,y,n,s] of [[12.91,5.23,-42,-38],[6.65,9.6,-41.2,-36.72]]){
     for(let z=n;z<s;z+=.1)if(solid(x,y,z))errors.push(['lift lobby obstruction',x,z])
