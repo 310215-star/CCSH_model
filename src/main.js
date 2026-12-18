@@ -2,7 +2,7 @@ import {eastSecondBay} from './zhongxiao.js'
 import {yanxiangCourt} from './yanxiang.js'
 import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
 import {siwei,siweiCut,siweiHeight} from './siwei.js'
-import {westService} from './west-service.js'
+import {secondWash,westService} from './west-service.js'
 import {guardRoom,guardApron} from './guard-room.js'
 import * as T from 'three'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
@@ -68,7 +68,7 @@ for(const [name,l,t,b,e,n] of roofs){
  // Guard counter and 2F study wall replace the generic end windows here.
  if(wing===wings.west&&vertical&&side===1&&k<=1)continue
  const len=vertical?d:w,N=Math.round(len/4),step=len/N
- function face(u,v,f,a,h,c,col){const off=side*((vertical?w:d)/2+f);box(x+(vertical?off:u),y+v,z+(vertical?u:off),vertical?c:a,h,vertical?a:c,col)}
+ function face(u,v,f,a,h,c,col){const off=side*((vertical?w:d)/2+f);return box(x+(vertical?off:u),y+v,z+(vertical?u:off),vertical?c:a,h,vertical?a:c,col)}
  const west=name==='雁翔樓',hall=name==='四維樓',north=name==='信義樓'
  const library=name==='教資館',lab=name==='科實樓',dye=name==='印染大樓'
  const rear=name==='教資中心'
@@ -322,7 +322,7 @@ for(const [name,l,t,b,e,n] of roofs){
     face(dx+.84,1.59,.324,.284,.416,.024,0xe8e4da)
     face(dx+.84,1.08,.316,.174,.157,.079,0xcdbd97)
     face(dx+.84,1.08,.359,.066,.081,.018,white)
-   }else if(!washRun){
+   }else if(!washRun&&!(westSecond&&j>=bays-2)){
     const rack=.72
     face(wx,.32,.435,ww*rack,.59,.31,0xcabf9e)
     for(let h=0;h<3;h++)face(wx,.13+.18*h,.596,ww*(rack-.03),.137,.015,0x817862)
@@ -339,6 +339,10 @@ for(const [name,l,t,b,e,n] of roofs){
   if(k===4&&wing===wings.west){
    face(u,.59,depth,span,1.18,.19,wall)
    face(u,1.18,depth,span,.062,.24,stone)
+   continue
+  }
+  if(westSecond&&j>=bays-2){
+   secondWash(face,u-span/2,span,depth,j===bays-1)
    continue
   }
   if(washRun){

@@ -284,13 +284,16 @@ export function lift(put,scene){
      b(-3.702,y,1.26+width/2,.009,.008,width,0x716d69)
     }
    }else if(side<0&&k===1){
-    // Solid return along the final run. Continue the landing band to
-    // the rear corner before starting the next storey's screen.
-    b(-3.78,h/2,1.49,.16,h,2.98,stone)
-    const length=back-2.98,centre=2.98+length/2
+    // 140600 #158 and 163307 00:24. The screen starts just past
+    // the red riser, with the first row above the landing band.
+    const jamb=1.08,length=back-jamb,centre=jamb+length/2
+    b(-3.78,h/2,jamb/2,.16,h,jamb,stone)
     b(-3.78,.22,centre,.16,.44,length,stone)
-    for(let j=0;j<=10;j++)b(-3.78,.44+j*.32,centre,.15,.096,length,stone)
-    for(let j=0;j<=6;j++)b(-3.78,2.07,2.98+j*length/6,.15,3.26,.096,stone)
+    // Pale outer rims and shaded reveals retain an open centre.
+    for(const [u,t,c] of [[-3.775,.108,0x606164],[-3.835,.012,0xdeddd5]]){
+     for(let j=0;j<=14;j++)b(u,.44+j*.23,centre,t,.083,length,c)
+     for(let j=0;j<=15;j++)b(u,2.07,jamb+j*length/15,t,3.26,.083,c)
+    }
    }else if(side<0&&(k===2||k===3)){
     // West cheek, #481. A short solid jamb, then cells alongside
     // the first flight as well as the landing.

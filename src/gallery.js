@@ -1,3 +1,4 @@
+import {courtNotch,secondCourt} from './west-service.js'
 import {fourthAbutment,fourthSpan} from './fourth-bridge.js'
 import {washFree} from './east-wash.js'
 import {secondLanding,bridgeRails} from './bridge-landing.js'
@@ -61,6 +62,15 @@ export function noticeBoard(box,block){
 }
 // Local model metres. The strips overlap so a walk can continue through both bridge ends.
 export function galleryFree(x,z,wings,deck){
+ if(deck===1){
+  if(x>courtNotch.x-.24&&x< -7.3&&z<courtNotch.z+.24)return false
+  // 163307 00:27–33. Use the landing and both wash bays up to the
+  // actual obstructions checked by hallCollision, including the pier.
+  const {right,north,bay}=wings.west
+  if(x>right+.49&&x< -7.62&&z>=34.02&&z<35.96)return true
+  if(x>right-2*bay&&x< -7.62&&z<34.02&&z>north+.29)return true
+  if(x>right+.28&&x<courtNotch.x-.24&&z>30.56&&z<=north+.29)return true
+ }
  if(deck===3&&x>14.61&&x<15.82&&z>39.59&&z<40.95)return false
  if(deck===3&&x>13.19&&x<14.41&&z>39.43&&z<41.93)return false
  if(onReturn(deck,x,z,streetEdge))return true
@@ -253,18 +263,11 @@ export function galleryDetails(box,wings,scene){
    fifthEast(b,stone)
    b((westEnd+bridgeWest)/2,3.49,(coreZ+edge)/2,bridgeWest-westEnd,.27,edge-coreZ,stone)
   }
-  if(k<3){
-   const x=-7.67
-   if(k===2){
-    // Leave the west turn clear at the lift and at the seating alcove.
-    for(let n=0;n<5;n++)b(x,.26+n*.22,(coreZ+overlook.back)/2,.068,.048,coreZ-overlook.back,purple)
-    for(let n=0;n<3;n++)b(x,.59,overlook.back+n*.92,.064,1.18,.062,purple)
-   }else{
-    for(let n=0;n<5;n++)b(x,.26+n*.22,(32.55+coreZ)/2,.068,.048,coreZ-32.55,purple)
-    for(let n=0;32.58+n*1.15<coreZ;n++)b(x,.59,32.58+n*1.15,.064,1.18,.062,purple)
-   }
-  }
   if(k===2){
+   const x=-7.67
+   // Leave the west turn clear at the lift and at the seating alcove.
+   for(let n=0;n<5;n++)b(x,.26+n*.22,(coreZ+overlook.back)/2,.068,.048,coreZ-overlook.back,purple)
+   for(let n=0;n<3;n++)b(x,.59,overlook.back+n*.92,.064,1.18,.062,purple)
    // #502–514. The pale stair border turns toward the dark tile field.
    b(-3.5225,.006,37.02,7.555,.012,4.28,0x65666a)
    b(-.84,.016,34.994,2.02,.012,.388,stone)
@@ -285,8 +288,9 @@ export function galleryDetails(box,wings,scene){
    for(let j=0;j<4;j++)b(-4.9,.06+j*.044,signEdge-.26,10.4,.032,.04,0x514c49)
   }
   // Court-side landing.
-  if(k!==2)b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,k===3?0x65666a:0x585b61)
-  if(k!==2){
+  if(k===1)secondCourt(b,westEnd)
+  else if(k!==2)b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,k===3?0x65666a:0x585b61)
+  if(k>2){
    const l=westEnd,r=-7.32,m=(l+r)/2
    b(m,.27,29.99,r-l,.54,.20,stone)
    b(m,.54,29.99,r-l,.05,.25,0xd8d2c2)

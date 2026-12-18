@@ -1,3 +1,4 @@
+import {Euler,Vector3} from 'three'
 // 121318 frames 57–85, reversed in 140832 frames 127–145.
 // Local u increases eastward. The pier separates the two basins.
 export function westService(face,p,depth){
@@ -140,5 +141,132 @@ export function readingWash(face,p,depth){
   const x=-4.21+i*.287
   b(x,.17,.32,.222,.308,.235,0x834d39)
   for(let j=0;j<6;j++)b(x+.087*Math.cos(j*2.4),.43+j*.028,.32+.07*Math.sin(j*2.4),.077,.29,.073,j%2?0x54703f:0x788c4b)
+ }
+}
+
+// 140600 #158–169 and 163307 00:24–32. A narrow notch keeps the
+// landing clear of the stair screen. The third rail turns into its jamb.
+export const courtNotch={x:-7.96,z:33.46}
+export function secondCourt(b,left){
+ const {x,z}=courtNotch,north=29.99,wall=-7.34,stone=0x9c9990
+ const slab=(l,r,n,s)=>b((l+r)/2,-.095,(n+s)/2,r-l,.19,s-n,0x585b61)
+ slab(left,x+.09,29.9,z-.09)
+ slab(left,-7.68,z-.09,33.94)
+ slab(-7.68,wall,z-.09,34.8)
+ function guard(a,c,d,e){
+  const dx=d-a,dz=e-c,length=Math.hypot(dx,dz)
+  const strip=(y,t,w,color)=>b((a+d)/2,y,(c+e)/2,dx?length:w,t,dz?length:w,color)
+  strip(.285,.57,.18,stone)
+  strip(.575,.035,.2,0xb8b4aa)
+  const paint=0x514565
+  for(const y of [.765,.965,1.18])strip(y,y>1?.046:.025,y>1?.055:.028,paint)
+  const count=Math.ceil(length/1.6)
+  for(let i=0;i<=count;i++){
+   for(const offset of i>0&&i<count?[-.056,.056]:[0]){
+    const t=i/count+offset/length
+    b(a+dx*t,.881,c+dz*t,.033,.59,.033,paint)
+   }
+  }
+ }
+ guard(left,north,x,north)
+ guard(left,north,left,31.65)
+ guard(x,north,x,z)
+ guard(x,z,wall,z)
+ b(left+.09,1.73,31.62,.49,3.46,.55,stone)
+ for(let i=1;i<=6;i++)b(left+.09,.48*i,31.62,.495,.01,.556,0x716d69)
+ for(const u of [left+.76,left+1.43]){
+  b(u,.098,30.24,.64,.17,.24,0x814735)
+  b(u,.183,30.24,.66,.035,.26,0x96513d)
+  b(u,.202,30.24,.59,.013,.19,0x403933)
+  for(let j=-1;j<=1;j++)b(u+j*.2,.236,30.24,.092,.071,.1,0x546431)
+ }
+ foliage(b,left+.37,30.66,.035)
+ b(left+.37,.105,30.66,.35,.21,.36,0x674131)
+ // Red riser and extinguisher against the solid part of the west cheek.
+ b(-7.505,1.75,34.47,.098,3.5,.097,0xa32d3c)
+ for(const h of [.23,1.99,3.04])b(-7.465,h,34.47,.2,.038,.115,0x555054)
+ b(-7.513,1.2,34.47,.102,.37,.101,0xf0eee6)
+ b(-7.439,1.21,34.02,.041,.32,.133,0xe4e3dd)
+ b(-7.57,.293,33.87,.178,.58,.175,0x992232)
+ b(-7.57,.618,33.87,.075,.07,.073,0xb1b6bb)
+ b(-7.57,.675,33.87,.056,.044,.163,0x393838)
+}
+function foliage(b,x,z,y){
+ for(let j=0;j<32;j++){
+  const a=2.4*j,r=.055+.044*(j%5),height=.26+.08*(j%4)
+  const u=x+Math.sin(a)*r,v=z+Math.cos(a)*r
+  const item=b(u,y+height,v,.087,.012,.188,[0x537737,0x375127,0x739347,0x3b5e2c][j%4])
+  if(!item?.[0]?.makeRotationFromEuler)continue
+  const p=new Vector3().setFromMatrixPosition(item[0])
+  item[0].makeRotationFromEuler(new Euler(.32+.23*(j%4),a,.21*Math.sin(a),'YXZ'))
+   .scale(new Vector3(.087,.012,.188)).setPosition(p)
+  const stem=b((u+x)/2,y+(height+.14)/2,(v+z)/2,.009,height-.14,.009,0x4c6736)
+  const centre=new Vector3().setFromMatrixPosition(stem[0])
+  stem[0].makeRotationFromEuler(new Euler(Math.atan2(r,height-.14),a,0,'YXZ'))
+   .scale(new Vector3(.009,Math.hypot(r,height-.14),.009)).setPosition(centre)
+ }
+}
+
+// 140600 #169–184. The short tub is east of the pier, the open
+// trough is west. Local v is distance inward from the court parapet.
+export function secondWash(face,start,width,depth,east){
+ const stone=0x9c9990,metal=0xb1b6bb
+ const b=(x,y,v,w,h,d,c=stone)=>face(start+x,y,depth-v,w,h,d,c)
+ if(east){
+  b(width-.53,.162,.358,.35,.324,.35,0x453e34)
+  foliage(b,width-.53,.358,.165)
+ }
+ const a=east?.5:width-3.26,end=east?2.04:width-.23
+ const u=(a+end)/2,w=end-a,top=east?.5:.84
+ const l=east?end:0,r=east?width:a
+ b((l+r)/2,.275,0,r-l,.55,.2)
+ for(const y of [.76,.965,1.19])b((l+r)/2,y,0,r-l,y>1?.047:.026,.044,0x65578b)
+ for(let j=0;j<=2;j++)for(const offset of j===1?[-.058,.058]:[0])
+  b(l+(r-l)*j/2+offset,.87,0,.033,.65,.036,0x65578b)
+ b(u,.675,0,w,1.35,.2)
+ b(u,1.351,0,w+.015,.032,.22,0xb8b4aa)
+ const left=east?a+.49:a+.04,right=end-.04,mid=(left+right)/2,length=right-left
+ b(mid,top-.21,.407,length,.075,.655)
+ b(mid,top-.169,.408,length-.16,.012,.48,0x5a5954)
+ b(mid,top-.121,.706,length,.242,.082)
+ b(mid,top+.004,.706,length,.008,.086,0xc4c2ba)
+ b(mid,top-.228,.659,length-.16,.037,.016,0x534f4d)
+ for(const x of [left+.042,right-.042])b(x,top/2,.396,.084,top,.644)
+ if(east){
+  b(mid,.147,.706,length,.294,.082)
+  b(a+.236,.334,.41,.36,.668,.36,0x40403e)
+  foliage(b,a+.236,.41,.6)
+  b(mid+.33,.578,.695,.163,.157,.17,0xc07541)
+  b(mid+.33,.698,.695,.105,.102,.12,0x476328)
+  b(mid-.27,.406,.44,.18,.145,.18,0xd1cbc0)
+  b(mid-.27,.522,.44,.12,.088,.13,0x41603b)
+ }else{
+  for(const x of [.68,.96]){
+   b(x,.188,.306,.231,.368,.213,0xd4d1be)
+   b(x,.417,.306,.154,.07,.076,0xe2decd)
+   b(x+.076,.379,.306,.078,.05,.066,0x4a4841)
+  }
+  b(mid,.331,.397,.081,.662,.633)
+  b(mid,.064,.406,length,.124,.67)
+  // Recessed bays remain open at the front below the basin.
+  b(mid,.351,.137,length-.09,.454,.051,0x242627)
+  b(mid,.134,.402,length-.16,.016,.524,0x464340)
+  for(const offset of [-.69,.69]){
+   b(mid+offset,.355,.294,.056,.442,.056,0x777875)
+   b(mid+offset,.547,.294,.124,.069,.124,0x514f52)
+  }
+  for(let i=0;i<5;i++){
+   const x=mid+(i-2)*.401
+   b(x,1.218,.112,.38,.168,.018,i%2?0xddd2bb:0xb1c1c2)
+   for(let j=-1;j<=1;j++)b(x,1.218+j*.032,.125,.206,.009,.009,0x475c6b)
+  }
+  b(right-.22,.93,.694,.072,.18,.074,0x734672)
+  b(right-.22,1.04,.694,.036,.041,.04,metal)
+ }
+ for(const x of east?[mid-.23,mid+.14]:[mid-.96,mid,mid+.96]){
+  const h=east?.87:1.063
+  b(x,h,.19,.042,.046,.208,metal)
+  b(x,h-.042,.285,.046,.114,.044,metal)
+  b(x,h+.05,.166,.102,.04,.046,metal)
  }
 }

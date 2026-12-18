@@ -221,7 +221,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
    // From the lift to the court parapet, then back past the study area.
    await walk('a',2.22);await walk('w',5.4)
    assert.equal(await p.evaluate(()=>canWalk(-8.5,29.99)),false)
-   await walk('s',5.4);await walk('d',2.22)
+   // 140600 #158–189. Walk around the pier, beside both sinks and
+   // back through the same landing without stepping into the notch.
+   assert.deepEqual(await p.evaluate(()=>[[-7.87,32.2],[-9.46,32.25],[-9.35,35.08],
+    [-10.22,31.61],[-13.5,32.23],[-16.4,32.29],[-16.4,32.84],[-19.1,32.01]]
+    .map(([u,v])=>canWalk(u,v))),[false,true,true,false,false,false,true,false])
+   await walk('s',2.78);await walk('a',10.85)
+   await walk('d',10.85);await walk('s',2.62);await walk('d',2.22)
    // Approach the street-facing guardrail, look over the void, return to the lift.
    await walk('d',1.78);await walk('s',3.78)
    assert.deepEqual(await p.evaluate(()=>[canWalk(-4.5,40.03),canWalk(-4.5,42),canWalk(-8.87,39.55)]),[true,false,false])
