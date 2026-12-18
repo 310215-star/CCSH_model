@@ -1,6 +1,7 @@
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
+import {xinyiStudy,studyBlocked} from './xinyi-study.js'
 import {carOpening} from './vehicle-entry.js'
 import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
@@ -142,8 +143,9 @@ for(const sign of [-1,1]){
 for(const k of [1,2,3]){
  const h=study[k]
  if(k<3){
-  flat(k,6.8,14.13,-37.8,-29.4,h,0xbdb7a4,[11.94,13.81,-38.2,k===1?-27.73:-29.76])
-  rect(k,9.3,12.2,-34.9,-33.65,h)
+  flat(k,6.8,14.13,-37.8,-29.4,h,k===1?stone:0xbdb7a4,[11.94,13.81,-38.2,k===1?-27.73:-29.76])
+  if(k===1)rect(1,7.04,12.19,-38.16,-28.79,h)
+  else rect(k,9.3,12.2,-34.9,-33.65,h)
  }
  flat(k,5.9,27.3,-41.2,-37.8,h,0xbdb7a4,[6.23,26.94,-41.2,-38.1])
  rect(k,12.05,13.61,-39.2,-37.5,h)
@@ -217,10 +219,11 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,10.53,11.84,-41.2,-40.32))return false
   if(k>0&&v> -39.27&&v< -37.8&&(Math.abs(u-14.35)<.34||Math.abs(u-19.24)<.34))return false
   if(k>0&&inside(u,v,14.44,15.17,-38.63,-37.81))return false
+  if(k===1&&studyBlocked(u,v))return false
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
-  if(k===1&&v< -28.55&&v> -29.37&&[-.44,3.82,7.66,11.55].some(p=>Math.abs(u-p)<.48))return false
+  if(k===1&&v< -28.55&&v> -29.37&&[-.44,3.82,11.55].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
@@ -1280,7 +1283,9 @@ export function buildTour(b,scene){
  rail(5.61,rampZ+.86,5.61,-26.53,high)
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
  wall(-22.5,-5.28,-29.49,-29.38,high,3.2)
- wall(-.53,11.82,-29.49,-29.38,high,3.2)
+ wall(-.53,6.77,-29.49,-29.38,high,3.2)
+ wall(7.75,11.82,-29.49,-29.38,high,1.034)
+ wall(7.75,11.82,-29.49,-29.38,high+2.65,.55)
  slab(-26.52,14,-29.48,-26.49,high+3.25,white)
  // 05:13–23. The first continuous parapet has no intervening piers.
  const grout=0x777567,trim=0x4b4a45
@@ -1440,11 +1445,12 @@ export function buildTour(b,scene){
  b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
  for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)
  for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,-26.84,.006,.78,.01,grout)
- for(const x of [3.82,7.66,11.55]){
+ for(const x of [3.82,11.55]){
   b(x,high+1.521,-29.09,.444,3.042,.563,tile)
   b(x,high+.062,-29.09,.46,.124,.575,trim)
   for(let j=1;j<13;j++)b(x,high+j*.23,-29.09,.45,.006,.575,grout)
   for(let j=-2;j<=2;j++)b(x+j*.074,high+1.58,-28.802,.005,2.91,.008,grout)
+  if(x===11.55)continue
   const center=x-.714
   b(center,high+1.17,-29.284,.952,2.34,.112,0x756958)
   for(const dx of [-.41,.41])b(center+dx,high+1.16,-29.22,.023,2.15,.023,0xb69b64)
@@ -1452,7 +1458,7 @@ export function buildTour(b,scene){
   b(center-.329,high+1.053,-29.19,.036,.184,.064,metal)
  }
  // Stop each sill at the adjacent door reveal.
- for(const [a,d] of [[-.21,2.63],[4.05,6.47],[7.89,10.36]]){
+ for(const [a,d] of [[-.21,2.63],[4.05,6.47],[7.75,11.34]]){
   const x=(a+d)/2,w=d-a
   b(x,high+1.83,-29.285,w,1.64,.055,glass)
   b(x,high+.517,-29.235,w,1.034,.238,tile)
@@ -1481,24 +1487,27 @@ export function buildTour(b,scene){
    slab(6.8,14.13,-37.8,-29.4,y+3.32,white)
    wall(6.73,6.84,-37.8,-29.4,y,3.17,white)
    wall(13.96,14.11,-37.8,-29.4,y,3.17,k===1?0xe5b326:0xb95941)
-   wall(6.8,11.85,-29.49,-29.39,y,3.12,white)
-   wall(6.8,11.89,-37.8,-37.7,y,3.11,white)
-   b(6.91,y+1.48,-33.42,.07,2.11,6.15,0x343737)
-   for(let j=0;j<7;j++)b(6.96,y+1.08+j*.188,-33.62,.015,.014,3.4-(j%3)*.5,0x918e7c)
-   for(let i=0;i<6;i++)b(11.63,y+1.31,-30.01-i*.63,.42,2.62,.044,0xad8359)
-   for(let j=0;j<6;j++)b(11.63,y+j*.51,-31.59,.43,.039,3.18,0xbe956c)
-   for(let i=0;i<2;i++){
-    const z=-31.8-4*i
-    b(9.23,y+.757,z,2.86,.077,.88,white)
-    for(const d of [-1.22,1.22])b(9.23+d,y+.37,z,.062,.74,.71,metal)
-    for(const sign of [-1,1])for(let j=0;j<3;j++){
-     const x=8.35+j*.88
-     b(x,y+.45,z+sign*.78,.43,.05,.42,white)
-     b(x,y+.68,z+sign*.972,.43,.49,.045,[0xe4ab47,0x96aba3,0xcd6f36][j])
-     for(const dx of [-.17,.17])b(x+dx,y+.22,z+sign*.78,.03,.44,.33,metal)
+   if(k===1)xinyiStudy(b,scene,y)
+   else{
+    wall(6.8,11.85,-29.49,-29.39,y,3.12,white)
+    wall(6.8,11.89,-37.8,-37.7,y,3.11,white)
+    b(6.91,y+1.48,-33.42,.07,2.11,6.15,0x343737)
+    for(let j=0;j<7;j++)b(6.96,y+1.08+j*.188,-33.62,.015,.014,3.4-(j%3)*.5,0x918e7c)
+    for(let i=0;i<6;i++)b(11.63,y+1.31,-30.01-i*.63,.42,2.62,.044,0xad8359)
+    for(let j=0;j<6;j++)b(11.63,y+j*.51,-31.59,.43,.039,3.18,0xbe956c)
+    for(let i=0;i<2;i++){
+     const z=-31.8-4*i
+     b(9.23,y+.757,z,2.86,.077,.88,white)
+     for(const d of [-1.22,1.22])b(9.23+d,y+.37,z,.062,.74,.71,metal)
+     for(const sign of [-1,1])for(let j=0;j<3;j++){
+      const x=8.35+j*.88
+      b(x,y+.45,z+sign*.78,.43,.05,.42,white)
+      b(x,y+.68,z+sign*.972,.43,.49,.045,[0xe4ab47,0x96aba3,0xcd6f36][j])
+      for(const dx of [-.17,.17])b(x+dx,y+.22,z+sign*.78,.03,.44,.33,metal)
+     }
     }
    }
-   for(let j=0;j<3;j++)b(12.96,y+3.1,-30.5-2.69*j,.2,.064,1.47,white)
+   if(k===2)for(let j=0;j<3;j++)b(12.96,y+3.1,-30.5-2.69*j,.2,.064,1.47,white)
    b(13.67,y+.79,-36.3,.48,1.58,.76,metal)
    b(13.42,y+.98,-36.3,.05,.5,.52,0x394346)
    b(13.32,y+.76,-36.3,.25,.048,.55,white)
@@ -1552,7 +1561,7 @@ export function buildTour(b,scene){
   b(14.72,y+1.1,-38.17,.42,1.38,.46,red)
   b(14.72,y+1.48,-38.416,.3,.12,.045,white)
   for(let j=0;j<11;j++)b(17.6,y+1.06+j*.157,-37.84,1.39,.072,.21,grey)
-  wall(9.92,11.89,-37.91,-37.79,y,3.13,white)
+  if(k!==1)wall(9.92,11.89,-37.91,-37.79,y,3.13,white)
   b(17.6,y+1.22,-41.02,.028,2.42,.03,0x383b42)
   for(const sign of [-1,1]){
    b(17.6+sign*.74,y+1.19,-41.01,.091,2.38,.12,0xa3a5a8)

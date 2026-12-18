@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
 const route=[
  [-57,47.8],[-79.41,47.8],[-79.41,55.06],[-46.1,55.06],[-46.1,39.67],[-49.84,39.67],[-58,39.67],[-58,36.82],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
- [12.85,-34.28],[10.65,-34.28],[12.85,-34.28],[12.85,-39.42],[6.66,-39.42],[26.5,-39.42],[21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],
+ [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],
  [21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
@@ -24,6 +24,8 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,-34.14],[u,-27.94]]])
  const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-24.03],[1.2,-24.03]]
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
+ const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-37],[12.85,-37],[12.85,-27.91]]
+ routes.push([1,doorPath],[1,[...doorPath].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -109,9 +111,13 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
    for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.17,.05]]){
     if(tourMove(1,u,v,u,v+dv)!==false)errors.push(['fixture boundary',u,v])
    }
-   for(const u of [3.1,6.95,10.84]){
+   for(const u of [3.1]){
     if(!solid(u,4.11,-29.28)||solid(u,4.11,-29.15))errors.push(['blocked door reveal',u])
    }
+   // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
+   if(solid(7.27,5,-29.42)||solid(10.8,5,-37.8)||!solid(9.26,4.43,-32.29))errors.push(['study openings and table'])
+   for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
+   if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
@@ -218,7 +224,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
