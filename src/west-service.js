@@ -63,3 +63,59 @@ export function westService(face,p,depth){
  for(const y of [.52,1.17,1.82,2.47])b(.16,y,.09,.686,.012,.696,0x726d66)
  b(.16,.095,.09,.699,.128,.704,0x807e79)
 }
+
+// 100912 #577–600. First wash bay encountered from the reading room.
+// Origin at the pier carrying the broom clips. Positive v faces the windows.
+export function readingWash(face,p,depth){
+ const stone=0x9c9990,steel=0x969798,white=0xe4e3dc,ink=0x57575b
+ const b=(u,y,v,w,h,d,c=stone)=>face(p+u,y,depth-v,w,h,d,c)
+ // The handrail ends against the high stone return before the column.
+ b(.89,.665,0,.99,1.33,.19)
+ b(.89,1.345,0,1.01,.045,.205)
+ for(const h of [.48,1.02,1.56,2.1,2.64])b(.16,h,.09,.687,.011,.698,0x767473)
+ b(.51,.94,.19,.32,.09,.11,ink)
+ for(let i=0;i<3;i++){
+  const x=.426+i*.087
+  b(x,.79,.246,.032,1.44-i*.134,.034,[0x82363b,0x794064,ink][i])
+  b(x,.094,.25,.08,.126,.11,0x514740)
+  b(x,.94,.26,.059,.046,.06,steel)
+ }
+ // Deep open-front basin with a central support, supply pipe and two taps.
+ b(-.34,.665,0,.32,1.33,.19)
+ b(-1.8,.069,.48,2.64,.074,.91)
+ b(-1.8,.355,.159,2.56,.53,.092,0x464644)
+ b(-1.8,.61,.51,2.62,.095,.78)
+ b(-1.8,.66,.52,2.42,.018,.56,0x555755)
+ b(-1.8,.759,.868,2.62,.272,.107)
+ b(-1.8,.331,0,2.62,.662,.19)
+ b(-1.8,1.074,.054,2.62,.824,.09)
+ b(-1.8,1.046,.163,2.62,.88,.129)
+ for(const x of [-3.06,-1.8,-.54]){
+  const top=x===-1.8?.57:.89
+  b(x,(top+.1)/2,.51,.103,top-.1,.79)
+ }
+ for(const x of [-2.37,-1.25]){
+  b(x,.332,.365,.073,.46,.073,steel)
+  b(x,1.054,.325,.042,.043,.23,steel)
+  b(x,1.014,.43,.043,.106,.04,steel)
+  b(x,1.108,.281,.106,.028,.04,steel)
+  b(x+.13,1.322,.235,.31,.201,.012,white)
+  b(x+.13,1.354,.244,.23,.033,.009,0x548297)
+  b(x+.13,1.277,.244,.17,.021,.009,0xa26d50)
+ }
+ for(const [x,y,v,c] of [[-2.94,.668,.36,0xbac94e],[-2.74,.668,.39,white],[-.54,.89,.56,white],[-2.71,.108,.71,white],[-2.55,.108,.7,0xceae7c]]){
+  b(x,y+.108,v,.09,.211,.099,c)
+  b(x,y+.23,v,.048,.046,.049,steel)
+  b(x,y+.261,v+.02,.034,.024,.085,0x4a596b)
+ }
+ // #582–591. White cubbies end immediately before the glazed door.
+ for(let i=0;i<4;i++)b(-3.83+i*.86,.41,depth-.586,.036,.76,.425,white)
+ for(let i=0;i<=3;i++)b(-2.54,.049+i*.245,depth-.586,2.61,.032,.425,white)
+ b(-2.54,.42,depth-.393,2.6,.73,.03,0xb4b7b7)
+ b(-2.54,.807,depth-.58,2.64,.027,.45,0xb8b4ab)
+ for(let i=0;i<4;i++){
+  const x=-4.21+i*.287
+  b(x,.17,.32,.222,.308,.235,0x834d39)
+  for(let j=0;j<6;j++)b(x+.087*Math.cos(j*2.4),.43+j*.028,.32+.07*Math.sin(j*2.4),.077,.29,.073,j%2?0x54703f:0x788c4b)
+ }
+}

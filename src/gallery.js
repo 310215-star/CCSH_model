@@ -104,7 +104,11 @@ export function galleryFree(x,z,wings,deck){
   // 140832 146–170: step up to the railing west of the mop sink.
   const {north,bay,right}=wings.west
   const dx=x-(right-6*bay)
-  if(((dx> -bay+.8&&dx< -1.63)||(x> -23.56&&x< -22.4))&&z>=north+.395&&z<north+1.5)return true
+  // #579–592. From the first sink to the white cubbies.
+  const wash=x-(right-3*bay)
+  if(wash> -3.34&&wash< -.26&&z<north+1.13)return false
+  if(wash> -4.05&&wash< -1.05&&z>north+1.95)return false
+  if(((dx> -bay+.8&&dx< -1.63)||(wash>.92&&wash<bay-.79))&&z>=north+.395&&z<north+1.5)return true
   // 121318 54–76: leave shoulder room between rack and trough.
   if(dx> .22&&dx<3.6&&z<north+1.23)return false
   if(dx>1.74&&dx<7.4&&z>north+1.86)return false

@@ -2,7 +2,7 @@ import {eastSecondBay} from './zhongxiao.js'
 import {yanxiangCourt} from './yanxiang.js'
 import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
 import {siwei,siweiCut,siweiHeight} from './siwei.js'
-import {westService} from './west-service.js'
+import {westService,readingWash} from './west-service.js'
 import {guardRoom,guardApron} from './guard-room.js'
 import * as T from 'three'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
@@ -295,27 +295,39 @@ for(const [name,l,t,b,e,n] of roofs){
  // The bridge-side section after the change of level has open purple rails.
  if(south&&k){
   const officeRun=wing===wings.west&&k===2&&j>=6&&j<=8
+  const washRun=wing===wings.west&&k===2&&(j===9||j===10)
   // 140832 4–10: the polished hall continues past the transverse band.
   const westSecond=wing===wings.west&&k===1
-  face(u,officeBay||westSecond?-.0175:.014,depth*.53,span,.035,depth-.15,westSecond?0x65666a:officeBay||officeRun?0x918c85:k===4&&wing===wings.west?0xbcb7ae:0x585b61)
+  face(u,officeBay||westSecond?-.0175:.014,depth*.53,span,.035,depth-.15,westSecond||washRun||officeRun?0x65666a:officeBay?0x918c85:k===4&&wing===wings.west?0xbcb7ae:0x585b61)
   // 3F 47 and 2F 120: alternating doors, windows and short shoe racks.
   face(u,1.44,.24,span-.03,2.86,.06,0xaca99e)
   const service=wing===wings.west&&k===2
   if(service&&j===7)westService(face,u-span/2,depth)
-  const door=j%2===0&&!(service&&(j===5||j===6||j===8)),ww=span-(door?1.38:.36),wx=u+(door?.54:0)
+  if(washRun&&j===10)readingWash(face,u-span/2,depth)
+  const eastDoor=service&&j===8
+  const door=washRun?j===9:eastDoor||j%2===0&&!(service&&j===6)
+  const inset=eastDoor?.65:washRun&&door?.2:0
+  const ww=span-(door?1.38+inset:.36),wx=u+(door?(eastDoor?-1:1)*(.54+inset/2):0)
   face(wx,1.92,.289,ww,1.49,.062,0x627583)
   const panes=Math.round(ww/.75)
   for(let q=0;q<=panes;q++)face(wx+ww*(q/panes-.5),1.92,.33,.048,1.55,.062,white)
   for(const h of [1.16,2.32,2.67])face(wx,h,.33,ww+.07,.045,.095,white)
   if(door){
-   const dx=u-span/2+.59
+   const dx=eastDoor?u+span/2-.59-inset:u-span/2+.59+inset
    face(dx,1.33,.305,1.05,2.66,.08,white)
    face(dx,1.32,.36,.91,2.44,.06,0x799198)
    for(const h of [.42,1.02,2.22])face(dx,h,.4,.94,.065,.04,white)
    face(dx+.36,1.13,.43,.13,.04,.065,metal)
-   const rack=.72
-   face(wx,.32,.435,ww*rack,.59,.31,0xcabf9e)
-   for(let h=0;h<3;h++)face(wx,.13+.18*h,.596,ww*(rack-.03),.137,.015,0x817862)
+   if(eastDoor){
+    face(dx+.84,1.59,.29,.31,.45,.056,0x655c50)
+    face(dx+.84,1.59,.324,.284,.416,.024,0xe8e4da)
+    face(dx+.84,1.08,.316,.174,.157,.079,0xcdbd97)
+    face(dx+.84,1.08,.359,.066,.081,.018,white)
+   }else if(!washRun){
+    const rack=.72
+    face(wx,.32,.435,ww*rack,.59,.31,0xcabf9e)
+    for(let h=0;h<3;h++)face(wx,.13+.18*h,.596,ww*(rack-.03),.137,.015,0x817862)
+   }
   }
   if(officeRun){
    if(!officeBay)face(u-span/2+.16,.036,depth/2,.49,.01,depth-.24,0xb6b1a6)
@@ -328,6 +340,14 @@ for(const [name,l,t,b,e,n] of roofs){
   if(k===4&&wing===wings.west){
    face(u,.59,depth,span,1.18,.19,wall)
    face(u,1.18,depth,span,.062,.24,stone)
+   continue
+  }
+  if(washRun){
+   const start=u-span/2+(j===10?1.39:0),end=u+span/2-(j===9?3.1:0)
+   const posts=Math.ceil((end-start)/1.2)
+   face((start+end)/2,.27,depth,end-start,.54,.2,0x9c9990)
+   for(const h of [.76,.97,1.22])face((start+end)/2,h,depth,end-start,h===1.22?.068:.04,.062,0x554b71)
+   for(let i=0;i<posts;i++)face(start+.12+i*(end-start)/posts,.88,depth,.05,.69,.05,0x554b71)
    continue
   }
   if(k<=3){

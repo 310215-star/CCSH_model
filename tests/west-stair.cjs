@@ -147,6 +147,13 @@ assert.ok(!canView(-1.65,.31))
 const readingFree=(x,z)=>g.exports.galleryFree(x,z,wings,2)
 for(let z=32.07;z<33.26;z+=.02)assert.ok(readingFree(-23.28,z))
 assert.ok(!readingFree(-23.28,31.81))
+assert.ok(readingFree(-22.52,32.08))
+assert.ok(!readingFree(-22.52,31.91))
+for(const x of [-26,-27]){
+ assert.ok(!readingFree(x,32.58))
+ assert.ok(!readingFree(x,33.76))
+ assert.ok(readingFree(x,33.26))
+}
 assert.ok(!readingFree(-17.53,32.67))
 for(const x of [-10.02,-12.6]){
  for(const offset of [-.82,0,.82])assert.ok(!readingFree(x+offset,31.68))

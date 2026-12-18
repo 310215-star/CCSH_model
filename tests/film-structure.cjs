@@ -83,3 +83,10 @@ for(const x of [37.61,35.44,32,27,25.23,23.56,21.02,19.87]){
 assert.equal(washFree(33.24,32.55),true)
 assert.equal(washFree(33.24,32.36),false)
 assert.equal(washFree(35.38,34.14),false)
+
+// 100912 #570. The lens may lean forward only on the open side.
+const {railLean}=read('src/dec18-route.js')
+assert.ok(railLean(2,-22.52,32.08,0,-.36)>.43)
+for(const args of [[2,-22.52,32.08,0,0],[2,-22.52,32.08,1.57,-.36],
+ [2,-23.48,32.08,0,-.36],[2,-22.52,33.26,0,-.36],[3,-22.52,32.08,0,-.36]])
+ assert.equal(railLean(...args),0)
