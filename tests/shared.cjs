@@ -11,7 +11,8 @@ const film2=[[-53.36,33.26],[-53.36,36.9],[-52.94,36.9],[-52.94,41.02],[-52.54,4
 const link=[[36,33.58],[38.31,33.58],[38.31,25.47],[47,25.47],[47,29]]
 const lower=[[47,29],[47,-22.8],[47,29]]
 const sideStair=[[44.94,33.42],[58.26,33.42],[44.94,33.42]]
-const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower],[2,sideStair],[2,[[40.2,33.46],[30,33.46],[40.2,33.46]]]]
+const returnTrip=[[38.31,31],[38.31,33.46],[40.2,33.46],[40.2,29],[40.2,33.46],[44.94,33.46],[44.94,29],[44.94,33.46],[38.31,33.46],[38.31,31]]
+const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower],[2,sideStair],[2,[[40.2,33.46],[30,33.46],[40.2,33.46]]],[1,returnTrip]]
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -92,7 +93,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[4,0,2,-1,1,1,1,1,2,2,2][i])
+  assert.equal(t.deck,[4,0,2,-1,1,1,1,1,2,2,2,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

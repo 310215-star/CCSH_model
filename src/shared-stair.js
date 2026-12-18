@@ -23,7 +23,7 @@ function flight(k,x,z,dx,dz,w,start,end,n){
  const sx=dx/n,sz=dz/n,wx=dx?Math.abs(sx):w,wz=dz?Math.abs(sz):w
  for(let i=0;i<n;i++){
   const u=x+sx*(i+.5),v=z+sz*(i+.5),h=start+(end-start)*(i+1)/n
-  const landingFlight=k===2&&x!==sideStart
+  const landingFlight=(k===2||k===1&&x===44.94)&&x!==sideStart
   flat(k,u-wx/2,u+wx/2,v-wz/2,v+wz/2,h,landingFlight?0x928b80:0xbeb5ab)
   if(landingFlight){
    // 01:46 and 01:55. The dark riser sits back under a projecting lip.
@@ -80,7 +80,7 @@ export function sharedMove(k,x,z,u,v){
  }
  if(a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
  if(a!==undefined&&Math.abs(a-b)>.205)return false
- if(k===1&&(u>47.23&&v>27.94&&v<30.06||v>29.44&&v<30.06&&u>46.06))return false
+ if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.23&&v>27.94&&v<30.06||v>29.44&&v<30.06&&u>46.06))return false
  if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
@@ -228,7 +228,8 @@ export function sharedStair(b,scene){
    b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
    for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
   }
-  if(k===2){
+  if(k===1)secondTurn(b,y)
+  else if(k===2){
    b(42.1,y+.85,32.32,.72,1.7,.52,0x878889)
    b(42.1,y+1.15,32.59,.57,.72,.04,0x373739)
    b(42.1,y+1.14,32.616,.41,.45,.017,0x676667)
@@ -309,4 +310,42 @@ export function sharedStair(b,scene){
  hand(sideStart,32.69,sideTop,32.69,floor,top,-1)
  b(sideTop+.72,top+.88,32.69,1.44,.046,.046,iron)
  b(sideEnd-.055,top+1.42,33.42,.11,2.87,1.82,0xb8b5a5)
+}
+
+// 123342 00:56–01:07. The white link fence and the descending
+// flight are separated by a solid return. The cooler faces east.
+function secondTurn(b,y){
+ const put=(x,h,z,w,t,d,c)=>b(x,y+h,z,w,t,d,c)
+ const dark=0x39383b
+ put(39.19,.55,31.95,.24,1.1,.87,stone)
+ put(39.19,1.11,31.95,.26,.035,.89,tile)
+ put(41.31,1.48,32.24,.44,2.96,.27,stone)
+ put(41.06,1.49,32.315,.062,2.98,.064,0x656668)
+ put(40.98,.88,32.34,.046,.046,.16,iron)
+ put(41.14,.88,32.42,.36,.046,.046,iron)
+ put(41.32,.88,32.397,.045,.046,.081,iron)
+ for(const x of [41.025,41.45])put(x,1.36,32.39,.084,.124,.035,0xeee0c3)
+ put(41.07,.008,33.43,.22,.016,2.24,0xbbb8af)
+ // Cabinet, recessed fill bay and drip tray. Keep the corridor clear.
+ put(41.89,.89,32.32,.66,1.78,.64,0x818487)
+ put(42.234,1.12,32.32,.035,.97,.55,dark)
+ put(42.26,1.37,32.32,.04,.22,.49,0xbbbcbb)
+ put(42.284,1.49,32.32,.02,.045,.25,0xc23230)
+ for(const z of [32.16,32.32,32.48]){
+  put(42.29,1.36,z,.02,.06,.066,dark)
+  put(42.295,1.22,z,.044,.08,.04,iron)
+ }
+ put(42.32,.8,32.32,.24,.09,.53,dark)
+ put(42.32,.85,32.32,.19,.018,.47,iron)
+ put(42.53,1.51,32.02,.09,3.02,.09,0xd45c20)
+ for(const h of [.44,.68,.92,1.16])put(43.08,h,32.12,1.19,.035,.045,dark)
+ put(43.64,.59,32.12,.05,1.18,.05,iron)
+ for(let i=0;i<3;i++)put(43.45+i*.083,.55,32.29,.07,1.1,.35,i===1?iron:tile)
+ for(const [x,z] of [[42.94,32.49],[36.42,32.42]]){
+  put(x,.17,z,.32,.34,.32,x<39?dark:0x963c27)
+  for(let i=0;i<8;i++){
+   const a=i*2.4
+   for(let j=1;j<=5;j++)put(x+j*.061*Math.sin(a),.32+j*(.09+i*.009),z+j*.046*Math.cos(a),.093,.119,.079,j%2?0x426137:0x638440)
+  }
+ }
 }
