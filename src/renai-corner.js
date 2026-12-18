@@ -1,6 +1,6 @@
 // 100912 #114–123 and the reverse pan at #155–162. Coordinates in
 // metres are estimates. Both runs meet a diagonal open metal guard.
-import {Shape,ExtrudeGeometry,Matrix4} from 'three'
+import {Shape,ExtrudeGeometry,Matrix4,CylinderGeometry} from 'three'
 import {renaiWall,renaiPier} from './finishes.js'
 const z0=-25.45,x1=46.04,span=3.5
 export const cornerStart=x1-span,cornerEnd=z0+span
@@ -11,6 +11,8 @@ export function cornerFree(x,z){
  if(x>cornerStart-.32&&x<46.45&&z>z0-.32&&z<cornerEnd+.32)return x-z>edge+.47
  return null
 }
+const pipe=new CylinderGeometry(.5,.5,1,12)
+const rail=pipe.clone().rotateZ(Math.PI/2)
 export function renaiCorner(b){
  const tile=0xd8d2c2,steel=0xb1b6bb,white=0xe8e9e1
  const triangle=new Shape()
@@ -27,27 +29,49 @@ export function renaiCorner(b){
  // A local frame parallel to the bevel. Keep the same basis for
  // guard rails, pickets and the recessed opposite doorway.
  const basis=new Matrix4().makeRotationY(-Math.PI/4)
- function along(x,y,z,length,height,depth,color){
-  const [m]=b(x,y,z,length,height,depth,color)
+ function along(x,y,z,length,height,depth,color,geom){
+  const [m]=b(x,y,z,length,height,depth,color,geom)
   const pos=m.elements.slice(12,15)
   m.copy(basis).scale({x:length,y:height,z:depth}).setPosition(...pos)
  }
  const cx=cornerStart+span/2,cz=z0+span/2,len=Math.SQRT2*span
- for(const h of [.065,.945,1.16])along(cx,h,cz,len,.048,.056,steel)
+ for(const h of [.945,1.16]){
+  along(cx,h,cz,len,.055,.055,steel,rail)
+  along(cx-.016,h+.016,cz+.016,len,.006,.006,white,rail)
+ }
  for(let i=0;i<=36;i++){
   const u=i*span/36,post=i%9===0
-  b(cornerStart+u,post?.58:.5,z0+u,post?.046:.023,post?1.16:.89,post?.046:.023,steel)
+  b(cornerStart+u,post?.58:.5,z0+u,post?.046:.023,post?1.16:.89,post?.046:.023,steel,pipe)
+  b(cornerStart+u,.017,z0+u,.062,.034,.062,steel,pipe)
  }
  b(x1,1.39,cornerEnd,.19,2.78,.19,tile)
- // 114–119. Light aluminium door frame, purple wall sign and dark reveal.
+ // #109–116. The dark central gap has a reveal behind the sliding
+ // leaves. Coordinates along the bevel and towards the walking side.
  const x=47.06,z=x-door
- along(x,1.365,z,3.12,2.73,.1,0x343938)
- along(x-.41,1.23,z-.31,1.84,2.46,.053,0x405151)
- for(const t of [-1.46,-.68,.12,.55])along(x+t-.07,1.24,z+t+.07,.059,2.48,.08,white)
- for(const h of [.075,1.02,2.4])along(x-.49,h,z-.35,2.06,.063,.07,white)
- along(x+.68,1.36,z+.84,.86,2.72,.16,renaiPier)
- along(x+.59,1.52,z+.89,.28,.55,.039,0x75468e)
- along(x-.09,.04,z+.09,2.98,.077,.19,0x918c85)
+ function face(u,h,v,w,t,d,c){
+  along(x+(u-v)*Math.SQRT1_2,h,z+(u+v)*Math.SQRT1_2,w,t,d,c)
+ }
+ const frame=0xe3e6e3,shadow=0x23292e
+ face(-.44,1.14,-.48,.88,2.28,.06,shadow)
+ face(-.44,.015,-.22,.88,.03,.52,0x686863)
+ for(const u of [-.88,0])face(u,1.14,-.21,.055,2.28,.48,0x737a7a)
+ for(const [l,r] of [[-1.53,-.88],[0,.67]]){
+  const a=(l+r)/2,w=r-l
+  face(a,1.12,.054,w,2.24,.046,0x34464a)
+  for(const u of [l,r])face(u,1.13,.087,.052,2.26,.068,frame)
+  for(const h of [.055,.91,2.235])face(a,h,.09,w,.065,.07,frame)
+ }
+ face(.26,1.29,.134,.03,1.86,.041,frame)
+ face(.36,1.44,.139,.18,.31,.015,0xd4d8cc)
+ face(.075,1.25,.157,.027,.32,.046,steel)
+ face(-.43,2.49,.05,2.21,.47,.055,0x34464a)
+ for(const u of [-1.53,-.43,.67])face(u,2.48,.08,.05,.47,.061,frame)
+ face(-.43,2.721,.08,2.25,.055,.073,frame)
+ face(1.11,1.36,.094,.86,2.72,.18,renaiPier)
+ face(1.11,.059,.19,.86,.118,.031,0x353535)
+ face(.984,1.52,.198,.272,.552,.021,0x75468e)
+ for(let i=0;i<5;i++)face(.984,1.685-i*.064,.211,.18,.009,.007,0xb9aaca)
+ face(-.43,.023,.137,2.21,.046,.22,0x918c85)
  b(47.99,1.35,-25.36,.22,2.7,.39,renaiPier)
  b(47.99,.06,-25.36,.24,.12,.41,0x353535)
  b(48.07,1.23,-24.78,.09,2.46,.83,0x252424)

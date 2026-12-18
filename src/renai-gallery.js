@@ -180,6 +180,15 @@ export function renaiGallery(box,y){
  b(47.79,1.56,25.37,.025,.89,.67,0x637480)
  b(47.76,1.035,25.72,.058,.04,.172,metal)
  b(47.809,2.29,25.37,.062,.082,1.1,black)
+ // #122 and #164. The racks hang outside the parapet, facing the court.
+ for(const z of [-19.42,-16.82]){
+  for(const h of [.36,.53,.69])b(45.695,h,z,.024,.024,1.16,metal,run)
+  for(const x of [45.81,45.93])b(x,.36,z,.024,.024,1.16,metal,run)
+  for(const u of [z-.58,z,z+.58]){
+   for(const h of [.36,.69])b(45.84,h,u,.31,.023,.023,metal,tap)
+   b(45.695,.525,u,.023,.33,.023,metal,pipe)
+  }
+ }
  // High ventilation screen is on the field side. Leave the eye-level slot open.
  b(46.1,2.67,(cornerEnd+28.1)/2,.25,.2,28.1-cornerEnd,tile)
  for(let z=-20.44;z<28;z+=3.56){
@@ -192,8 +201,9 @@ export function renaiGallery(box,y){
  for(const h of [.945,1.16])b(46.095,h,28.07,.072,.072,.126,metal,galleryTube)
  b(46.12,1.77,26.05,.135,.051,4.05,tile)
  for(let i=0;i<10;i++){
-  const [m]=b(46.1,1.96+.063*i,12.57,.142,.028,30.92,0xc5c3b5)
+  const [m]=b(46.1,1.96+.063*i,(cornerEnd+28.03)/2,.142,.028,28.03-cornerEnd,0xc5c3b5)
   m.elements[1]=.054
  }
- for(let i=0;i<=28;i++)b(46.18,2.25,-2.88+1.1*i,.041,.671,.041,metal)
+ b(46.12,1.901,(cornerEnd-2.88)/2,.145,.052,-2.88-cornerEnd,tile)
+ for(let i=-17;i<=28;i++)b(46.18,2.25,-2.88+1.1*i,.041,.671,.041,metal)
 }

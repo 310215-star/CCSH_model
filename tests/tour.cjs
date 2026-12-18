@@ -426,6 +426,12 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    if(cornerRay(45,14.1,-23.5,-1,-.35,.5,4).length)errors.push(['blocked field view'])
    if(!cornerRay(45,13.61,-23.5,-1,0,1,.65).length)errors.push(['missing corner rail'])
+   for(const rack of [-19.42,-16.82]){
+    if(!cornerRay(45.45,12.98,rack+.15,1,0,0,.4).length||cornerRay(46.63,12.98,rack+.15,-1,0,0,.44).length)errors.push(['rack side',rack])
+   }
+   if(!cornerRay(46.55,14.41,-19.1,-1,0,0,.8).length||cornerRay(46.55,14.07,-19.1,-1,0,0,.8).length)errors.push(['north screen or sightline'])
+   const gapRay=cornerRay(46.38,13.85,-26.61,1,0,-1,1.1)
+   if(!gapRay.length||gapRay[0].distance<.74)errors.push(['sliding door recess',gapRay[0]?.distance])
    // #311. No floating slat remnants between the corridor and stairs.
    if(cornerRay(46.44,14.124,27.87,-1,0,0,.88).length)errors.push(['orphan louver'])
    if(!solid(47.79,13.3,18.15)||solid(47.79,13.3,22.65))errors.push(['south cabinet and clear recess'])

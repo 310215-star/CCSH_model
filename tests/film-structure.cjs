@@ -86,6 +86,10 @@ for(const z of [14.2,15.99,17.31,18.15,20.87,24.43,25.27]){
 assert.equal(eastFree(46.65,16.95),false)
 assert.equal(eastFree(46.65,24.1),true)
 for(const x of [46.65,47.6])assert.equal(eastFree(x,22.65),true)
+for(const z of [-19.42,-16.82]){
+ assert.equal(eastFree(46.52,z),true)
+ assert.equal(eastFree(46.93,z),true)
+}
 assert.equal(eastFree(30,-27.96),true)
 assert.equal(eastFree(30,-28.26),false)
 assert.equal(eastFree(33.6,-27.86),false)
