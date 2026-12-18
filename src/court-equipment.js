@@ -45,3 +45,40 @@ export function courtEquipment(goals,mid,drop,box,block,scene){
  for(let i=0;i<=95;i++)box(x-4.75+i*.1,1.84-drop,mid,.008,.94,.01,0x565956)
  block(x,mid,9.5,.01)
 }
+
+// 100912 #360–366. Silver finials above the east bend, centre pole higher.
+// Drape the cloth downward, as seen from the fourth floor.
+export function eastFlags(box,block,scene,grade){
+ const x=43.29,z=13.32,pipe=new T.CylinderGeometry(.5,.5,1,12)
+ const cap=new T.SphereGeometry(.5,12,8)
+ for(const i of [-1,0,1]){
+  const p=z+i*1.62,h=i?8.7:9.64,y=grade(x,p)
+  box(x,y+.14,p,.37,.28,.37,0x9c9990)
+  box(x,y+h/2,p,.074,h,.074,0xb1b6bb,pipe)
+  box(x,y+h,p,.18,.18,.18,0xb1b6bb,cap)
+  block(x,p,.37,.37)
+ }
+ const canvas=document.createElement('canvas')
+ canvas.width=384;canvas.height=256
+ const c=canvas.getContext('2d')
+ c.fillStyle='#e00018';c.fillRect(0,0,384,256)
+ c.fillStyle='#092481';c.fillRect(0,0,192,128)
+ c.translate(96,64)
+ c.fillStyle='#fff';c.beginPath()
+ for(let i=0;i<24;i++){
+  const r=i%2?24:48
+  c.lineTo(r*Math.cos(i*Math.PI/12),r*Math.sin(i*Math.PI/12))
+ }
+ c.closePath();c.fill()
+ c.beginPath();c.arc(0,0,26,0,Math.PI*2);c.fillStyle='#092481';c.fill()
+ c.beginPath();c.arc(0,0,23,0,Math.PI*2);c.fillStyle='#fff';c.fill()
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ const cloth=new T.PlaneGeometry(1,1,24,16),a=cloth.attributes.position
+ for(let i=0;i<a.count;i++){
+  const u=a.getX(i)+.5,v=.5-a.getY(i)
+  a.setXYZ(i,x-u*(.57+.24*v+.097*Math.sin(10*v)),grade(x,z)+9.32-v*1.46-u*(1.86-.47*v),z+u*(.49+.24*Math.cos(13*v+2*u)))
+ }
+ cloth.computeVertexNormals()
+ const mesh=new T.Mesh(cloth,new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.9}))
+ mesh.castShadow=true;scene.add(mesh)
+}

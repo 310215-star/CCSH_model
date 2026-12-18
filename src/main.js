@@ -971,8 +971,9 @@ for(let i=0;i<laneCount;i++){
 }
 a.restore()
 const tex=new T.CanvasTexture(track);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
-import {courtEquipment} from './court-equipment.js'
+import {courtEquipment,eastFlags} from './court-equipment.js'
 courtEquipment(goals,fieldZ,drop,box,block,scene)
+eastFlags(box,block,scene,grade)
 box(patchX-.91,.37-drop,patchZ-1.51,.052,.74,.052,0x57504a)
 box(patchX-.91,.055-drop,patchZ-1.51,.27,.1,.27,white)
 block(patchX-.91,patchZ-1.51,.08,.08)
@@ -1183,12 +1184,12 @@ let seed=31
 function rand(){return (seed=seed*16807%2147483647)/2147483647}
 const plantingBeds=new T.CylinderGeometry(.69,.72,.065,24)
 const edging=new T.TorusGeometry(.71,.047,6,28).rotateX(Math.PI/2)
-function root(x,z){
- box(x,.023,z,1,1,1,0x584739,plantingBeds)
- box(x,.062,z,1,1,1,0x978e7e,edging)
+function root(x,z,base=0){
+ box(x,base+.023,z,1,1,1,0x584739,plantingBeds)
+ box(x,base+.062,z,1,1,1,0x978e7e,edging)
  for(let i=0;i<5;i++){
   const a=1.257*i+x
-  limb(new T.Vector3(x+.54*Math.sin(a),.05,z+.54*Math.cos(a)),new T.Vector3(x,.45,z),.2)
+  limb(new T.Vector3(x+.54*Math.sin(a),base+.05,z+.54*Math.cos(a)),new T.Vector3(x,base+.45,z),.2)
  }
 }
 const foliage=[]
@@ -1232,11 +1233,15 @@ function limb(a,b,d){
  batches.get(branch).push([m,new T.Color(0x685346)])
 }
 const savedSeed=seed
-for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-18:-22])]){
+// #360–366. Tree rings must clear both the painted bend and the
+// sloped edge of the apron. Keep the view through to the three poles.
+const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
+for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-18:-22])]){
  const nearStudy=z===-22&&x>=0&&x<=26
  const h=(nearStudy?(x<=9?9.55:8.64):z===-22?8.8:9.6)+rand()*2.55
- block(x,z,.62,.62);root(x,z)
- limb(new T.Vector3(x,0,z),new T.Vector3(x,6,z),.64)
+ const base=z===-22?0:grade(x,z)
+ block(x,z,.62,.62);root(x,z,base)
+ limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
  for(let j=0;j<6;j++){
  const a=j*2.4+x*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
  const split=new T.Vector3(x+(v.x-x)*.52,6.9+rand(),z+(v.z-z)*.53)
@@ -1587,8 +1592,10 @@ block(-47.01,21.43,.48,.48)
 block(-47.64,30,1.6,.22)
 block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
+import {eastWash,washCut} from './east-wash.js'
 import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
-subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)
+subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut])
+eastWash(box)
 eastDeck(box,scene)
 sharedStair(box,scene)
 outside.build(box,grade,block)
@@ -1628,6 +1635,7 @@ views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,5.33,0,true],['
 views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
 views.push(['四樓 · 洗手槽內側',20.17,-26.62,-2.64,-.38,14.1,0,true],['四樓 · 圓孔牆及花架',29.62,-26.62,-2.04,-.18,14.1,0,true],['四樓 · 仁愛樓轉角',45.3,-26.62,-2.01,-.2,14.1,0,true])
 views.push(['四樓 · 仁愛樓南端水槽',47.12,19.3,3.03,-.18,14.1,0,true],['四樓 · 外梯與平台',46.51,27.15,1.94,-.24,14.1,0,true])
+views.push(['四樓 · 東棟第一座長槽',37.93,33.61,1.32,-.29,12.75,0,true],['四樓 · 東棟欄杆看操場',33.24,32.55,-.18,-.36,12.75,0,true],['四樓 · 東棟第二座長槽',25.81,33.48,1.39,-.26,12.75,0,true])
 views.push(['四樓 · 仁愛往忠孝短階',45.12,29.89,3.02,-.6,13.95,0,true],['四樓 · 轉角飲水機',43.64,33.48,1.52,-.27,12.75,0,true])
 views.push(['四樓 · 斜欄杆往操場',45,-23.5,2.03,-.41,14.1,0,true],['四樓 · 仁愛樓北端窗廊',47.12,-20.3,3.08,-.2,14.1,0,true])
 const picker=document.querySelector('select')

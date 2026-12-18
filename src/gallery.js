@@ -1,3 +1,4 @@
+import {washFree} from './east-wash.js'
 import {secondLanding,bridgeRails} from './bridge-landing.js'
 import {timeline} from './timeline.js'
 import {streetReturn,onReturn} from './east-return.js'
@@ -108,6 +109,7 @@ export function galleryFree(x,z,wings,deck){
  if(x< -10.6)return Math.abs(z-wings.west.aisle)<.44
  if(x< -7.95)return z>32.56&&z<33.5
  if(x<bridgeEast+.39)return false
+ if(deck===3&&x>=16.8&&x<39)return washFree(x,z)
  if(x<16.8)return z>32.74&&z<34.12
  return Math.abs(z-wings.east.aisle)<.44
 }

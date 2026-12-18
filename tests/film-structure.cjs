@@ -73,3 +73,13 @@ for(let i=0;i<35;i++){
  assert.equal(eastFree(x+.8,-25.45+i*.1),true)
 }
 for(const z of [-21.89,-14.64,-8.65])assert.equal(eastFree(47.53,z),false)
+
+// 100912 #344–399. Rails, piers, both long troughs and low basins.
+const {washFree}=read('src/east-wash.js')
+for(const x of [37.61,35.44,32,27,25.23,23.56,21.02,19.87]){
+ assert.equal(washFree(x,32.65),false)
+ assert.equal(washFree(x,33.45),true)
+}
+assert.equal(washFree(33.24,32.55),true)
+assert.equal(washFree(33.24,32.36),false)
+assert.equal(washFree(35.38,34.14),false)

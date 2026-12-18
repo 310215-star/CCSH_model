@@ -386,44 +386,12 @@ export function thirdRoomShell(b){
  for(let i=0;i<4;i++)b(-8.38+i*.36,.99,front-.34,.27,.18,.24,i%2?ivory:trim)
 }
 export function eastStudy(b,start,end){
- // Use the same span for thresholds and overhead cross beams.
+ // The light fittings sit above the wash corridor replacement.
  const span=end-start
  for(let j=0;j<5;j++){
   const x=start+(j+.5)*span/5
   b(x,2.92,33.33,1.32,.08,.12,0xfff8e1)
   b(x,2.87,33.33,1.18,.03,.074,0xffffec)
- }
- for(let i=0;i<66;i++)b(17+i*.34,.036,33.32,.009,.005,2.58,0x888682)
- for(let j=0;j<8;j++)b(28,.036,32.11+j*.34,22.25,.005,.009,0x888682)
- for(const x of [19,25.65,29.4,33.57,38.05]){
-  b(x,.038,33.29,.29,.012,2.54,0xbfb5a5)
-  for(let j=0;j<3;j++)plant(b,x+.67+j*.38,34.37,.034)
- }
- for(const x of [19.38,20.01]){
-  b(x,.41,32.41,.58,.77,.54,ivory)
-  b(x,.81,32.41,.63,.055,.57,0xeee9de)
-  b(x,.84,32.41,.51,.018,.43,0x877d75)
-  b(x,.72,32.693,.22,.033,.038,metal)
- }
- // 100912 +00:13. Two taps share a deep trough. Storage is open below.
- // Anchor to clear bays, leaving the adjacent table short of each column.
- const bay=span/Math.round(span/4.9)
- for(const x of [start+1.35*bay,start+3.42*bay]){
-  b(x,.81,32.45,1.88,.13,.62,stone)
-  b(x,.9,32.46,1.69,.05,.44,0x474743)
-  b(x,1.08,32.18,1.88,.6,.12,stone)
-  b(x,.92,32.74,1.88,.19,.085,stone)
-  for(const s of [-1,1]){
-   b(x+s*.89,.68,32.47,.095,1.36,.65,stone)
-   b(x+s*.44,1.16,32.34,.043,.047,.25,metal)
-   b(x+s*.44,1.12,32.46,.045,.102,.044,metal)
-   b(x+s*.44,1.22,32.29,.13,.035,.035,metal)
-   b(x+s*.44,1.19,32.29,.03,.078,.03,metal)
-  }
-  b(x,.23,32.44,.081,.46,.52,stone)
-  b(x+.39,.18,32.43,.32,.32,.3,0x9c3d23)
-  table(b,x+1.44,32.45,.83,.53,.69,metal)
-  for(let j=0;j<3;j++)b(x+1.19+j*.18,.85,32.46,.12,.26,.14,[ivory,0x338c89,0xa65352][j])
  }
 }
 
