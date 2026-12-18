@@ -42,6 +42,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  routes.push([-1,eastParking],[-1,[...eastParking].reverse()])
  const vacantBay=[[-49,47.8],[-33.06,47.8],[-33.06,44.36],[-33.06,47.8],[-32,47.8]]
  routes.push([-1,vacantBay],[-1,[...vacantBay].reverse()])
+ const lowerEast=[[14,40.8],[22,40.8],[27,40.8],[30.95,40.8]]
+ routes.push([-2,lowerEast],[-2,[...lowerEast].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -59,6 +61,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const off of [-.32,0,.32])for(const height of [.25,1.1,1.85]){
   const origin=new T.Vector3(coreX+4,floorY(-1)+height,coreZ+13+off)
   const hit=new T.Raycaster(origin,new T.Vector3(1,0,0),0,20.38).intersectObjects(beamMeshes,false)[0]
+  if(hit)window.eastObstructions.push(hit.point.toArray())
+ }
+ // B2 east aisle, looking back from the 02:39 opening.
+ for(const off of [-1.3,0,1.3])for(const height of [.34,1.6,2.05]){
+  const origin=new T.Vector3(14,floorY(-2)+height,coreZ+6+off)
+  const ray=new T.Raycaster(origin,new T.Vector3(1,0,0),0,16.95)
+  const hit=ray.intersectObjects(beamMeshes,false)[0]
   if(hit)window.eastObstructions.push(hit.point.toArray())
  }
  for(const off of [-2,0,2]){
@@ -354,7 +363,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1,-2,-2][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
