@@ -181,3 +181,14 @@ for(const level of [1,2]){
  assert.equal(bay.filter(([,y,,w,h])=>w===.98&&h===1.05&&y<5).length,level===1?1:0)
  assert.equal(bay.filter(([,,,w,h,d])=>w===.026&&h===.048&&d>1.4).length,level===2?21:0)
 }
+
+// 162848 01:13.6. The central screen stops at the fourth floor rail.
+// The neighboring screened panels carry on above the same beam.
+for(const level of [2,3]){
+ const parts=[]
+ westStreetFacade((...args)=>parts.push(args),level,-70,-28.304,44.16)
+ const backs=parts.filter(([,y,z,,,d,color])=>color===0x232426&&z>46&&d===.12)
+ assert.equal(backs.some(([x])=>Math.abs(x+46.1)<.01),level===2)
+ for(const x of [-49.945,-40.27])assert.ok(backs.some(([u])=>Math.abs(u-x)<.01))
+ assert.equal(parts.filter(([x,,,w])=>Math.abs(x+46.1)<.01&&w>4.9&&w<4.95).filter(p=>p[6]===0xada8b8).length,level===3?4:0)
+}

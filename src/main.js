@@ -1412,6 +1412,17 @@ for(let i=-65;i< -14;i+=10){
  tree(i===-45?-42.7:i,i< -50?57.86:i===-45?58.65:55.3)
  for(let j=0;j<7;j++)if(Math.abs(i+j*.84+46.1)>3)crown(i+j*.84,.64,i< -50?57.55:56.5,.63)
 }
+// 162848 00:54 and 01:14, limbs reach over the pavement from the street.
+for(const [x,z] of [[-55,57.86],[-35,55.3]]){
+ const fork=new T.Vector3(x+.23,2.9,z-.12)
+ const bend=new T.Vector3(x-.47,7.1,z-2.68)
+ limb(fork,bend,.34)
+ for(let j=0;j<7;j++){
+  const tip=new T.Vector3(x+Math.cos(j*2.4)*2.13,9.5+Math.sin(j*1.4),z-4.62+Math.sin(j*2.4)*1.75)
+  limb(bend,tip,.155)
+  crown(tip.x,tip.y,tip.z,1.87)
+ }
+}
 seed=streetSeed
 import {southwest,westOutlook} from './southwest.js'
 southwest(box,block)

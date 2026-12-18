@@ -636,15 +636,35 @@ export function westStreetFacade(b,level,left,right,south){
    bikeGallery(b,l,r,y,south,front,level===2)
    continue
   }
-  const screen=level<4&&(i===2||i===3||i===5||level>=2&&i===4)
-  // 162848 01:12.98. The open bay sits below two screened floors.
+  const screen=level<4&&(i===2||i===3||i===5||level===2&&i===4)
+  // 162848 01:13.6. The rail above the single screen is in line
+  // with the two condensers below. Adjacent screens continue higher.
+  if(level===3&&i>=2&&i<=5){
+   b(x,y+3.31,front+.23,w+.49,.25,.58,post)
+   b(x,y+3.45,front+.48,w+.49,.07,.13,edge)
+   b(l-.245,y+3.11,front+.12,.35,.22,.77,post)
+  }
+  if(level===3&&i===4){
+   b(x,y+1.65,south+.11,w,3.3,.2,0x726e65)
+   b(x,y+1.84,south+.23,w-.32,2,.05,0x828b87)
+   for(let j=0;j<=6;j++)b(l+.16+j*(w-.32)/6,y+1.84,south+.28,.046,2,.054,ivory)
+   b(x,y+.08,front,w,.24,.28,post)
+   for(let j=0;j<4;j++)b(x,y+.36+j*.257,front,w,.036,.046,0xada8b8)
+   for(let j=0;j<=6;j++)for(const sign of [-1,1])
+    b(l+j*w/6+sign*.054,y+.66,front,.027,.965,.05,0xada8b8)
+   b(x,y+3.33,south+1.3,w,.081,2.35,ivory)
+   b(x,y+3.19,south+2.49,w,.34,.24,post)
+   continue
+  }
+  // 162848 01:12.98. The open bay sits below one screened floor.
   if(level===1&&i===4){
+   const wall=south+.85
    const steel=0x9696ae,unit=0xe8e4d4
-   b(x,y+.44,south+.16,w,.88,.32,post)
-   b(x,y+1.91,south+.09,w,2.06,.17,0xb7bdb3)
-   for(let k=0;k<=6;k++)b(l+w*k/6,y+1.91,south+.2,.053,2.07,.08,metal)
-   b(x,y+3.15,south+.19,w,.43,.39,post)
-   b(x,y+3.36,south+1.21,w,.06,1.63,ivory)
+   b(x,y+.44,wall+.16,w,.88,.32,post)
+   b(x,y+1.91,wall+.09,w,2.06,.17,0xb7bdb3)
+   for(let k=0;k<=6;k++)b(l+w*k/6,y+1.91,wall+.2,.053,2.07,.08,metal)
+   b(x,y+3.15,wall+.19,w,.43,.39,post)
+   b(x,y+3.36,south+1.69,w,.06,1.04,ivory)
    b(x,y-.14,front,w,.64,.34,post)
    for(let j=0;j<4;j++)b(x,y+.39+j*.232,front,w,.036,.044,steel)
    for(let j=0;j<=5;j++)b(l+w*j/5,y+.63,front,.044,.92,.049,steel)
@@ -655,31 +675,33 @@ export function westStreetFacade(b,level,left,right,south){
     for(let j=0;j<=13;j++)b(u-.38+j*.044,y+.44,front-.184,.013,.52,.022,ivory)
     for(let j=0;j<4;j++)b(u-.095,y+.2+j*.16,front-.18,.59,.013,.02,ivory)
     for(const d of [-.3,.3])b(u+d,y+.07,front-.49,.08,.14,.59,metal)
-    b(x+sign*1.03,y+3.3,south+1.16,.74,.056,.16,edge)
-    b(x+sign*1.03,y+3.265,south+1.16,.66,.024,.084,ivory)
+    b(x+sign*1.03,y+3.3,south+1.69,.74,.056,.16,edge)
+    b(x+sign*1.03,y+3.265,south+1.69,.66,.024,.084,ivory)
    }
-   b(l+.29,y+1.47,south+.46,.082,2.68,.084,ivory)
-   b(l+.29,y+.18,south+1.02,.082,.082,1.2,ivory)
+   b(l+.29,y+1.47,wall+.46,.082,2.68,.084,ivory)
+   b(l+.29,y+.18,south+1.54,.082,.082,.5,ivory)
    continue
   }
-  if(screen&&i===5){
-   // Recessed square openings. Keep the window muntins out of the voids.
-   const n=22,rows=12
-   b(x,y+1.68,south+.09,w,3.36,.15,0x444443)
-   for(let j=0;j<=n;j++)b(l+j*w/n,y+1.68,front-.065,.086,3.36,.23,0xcdc9bc)
-   for(let j=0;j<=rows;j++)b(x,y+j*3.36/rows,front-.065,w,.104,.23,0xcdc9bc)
+  if(screen){
+   // Square cells, dark returns behind the pale concrete face.
+   const n=Math.round(w/.225),rows=15
+   b(x,y+1.68,front-.32,w,3.36,.12,0x232426)
+   for(let j=0;j<=n;j++){
+    const u=l+j*w/n
+    b(u,y+1.68,front-.084,.081,3.36,.19,0x2a2926)
+    b(u,y+1.68,front+.021,.084,3.36,.022,0xd1cec4)
+   }
+   for(let j=0;j<=rows;j++){
+    const h=y+j*3.36/rows
+    b(x,h,front-.084,w,.082,.19,0x232321)
+    b(x,h,front+.021,w,.085,.022,0xd1cec4)
+   }
    continue
   }
   b(x,y+1.72,south+.048,w,2.11,.096,0x637480)
   for(let j=0;j<=6;j++)b(l+w*j/6,y+1.72,south+.125,.057,2.12,.059,ivory)
   for(const h of [.68,2.07,2.77])b(x,y+h,south+.13,w,.061,.057,ivory)
   b(x,y+3.32,south+1.32,1.27,.062,.19,0xf8f5dc)
-  if(screen){
-   const count=Math.round(w/.257)
-   for(let j=0;j<=count;j++)b(l+w*j/count,y+1.68,front,.089,3.36,.164,edge)
-   for(let j=0;j<=13;j++)b(x,y+j*3.36/13,front,w,.09,.164,edge)
-   continue
-  }
   b(x,y+.092,front,w,.182,.23,post)
   for(const h of [.38,.64,.9,1.14])b(x,y+h,front,w,.044,.045,rail)
   const posts=Math.ceil(w/1.26)
