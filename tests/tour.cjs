@@ -31,7 +31,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-38.43],[12.85,-38.43],[12.85,-27.91]]
  routes.push([1,doorPath],[1,[...doorPath].reverse()])
  for(const level of [2,3]){
-  const path=[[2,-39.83],[6.65,-39.83],[6.65,-37.22],[10.6,-37.22],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
+  const path=[[2,-39.83],[6.65,-39.83],[6.65,-30.25],[6.65,-36.82],[10.6,-36.82],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
@@ -397,7 +397,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    for(const y of [8.065,12.45]){
     for(let z=-37.46;z< -30;z+=.12)if(solid(8.61,y+1.53,z))errors.push(['study sightline',y,z])
-    if(!solid(8.61,y+.75,-35.54)||!solid(4.55,y+1.06,-41.02))errors.push(['upper study fixtures',y])
+    const level=y===8.065?2:3
+    for(let z=-37.26;z< -30.16;z+=.09){
+     if(solid(6.65,y+1.42,z)||!solid(6.65,y-.05,z)||tourHeight(level,6.65,z)!==y)errors.push(['window aisle',level,z])
+    }
+    if(tourMove(level,5.31,-39.88,5.31,-39.93)!==false||tourMove(level,4.45,-40.55,4.45,-40.6)!==level)errors.push(['cabinet return',level])
+    if(tourMove(level,6.27,-40.56,6.23,-40.56)!==false||tourMove(level,6.65,-40.55,6.65,-40.5)!==level)errors.push(['hydrant side',level])
+    if(!solid(10.35,y+1.33,-37.4)||solid(6.65,y+1.33,-37.4))errors.push(['study opening',level])
+    if(!solid(8.61,y+.75,-35.54)||!solid(5.84,y+1.06,-40.38)||!solid(6.035,y+1.638,-40.756)||solid(4.55,y+1.06,-41.02))errors.push(['upper study fixtures',y])
    }
    // The old freestanding stair front was an extrusion, invisible to
    // the axis-aligned box tests. Probe both directions and the new aperture.

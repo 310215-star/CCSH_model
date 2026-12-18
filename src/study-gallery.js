@@ -74,7 +74,7 @@ export function studyGallery(box,level,scene){
   for(let j=1;j<11;j++)b(x,.074*j,-27.603,w,.007,.008,grout)
   for(let a=l+.307;a<r;a+=.307)b(a,.405,-27.603,.008,.81,.008,grout)
   // Keep the glazed study window open to views from inside.
-  if(l<6||l>14)b(x,1.53,-27.651,w,1.34,.046,0x445463)
+  if(l>14)b(x,1.53,-27.651,w,1.34,.046,0x445463)
   else{
    const pane=new Mesh(new PlaneGeometry(w,1.34),glass)
    pane.position.set(x,level+1.53,-27.65)

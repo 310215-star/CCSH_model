@@ -204,9 +204,12 @@ for(const k of [1,2,3]){
  }else{
   if(k===3)rect(3,12.19,13.61,-38.2,-33.29,h)
   if(k===2)flat(2,11.74,14.13,-37.8,-29.4,h,0xbdb7a4,[12.19,13.61,-38.2,-29.76])
-  rect(k,6.36,7.06,-38.2,-34.72,h)
-  rect(k,6.36,10.98,-37.39,-37.05,h)
-  rect(k,10.22,10.98,-37.39,-33.35,h)
+  // From the glass leaf the right aisle reaches the window wall.
+  rect(k,5.82,11.1,-38.1,-37.73,h)
+  rect(k,6.36,7.06,-38.2,-36.94,h)
+  rect(k,5.69,7.04,-37.02,k===2?-29.93:-28.12,h)
+  rect(k,6.36,10.98,-37.02,-36.62,h)
+  rect(k,10.22,10.98,-37.02,-33.35,h)
   rect(k,10.22,12.53,-33.78,-33.35,h)
   if(k===2)rect(2,7.32,10.98,-31.95,-30.04,h)
   if(k===2)rect(2,10.22,10.98,-33.5,-31.93,h)
@@ -312,7 +315,8 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,7.42,9.19,-41.2,-40.38))return false
   if(k>0&&inside(u,v,7.42,11.69,-41.2,-40.67))return false
 
-  if(k>0&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
+  if(k===1&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
+  if(k>1&&inside(u,v,4.59,6.245,-41.2,-39.91))return false
   if(k>1&&v< -40.34&&(inside(u,v,.18,3.72,-41.2,-40.34)||inside(u,v,15.78,19.72,-41.2,-40.34)))return false
   if(k>1&&inside(u,v,13.01,14.12,-36.98,-35.6))return false
   if(k===1&&studyBlocked(u,v))return false
@@ -2185,15 +2189,49 @@ export function buildTour(b,scene){
    b(x,y+1.67,-41.12,2.24,1.46,.078,glass)
    b(x,y+1.67,-41.06,.048,1.46,.04,metal)
   }
-  for(const cx of [4.55,14.36]){
-   b(cx,y+1.12,-41.02,.63,1.34,.31,red)
-   b(cx,y+1.49,-40.859,.614,.016,.018,0x661f23)
-   b(cx-.184,y+1.638,-40.849,.112,.112,.035,0xaeb4b7)
-   b(cx-.184,y+1.638,-40.825,.079,.079,.019,0x86161c)
-   for(let j=0;j<4;j++)b(cx+.11,y+1.58+j*.034,-40.853,.166,.012,.024,0x612831)
-   b(cx-.27,y+1.05,-40.838,.022,.174,.055,metal)
-   b(cx-.369,y+2.21,-41.07,.054,2.31,.054,red)
-   b(cx-.329,y+1.08,-41.07,.095,.055,.054,red)
+  // 07:34–38 and 08:00–05. The near cabinet projects from the
+  // stair return, before the opening to the chair-lined side gallery.
+  if(k>1){
+   wall(4.91,5.68,-41.18,-40.23,y,3.3,white)
+   b(5.707,y+1.52,-41.04,.05,.83,.22,0xd3d2c6)
+   b(5.739,y+.56,-41.055,.119,.52,.201,0xa6a599)
+  }
+  // Looking out of the last flight, the labelled face sits on the right
+  // wall, with the external riser nearer the stairs (07:37 and 08:01).
+  for(const west of [true,false]){
+   const side=west&&k>1
+   const part=(u,h,v,w,t,d,color)=>side?
+    b(5.84+v,y+h,-40.56-u,d,t,w,color):
+    b((west?4.55:14.36)+u,y+h,-41.02+v,w,t,d,color)
+   part(0,1.12,0,.63,1.34,.31,red)
+   part(0,1.49,.161,.614,.016,.018,0x661f23)
+   for(const u of [-.196,.196]){
+    part(u,1.638,.171,.112,.112,.035,0xaeb4b7)
+    part(u,1.638,.195,.079,.079,.019,0x86161c)
+   }
+   for(let j=0;j<4;j++)part(0,1.58+j*.034,.167,.15,.012,.024,0x612831)
+   part(.26,1.38,.171,.027,.036,.034,metal)
+   const pipe=side?.369:-.369
+   part(pipe,2.21,-.05,.054,2.31,.054,red)
+   part(pipe*.89,1.08,-.05,.095,.055,.054,red)
+   if(side){
+    const label=document.createElement('canvas')
+    label.width=384
+    label.height=224
+    const ctx=label.getContext('2d')
+    ctx.fillStyle='#fff4e7'
+    ctx.textAlign='center'
+    ctx.font='bold 78px sans-serif'
+    ctx.fillText('消防栓',192,89)
+    ctx.font='bold 47px sans-serif'
+    ctx.fillText('HYDRANT',192,154)
+    const map=new CanvasTexture(label)
+    map.colorSpace=SRGBColorSpace
+    const words=new Mesh(new PlaneGeometry(.48,.28),new MeshStandardMaterial({map,transparent:true,depthWrite:false}))
+    words.rotation.y=Math.PI/2
+    words.position.set(6.001,y+1.03,-40.56)
+    scene.add(words)
+   }
   }
   wall(14.11,14.21,-37.66,-36.1,y,3.34,tile)
   // 06:32 and 07:10. The yellow corridor lines up with the first flight.

@@ -2,7 +2,7 @@ import {BoxGeometry} from 'three'
 
 // 100912 frames 0–41. The threshold's plan position is provisional.
 // Face south. The study bay is on the right, before the diamond shelving.
-export const studyCut=[6.8,11.75,12.4,15.24,-34.3,-27.68]
+export const studyCut=[5.13,11.75,12.4,15.24,-34.3,-27.68]
 // 100416 shows the threshold at the lobby, without a second door frame here.
 export function studyFree(x,z){
  // Opening between threshold and the near shelf jamb.
