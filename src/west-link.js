@@ -1,3 +1,4 @@
+import {TorusGeometry} from 'three'
 // 162848 01:11.65 looks directly past the east edge of Yanxiang at
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
 export const linkX=-46.1,half=2.46
@@ -21,11 +22,10 @@ export function westLink(b,grade){
  const stone=0x9c9990,trim=0xbdbab0,metal=0xb1b6bb
  // 01:11.65, left of the tree. Shutters sit behind the padded pier.
  const z0=11.2,bay=3.92
- for(let j=0;j<5;j++){
+ for(let j=0;j<2;j++){
   const z=z0+bay*j,mid=z+bay/2
   const base=grade(-48.32,z)
   b(-48.32,(base+2.79)/2,z,.31,2.79-base,.34,stone)
-  if(j>=3)b(-48.32,base+.97,z,.43,1.94,.45,0x26583d)
   b(-48.82,2.67,z,1.49,.32,.37,trim)
   b(-49.2,1.03,mid,.15,3.31,bay-.15,0x79796d)
   for(let k=0;k<25;k++)b(-49.11,-.4+k*.117,mid,.046,.039,bay-.24,0xabaa95)
@@ -86,14 +86,46 @@ export function westLink(b,grade){
  }
  for(let j=-10;j<=10;j++)b(linkX+j*.235,2.74,45.895,.035,.056,.64,0x757371)
  for(let j=0;j<4;j++)b(linkX,2.81,45.72+j*.11,4.76,.072,.074,0x454349)
- // 170957 01:30–32. Sliding entrance and stacked mats by the start.
- for(const z of [25.3,26.68]){
-  b(-48.03,.25,z,.09,2.55,1.33,0x344c50)
-  for(const d of [-.66,.66])b(-47.96,.25,z+d,.055,2.57,.055,0xc6c3bc)
-  for(const h of [.04,.12,1.51])b(-47.96,h,z,.05,.053,1.34,0x7eaa9d)
+ // 170957 01:26–34. Keep the jambs, sill and screen on one bay grid.
+ const tile=0xd8d2c2
+ for(const z of [19.04,21.42,24,27.96,29.82]){
+  b(-48.53,.92,z,.72,3.68,.34,tile)
+  b(-48.56,2.43,z,1.42,.43,.39,trim)
  }
- for(const z of [18.9,20.56,22.25])for(let i=0;i<9;i++)
-  b(-47.81,-.91+i*.091,z,.65,.085,1.48,0x317760+i%2*0x081009)
+ b(-48.61,2.14,24.43,.84,.87,10.78,tile)
+ b(-49.15,.37,24.43,.16,2.94,10.78,0x242928)
+ // Recessed sliding leaves, central dark opening and two transom lights.
+ for(const side of [-1,1]){
+  const z=25.98+side*1.25
+  b(-48.58,.22,z,.07,2.24,1.05,0x344c50)
+  for(const edge of [-.52,.52])b(-48.53,.22,z+edge,.055,2.26,.052,metal)
+  for(const y of [.04,.12])b(-48.53,y,z,.025,.048,1.01,0x7eaa9d)
+  b(-48.58,1.54,25.98+side*.9,.08,.34,1.75,0x354448)
+ }
+ for(const y of [-.89,1.35,1.72])b(-48.52,y,25.98,.09,.065,3.64,metal)
+ b(-48.04,-.927,25.98,.94,.065,3.62,stone)
+ b(-48.56,.43,28.9,.61,2.86,1.56,tile)
+ for(const z of [20.23,22.71]){
+  b(-48.81,-.39,z,.46,1.09,2.25,tile)
+  b(-48.98,1,z,.08,1.63,2.24,0x414444)
+  for(let i=-7;i<=7;i++)b(-48.87,.98,z+i*.139,.043,1.6,.03,metal)
+  for(const y of [.23,1.13,1.68])b(-48.86,y,z,.06,.053,2.22,metal)
+  for(let i=-2;i<=2;i++){
+   b(-48.56,-.32,z+i*.409,.055,.78,.386,trim)
+   b(-48.52,-.16,z+i*.409,.033,.08,.15,metal)
+  }
+ }
+ b(-48.2,-.8,20.23,1.46,.42,2.03,tile)
+ for(let i=0;i<8;i++)b(-48.09+.035*Math.sin(i),-.54+i*.09,20.23+.052*Math.cos(i),1.01,.086,1.8,i%2?0x238465:0x306858)
+ b(-47.01,.79,21.43,.38,3.68,.38,tile)
+ b(-47.01,2.76,24.55,.4,.36,11.3,stone)
+ const floor=grade(-46.99,30)
+ b(-46.99,(3.08+floor)/2,30,.32,3.08-floor,.32,stone)
+ b(-47.64,floor+.55,30,1.6,1.1,.22,stone)
+ b(-47.64,floor+1.13,30,1.6,.06,.24,trim)
+ b(-47.01,-.1,21.43,.48,1.9,.48,0x267553)
+ b(-47.83,-.97,22.72,.59,.04,2.12,0x434340)
+ for(let i=0;i<35;i++)b(-47.83,-.944,21.7+i*.06,.59,.021,.025,metal)
  // Fire cabinet and riser on the left, horizontal joints on both walls.
  const left=linkX-half
  b(left+.25,1.57,34.92,.114,3.14,.114,0x95362b)
@@ -145,11 +177,13 @@ export function trackRamp(b){
   m.elements[1]=1.12
  }
  sloped(29.49,1.7,-.09,.18,0x9c9990)
+ const bend=new TorusGeometry(.14,.024,8,20,Math.PI).rotateZ(Math.PI/2)
  for(const z of [north+.05,south-.05]){
+  b(start,trackRampY(start)+.82,z,1,1,1,rail,bend)
   for(const h of [.68,.96])sloped(z,.046,h,.048,rail)
   for(let i=0;i<=14;i++){
    const x=start+i*(end-start)/14
-   b(x,trackRampY(x)+.49,z,.05,.98,.05,rail)
+   b(x,trackRampY(x)+.34,z,.044,.68,.044,rail)
   }
  }
  for(const h of [.68,.96])b(end,h+.085,29.49,.05,.05,1.65,rail)

@@ -1267,7 +1267,7 @@ const galleryTreeLimit=-46.38
 }
 // Foreground canopy between the roller shutters and the lane start.
 {
- const x=-45.49,z=22.7,base=grade(x,z)
+ const x=-45.49,z=20.96,base=grade(x,z)
  block(x,z,.42,.42)
  limb(new T.Vector3(x,base,z),new T.Vector3(x,2.35,z),.32)
  for(let i=0;i<11;i++){
@@ -1525,6 +1525,9 @@ entranceGeometry(scene,box,block)
 // The ground crossing also cuts the upper enclosure of the B2 ramp.
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[linkCut,recessCut,arcadeCut])
 westLink(box,grade)
+block(-47.01,21.43,.48,.48)
+block(-47.64,30,1.6,.22)
+block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
 import {sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)

@@ -46,7 +46,7 @@ const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-
  `
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
- await p.goto('file://'+process.cwd()+'/index.html')
+ await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){

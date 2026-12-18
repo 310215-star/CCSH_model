@@ -446,7 +446,7 @@ export function buildTour(b,scene){
  rail(-46.81,32.04,-49.77,32.04,3.7)
  rail(-46.81,18.11,-46.81,19.96,low)
  rail(-49.14,18.11,-46.81,18.11,low)
- for(const d of [20,23.5,27,30])b(-46.91,1.54,d,.21,3.08,.21,stone)
+ // Ground supports follow the recessed door and track grade in westLink.
  // Western wing and the elevator. Glazed door on the inside of the landing.
  function door(x,z,y,axis=false){
   const add=(u,h,w,t,c)=>b(x+(axis?u:0),y+h,z+(axis?0:u),axis?w:.1,t,axis?.1:w,c)
