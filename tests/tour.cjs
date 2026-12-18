@@ -213,10 +213,21 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(solid(7.27,5,-29.42)||solid(10.8,5,-37.8)||!solid(9.26,4.43,-32.29))errors.push(['study openings and table'])
    for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
    if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
+   // 04:02–07. Wider blank wall on the west, gold panels and soffit.
+   for(const u of [-37.94,-34.63]){
+    if(!solid(u,4.01,-24.18)||solid(u,4.01,-24.035))errors.push(['portal reveal',u])
+   }
+   for(const u of [-36.52,-35.5]){
+    if(!solid(u,4.01,-24.035)||solid(u,4.01,-23.72))errors.push(['double doors',u])
+   }
+   for(const u of [-39.8,-42.4,-45]){
+    if(!solid(u,8.53,-20.98)||!solid(u,7.25,-20.81)||!solid(u,5.1,-21.64))errors.push(['west ribbon',u])
+   }
+   if(!solid(-36,5.87,-22.43)||solid(-36,5.4,-22.43))errors.push(['portal header'])
    // Bridge centreline reaches the solid return. Turn left for the
    // covered gallery, or line up on the other side of the stair pier.
-   if(!solid(-34.03,3.4,-18.55)||solid(-36.92,3.4,-18.55)||!solid(-36.92,3.4,-21.85))errors.push(['apron alignment'])
-   if(tourMove(1,-34.45,-18.55,-34.4,-18.55)!==false||tourMove(1,-36.49,-21.85,-36.54,-21.85)!==false)errors.push(['apron returns'])
+   if(!solid(-34.03,3.4,-18.55)||solid(-38.43,3.4,-18.55)||!solid(-38.43,3.4,-21.85))errors.push(['apron alignment'])
+   if(tourMove(1,-34.45,-18.55,-34.4,-18.55)!==false||tourMove(1,-38,-21.85,-38.05,-21.85)!==false)errors.push(['apron returns'])
    const cheeks=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
     Math.abs(m[12]+31.4)<.001&&Math.abs(m[1]+2.997)<.001&&m[5]>.8)
    if(cheeks.length!==2||!cheeks.some(m=>m[14]<-19.66)||!cheeks.some(m=>m[14]>-19.66))errors.push(['inclined side walls'])

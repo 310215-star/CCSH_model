@@ -69,7 +69,7 @@ export function siwei(box,block,scene,grade){
  for(const x of [-1,0,1])b(x,5.39,-24.96,.05,1.22,.04,stone)
  b(0,8.65,-24.67,6.17,4.6,.42,steel)
  // 04:03. The painted panel is on the outside of the upper portal.
- const mural=panel(3.15,4.26,8.31,-20.57,c=>{
+ const mural=panel(4.66,4.26,8.31,-20.57,c=>{
   c.fillStyle='#31736d';c.fillRect(0,0,768,512)
   c.fillStyle='#ecdfbd';c.beginPath();c.arc(309,171,182,0,Math.PI*2);c.fill()
   c.fillStyle='#d6a553'
@@ -79,14 +79,35 @@ export function siwei(box,block,scene,grade){
   c.fillStyle='#fff5cd'
   for(let i=0;i<6;i++)for(let j=0;j<6-i;j++){c.beginPath();c.arc(320+25*i+19*j,186-20*i+12*j,6,0,7);c.fill()}
  })
- mural.position.x=-35.52
- b(3.03,8.31,-20.68,3.18,4.3,.2,steel)
- b(3.03,6.26,-20.53,3.2,.17,.06,0xb1b6bb)
- for(const x of [1.355,4.705]){
+ mural.position.x=-36.275
+ b(2.275,8.31,-20.68,4.69,4.3,.2,steel)
+ b(2.275,6.27,-20.53,4.71,.265,.06,0xb1b6bb)
+ for(let i=0;i<=15;i++)b(-.01+.306*i,6.27,-20.494,.014,.014,.014,steel)
+ // 04:04–07. The upper ribbon continues to the west over the
+ // frosted gallery. The two piers divide it into three window bays.
+ const west=-8.15,span=-.245-west
+ for(const [lo,hi] of [[6.01,7.74],[9.33,10.68]])
+  b(west+span/2,(lo+hi)/2,-20.815,span,hi-lo,.24,cream)
+ b(west+span/2,10.73,-22.63,span,.22,4.56,0xc59882)
+ b(west+span/2,6.095,-22.55,span,.17,3.72,cream)
+ b(west,8.36,-22.81,.19,4.7,4.22,cream)
+ for(let i=0;i<3;i++){
+  const w=span/3,x=west+i*w
+  b(x,8.36,-20.775,.245,4.7,.37,0xc59882)
+  for(let j=0;j<4;j++){
+   const u=x+(j+.5)*w/4
+   b(u,8.535,-20.983,w/4,1.59,.058,j===1?0x232927:0x415054)
+   b(u-w/8,8.535,-20.917,.052,1.59,.076,0x8a8881)
+  }
+  for(const h of [7.76,9.32])b(x+w/2,h,-20.85,w,.054,.24,0xcac4b9)
+ }
+ for(const x of [-.155,4.705]){
   b(x,8.31,-20.67,.18,4.58,.25,0xc59882)
+  for(let j=1;j<20;j++)b(x,6.02+j*.23,-20.542,.185,.005,.009,0x785745)
+  b(x,8.31,-20.542,.005,4.58,.009,0x785745)
   b(x,8.31,-22.54,.18,4.58,3.59,cream)
  }
- b(3.03,10.57,-22.54,3.58,.24,4.48,0xc59882)
+ b(2.275,10.57,-22.54,5.09,.24,4.48,0xc59882)
  // 04:09–11. The upper storey projects over the stair-side gallery.
  const eastStart=4.8,eastEnd=11.1,eastWidth=eastEnd-eastStart
  const mid=(eastStart+eastEnd)/2

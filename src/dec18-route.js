@@ -143,12 +143,12 @@ flat(1,-49.16,-45.66,-11.73,-9.56,low,wood,[-50.45,-46,-11.73,-9.94])
 // 03:58–04:14. Bridge lands outside the gallery, alongside the stair mouth.
 flight(1,-46.73,-11.73,0,-5.8,2.14,low,north,0,wood)
 flat(1,-47.8,-45.66,-19.8,-17.53,north,wood,[-47.47,-45.66,-19.46,-17.53])
-flight(1,-45.66,-18.66,8.66,0,2.26,north,north,0,wood)
-flat(1,-37.15,-33.96,-24.16,-23,north,stone,[-36.78,-34.42,-23.65,-22.29])
-flat(1,-37,-24.3,-23,-20.73,north,stone,[-36.64,-24.64,-22.68,-21.1])
+flight(1,-45.66,-18.66,7.15,0,2.26,north,north,0,wood)
+flat(1,-38.66,-33.96,-24.16,-23,north,stone,[-38.29,-34.42,-23.65,-22.29])
+flat(1,-38.51,-24.3,-23,-20.73,north,stone,[-38.15,-24.64,-22.68,-21.1])
 {
  const {top,foot,exit,z,count,bottom}=siweiStair
- flat(1,-37,top,-20.73,-17.39,north,0xfffdf9,[-37,top,-21.38,-17.81])
+ flat(1,-38.51,top,-20.73,-17.39,north,0xfffdf9,[-38.51,top,-21.38,-17.81])
  flight(1,top,z,foot-top,0,1.98,north,bottom,count,basementStone)
  flat(0,foot,exit,z-.99,z+.99,bottom,basementStone,[foot,exit,z-.65,z+.65])
 }
@@ -243,7 +243,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,3.68,3.95,-26.77,rampZ-.531))return false
   if(k===1&&inside(u,v,-26.5,-25.99,-24.54,-23.17))return false
   if(k===1&&inside(u,v,shortStart,-24.3,-29.4,-26.51)&&Math.abs(v+27.95)>.965)return false
-  if(k===1&&u< -36.51&&u> -37.43&&v> -23.3&&v< -19.42)return false
+  if(k===1&&u< -38.02&&u> -38.94&&v> -23.3&&v< -19.42)return false
   if(k===1&&u>top-.46&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
  if(k===0&&inside(u,v,-53.36,-52.6,41.66,43.75))return false
@@ -1237,10 +1237,10 @@ export function buildTour(b,scene){
  for(const [z,edgeZ,start] of [[-19.62,-19.723,-19.62],[-17.7,-17.597,-17.62]]){
   for(const h of [.61,1.048]){
    if(start!==z)grip(-45.66,north+h,start,-45.66,north+h,z)
-   grip(-45.66,north+h,z,-37.15,north+h,z)
-   grip(-37.15,north+h,z,-37.15,north+h,edgeZ)
+   grip(-45.66,north+h,z,-38.66,north+h,z)
+   grip(-38.66,north+h,z,-38.66,north+h,edgeZ)
    for(let i=0;i<=7;i++){
-    const x=-45.66+i*1.2
+    const x=-45.66+i*.98
     grip(x,north+h,z,x,north+h,edgeZ)
     if(h>1)grip(x,north+h,edgeZ,x,north+.96,edgeZ)
    }
@@ -1249,14 +1249,14 @@ export function buildTour(b,scene){
  // 03:58. Round rails terminate on the outside faces of the parapets.
  for(const [z,side] of [[-19.62,-19.81],[-17.7,-17.5]]){
   for(const h of [.61,1.048]){
-   grip(-37.15,north+h,z,-36.91,north+h,z)
-   if(h>1)grip(-36.91,north+h,z,-36.91,north+h,side)
+   grip(-38.66,north+h,z,-38.42,north+h,z)
+   if(h>1)grip(-38.42,north+h,z,-38.42,north+h,side)
   }
-  grip(-36.91,north+.61,z,-36.91,north+1.048,z)
-  grip(-36.91,north+1.048,side,-36.91,north+.94,side)
+  grip(-38.42,north+.61,z,-38.42,north+1.048,z)
+  grip(-38.42,north+1.048,side,-38.42,north+.94,side)
  }
  // Pillars under the second timber route reach the edge beams.
- for(const x of [-45.55,-41.3,-37.14,-33,-27.84]){
+ for(const x of [-45.55,-41.3,-38.65,-33,-27.84]){
   const axis=x< -37?-18.66:-21.86
   b(x,1.31,axis+.92,.22,2.71,.22,stone)
   b(x,2.56,axis,.26,.18,2.23,stone)
@@ -1391,8 +1391,8 @@ export function buildTour(b,scene){
  grip(-50.34,low+.69,-18.11,-50.34,low+.69,-18.65)
  grip(-50.34,low+.69,-18.65,-50.34,upper+.69,-19.69)
  // Frosted guards are above a suspended beam, not full-height glazing.
- slab(-48.19,-37.3,-21.56,-20.32,upper,stone,.36)
- for(let i=0;i<7;i++){
+ slab(-48.19,-38.81,-21.56,-20.32,upper,stone,.36)
+ for(let i=0;i<6;i++){
   const x=-47.25+i*1.51
   b(x,upper+.47,-20.39,1.396,.78,.058,0xb2ced0)
   b(x,upper+1.071,-20.39,1.418,.416,.039,0xddd4d0)
@@ -1403,10 +1403,10 @@ export function buildTour(b,scene){
  grip(-47.717,2.69,-19.78,-47.717,5.89,-19.78)
  grip(-47.717,2.69,-19.78,-47.717,2.69,-20.38)
  // 04:00–04:16. Set doors back behind the covered apron.
- wall(-37.24,-33.95,-24.26,-24.12,north,3.24,white)
- wall(-37.24,-37.09,-24.26,-23,north,3.24)
+ wall(-38.75,-33.95,-24.26,-24.12,north,3.24,white)
+ wall(-38.75,-38.6,-24.26,-23,north,3.24)
  wall(-34.11,-33.95,-24.26,-23,north,3.24)
- slab(-37.24,-33.95,-24.26,-23,north+3.38,tile)
+ slab(-38.75,-33.95,-24.26,-23,north+3.38,tile)
  // Covered entrance beside the eastbound stair.
  wall(-33.95,-30.79,-23.19,-23.01,north,3.22,white)
  wall(-28.11,-26.54,-23.19,-23.01,north,3.22,white)
@@ -1421,15 +1421,63 @@ export function buildTour(b,scene){
   b(x,north+2.945,-21.84,.32,.55,2.19,0xbd926f)
   line(x,north+2.22,-22.82,x,north+2.7,-21.87,.18,0xbd926f)
  }
- for(const x of [-36.34,-35.36]){
-  b(x,north+1.13,-24.05,.97,2.26,.078,0x584b40)
-  for(const d of [-.415,.415])b(x+d,north+1.15,-24,.014,2.07,.022,0xc3ab6d)
-  for(const y of [.115,2.18])b(x,north+y,-24,.84,.015,.022,0xc3ab6d)
-  b(x+(x< -36?.36:-.36),north+1,-23.94,.035,.32,.05,metal)
+ // 04:02 and 04:07. The blank wall west of the doors is wider
+ // than the return on the right. Two gold insets sit within a dark jamb.
+ const portalX=-36.01
+ b(portalX,north+1.16,-24.097,2.15,2.32,.045,0x433b33)
+ for(const side of [-1,1]){
+  const x=portalX+side*.51
+  b(x,north+1.13,-24.035,1.012,2.26,.078,0x55493f)
+  for(const d of [-.36,.36])b(x+d,north+1.16,-23.989,.023,1.815,.019,0xd2b96f)
+  for(const y of [.255,2.065])b(x,north+y,-23.989,.743,.024,.019,0xd2b96f)
+  b(x+side*.015,north+.126,-23.987,.967,.233,.017,0x72675a)
+  const u=portalX+side*.076
+  b(u,north+1.1,-23.92,.028,.342,.036,0x342f2a)
+  for(const y of [.951,1.249])b(u,north+y,-23.957,.036,.038,.082,0x342f2a)
  }
- b(-35.85,north+.045,-23.93,2.03,.09,.31,stone)
- for(const x of [-36.95,-33.95,-30.95,-27.95])b(x,north+1.61,-22.91,.35,3.22,.36,0xbc8864)
- slab(-37.14,-26.54,-23.15,-20.7,north+3.38,tile)
+ b(portalX,north+.019,-23.913,2.15,.038,.305,stone)
+ for(const x of [-38.46,-33.95,-30.95,-27.95])b(x,north+1.61,-22.91,.35,3.22,.36,0xbc8864)
+ slab(-38.65,-26.54,-23,-20.7,north+3.38,white)
+ // The stair-side pier has a matching tiled pier on the west side.
+ for(const x of [-38.585,-38.46,-33.95]){
+  const z=x===-38.585?-20.778:-22.91
+  if(x===-38.585)b(x,north+1.61,z,.32,3.22,.36,0xc69876)
+  for(let j=1;j<14;j++)b(x,north+j*.23,z,.358,.006,.367,0x795b4e)
+  for(const d of [-.09,0,.09])b(x+d,north+1.61,z+.182,.005,3.22,.006,0x795b4e)
+ }
+ b(-38.585,north+1.56,-20.581,.123,.218,.036,metal)
+ b(-38.585,north+1.58,-20.558,.077,.11,.017,0x424643)
+ b(-38.585,north+2.49,-20.57,.151,.321,.042,0x655279)
+ b(-38.407,north+1.61,-20.57,.041,3.22,.045,metal)
+ // Behind the white and burgundy parapet are gridded windows and
+ // a lower ceiling with transverse beams, visible during the left pan.
+ const lattice=document.createElement('canvas')
+ lattice.width=32;lattice.height=64
+ const pen=lattice.getContext('2d')
+ pen.strokeStyle='#aaa69f';pen.lineWidth=2
+ pen.beginPath();pen.moveTo(16,0);pen.lineTo(32,32);pen.lineTo(16,64);pen.lineTo(0,32);pen.closePath();pen.stroke()
+ const net=new CanvasTexture(lattice)
+ net.wrapS=net.wrapT=RepeatWrapping;net.repeat.set(30,8)
+ const netMaterial=new MeshStandardMaterial({map:net,transparent:true,depthWrite:false})
+ for(let i=0;i<3;i++){
+  const x=-40.0-2.6*i
+  wall(x-1.3,x+1.3,-21.76,-21.56,upper,.74,white)
+  b(x,upper+1.414,-21.64,2.6,1.35,.09,0x313939)
+  for(let j=-2;j<=2;j++)b(x+j*.61,upper+1.414,-21.567,.052,1.35,.065,0x73645c)
+  const mesh=new Mesh(new PlaneGeometry(2.39,1.33),netMaterial)
+  mesh.position.set(x,upper+1.414,-21.526);scene.add(mesh)
+  b(x,5.848,-21.646,2.6,.29,.248,white)
+  b(x-1.25,4.81,-21.026,.19,2.38,1.16,0xb98562)
+  b(x,5.905,-21.03,.49,.046,.19,0xfffae1)
+ }
+ for(const z of [-21.07,-22.43,-23.82])b(-36.3,5.853,z,4.64,.31,.28,white)
+ // Tile-clad haunches support the cross-beams at both ends.
+ for(const x of [-38.46,-33.95]){
+  line(x,5.09,-22.92,x,5.78,-21.94,.225,0xbc8864)
+  b(x,5.85,-21.87,.31,.291,2.23,0xbc8864)
+ }
+ b(-35.91,5.966,-21.78,.58,.068,.226,0xd7d4bf)
+ b(-35.91,5.928,-21.78,.49,.016,.157,0xfffae1)
  // 100416 04:18–31. Both rails meet at a closed hinged panel.
  const plum=0x653c56
  for(const h of [.065,.69,.835,1.015]){
@@ -1481,18 +1529,17 @@ export function buildTour(b,scene){
  // and the brick pier between the stair mouth and covered passage.
  // Bridge enters between the two solid returns. The closer one
  // continues along the north side of the apron to the recessed doors.
- wall(-37,-36.82,-22.89,-19.77,north,.94,stone)
- b(-36.91,north+.961,-21.33,.216,.042,3.12,white)
- b(-35.475,north+.961,-17.475,3.05,.042,.202,white)
+ wall(-38.51,-38.33,-22.89,-19.77,north,.94,stone)
+ b(-38.42,north+.961,-21.33,.216,.042,3.12,white)
+ b(-36.23,north+.961,-17.475,4.56,.042,.202,white)
  b(-34.035,north+.961,-18.15,.202,.042,1.18,white)
- wall(-37,-33.95,-17.56,-17.39,north,.94,stone)
+ wall(-38.51,-33.95,-17.56,-17.39,north,.94,stone)
  wall(-34.12,-33.95,-18.74,-17.56,north,.94,stone)
  b(-34.045,north+1.61,-20.778,.325,3.22,.312,0xc69876)
  for(let j=1;j<14;j++)b(-34.045,north+j*.23,-20.778,.333,.006,.319,0x795b4e)
  for(let j=1;j<4;j++)b(-34.21,north+1.61,-20.934+j*.078,.009,3.22,.005,0x795b4e)
  b(-34.232,north+1.61,-20.947,.059,3.22,.061,metal)
- slab(-37.17,-33.86,-22.98,-20.64,north+3.48,tile,.18)
- b(-35.5,north+3.13,-20.801,3.32,.24,.31,0xbb906e)
+ b(-36.255,north+3.13,-20.76,4.83,.24,.25,white)
  b(-30.79,north+3.01,-20.92,6.11,.086,.086,0xb34342)
  for(const x of [-33.35,-31.41,-29.47])b(x,north+3.13,-20.92,.023,.24,.023,metal)
  // 04:14.5. Mesh above open bars on each side of the landing.
