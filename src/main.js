@@ -657,11 +657,12 @@ installCore(box,scene,garage)
 const deckBox=(...args)=>slab(box,...args)
 block(coreX,coreZ-2.4,7.6,4.8)
 tower(box,coreX,coreZ)
+import {entryCut} from './bridge-landing.js'
 import {galleryDetails,galleryFree,bridgeZ,streetEdge,bridgeWest,bridgeEast,signEdge,upperEdge,boardX,noticeBoard} from './gallery.js'
 // 163307 01:39–02:06. The third-floor reading area continues west
 // of the lift lobby, through the generic classroom wall and window array.
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],
- [siweiCut,placeWest(westCut),...westRecesses.map(placeWest),[-20.14,-9.68,7.4,10.74,31.26,39.16]])
+ [entryCut,siweiCut,placeWest(westCut),...westRecesses.map(placeWest),[-20.14,-9.68,7.4,10.74,31.26,39.16]])
 westStair((u,...args)=>box(u+westShift,...args),{add(mesh){mesh.position.x+=westShift;scene.add(mesh)}})
 galleryDetails(box,wings,scene)
 // First-floor seating below the east landing.

@@ -1,3 +1,4 @@
+import {secondLanding,bridgeRails} from './bridge-landing.js'
 import {timeline} from './timeline.js'
 import {streetReturn,onReturn} from './east-return.js'
 import {fourthFront,fifthLanding} from './upper-landing.js'
@@ -85,6 +86,7 @@ export function galleryFree(x,z,wings,deck){
  }
  if(z>30.56&&x> -9.12&&x< -7.98&&z<47.6)return true
  if(deck===3&&x<12.59&&x>bridgeEast&&z>36.16&&z<37.04)return false
+ if(deck===1&&x>11.4&&x<12.94&&z>31.71&&z<36.22)return false
  if(x>bridgeEast+.39&&x<14.72&&z>32.5&&z<streetEdge-.36)return true
  if(x<=-69||x>=40)return false
  if(deck===2){
@@ -182,9 +184,9 @@ export function galleryDetails(box,wings,scene){
     const inner=street?-.075:.075
     for(let n=0;n<5;n++)b(mid,.22+n*.225,z,length,.028,.036,purple)
     for(let n=0;n<=9;n++)b(postX(n),.56,z,.038,1.12,.041,purple)
-    b(mid,.78,z+inner,length,.036,.038,steel)
+    if(k!==1)b(mid,.78,z+inner,length,.036,.038,steel)
     for(let n=0;n<=9;n++)b(postX(n),.76,z+inner/2,.045,.05,.17,steel)
-    if(street){
+    if(street&&k!==1){
      for(let n=0;n<36;n++)b(mid,.05+n*.019,z+.035,length,.016,.025,0xb9a6c9)
     }
    }
@@ -278,27 +280,8 @@ export function galleryDetails(box,wings,scene){
   if(k<4){
    eastLanding(b,k)
    if(k===1){
-    // 123342 00:14–24. Backdrop faces west; the turn is clear on its north.
-    b(15.53,1.22,38.85,.18,2.44,1.22,0x736863)
-    b(15.42,1.38,38.85,.05,1.66,.98,0x385457)
-    for(const z of [38.3,39.4])b(15.37,1.24,z,.065,2.48,.06,steel)
-    b(15.39,1.32,35.09,.16,1.25,.62,0xebe7db)
-    for(const z of [34.95,35.23])b(15.29,1.74,z,.06,.09,.09,0xb32e2b)
-    for(const z of [35.36,38.05]){
-     b(15.05,.29,z,.38,.58,.38,0x943933)
-     for(let i=0;i<8;i++)b(15+.18*Math.sin(i),.64+.035*i,z+.19*Math.cos(i),.16,.33,.15,0x426534)
-    }
-    for(let i=0;i<15;i++){
-     const w=.042*(i-7)
-     b(12.13+w,.75,32.55,.043,.05,2*Math.sqrt(.118-w*w),0x555252)
-    }
-    b(12.13,.37,32.55,.07,.74,.07,steel)
-    for(const x of [11.67,12.59]){
-     b(x,.45,32.55,.36,.06,.38,iron)
-     for(const z of [32.4,32.7])b(x,.23,z,.044,.46,.045,steel)
-    }
-    b(15.54,1.16,37.03,.08,2.29,2.27,0xb49dab)
-    for(let i=0;i<6;i++)for(let j=0;j<6;j++)b(15.47,.22+j*.375,36.08+i*.375,.05,.36,.36,(i+j)%2?0xf1ede8:0x876987)
+    secondLanding(b,box,y)
+    bridgeRails(scene,y,bridgeWest,bridgeEast,courtEdge,streetEdge)
    }else if(k===2){
     b(13.6,.006,37.94,4.37,.012,2.42,0x888780)
     // 02:43, pedestal table, chairs and notices below the high windows.
@@ -390,7 +373,7 @@ function fourthLobby(b){
 function eastLanding(b,k){
  const wall=0xada69a,rail=0x9a8eb3,end=15.82
  const x=(bridgeEast+end)/2,w=end-bridgeEast
- b(end,1.7,37,.24,3.4,5.52,wall)
+ if(k!==1)b(end,1.7,37,.24,3.4,5.52,wall)
  b(bridgeEast,2.89,bridgeZ,.56,.86,4.94,wall)
  b(x,3.39,36.26,w,.21,6.79,0xc9c4b8)
  for(const z of [34.47,36.65,39.31])b(x,3.18,z,w,.37,.27,wall)
@@ -405,11 +388,11 @@ function eastLanding(b,k){
   b(bridgeEast,.86,31.71+i*1.24,.052,.64,.052,rail)
   b(bridgeEast+i*w/4,.86,31.71,.052,.64,.052,rail)
  }
- for(const z of (k===2?[35,37.43,39.52]:[35,37.34,39.55])){
+ if(k!==1)for(const z of (k===2?[35,37.43,39.52]:[35,37.34,39.55])){
   b(end-.15,2.36,z,.1,.63,.66,0xdedacc)
   b(end-.22,2.36,z,.06,.54,.55,0x586163)
  }
- b(15.57,1.69,38.65,.1,3.38,.095,0x9d3632)
+ if(k!==1)b(15.57,1.69,38.65,.1,3.38,.095,0x9d3632)
  if(k!==3)return
  // End of the outer rail at the threshold, with planters on the turn.
  b(11.52,.29,36.06,.24,.58,1.34,wall)

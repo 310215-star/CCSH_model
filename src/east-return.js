@@ -31,13 +31,10 @@ export function onReturn(k,x,z,start){
 export function streetReturn(b,k,left,start,end){
  const stone=0xada69a,rail=0x9082ad,red=0xa13533
  if(k===1){
-  // 163307 01:02–04. Opaque side wall to the right of the doorway.
-  b((left+end)/2,1.66,start+.06,end-left,3.32,.21,stone)
-  b(end-.28,1.21,37.93,.09,2.42,.92,0x473f35)
-  for(const z of [37.46,38.4])b(end-.33,1.23,z,.085,2.46,.07,0xd4cbb6)
-  b(end-.36,2.45,37.93,.07,.088,1.02,0xd4cbb6)
-  b(end-.52,.31,38.63,.35,.62,.38,0xc5c4bc)
-  for(let i=0;i<5;i++)b(end-.52,.78+i*.065,38.63+.13*Math.sin(i),.16,.19,.21,0x577749)
+  // 123342 00:14–16: open above the rail, solid behind the doorway.
+  b((left+end)/2,.29,start+.06,end-left,.58,.21,stone)
+  for(let n=0;n<4;n++)b((left+end)/2,.63+n*.171,start+.06,end-left,.035,.045,rail)
+  for(let n=0;n<=4;n++)b(left+.04+n*(end-left-.08)/4,.86,start+.06,.05,.64,.05,rail)
   return
  }
  const run=cornerX-left
