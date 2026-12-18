@@ -11,7 +11,7 @@ const route=[
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
 const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
-const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-24.03],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
+const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-25.32],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
 const sideBay=[[-53,39.67],[-52,39.67],[-52,43.95],[-51,44.69],[-51,49.75],[-51,43.13],[-46.1,43.13],[-46.1,39.67],[-50,39.67],[-50,43.95],[-50,39.67],[-48.12,39.67]]
 routes.push([0,sideBay],[0,[...sideBay].reverse()])
@@ -25,7 +25,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
 ;(async()=>{
  for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,u===-3.99?-35.22:-34.14],[u,-27.94]]])
- const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-24.03],[1.2,-24.03]]
+ const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-25.32],[1.2,-25.206]]
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
  const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-37],[12.85,-37],[12.85,-27.91]]
  routes.push([1,doorPath],[1,[...doorPath].reverse()])
@@ -191,8 +191,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 04:49–05:10. No walkable surface or wall bridging the slot.
    if(!solid(-26.32,3.91,-23.86)||!solid(-26.43,4.64,-25.6))errors.push(['fire cabinet wall'])
    for(let u=-23.8;u<3.6;u+=.38){
-    if(tourHeight(1,u,-25.55)!==undefined||solid(u,3.3,-25.55))errors.push(['ramp void',u])
-    if(tourMove(1,u,-24.55,u,-24.6)!==false||tourMove(1,u,-23.5,u,-23.44)!==false)errors.push(['ramp edge',u])
+    const axis=-24.03-1.29*(u+24.288)/27.968,slot=(axis-.91-26.51)/2
+    if(tourHeight(1,u,slot)!==undefined||solid(u,3.3,slot))errors.push(['ramp void',u])
+    if(tourMove(1,u,axis-.52,u,axis-.57)!==false||tourMove(1,u,axis+.53,u,axis+.59)!==false)errors.push(['ramp edge',u])
    }
    for(let i=0;i<10;i++){
     const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.15
@@ -204,7 +205,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(tourMove(1,-25.26,-29.2,-25.22,-29.2)!==false||tourMove(1,-25.4,-37.12,-25.4,-37.16)!==false||
     tourMove(1,-24.93,-34,-24.89,-34)!==false)errors.push(['lower aisle guard'])
    const floorY=4.29
-   for(const [u,v] of [[-22.5,-27.95],[3.68,-24.03],[4.62,-27.95],[7.27,-29.42],[10.8,-37.8],[12.91,-41.2]]){
+   for(const [u,v] of [[-22.5,-27.95],[3.68,-25.32],[4.62,-27.95],[7.27,-29.42],[10.8,-37.8],[12.91,-41.2]]){
     if(!(Math.abs(tourHeight(1,u,v)-floorY)<.001))errors.push(['Xinyi floor',u,v])
    }
    for(const sign of [-1,1])for(let j=0;j<11;j++){
@@ -231,9 +232,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    const lining=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.697)
    if(lining.length!==1||sight.intersectObjects([...panels,...lining],false).length)errors.push(['round window bore'])
    const turnGrips=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&
-    Math.abs(o.geometry.parameters.height-3.24)<.001&&Math.abs(o.position.x-5.515)<.001)
+    Math.abs(o.geometry.parameters.height-1.95)<.001&&Math.abs(o.position.x-5.515)<.001)
    for(const h of [.628,1.078])if(turnGrips.filter(o=>Math.abs(o.position.y-floorY-h)<.001).length!==1)errors.push(['turn grip',h])
-   for(const [u,v,du,dv] of [[5.24,-25,.04,0],[4.5,-23.56,0,.04],[3.96,-25.34,-.04,0]]){
+   for(const [u,v,du,dv] of [[5.24,-25,.04,0],[4.5,-24.85,0,.04],[3.96,-26.11,-.04,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['timber turn edge',u,v])
    }
    if(!solid(2.53,floorY+.674,-27.02)||solid(2.53,floorY+.73,-27.02))errors.push(['basin bed'])
@@ -461,14 +462,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
   }
   // The longitudinal shear gives the timber deck a continuous grade.
-  const inclineBoards=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>m[14]===-24.03&&m[10]===1.74&&m[5]===.024)
+  const inclineBoards=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>m[14]>=-25.32&&m[14]<=-24.03&&m[10]===1.74&&m[5]===.024)
   const timber=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
    m[10]>.08&&m[5]===.135&&((m[12]===-47.79&&m[14]>19.96&&m[14]<30.14)||(m[12]===-46.73&&m[14]>-17.53&&m[14]<-11.73)))
   if(k===1){
    if(inclineBoards.length!==153)errors.push(['north ramp boards',inclineBoards.length])
    for(const m of inclineBoards)for(const f of [-.5,0,.5]){
     const u=m[12]+m[0]*f,h=m[13]+m[5]/2+m[1]*f
-    if(Math.abs(h-tourHeight(1,u,-24.03))>.0001)errors.push(['north ramp grade',u,h])
+    const z=m[14]+m[2]*f
+    if(Math.abs(z-(-24.03-1.29*(u+24.288)/27.968))>.0001||!(Math.abs(h-tourHeight(1,u,z))<.0001))errors.push(['north ramp grade',u,h])
    }
    if(timber.length!==153||timber.filter(m=>m[12]===-46.73).length!==56)errors.push(['wood plank count',timber.length])
    for(const m of timber)for(const f of [-.5,0,.5]){
@@ -489,7 +491,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
     const onRamp=incline&&deck===0&&Math.abs(x-incline[12])<=incline[0]/2+.001&&
      Math.abs(z-incline[14])<=incline[10]/2&&Math.abs(incline[13]+incline[5]/2+(x-incline[12])*incline[1]/incline[0]-y)<.001
-    const onNorth=deck===1&&inclineBoards.some(m=>Math.abs(x-m[12])<=m[0]/2+.0001&&Math.abs(z-m[14])<=m[10]/2&&
+    const onNorth=deck===1&&inclineBoards.some(m=>Math.abs(x-m[12])<=m[0]/2+.0001&&Math.abs(z-m[14]-(x-m[12])*m[2]/m[0])<=m[10]/2&&
      Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]-y)<.0001)
     const onTimber=deck===1&&timber.some(m=>Math.abs(x-m[12])<=m[0]/2&&Math.abs(z-m[14])<=m[10]/2+.0001&&
      Math.abs(m[13]+m[5]/2+(z-m[14])*m[9]/m[10]-y)<.0001)

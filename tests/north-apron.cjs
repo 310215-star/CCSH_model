@@ -16,6 +16,18 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
      count++
     }
    }
+   // Check the five supports below the skewed ramp independently of the
+   // planter collisions, which also block parts of their former locations.
+   const posts=walls.filter(([, ,w,d])=>Math.abs(w-.4675)<.0001&&Math.abs(d-.47)<.0001)
+   for(let i=0;i<=4;i++){
+    const u=-24.288+27.968*i/4,v=-24.03-1.29*i/4
+    const match=posts.filter(([a])=>Math.abs(a-u)<.001)
+    if(match.length!==1||Math.abs(match[0][1]-v-.57)>.001||free(u,v+.57))throw Error('ramp support '+i)
+    for(const dz of [-1.06,-.63,0,.63,1.06]){
+     const clearance=2.79+1.5*i/4-.38-elevation(u,v+dz)
+     if(lowGallery(u,v+dz)!==(clearance<1.93))throw Error('beam clearance '+[i,dz])
+    }
+   }
    // The temporary sheet occupies the track-side strip, not the brick walk.
    for(let i=0;i<9;i++)if(free(-21.6+.87*i,-15.57))throw Error('cover '+i)
    for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-23.03,-25.01]){

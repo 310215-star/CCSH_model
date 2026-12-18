@@ -534,17 +534,18 @@ function slopingRun(x0,x1,y0,y1,z,h,d,color){
 const {start:rampStart,end:rampEnd}=northRamp
 const rampBottom=northRamp.low-.11,rampTop=northRamp.high-.11
 const [rampSlab]=box((rampStart+rampEnd)/2,(rampBottom+rampTop-northRamp.board)/2,
- rampZ,rampEnd-rampStart,.22-northRamp.board,1.82,light)
+ rampAxis((rampStart+rampEnd)/2),rampEnd-rampStart,.22-northRamp.board,1.82,light)
 rampSlab.elements[1]=rampTop-rampBottom
+rampSlab.elements[2]=rampAxis(rampEnd)-rampAxis(rampStart)
 for(let j=0;j<=4;j++){
  const u=rampStart+(rampEnd-rampStart)*j/4,v=rampBottom+(rampTop-rampBottom)*j/4
- box(u,v/2,rampZ+.57,.255,v,.26,light);block(u,rampZ+.57,.255,.26)
- box(u,v-.18,rampZ,.31,.18,1.91,stone)
+ box(u,v/2,rampAxis(u)+.57,.255,v,.26,light);block(u,rampAxis(u)+.57,.255,.26)
+ box(u,v-.18,rampAxis(u),.31,.18,1.91,stone)
 }
 // Clearance under the slope decreases toward Siwei. Include the
 // cross-beams and existing step height before allowing a ground walk.
 function lowGallery(u,v){
- if(u<rampStart-.2||u>rampEnd+.2||Math.abs(v-rampZ)>1.12)return false
+ if(u<rampStart-.2||u>rampEnd+.2||Math.abs(v-rampAxis(u))>1.12)return false
  const t=(u-rampStart)/(rampEnd-rampStart)
  const underside=rampBottom+(rampTop-rampBottom)*t-(Math.abs(t*4-Math.round(t*4))<.06?.27:.11)
  return underside-elevation(u,v)<1.93
@@ -1713,7 +1714,7 @@ sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
 import {galleryLean} from "./renai-gallery.js"
-import {buildTour,rampZ,northRamp,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+import {buildTour,rampAxis,northRamp,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)

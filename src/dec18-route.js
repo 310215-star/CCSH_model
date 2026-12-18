@@ -13,14 +13,18 @@ import {SRGBColorSpace,CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Flo
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
 const low=3.7-4*3.7/22
-export const rampZ=-24.03
+const rampZ=-24.03
 // 05:11. Ten risers, estimated from the tile courses and landing sightline.
 const shortCount=10,north=2.79,high=north+shortCount*.15
 const study=[0,high,8.065,12.45]
 // The supporting slab, wearing surface, rails and feet share this profile.
-export const northRamp={start:-24.288,end:3.68,low:north,high,board:.024}
+export const northRamp={start:-24.288,end:3.68,endZ:-25.32,low:north,high,board:.024}
 const rampLength=northRamp.end-northRamp.start
-const rampHeight=x=>north+(high-north)*Math.max(0,Math.min(1,(x-northRamp.start)/rampLength))
+// Anchor the Siwei threshold. At Xinyi the return has about 17 picket
+// intervals (05:41.45). The straight interpolation is provisional.
+const rampFraction=x=>Math.max(0,Math.min(1,(x-northRamp.start)/rampLength))
+export const rampAxis=x=>rampZ+(northRamp.endZ-rampZ)*rampFraction(x)
+const rampHeight=x=>north+(high-north)*rampFraction(x)
 const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
@@ -169,9 +173,12 @@ flat(1,-26.5,northRamp.start,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
 rect(1,-26.09,-24.65,-37.13,-28.68,north)
 rect(1,-24.66,-20.55,-30.32,-29.78,north)
-rect(1,-24.32,northRamp.end,rampZ-.53,rampZ+.56,rampHeight)
+rect(1,-24.32,northRamp.end,northRamp.endZ-.53,rampZ+.56,(x,z)=>{
+ const dz=z-rampAxis(x)
+ if(dz>=-.530001&&dz<=.560001)return rampHeight(x)
+})
 flat(1,-22.5,14,-29.4,-26.51,high,stone,[-22.5,13.58,-28.82,-27.02])
-flat(1,northRamp.end,5.68,-26.51,rampZ+.91,high,0x423a35,[northRamp.end,5.25,-27.6,rampZ+.48])
+flat(1,northRamp.end,5.68,-26.51,northRamp.endZ+.91,high,0x423a35,[northRamp.end,5.25,-27.6,northRamp.endZ+.48])
 // The video stops at the stair entrance. Stop navigation at the visible landings.
 const cooler=1.56
 const flightRise=11*.161
@@ -251,7 +258,7 @@ export function tourMove(k,x,z,u,v){
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
   if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
   if(k===1&&u>=-22.5&&u< -5.28&&v< -28.52&&v> -29.38&&Math.abs((u+22.22)/4.15-Math.round((u+22.22)/4.15))<.117)return false
-  if(k===1&&inside(u,v,3.68,3.95,-26.77,rampZ-.531))return false
+  if(k===1&&inside(u,v,3.68,3.95,-26.77,northRamp.endZ-.531))return false
   // The two outer piers project past the rail into the gallery.
   if(k===1&&v> -21.245&&v< -20.6&&(Math.abs(u+30.76)<.45||Math.abs(u+26.72)<.45))return false
   if(k===1&&inside(u,v,-26.5,-25.99,-24.54,-23.17))return false
@@ -1706,24 +1713,26 @@ export function buildTour(b,scene){
  // 04:48–05:08. Grooved cross-boards lie on one continuous incline.
  {
   const {start:west,end:east,board}=northRamp
-  const pitch=rampLength/153,grade=(high-north)/rampLength
+  const pitch=rampLength/153,grade=(high-north)/rampLength,drift=(northRamp.endZ-rampZ)/rampLength
   for(let i=0;i<153;i++){
    const x=west+(i+.5)*pitch,y=rampHeight(x)
-   const [plank]=b(x,y-board/2,rampZ,pitch,board,1.74,i%2?0x644c42:0x59463f)
+   const [plank]=b(x,y-board/2,rampAxis(x),pitch,board,1.74,i%2?0x644c42:0x59463f)
    plank.elements[1]=pitch*grade
+   plank.elements[2]=pitch*drift
    for(let j=-4;j<=4;j++){
     const u=x+j*pitch/9
-    const [groove]=b(u,rampHeight(u)+.0006,rampZ,.003,.0012,1.734,0x302320)
+    const [groove]=b(u,rampHeight(u)+.0006,rampAxis(u),.003,.0012,1.734,0x302320)
     groove.elements[1]=.003*grade
+    groove.elements[2]=.003*drift
    }
   }
   // White pickets terminate at their top frame. The stainless grips
   // sit inboard, supported from the posts, not across the pickets.
   for(const side of [-1,1]){
-   const z=rampZ+side*.855,inner=z-side*.095
-   for(const h of [.093,.837])line(west,north+h,z,east,high+h,z,.039,white)
+   const z=rampZ+side*.855,inner=z-side*.095,endZ=northRamp.endZ+side*.855
+   for(const h of [.093,.837])line(west,north+h,z,east,high+h,endZ,.039,white)
    for(let i=0;i<=240;i++){
-    const x=west+rampLength*i/240,y=rampHeight(x)
+    const x=west+rampLength*i/240,y=rampHeight(x),z=rampAxis(x)+side*.855,inner=z-side*.095
     if(i%12){
      b(x,y+.465,z,.019,.744,.023,white)
      continue
@@ -1735,7 +1744,7 @@ export function buildTour(b,scene){
     }
    }
    for(const h of [.628,1.078]){
-    grip(west,north+h,inner,east,high+h,inner)
+    grip(west,north+h,inner,east,high+h,endZ-side*.095)
     grip(west,north+h,inner,west,north+h,z)
    }
    // Close the reveal where wood meets the stone apron.
@@ -1843,12 +1852,12 @@ export function buildTour(b,scene){
  // 05:39–42. Flush ribbed landing, three white frames and two
  // continuous inboard handrails returning into the stone jambs.
  {
-  const west=northRamp.end,east=5.61,south=rampZ+.855,northEdge=rampZ-.855
-  const threshold=-26.51
+  const west=northRamp.end,east=5.61,south=northRamp.endZ+.855,northEdge=northRamp.endZ-.855
+  const threshold=-26.51,mid=(threshold+south)/2,depth=south-threshold
   for(let j=0;j<96;j++){
    const x=west+(j+.5)*2/96
-   b(x,high+.001,-24.815,j%8===0?.006:.004,.002,3.33,0x191918)
-   b(x+.006,high+.001,-24.815,.003,.002,3.33,0x827767)
+   b(x,high+.001,mid,j%8===0?.006:.004,.002,depth,0x191918)
+   b(x+.006,high+.001,mid,.003,.002,depth,0x827767)
   }
   b(4.68,high+.002,threshold,2,.004,.04,metal)
   b(5.64,high+.46,-26.593,.093,.92,.164,stone)
@@ -1856,10 +1865,10 @@ export function buildTour(b,scene){
   for(const h of [1.04,1.222])grip(5.64,high+h,-26.59,5.71,high+h,-26.59)
   b(west,high+1.012,-26.592,.052,.204,.164,metal)
   b(5.64,high+.928,-26.593,.148,.033,.18,stone)
-  for(const [x,z,u,v,n] of [[west,south,east,south,16],[east,south,east,threshold,28],[west,northEdge,west,threshold,14]]){
+  for(const [x,z,u,v,n] of [[west,south,east,south,16],[east,south,east,threshold,17],[west,northEdge,west,threshold,3]]){
    for(const h of [.093,.837])line(x,high+h,z,u,high+h,v,.039,white)
    for(let i=1;i<=n;i++){
-    const post=i===n||i===n/2,t=post?.045:.021
+    const post=i===n||(n>=8&&i===(n===17?14:8)),t=post?.045:.021
     const a=x+(u-x)*i/n,c=z+(v-z)*i/n
     b(a,high+(post?.539:.465),c,t,post?1.078:.744,t,white)
     if(post&&i!==n)for(const h of [.628,1.078]){
