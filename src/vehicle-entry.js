@@ -38,14 +38,14 @@ export function entryFree(level,x,z){
  if(level===0&&x>=ramps[0].start-.3&&x<=ramps[0].end+.3&&z>49.11&&z<50.43)return false
  // Test new parapets before overriding the original corner building footprint.
  if(level===0){
-  if(x> -76.96&&x< -65.92&&Math.abs(z-54.21)<.45)return false
-  if(x> -78.89&&x< -65.51&&Math.abs(z-56.86)<.45)return false
-  if(Math.abs(x+65.89)<.44&&z>55.38&&z<57.27)return false
-  if(z>49.48&&z<56.55&&x< -80.16&&x> -80.96)return false
+  if(x> -76.96&&x< -65.92&&Math.abs(z-51.59)<.45)return false
+  if(x> -78.89&&x< -65.51&&Math.abs(z-54.24)<.45)return false
+  if(Math.abs(x+65.89)<.44&&z>52.76&&z<54.65)return false
+  if(z>49.48&&z<53.93&&x< -80.16&&x> -80.96)return false
  }
  // The filmed approach follows the wall, turns north and doubles back.
- if(level===0&&x> -80.56&&x< -78.83&&z>47.4&&z<56.64)return true
- if(level===0&&x> -80.56&&x< -66&&z>54.4&&z<56.64)return true
+ if(level===0&&x> -80.56&&x< -78.83&&z>47.4&&z<54.02)return true
+ if(level===0&&x> -80.56&&x< -66&&z>51.78&&z<54.02)return true
  return null
 }
 export function entranceGeometry(scene,b,block){
@@ -335,45 +335,45 @@ export function entranceGeometry(scene,b,block){
  b(-80.336,1.45,49.47,.024,.139,.27,ivory)
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
- b(-72.43,.039,55.51,12.86,.062,2.21,grey)
- b(-79.57,.039,52.91,1.92,.062,7.41,grey)
+ b(-72.43,.039,52.89,12.86,.062,2.21,grey)
+ b(-79.57,.039,51.6,1.92,.062,4.79,grey)
  b(-79.48,.073,49.56,1.94,.015,.31,0x443f38)
  for(let j=0;j<44;j++)b(-80.41+j*.043,.088,49.56,.018,.019,.3,steel)
- for(let i=0;i<33;i++)b(-80.43+i*.445,1.14,56.94,.22,1.54,.23,grey)
- b(-79.55,.215,56.86,2.16,.43,.24,grey)
- b(-80.62,.225,53.1,.23,.45,7.46,grey)
+ for(let i=0;i<33;i++)b(-80.43+i*.445,1.14,54.32,.22,1.54,.23,grey)
+ b(-79.55,.215,54.24,2.16,.43,.24,grey)
+ b(-80.62,.225,51.79,.23,.45,4.84,grey)
  b(-80.62,.91,51.2,.24,1.82,3.3,grey)
  b(-80.62,1.947,50.09,.24,.254,1.08,grey)
  b(-80.48,1.02,49.84,.036,1.69,.039,steel)
  b(-80.47,1.8,49.7,.046,.04,.32,steel)
  b(-80.46,1.76,49.86,.056,.185,.19,0x655e57)
- for(let j=0;j<8;j++)b(-79.58,.072,50.02+j*.81,1.89,.004,.009,0x827e77)
- for(let i=0;i<9;i++)b(-80.62,1.14,52.99+i*.44,.24,1.54,.226,grey)
+ for(let j=0;j<5;j++)b(-79.58,.072,50.02+j*.81,1.89,.004,.009,0x827e77)
+ for(let i=0;i<3;i++)b(-80.62,1.14,52.99+i*.44,.24,1.54,.226,grey)
  for(const y of [.18,.257]){
-  b(-80.47,y,53.04,.034,.034,7.14,steel)
-  b(-73.28,y,56.61,14.4,.034,.034,steel)
+  b(-80.47,y,51.73,.034,.034,4.52,steel)
+  b(-73.28,y,53.99,14.4,.034,.034,steel)
  }
  b(-77.46,1.8,49.32,1.98,.56,.31,grey)
  for(let i=0;i<9;i++)b(-78.37+i*.226,2.69,49.32,.071,1.38,.25,grey)
  for(let i=0;i<7;i++)b(-77.46,2.08+i*.213,49.32,1.98,.062,.25,grey)
- block(-77.48,52.02,1.74,4.38)
+ block(-77.48,50.71,1.74,1.76)
  // Slotted corner fence follows the bend toward the open side gate.
- b(-77.48,.18,52.02,1.74,.36,4.38,grey)
+ b(-77.48,.18,50.71,1.74,.36,1.76,grey)
  // Raised mirror base, with a grating on the paving below the turn.
  const round=new T.CylinderGeometry(1,1,1,24)
  for(let i=0;i<10;i++){
-  const x=-76.79+.24*Math.sin(i*2.4),z=53.88-i*.391
+  const x=-76.79+.24*Math.sin(i*2.4),z=51.26-i*.15
   b(x,.53,z,.34,.34,.34,0x3c653c)
   for(let j=0;j<6;j++)b(x+.17*Math.sin(j*2.4),.704+.11*Math.sin(i+j),z+.17*Math.cos(j*2.4),.149,.171,.163,j%2?0x537948:0x69804a)
  }
- b(-78.28,.081,54.29,.42,.025,.288,steel)
- for(let j=0;j<10;j++)b(-78.46+j*.04,.097,54.29,.017,.008,.281,grey)
- b(-77.62,.404,53.32,.56,.105,.56,0x90acbc,round)
- b(-77.62,1.69,53.32,.087,2.51,.087,0x93a9b0,round)
- b(-77.62,.74,53.32,.092,.64,.092,0x80a6bf,round)
+ b(-78.28,.081,51.67,.42,.025,.288,steel)
+ for(let j=0;j<10;j++)b(-78.46+j*.04,.097,51.67,.017,.008,.281,grey)
+ b(-77.62,.404,50.7,.56,.105,.56,0x90acbc,round)
+ b(-77.62,1.69,50.7,.087,2.51,.087,0x93a9b0,round)
+ b(-77.62,.74,50.7,.092,.64,.092,0x80a6bf,round)
  const disk=round.clone().rotateZ(Math.PI/2)
- b(-77.62,2.96,53.32,.14,.5,.5,grey,disk)
- b(-77.54,2.96,53.32,.022,.445,.445,0x91a3a5,disk)
+ b(-77.62,2.96,50.7,.14,.5,.5,grey,disk)
+ b(-77.54,2.96,50.7,.022,.445,.445,0x91a3a5,disk)
  b(-77.38,1.84,51.83,.46,3.68,.49,grey)
  b(-77.38,.57,50.46,.45,.35,2.3,grey)
  for(let i=0;i<=10;i++)b(-77.38,2.15,49.39+i*.22,.19,2.86,.069,grey)

@@ -322,7 +322,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   },id)
   if(id===100){
    // Match the straight sections exactly.
-   await walk('w',6.36);await walk('d',7.8)
+   await walk('w',6.36);await walk('d',5.18)
    await walk('s',distance)
   }else await walk('w',distance)
   console.log('entry',id,pos)

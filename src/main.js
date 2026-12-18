@@ -1017,8 +1017,8 @@ function elevation(x,z){
  const entryY=siweiHeight(x,z)
  if(entryY)return entryY
  const base=grade(x,z)
- if(x>=-68&&x<=-10&&z>=47.42&&z<=53.18)return pavingHeight(x)
- if(x<=-43.6&&x>=-66&&z>53.18&&z<=55.48||x< -66&&x>=-79&&z>=54.39&&z<=56.61||x< -78.9&&x>=-80.35&&z>=48.72&&z<=56.6)return .07
+ if(x>=-68&&x<=-10&&z>=(x<=-49?44.8:47.42)&&z<=(x<=-49?50.56:53.18))return pavingHeight(x)
+ if(x<=-43.6&&x>=-66&&z>50.56&&z<=52.86||x< -66&&x>=-79&&z>=51.77&&z<=53.99||x< -78.9&&x>=-80.35&&z>=48.72&&z<=53.98)return .07
  if(base<0){
   if(x>=stairLeft&&x<=stairRight&&z>=foot&&z<headZ)return -drop+lip+stepRise*Math.max(0,1+Math.floor((z-stepStart)/stepRun))
   return base
@@ -1568,7 +1568,7 @@ const views=[
  ['03:19 · B2 回看電梯',.56,4.76,-.12,-.02,0,2],
  ['03:21 · B2 西向車道',-.44,6,1.55,-.02,0,2],
  ['03:33 · B2 東向車道',4.6,6,-1.69,.12,0,2],
- ['01:27 · 沿圍牆往永福路',-73,55.6,Math.PI/2,-.12],
+ ['01:27 · 沿圍牆往永福路',-73,52.98,Math.PI/2,-.12],
  ['01:35 · B1 機車坡道入口',-79.36,47.8,-Math.PI/2,-.22],
  ['01:40 · B1 橫向排水溝',-65-coreX,13,-Math.PI/2,-.28,0,1],
  ['01:43 · B1 左看汽車道',-56,13,-.89,-.37,0,1],
@@ -1609,8 +1609,8 @@ const portalCuts=[
  [-82,-61.56,-.38,3.12,46.24,49.15],
  [-78.5,-61.56,-1.92,.55,49.15,50.12],
  [-80.78,-61.56,-3.11,3.37,45.78,46.47],
- [-80.6,-78.6,-.01,2.9,49.1,56.6],
- [-80.6,-66,.01,2.9,54.25,56.65]
+ [-80.6,-78.6,-.01,2.9,49.1,53.98],
+ [-80.6,-66,.01,2.9,51.63,54.03]
 ]
 openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],portalCuts)
 entranceGeometry(scene,box,block)

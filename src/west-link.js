@@ -2,18 +2,18 @@ import {TorusGeometry} from 'three'
 // 162848 01:11.65 looks directly past the east edge of Yanxiang at
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
 export const linkX=-46.1,half=2.46
-export const linkCut=[linkX-half,linkX+half,.004,3.19,30,53.39]
+export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
 export const recessCut=[linkX-half-1.57,linkX-half+.04,.004,3.19,41.26,46.31]
 export function linkHeight(x,z){
  const inBay=z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half
- if((!inBay&&Math.abs(x-linkX)>half)||z<31.46||z>53.39)return null
- if(z>49.4)return .07+.32*(53.39-z)/3.99
+ if((!inBay&&Math.abs(x-linkX)>half)||z<31.46||z>50.77)return null
+ if(z>46.78)return .07+.32*(50.77-z)/3.99
  return .36*Math.min(1,(z-31.46)/8.21)+.03*Math.min(1,Math.max(0,(z-39.67)/5.13))
 }
 export function linkFree(x,z){
  if(z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half+.48)
   return z>41.64&&z<45.39&&x>linkX-half-1.19
- if(z<30||z>50.05||Math.abs(x-linkX)>half+.14)return null
+ if(z<30||z>50.77||Math.abs(x-linkX)>half+.14)return null
  return Math.abs(x-linkX)<half-.48
 }
 // Only replace the ground-level screen. The upper white passage stays.
@@ -33,7 +33,7 @@ export function westLink(b,grade){
   b(-48.78,2.63,mid,1.12,.19,bay,trim)
  }
  b(-48.13,2.8,21,.22,.22,19.6,0x645a51)
- const step=(53.39-31.46)/110
+ const step=(50.77-31.46)/110
  for(let j=0;j<110;j++){
   const z=31.46+(j+.5)*step,h=linkHeight(linkX,z)
   b(linkX,h-.034,z,2*half,.068,step+.0002,z<33?0xb97e69:trim)
@@ -50,15 +50,14 @@ export function westLink(b,grade){
     const mid=41.26+(i+.5)*5.05/26
     b(x-.77,linkHeight(x-.77,mid)-.17,mid,1.57,.34,5.05/26+.0002,trim)
    }
-   // Low return at the end of the sill, below the standing sightline.
-   b(x-.77,.77,46.11,1.57,.76,.42,stone)
-   b(x-.77,1.17,46.11,1.61,.04,.46,trim)
+   // Close the gap to the shared planter at the outer post.
+   b(-48.78,.164,47.78,.44,.32,3.04,stone)
   }
   if(sign>0){
    b(x,.59,45.445,.164,1.15,8.97,stone)
    b(x,1.19,45.445,.22,.065,8.97,trim)
   }
-  for(const z of [31,35.98,40.96,46.03])b(x,1.74,z,.39,3.48,.55,stone)
+  for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(x,1.74,z,.39,3.48,.55,stone)
  }
  for(const z of [31,35.98,40.96,46.03]){
   b(linkX,3.11,z,4.92,.4,.55,stone)

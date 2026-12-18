@@ -96,8 +96,8 @@ for(const [x,y] of beams){
 }
 // Pedestrian return beside the ramp. The portal override must not
 // allow walking through the two parallel parapets or their end caps.
-for(const [x,z] of [[-71,54.52],[-71,56.55],[-66.16,55.6],[-80.41,51]])assert.equal(r.exports.entryFree(0,x,z),false)
-for(const [x,z] of [[-71,55.55],[-79.36,55.55],[-79.36,51],[-79.36,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
+for(const [x,z] of [[-71,51.9],[-71,53.93],[-66.16,52.98],[-80.41,51]])assert.equal(r.exports.entryFree(0,x,z),false)
+for(const [x,z] of [[-71,52.93],[-79.36,52.93],[-79.36,51],[-79.36,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
 
 for(const [x,z] of [[-80.39,49.44],[-80.26,46.59]])assert.equal(r.exports.entryFree(0,x,z),false)
 for(const z of [49.44,47.8])assert.equal(r.exports.entryFree(0,-79.41,z),true)
@@ -130,10 +130,10 @@ const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.a
 const {pavingHeight}=street.exports
 assert.equal(pavingHeight(-50),pavingHeight(-59))
 assert.ok(pavingHeight(-50)-pavingHeight(-48)>.25)
-assert.ok(obstructed(-49,51.2))
+assert.ok(obstructed(-49,48.58))
 for(let x=-49.2;x>-65;x-=.1){
- assert.ok(obstructed(x,53.08))
- assert.ok(!obstructed(x,54.12))
+ assert.ok(obstructed(x,50.46))
+ assert.ok(!obstructed(x,51.5))
 }
 
 // A clear line above the low portal curb, with the hedge out of bounds.
