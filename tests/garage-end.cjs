@@ -4,10 +4,10 @@ const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {garageFree}=m.exports
 // Approach the rail and return along the centre of the aisle.
-for(let u=-55;u<=14.35;u+=.05)assert.ok(garageFree(-1,u,13))
+for(let u=-55;u<=24.35;u+=.05)assert.ok(garageFree(-1,u,13))
 for(let south=11.9;south<14.26;south+=.05){
- assert.ok(!garageFree(-1,14.45,south))
- assert.ok(!garageFree(-1,14.79,south))
+ assert.ok(!garageFree(-1,24.45,south))
+ assert.ok(!garageFree(-1,24.79,south))
 }
 for(let u=10;u<14;u+=.1){
  assert.ok(!garageFree(-1,u,10.6))
@@ -158,9 +158,13 @@ for(let x=-78;x< -62;x+=.25){
  assert.equal(r.exports.entryFree(0,x,49.8),false)
  assert.equal(r.exports.entryFree(-1,x,47.8),true)
 }
+// Walk into the vacant stalls between the extinguisher and blue scooter.
+for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,17,south))
+for(const u of [10,14,15,19.12,20,22])assert.ok(!garageFree(-1,u,10.5))
+assert.ok(!garageFree(-1,17,9.45))
 // Extinguishers, pallet, terminal pier and small bicycle.
-for(const [u,s] of [[5,11.94],[14,13.65],[14.3,11.85],[12.49,14.15]])assert.equal(garageFree(-1,u,s),false)
-for(const [u,s] of [[5,12.25],[14,13],[14.3,12.34],[12.49,13]])assert.equal(garageFree(-1,u,s),true)
+for(const [u,s] of [[5,11.94],[24,13.65],[24.3,11.85],[22.49,14.15]])assert.equal(garageFree(-1,u,s),false)
+for(const [u,s] of [[5,12.25],[24,13],[24.3,12.34],[22.49,13]])assert.equal(garageFree(-1,u,s),true)
 // 162848 03:19–03:25. Lift cheeks, storage, cone, trolley, stair.
 for(const [u,s] of [[-1.42,.45],[.87,.39],[-2.46,2.13],[-3.25,2.4],[-3.12,3.1]])assert.equal(garageFree(-2,u,s),false)
 for(let s=.05;s<6;s+=.05)assert.ok(garageFree(-2,2.72,s))

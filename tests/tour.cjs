@@ -38,6 +38,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const bikeRoute=[[-27,50.57],[-36,50.57],[-37.7,53.05],[-39.04,53.43],[-46.1,53.43]]
  routes.push([0,bikeRoute],[0,[...bikeRoute].reverse()])
  routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
+ const eastParking=[[-14,47.8],[13.44,47.8],[13.44,44.36],[13.44,47.8],[20.74,47.8]]
+ routes.push([-1,eastParking],[-1,[...eastParking].reverse()])
  const vacantBay=[[-49,47.8],[-33.06,47.8],[-33.06,44.36],[-33.06,47.8],[-32,47.8]]
  routes.push([-1,vacantBay],[-1,[...vacantBay].reverse()])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -52,6 +54,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  window.exitBeam=[]
  const beamMeshes=[]
  scene.traverse(o=>{if(o.isInstancedMesh&&o.geometry.type==='BoxGeometry'&&o.parent!==scene)beamMeshes.push(o)})
+ // The 02:21–02:36 route must also clear the rendered B2 pier tops.
+ window.eastObstructions=[]
+ for(const off of [-.32,0,.32])for(const height of [.25,1.1,1.85]){
+  const origin=new T.Vector3(coreX+4,floorY(-1)+height,coreZ+13+off)
+  const hit=new T.Raycaster(origin,new T.Vector3(1,0,0),0,20.38).intersectObjects(beamMeshes,false)[0]
+  if(hit)window.eastObstructions.push(hit.point.toArray())
+ }
  for(const off of [-2,0,2]){
   const origin=new T.Vector3(coreX-45.99,floorY(-2)+.1,coreZ+6+off)
   const hit=new T.Raycaster(origin,new T.Vector3(0,1,0),0,3).intersectObjects(beamMeshes,false)[0]
@@ -337,6 +346,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ assert.deepEqual(await p.evaluate(()=>window.eastObstructions),[])
  for(const h of await p.evaluate(()=>window.exitBeam))assert.ok(h>=2.50&&h<2.56,"B2 beam "+h)
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
@@ -344,7 +354,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3,0,0,0,0,-1,-1,-1,-1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
