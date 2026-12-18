@@ -1,6 +1,7 @@
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
+import {upperStudy} from './upper-study.js'
 import {studyWells,wellCuts,lip} from './study-wells.js'
 import {xinyiStudy,studyBlocked} from './xinyi-study.js'
 import {carOpening} from './vehicle-entry.js'
@@ -58,7 +59,8 @@ export const cuts=[
  [3.65,5.78,3.55,6.95,-27,-24.33],
  [6.75,14.21,3.48,6.98,-38,-29.4],
  [6.75,14.21,7.87,11.31,-38,-29.4],
- [5.13,7.96,7.89,15.84,-37.81,-33.98],
+ [5.13,11.74,7.89,15.84,-37.81,-34.3],
+ [5.13,6.8,7.89,15.84,-34.3,-29.4],
  [5.54,7.65,2.6,3.49,-45.05,-41.2],
  [5.13,27.4,3.48,15.62,-46.61,-37.8],
  [14.1,18.2,3.51,15.62,-37.8,-32.4]
@@ -146,15 +148,22 @@ for(const sign of [-1,1]){
 // 06:14–08:47. Two full storeys between the marked 2F and study exit.
 for(const k of [1,2,3]){
  const h=study[k]
- if(k<3){
-  if(k===2)material.push([6.8,7.95,-34.04,-29.4,h,0xbdb7a4])
-  flat(k,k===1?6.8:7.95,14.13,-37.8,-29.4,h,k===1?stone:0xbdb7a4,[11.94,13.81,-38.2,k===1?-27.73:-29.76])
-  if(k===1)rect(1,7.04,12.19,-38.16,-28.79,h)
-  else rect(k,9.3,12.2,-34.9,-33.65,h)
+ if(k===1){
+  flat(1,6.8,14.13,-37.8,-29.4,h,stone,[11.94,13.81,-38.2,-27.73])
+  rect(1,7.04,12.19,-38.16,-28.79,h)
+ }else{
+  if(k===3)rect(3,12.19,13.61,-38.2,-33.29,h)
+  if(k===2)flat(2,11.74,14.13,-37.8,-29.4,h,0xbdb7a4,[12.19,13.61,-38.2,-29.76])
+  rect(k,6.36,7.06,-38.2,-34.72,h)
+  rect(k,6.36,10.98,-37.39,-37.05,h)
+  rect(k,10.22,10.98,-37.39,-33.35,h)
+  rect(k,10.22,12.53,-33.78,-33.35,h)
+  if(k===2)rect(2,7.32,10.98,-31.95,-30.04,h)
+  if(k===2)rect(2,10.22,10.98,-33.5,-31.93,h)
  }
  flat(k,5.13,14.21,-41.2,-37.8,h,0xbdb7a4,[5.48,13.86,-41.2,-38.1])
  flat(k,14.21,27.4,-41.2,lip,h,0xbdb7a4,[13.86,26.94,-41.2,lip-.45])
- if(k===1)flat(k,-5.3,5.13,-41.2,lip,h,0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
+ flat(k,-5.3,5.13,-41.2,lip,h,0xbdb7a4,[-4.87,5.48,-41.2,lip-.45])
  rect(k,12.05,13.61,-39.2,-37.5,h)
  if(k===3)continue
  const [first,second]=landings(k)
@@ -226,7 +235,9 @@ export function tourMove(k,x,z,u,v){
   if(k>0&&inside(u,v,13.79,14.94,-41.2,-40.57))return false
   if(k>0&&inside(u,v,7.42,11.69,-41.2,-40.67))return false
 
-  if(k===1&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
+  if(k>0&&inside(u,v,3.99,5.11,-41.2,-40.57))return false
+  if(k>1&&v< -40.34&&(inside(u,v,.18,3.72,-41.2,-40.34)||inside(u,v,15.78,19.72,-41.2,-40.34)))return false
+  if(k>1&&inside(u,v,13.01,14.12,-36.98,-35.6))return false
   if(k===1&&studyBlocked(u,v))return false
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
@@ -1491,35 +1502,15 @@ export function buildTour(b,scene){
  // The corridor opens at the yellow return, opposite the study room.
  for(let k=1;k<=3;k++){
   const y=study[k]
-  if(k!==3){
+  if(k===1){
    slab(6.8,14.13,-37.8,-29.4,y+3.32,white)
-   wall(6.73,6.84,k===1?-37.8:-34.01,-29.4,y,3.17,white)
-   wall(13.96,14.11,-37.8,-29.4,y,3.17,k===1?0xe5b326:0xb95941)
-   if(k===1)xinyiStudy(b,scene,y)
-   else{
-    wall(6.8,11.85,-29.49,-29.39,y,3.12,white)
-    wall(7.96,11.89,-37.8,-37.7,y,3.11,white)
-    b(6.91,y+1.48,-31.8,.07,2.11,4.21,0x343737)
-    for(let j=0;j<7;j++)b(6.96,y+1.08+j*.188,-31.81,.015,.014,3.4-(j%3)*.5,0x918e7c)
-    for(let i=0;i<6;i++)b(11.63,y+1.31,-30.01-i*.63,.42,2.62,.044,0xad8359)
-    for(let j=0;j<6;j++)b(11.63,y+j*.51,-31.59,.43,.039,3.18,0xbe956c)
-    for(let i=0;i<2;i++){
-     const z=-31.8-4*i,center=i?9.88:9.23
-     b(center,y+.757,z,2.86,.077,.88,white)
-     for(const d of [-1.22,1.22])b(center+d,y+.37,z,.062,.74,.71,metal)
-     for(const sign of [-1,1])for(let j=0;j<3;j++){
-      const x=center-.88+j*.88
-      b(x,y+.45,z+sign*.78,.43,.05,.42,white)
-      b(x,y+.68,z+sign*.972,.43,.49,.045,[0xe4ab47,0x96aba3,0xcd6f36][j])
-      for(const dx of [-.17,.17])b(x+dx,y+.22,z+sign*.78,.03,.44,.33,metal)
-     }
-    }
-   }
-   if(k===2)for(let j=0;j<3;j++)b(12.96,y+3.1,-30.5-2.69*j,.2,.064,1.47,white)
-   b(13.67,y+.79,-36.3,.48,1.58,.76,metal)
-   b(13.42,y+.98,-36.3,.05,.5,.52,0x394346)
-   b(13.32,y+.76,-36.3,.25,.048,.55,white)
-  }
+   wall(6.73,6.84,-37.8,-29.4,y,3.17,white)
+   wall(13.96,14.11,-37.8,-29.4,y,3.17,0xe5b326)
+   xinyiStudy(b,scene,y)
+  }else upperStudy(b,y,k,scene)
+  b(13.67,y+.79,-36.3,.48,1.58,.76,metal)
+  b(13.42,y+.98,-36.3,.05,.5,.52,0x394346)
+  b(13.32,y+.76,-36.3,.25,.048,.55,white)
   slab(5.13,14.21,-41.18,-37.81,y+3.34,white)
   slab(14.21,27.4,-41.18,lip,y+3.34,white)
   wall(23.1,27.4,-41.31,-41.18,y,3.22)
@@ -1527,35 +1518,15 @@ export function buildTour(b,scene){
   rail(27.26,-41.18,27.26,lip,y)
   slab(-5.3,5.13,-41.18,lip,y+3.34,white)
   wall(-5.3,5.13,-41.31,-41.18,y,3.34,white)
-  if(k>1)slab(-5.3,5.13,-41.18,lip,y,stone)
-  if(k===1){
-   wall(5.13,6.75,-37.92,-37.8,y,3.34,tile)
-   rail(-5.16,-41.18,-5.16,lip,y)
-   for(const x of [-4.1,-1.12,1.86]){
-    b(x,y+1.67,-41.12,2.24,1.46,.078,glass)
-    b(x,y+1.67,-41.06,.048,1.46,.04,metal)
-   }
-   b(4.55,y+1.12,-41.02,.63,1.34,.31,red)
-   b(4.55,y+1.43,-40.85,.41,.071,.034,white)
-  }else rail(5.22,-41.18,5.22,-37.85,y)
-  // Recessed seating visible straight ahead on both upper landings.
-  if(k>1){
-   slab(5.22,7.95,-37.82,-34.04,y,stone)
-   slab(5.22,7.95,-37.82,-34.04,y+3.34,white)
-   wall(5.22,7.95,-34.14,-34.01,y,.76,white)
-   for(const x of [5.28,7.88])wall(x-.06,x+.06,-37.81,-34.1,y,3.18,tile)
-   b(6.58,y+1.94,-34.09,2.51,2.31,.07,0xb4c6c8)
-   for(const x of [5.35,6.58,7.82])b(x,y+1.92,-34.15,.061,2.31,.06,metal)
-   b(6.58,y+2.23,-34.16,2.51,.052,.062,white)
-   b(6.58,y+.76,-35.46,2.02,.08,.86,white)
-   for(const x of [5.77,7.36]){
-    b(x,y+.37,-35.46,.08,.74,.72,grey)
-    b(x,y+.43,-36.24,.46,.06,.44,0xb97c46)
-    b(x,y+.69,-36.44,.46,.46,.05,0xc28d4b)
-    for(const dx of [-.18,.18])b(x+dx,y+.21,-36.24,.034,.42,.35,grey)
-   }
-   rect(k,6.03,7.5,-38.21,-36.82,y)
+  if(k===1)wall(5.13,6.75,-37.92,-37.8,y,3.34,tile)
+  rail(-5.16,-41.18,-5.16,lip,y)
+  for(const x of [-4.1,-1.12,1.86]){
+   b(x,y+1.67,-41.12,2.24,1.46,.078,glass)
+   b(x,y+1.67,-41.06,.048,1.46,.04,metal)
   }
+  b(4.55,y+1.12,-41.02,.63,1.34,.31,red)
+  b(4.55,y+1.43,-40.85,.41,.071,.034,white)
+  b(4.55,y+2.57,-41.07,.064,1.56,.065,red)
   wall(14.11,14.21,-37.66,-36.1,y,3.34,tile)
   // 06:32 and 07:10. The yellow corridor lines up with the first flight.
   wall(13.88,23.11,-41.31,-41.18,y,3.35,white)
@@ -1585,7 +1556,6 @@ export function buildTour(b,scene){
   b(14.36,y+2.57,-41.07,.064,1.56,.065,red)
   b(10.55,y+.3,-41.05,1.36,.6,.22,grey)
   for(let i=0;i<7;i++)b(10.55,y+.07+i*.079,-40.926,1.38,.032,.052,metal)
-  if(k!==1)wall(9.92,11.89,-37.91,-37.79,y,3.13,white)
   b(8.7,y+1.22,-41.02,.028,2.42,.03,0x383b42)
   for(const sign of [-1,1]){
    b(8.7+sign*.74,y+1.19,-41.01,.091,2.38,.12,0xa3a5a8)

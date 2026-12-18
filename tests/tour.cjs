@@ -26,6 +26,10 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
  const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-37],[12.85,-37],[12.85,-27.91]]
  routes.push([1,doorPath],[1,[...doorPath].reverse()])
+ for(const level of [2,3]){
+  const path=[[2,-39.83],[6.65,-39.83],[6.65,-37.22],[10.6,-37.22],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
+  routes.push([level,[...path,...path.slice(0,-1).reverse()]])
+ }
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -171,6 +175,10 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
      if(tourMove(1,u,-39.4,u,-39.35)!==false)errors.push(['entered equipment void',u])
     }
    }
+   for(const y of [8.065,12.45]){
+    for(let z=-37.46;z< -30;z+=.12)if(solid(8.61,y+1.53,z))errors.push(['study sightline',y,z])
+    if(!solid(8.61,y+.75,-35.54)||!solid(4.55,y+1.06,-41.02))errors.push(['upper study fixtures',y])
+   }
    // 06:32 and 07:34. Both axes must remain clear after all scene cuts.
    for(const [x,y,n,s] of [[12.91,5.23,-42,-38],[6.65,9.6,-41.2,-36.72]]){
     for(let z=n;z<s;z+=.1)if(solid(x,y,z))errors.push(['lift lobby obstruction',x,z])
@@ -238,7 +246,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

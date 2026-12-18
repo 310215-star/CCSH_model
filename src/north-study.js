@@ -3,7 +3,7 @@ import {BoxGeometry} from 'three'
 // 100912 frames 0–41. The threshold's plan position is provisional.
 // Face south. The study bay is on the right, before the diamond shelving.
 export const studyCut=[6.8,11.75,12.4,15.24,-34.3,-27.68]
-export const threshold=-34.14
+// 100416 shows the threshold at the lobby, without a second door frame here.
 export function studyFree(x,z){
  // Opening between threshold and the near shelf jamb.
  if(z>-33.9&&z<-32.38&&x>7.18&&x<12.22)return true
@@ -14,18 +14,13 @@ export function studyBay(box,y){
  const wood=0x815c3e,white=0xeae5d8,tile=0xd1caaf,steel=0xa5aaa8,dark=0x393c3e
  b(9.27,-.11,-30.99,4.94,.22,6.62,0xbdb7a4)
  b(9.27,2.87,-30.99,4.94,.15,6.62,white)
- b(12.88,.015,threshold,2.28,.03,.14,steel)
- b(12.88,2.55,threshold,2.28,.44,.18,white)
  b(12.88,.004,-30.875,2.28,.008,6.39,0xbdb7a4)
- for(const x of [11.79,13.96])b(x,1.24,threshold,.1,2.48,.16,dark)
  // Seal the mismatch between the roof cut and the gallery soffit.
  b(14.01,2.46,-31.01,.12,.72,6.72,white)
  b(11.76,2.46,-35.47,.14,.72,2.65,white)
  b(14.01,2.46,-35.47,.14,.72,2.65,white)
  b(12.88,2.53,-27.69,2.3,.54,.18,tile)
  b(13.97,1.36,-27.82,.16,2.72,.26,tile)
- b(12.88,.012,threshold-.58,2.28,.024,1.01,0x535354)
- b(12.88,.032,threshold,2.26,.035,.115,steel)
  // Window facing the court, with a sill, transoms, and a low table.
  b(9.21,.36,-27.77,4.82,.72,.16,tile)
  b(9.21,.74,-27.8,4.82,.05,.27,white)
