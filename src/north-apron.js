@@ -57,7 +57,8 @@ export function northApron(scene,grade,box,block,limb,crown){
  }
  // 140832 150–155. Curved planter in front of the descending stair.
  // Its top is level but the wall extends to the grade under each segment.
- const cx=-31,cz=-20.42
+ // 100416 04:14. The planting bed flanks the stairs, clear of the treads.
+ const cx=-31,cz=-17.03
  for(let i=0;i<24;i++){
   const t=(i+.5)*Math.PI/24,x=cx+2.48*Math.cos(t),v=cz+1.58*Math.sin(t)
   const h=.37-grade(x,v)

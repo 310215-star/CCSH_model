@@ -1605,6 +1605,7 @@ views.push(['一樓 · 跑道旁長坡',-45.24,29.49,-1.57,-.2],['仁愛樓一�
 views.push(['西棟方格牆梯 · 一樓起步',-52.49,39.67,1.57,.03],
  ['西棟方格牆梯 · 二樓共用平台',-53.36,36.52,2.52,-.19,5.35,0,true])
 views.push(['西棟方格牆梯 · 俯看汽車坡道',-55.3,39.02,-.11,-1.24])
+views.push(['四維樓 · 二樓平台往東下樓',-34.48,-19.66,-1.57,-.72,4.44,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))

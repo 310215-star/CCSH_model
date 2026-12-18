@@ -18,6 +18,8 @@ const cabinet=[[-53.36,33.26],grille[3]]
 assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
 routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
+const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
+routes.push([1,siwei],[0,[...siwei].reverse()])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -71,7 +73,14 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // After all modules cut and rebuild the opening, the lower ceiling must
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
-   const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 04:14. The stair runs alongside the level gallery.
+   for(let i=0;i<17;i++){
+    const u=-33.95+(i+.5)*.3
+    const y=tourHeight(1,u,-19.66)
+    if(!solid(u,y-.04,-19.66)||Math.abs(tourHeight(1,u,-21.85)-2.79)>.001)errors.push(['Siwei parallel paths',u])
+    if(tourMove(1,u,-20.30,u,-20.35)!==false)errors.push(['Siwei guard',u])
+   }
    // 100416 03:35–45. Landing precedes the two flights behind the grille.
    for(const z of [-19.55,-21.08])for(let u=-48.52;u> -50.46;u-=.1){
     if(!solid(u,3.01,z)||solid(u,3.42,z)||solid(u,4.52,z))errors.push(['stair lobby',u,z])
@@ -139,7 +148,7 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
    }
   }
   const seen=new Set()
-  const slabs=obstacles.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
+  const slabs=solids.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
    const a=x,c=z,n=Math.ceil(Math.hypot(u-a,v-c)/.052)
@@ -171,7 +180,7 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

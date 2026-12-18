@@ -57,6 +57,8 @@ export const cuts=[
  [5.8,27.4,3.48,15.62,-46.61,-37.8],
  [14.1,18.2,3.51,15.62,-37.8,-32.4]
 ]
+// 100416 04:09–16. The exterior stair parallels the gallery to its south.
+const siweiStair={top:-33.95,foot:-28.85,exit:-27.72,z:-19.66,count:17,bottom:-.207}
 const areas=[]
 const rect=(k,l,r,n,s,h)=>areas.push({k,l,r,n,s,h})
 const inside=(x,z,l,r,n,s)=>x>=l&&x<=r&&z>=n&&z<=s
@@ -108,6 +110,12 @@ flat(1,-47.8,-45.66,-23,-20.73,north,wood,[-47.47,-45.66,-22.66,-20.73])
 flight(1,-45.66,-21.86,8.66,0,2.26,north,north,0,wood)
 flat(1,-37.15,-33.96,-24.16,-23,north,stone,[-36.78,-34.42,-23.65,-22.29])
 flat(1,-37,-24.3,-23,-20.73,north,0xfffdf9,[-37,-24.64,-22.68,-21.1])
+{
+ const {top,foot,exit,z,count,bottom}=siweiStair
+ flat(1,-37,top,-20.73,-17.39,north,0xfffdf9,[-36.64,top,-21.38,-17.81])
+ flight(1,top,z,foot-top,0,1.98,north,bottom,count,stone)
+ flat(0,foot,exit,z-.99,z+.99,bottom,stone,[foot,exit,z-.65,z+.65])
+}
 flat(1,-26.5,-24.3,-29.4,-23,north,0xfffdf9,[-26.15,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
 rect(1,-26.09,-24.65,-30.32,-28.68,north)
@@ -150,6 +158,17 @@ export function railLean(k,x,z,yaw,pitch){
 }
 export function tourHeight(k,x,z){return surface(k,x,z)}
 export function tourMove(k,x,z,u,v){
+ const {foot,top,exit,z:axis}=siweiStair
+ if(k===0||k===1){
+  if(Math.abs(v-axis)<=.65){
+   if(k===1&&x<foot&&u>=foot&&x>=top&&Math.abs(z-axis)<=.65)return 0
+   if(k===0&&x>=foot&&u<foot&&x<=exit&&Math.abs(z-axis)<=.65)return 1
+  }
+  if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
+  if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
+  if(k===1&&u< -36.51&&u> -37.43&&v> -21.08&&v< -17.32)return false
+  if(k===1&&u>top-.38&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
+ }
  if(k===0&&inside(u,v,-49.61,-48.04,40.2,44.44))return false
  if(k===0&&inside(u,v,-48.49,-43.72,56.99,57.57))return false
  if(k===0&&inside(u,v,-81.46,-80.42,45.44,49.31))return false
@@ -184,7 +203,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u< -48.46&&u> -49.49&&v>19.57&&v<19.96)return false
   if(k===1&&v>=19.96&&v<=30.14&&(u< -48.47||u> -47.11))return false
   if(k===1&&u< -49.12&&u> -49.68&&v>30.12&&v<31.43)return false
-  if(k===1&&v>=-20.73&&v< -11.73&&(u< -47.39||u> -46.07))return false
+  if(k===1&&u< -44&&v>=-20.73&&v< -11.73&&(u< -47.39||u> -46.07))return false
   if(k===1&&a===undefined&&u> -49.94&&v>20&&v<31.88)return false
   return k
  }
@@ -235,12 +254,20 @@ export function buildTour(b,scene){
    const t=count?.21:.135
    const [m]=b(x+dx*f,h-t/2,z+dz*f,dx?length/n:w,t,dx?w:length/n,count?c:[0x6b5146,0x805d4b,0x795747][j%3])
    if(x===-47.79)for(const d of [-.036,-.018,0,.018,.036])b(x,h+.001,z+dz*f+d,w,.002,.003,0x46352f)
-   if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
+   if(x===siweiStair.top)for(const d of [.02,.035,.05])b(x+dx*(j+1)/n-d,h+.002,z,.008,.004,w-.19,0x625f55)
+   else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
   }
   for(const sign of [-1,1]){
    const u=x+ez*sign*(w/2-.067),v=z-ex*sign*(w/2-.067)
-   if((x===-57.99||x===-53.35)&&sign===-1){
+   if(x===siweiStair.top){
+    // Solid inclined cheeks and three burgundy rails on each side.
+    const color=0x653748
+    const [m]=b(u+dx/2,(a+end)/2+.125,v,length,.79,.16,stone)
+    m.elements[1]=end-a
+    for(const dy of [.56,.776,1.005])line(u,a+dy,v,u+dx,end+dy,v,.044,color)
+    for(let j=0;j<=10;j++)b(u+dx*j/10,a+(end-a)*j/10+.752,v,.062,.506,.079,color)
+   }else if((x===-57.99||x===-53.35)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
     // thinner infills. Both runs meet the same square corner upright.
     const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
@@ -1094,28 +1121,47 @@ export function buildTour(b,scene){
  wall(-37.24,-37.09,-24.26,-23,north,3.24)
  wall(-34.11,-33.95,-24.26,-23,north,3.24)
  slab(-37.24,-33.95,-24.26,-23,north+3.38,tile)
- // Siwei landing. The downward stair is visible but its exit isn't filmed.
+ // Covered entrance beside the eastbound stair.
  wall(-33.95,-26.54,-23.19,-23.01,north,3.22,white)
  for(const x of [-36.34,-35.36]){
-  b(x,north+1.13,-24.05,.95,2.26,.078,0x665849)
-  b(x,north+1.48,-24,.76,1.24,.046,0x504a42)
+  b(x,north+1.13,-24.05,.97,2.26,.078,0x584b40)
+  for(const d of [-.415,.415])b(x+d,north+1.15,-24,.014,2.07,.022,0xc3ab6d)
+  for(const y of [.115,2.18])b(x,north+y,-24,.84,.015,.022,0xc3ab6d)
   b(x+(x< -36?.36:-.36),north+1,-23.94,.035,.32,.05,metal)
  }
- b(-35.85,north+2.88,-22.69,3.14,.84,.12,0x4d977f)
- for(let i=0;i<18;i++)b(-36.94+i*.126,north+2.84+.21*Math.sin(i*.34),-22.61,.14,.21,.045,0xd4ad5c)
+ b(-35.85,north+.045,-23.93,2.03,.09,.31,stone)
  for(const x of [-36.95,-33.95,-30.95,-27.95])b(x,north+1.61,-22.91,.35,3.22,.36,0xbc8864)
  slab(-37.14,-26.54,-23.15,-20.7,north+3.38,tile)
- rail(-37,-20.84,-36.1,-20.84,north,north,0x653c56)
- rail(-34.52,-20.84,-24.35,-20.84,north,north,0x653c56)
+ // The banner faces the gallery. Stair users see the backs of the panels.
+ for(let j=0;j<7;j++){
+  const x=-33.95+(j+.5)*9.6/7
+  b(x,north+.444,-20.812,1.315,.747,.034,0xbacfd0)
+  b(x,north+.924,-20.812,1.315,.187,.034,white)
+  for(const sign of [-1,1])b(x+sign*.664,north+.536,-20.8,.037,1.072,.042,0x653c56)
+ }
+ for(const h of [.06,.815,.934,1.065])b(-29.15,north+h,-20.775,9.6,.042,.042,0x653c56)
  b(-29.55,north+.51,-20.857,8.54,.83,.029,0x973f4c)
  for(let i=0;i<6;i++)b(-31.44+i*.8,north+.55,-20.88,.63,.16,.022,0xe6b64a)
  rail(-24.38,-20.85,-24.38,-24.68,north,north,0x653c56)
  rail(-26.44,-23,-26.44,-29.3,north,north,0x653c56)
- for(let j=0;j<11;j++){
-  b(-35.31,north-.24-.18*j,-20.54+j*.28,1.7,.19,.28,stone)
-  for(const x of [-36.1,-34.52])b(x,north+.25-.18*j,-20.54+j*.28,.086,.99,.085,0x653c56)
+ // 03:58–04:16. A broad level apron, an L-shaped solid guard,
+ // and the brick pier between the stair mouth and covered passage.
+ wall(-37,-36.82,-20.73,-17.39,north,.94,stone)
+ wall(-37,-33.95,-17.56,-17.39,north,.94,stone)
+ wall(-34.12,-33.95,-18.74,-17.56,north,.94,stone)
+ b(-34.045,north+1.61,-20.778,.325,3.22,.312,0xc69876)
+ for(let j=1;j<14;j++)b(-34.045,north+j*.23,-20.778,.333,.006,.319,0x795b4e)
+ for(let j=1;j<4;j++)b(-34.21,north+1.61,-20.934+j*.078,.009,3.22,.005,0x795b4e)
+ b(-34.232,north+1.61,-20.947,.059,3.22,.061,metal)
+ slab(-37.17,-33.86,-22.98,-20.64,north+3.48,tile,.18)
+ b(-35.5,north+3.13,-20.801,3.32,.24,.31,0xbb906e)
+ b(-30.79,north+3.01,-20.92,6.11,.086,.086,0xb34342)
+ for(const x of [-33.35,-31.41,-29.47])b(x,north+3.13,-20.92,.023,.24,.023,metal)
+ const stairs=siweiStair
+ for(const side of [-1,1]){
+  const z=stairs.z+side*.923
+  rail(stairs.foot,z,stairs.exit,z,stairs.bottom,stairs.bottom,0x403d3a,true)
  }
- for(const x of [-36.1,-34.52])line(x,north+.78,-20.6,x,north-1.02,-17.7,.069,0x653c56)
  // Retain a narrow strip of the lower passage beside the north steps.
  slab(-26.52,-20.18,-30.67,-29.4,north,stone)
  wall(-24.3,-20.18,-30.76,-30.64,north,3.38,white)

@@ -16,7 +16,12 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
     }
    }
    for(let i=0;i<9;i++)if(free(-18.1+1.05*i,-18.8))throw Error('panel '+i)
-   if(free(-31,-20.42)||free(-47.03,-15.68))throw Error('tree collision')
+   if(free(-31,-20.42)||free(-31,-17.03)||free(-43.83,-15.68))throw Error('tree collision '+[free(-31,-20.42),free(-31,-17.03),free(-43.83,-15.68)])
+   for(const mesh of scene.children){
+    if(mesh.geometry?.type==='CylinderGeometry'&&Math.abs(mesh.position.x+31)<.1&&mesh.scale.z>1){
+     if(mesh.position.z-mesh.scale.z< -18.73)throw Error('planter crosses stair')
+    }
+   }
    for(const [v,y] of [[-22.12,.14],[-22.4,.28],[-22.8,.42]]){
     if(!free(-38.55,v)||Math.abs(elevation(-38.55,v)-y)>.001)throw Error('Siwei '+v)
    }

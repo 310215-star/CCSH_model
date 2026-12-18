@@ -25,6 +25,7 @@ export function siwei(box,block,scene,grade){
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
   const m=mesh(new T.PlaneGeometry(w,h),0,y,z,0xffffff)
   m.material.map=t;m.material.transparent=true
+  return m
  }
  // Stop before the textured north apron.
  b(1,.002,-23.45,21.9,.02,2.9,0xaaa59c)
@@ -67,7 +68,8 @@ export function siwei(box,block,scene,grade){
  b(0,5.39,-25.06,2.06,1.21,.12,0x515052)
  for(const x of [-1,0,1])b(x,5.39,-24.96,.05,1.22,.04,stone)
  b(0,8.65,-24.67,6.17,4.6,.42,steel)
- panel(6,4.26,8.73,-24.44,c=>{
+ // 04:03. The painted panel is on the outside of the upper portal.
+ const mural=panel(3.15,4.26,8.31,-20.57,c=>{
   c.fillStyle='#31736d';c.fillRect(0,0,768,512)
   c.fillStyle='#ecdfbd';c.beginPath();c.arc(309,171,182,0,Math.PI*2);c.fill()
   c.fillStyle='#d6a553'
@@ -77,10 +79,31 @@ export function siwei(box,block,scene,grade){
   c.fillStyle='#fff5cd'
   for(let i=0;i<6;i++)for(let j=0;j<6-i;j++){c.beginPath();c.arc(320+25*i+19*j,186-20*i+12*j,6,0,7);c.fill()}
  })
- panel(5.82,1.1,4.08,-23.51,c=>{
-  c.fillStyle='#513820';c.textAlign='center';c.textBaseline='middle'
-  c.scale(1,3.3);c.font='bold 104px serif';c.fillText('四　維　樓',384,80)
- })
+ mural.position.x=-35.52
+ b(3.03,8.31,-20.68,3.18,4.3,.2,steel)
+ b(3.03,6.26,-20.53,3.2,.17,.06,0xb1b6bb)
+ for(const x of [1.355,4.705]){
+  b(x,8.31,-20.67,.18,4.58,.25,0xc59882)
+  b(x,8.31,-22.54,.18,4.58,3.59,cream)
+ }
+ b(3.03,10.57,-22.54,3.58,.24,4.48,0xc59882)
+ // 04:09–11. The upper storey projects over the stair-side gallery.
+ const eastStart=4.8,eastEnd=11.1,eastWidth=eastEnd-eastStart
+ const mid=(eastStart+eastEnd)/2
+ for(const [a,end] of [[6.01,7.74],[9.33,10.68]])b(mid,(a+end)/2,-20.815,eastWidth,end-a,.24,cream)
+ b(mid,8.535,-20.96,eastWidth,1.59,.064,0x434849)
+ for(let j=0;j<=8;j++)b(eastStart+j*eastWidth/8,8.535,-20.899,.052,1.59,.066,0xbcb4a2)
+ for(const h of [7.76,9.32])b(mid,h,-20.85,eastWidth,.054,.24,0xcac4b9)
+ b(mid,10.73,-22.63,eastWidth,.22,4.56,0xc59882)
+ b(eastEnd,8.36,-22.81,.19,4.7,4.22,cream)
+ b(4.705,5.91,-21.94,.22,.26,2.48,0xc59882) // Portal column already in dec18-route.
+ for(const x of [7.79,10.84]){
+  b(x,4.4,-20.81,.23,3.22,.24,0xc59882)
+  for(let j=1;j<14;j++)b(x,2.79+j*.23,-20.81,.235,.005,.245,0x806853)
+  b(x,5.91,-21.94,.22,.26,2.48,0xc59882)
+ }
+ b(4.56,8.42,-20.51,.057,4.03,.057,0xb1b6bb)
+ // 100416 04:01. The older floating plaque crossed the 2F doorway.
  for(const [x,w] of [[-6.85,7.1],[7.2,7.8]]){
   b(x,5.5,-25.12,w,11,.24,cream)
   for(const y of [1.8,5.6,9.2]){
@@ -88,17 +111,7 @@ export function siwei(box,block,scene,grade){
    for(let j=0;j<7;j++)b(x+(j-3)*.95,y,-24.87,.073,1.21,.07,cream)
   }
  }
- // Exterior flight descending east from the raised landing.
- for(let i=0;i<24;i++){
-  const x=3.32+(i+.5)*.278,y=(24-i)*.198
-  b(x,y-.13,-23.61,.278,.26,1.92,stone)
-  if(i%3===0)b(x,y+.42,-22.72,.046,.89,.046,steel)
- }
- for(const h of [-.36,.24,.52,.85]){
-  const m=mesh(new T.BoxGeometry(8.2,h<0?.89:.052,h<0?1.95:.052),6.65,2.47+h,h<0?-23.61:-22.72,h<0?stone:steel)
-  m.rotation.z=-Math.atan2(.198,.278)
- }
- block(cx+6.7,-23.61,6.76,1.96)
+ // The single eastbound exterior stair is shared with dec18-route.
  b(-1,11.15,-24.45,19.5,1.02,1.26,0xc4987c)
  // Close the ends under the sloping roof.
  for(let i=0;i<32;i++){
