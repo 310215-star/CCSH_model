@@ -152,15 +152,20 @@ function terrazzo(){
  }
  return mat
 }
+// The corridor walls use narrow courses, with the same tile turned
+// vertically at piers. Use world-space UVs instead of extruded grout.
+export const renaiWall=0xeaf0ee,renaiPier=0xedece7
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
- const polished=new T.BoxGeometry()
+ const polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
  const stoneColors=new Set([0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
  function kind(c,w,h,d,base){
+  if(c===renaiWall)return courses
+  if(c===renaiPier)return upright
   if(c===basementRiser||c===basementStone||c===basementStrip)return chips
   if(stoneColors.has(c))return stone
   if(c===0x585b61)return slate
@@ -300,5 +305,9 @@ export function surfaces(){
    s.fragmentShader='uniform sampler2D contact; varying vec2 aoPos;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=texture2D(contact,aoPos).r;')
   }
  }
+ const beforeCladding=seed
+ mats.set(courses,cladding(512,5,20,1.44,.42))
+ mats.set(upright,cladding(512,20,5,1.44,.42))
+ seed=beforeCladding
  return {kind,mats,sprig,pane,capture,bakeContacts}
 }

@@ -35,7 +35,7 @@ for(let k=0;k<=4;k++){
   if(k===2)flat(k,48.2,51.6,32.28,34.56,y,ink)
  }
  flat(k,43.84,46.04,28.1,29.88,h)
- flat(k,46.04,48.17,limit(k),30.04,high)
+ flat(k,46.04,48.17,limit(k),30.04,high,k===1||k===2?0xbeb5ab:stone)
  const next=floorY(k+1),n=Math.round((next-h)/.166),split=Math.round(n*.55)
  const mid=h+(next-h)*split/n
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
