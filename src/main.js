@@ -1362,8 +1362,13 @@ for(const [x,z] of [[29,-15.4],[34.4,-12.5]]){
  }
  crown(x,y+4.33,z,1.86)
 }
-import {northApron} from './north-apron.js'
+import {northApron,apronBranches} from './north-apron.js'
 northApron(scene,grade,box,block,limb,crown)
+{
+ const beforeBranches=seed
+ apronBranches(limb,crown)
+ seed=beforeBranches
+}
 // 123342 00:42 and 01:20–26. Two trunks just outside the steel link.
 for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
  const base=grade(x,z)

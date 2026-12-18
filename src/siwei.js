@@ -118,9 +118,8 @@ export function siwei(box,block,scene,grade){
  b(mid,10.73,-22.63,eastWidth,.22,4.56,0xc59882)
  b(eastEnd,8.36,-22.81,.19,4.7,4.22,cream)
  b(4.705,5.91,-21.94,.22,.26,2.48,0xc59882) // Portal column already in dec18-route.
- for(const x of [7.79,10.84]){
-  b(x,4.4,-20.81,.23,3.22,.24,0xc59882)
-  for(let j=1;j<14;j++)b(x,2.79+j*.23,-20.81,.235,.005,.245,0x806853)
+ // The full-height supports are built after the corridor cut.
+ for(const x of [7.79,11.83]){
   b(x,5.91,-21.94,.22,.26,2.48,0xc59882)
  }
  b(4.56,8.42,-20.51,.057,4.03,.057,0xb1b6bb)

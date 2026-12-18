@@ -178,6 +178,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
    if(tourMove(1,-24.66,-21.86,-24.6,-21.86)!==false||tourMove(1,-24.83,-22.8,-24.77,-22.8)!==false)errors.push(['gallery edge'])
+   // 04:30–32. Around the corner, pickets precede the frosted light.
+   if(!solid(-25.36,3.17,-20.775)||solid(-25.30,3.17,-20.775)||
+      !solid(-26.03,3.17,-20.775))errors.push(['court return sequence'])
+   for(const u of [-30.76,-26.72]){
+    if(!solid(u,4.58,-20.79)||solid(u,4.58,-21.3)||
+       tourMove(1,u,-21.27,u,-21.22)!==false)errors.push(['banner pier',u])
+   }
+   if(!solid(-29.45,4.5,-23.105)||solid(-29.45,4.5,-22.94))errors.push(['inset sash'])
    // The frosted return now lies between the steps and the timber ramp.
    if(!solid(-24.38,3.31,-25.8)||tourMove(1,-24.71,-25.4,-24.66,-25.4)!==false)errors.push(['gallery return rail'])
    // 04:49–05:10. No walkable surface or wall bridging the slot.

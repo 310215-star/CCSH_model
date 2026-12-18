@@ -8,7 +8,7 @@ import {studyWells,wellCuts,lip} from './study-wells.js'
 import {xinyiStudy,studyBlocked} from './xinyi-study.js'
 import {carOpening} from './vehicle-entry.js'
 import {basementStone} from "./finishes.js"
-import {CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
+import {SRGBColorSpace,CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
@@ -145,7 +145,7 @@ flight(1,-46.73,-11.73,0,-5.8,2.14,low,north,0,wood)
 flat(1,-47.8,-45.66,-19.8,-17.53,north,wood,[-47.47,-45.66,-19.46,-17.53])
 flight(1,-45.66,-18.66,7.15,0,2.26,north,north,0,wood)
 flat(1,-38.66,-33.96,-24.16,-23,north,stone,[-38.29,-34.42,-23.65,-22.29])
-flat(1,-38.51,-24.3,-23,-20.73,north,stone,[-38.15,-24.64,-22.68,-21.1])
+flat(1,-38.51,-24.3,-23,-20.73,north,basementStone,[-38.15,-24.64,-22.68,-21.1])
 {
  const {top,foot,exit,z,count,bottom}=siweiStair
  flat(1,-38.51,top,-20.73,-17.39,north,0xfffdf9,[-38.51,top,-21.38,-17.81])
@@ -241,6 +241,8 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
   if(k===1&&u>=-22.5&&u< -5.28&&v< -28.52&&v> -29.38&&Math.abs((u+22.22)/4.15-Math.round((u+22.22)/4.15))<.117)return false
   if(k===1&&inside(u,v,3.68,3.95,-26.77,rampZ-.531))return false
+  // The two outer piers project past the rail into the gallery.
+  if(k===1&&v> -21.245&&v< -20.6&&(Math.abs(u+30.76)<.45||Math.abs(u+26.72)<.45))return false
   if(k===1&&inside(u,v,-26.5,-25.99,-24.54,-23.17))return false
   if(k===1&&inside(u,v,shortStart,-24.3,-29.4,-26.51)&&Math.abs(v+27.95)>.965)return false
   if(k===1&&u< -38.02&&u> -38.94&&v> -23.3&&v< -19.42)return false
@@ -1412,14 +1414,27 @@ export function buildTour(b,scene){
  wall(-28.11,-26.54,-23.19,-23.01,north,3.22,white)
  wall(-30.79,-28.11,-23.19,-23.01,north,1.035,white)
  wall(-30.79,-28.11,-23.19,-23.01,north+2.35,.87,white)
+ // 04:18–24. A dark recessed sash and a pale skirting run up to the turn.
  b(-29.45,north+1.69,-23.16,2.68,1.32,.042,0x394241)
- for(let j=0;j<=6;j++)b(-30.79+j*2.68/6,north+1.69,-23.105,.044,1.32,.075,0x524838)
+ for(let j=0;j<=4;j++){
+  const x=-30.79+j*2.68/4
+  b(x,north+1.69,-23.105,.046,1.32,.089,0x524838)
+  if(j<4)b(x+.335,north+1.69,-23.131,.617,1.24,.014,[0x414748,0x575c59,0x3f4541,0x535951][j])
+ }
  for(const h of [1.05,2.33])b(-29.45,north+h,-23.09,2.69,.05,.085,0x524838)
- b(-29.45,north+1.012,-23.04,2.69,.051,.26,tile)
+ b(-29.45,north+1.012,-23.035,2.69,.052,.237,0x716964)
+ b(-30.24,north+.073,-22.997,7.4,.146,.034,0xc4c2ba)
  b(-30.46,north+2.69,-22.89,6.56,.055,.055,red)
+ b(-33.74,north+2.475,-22.89,.055,.485,.055,red)
+ b(-33.74,north+2.25,-22.95,.055,.055,.136,red)
  for(const x of [-30.95,-27.95]){
   b(x,north+2.945,-21.84,.32,.55,2.19,0xbd926f)
-  line(x,north+2.22,-22.82,x,north+2.7,-21.87,.18,0xbd926f)
+  line(x,north+2.16,-22.82,x,north+2.71,-21.62,.25,0xbd926f)
+  for(const side of [-1,1]){
+   const face=x+side*.161
+   for(let j=1;j<=6;j++)b(face,north+3.22-j*.081,-21.84,.005,.005,2.19,0x85634b)
+   for(let j=1;j<=9;j++)b(face,north+2.945,-22.95+j*.23,.005,.55,.006,0x85634b)
+  }
  }
  // 04:02 and 04:07. The blank wall west of the doors is wider
  // than the return on the right. Two gold insets sit within a dark jamb.
@@ -1478,11 +1493,12 @@ export function buildTour(b,scene){
  }
  b(-35.91,5.966,-21.78,.58,.068,.226,0xd7d4bf)
  b(-35.91,5.928,-21.78,.49,.016,.157,0xfffae1)
- // 100416 04:18–31. Both rails meet at a closed hinged panel.
- const plum=0x653c56
+ // 04:29–32. Each face has one frosted light and one barred light.
+ // The barred lights meet at the corner. Both faces stay closed.
+ const plum=0x593746
  for(const h of [.065,.69,.835,1.015]){
-  b(-29.15,north+h,-20.775,9.6,.04,.042,plum)
-  b(-24.38,north+h,-21.875,.042,.04,2.2,plum)
+  b(-29.15,north+h,-20.775,9.6,.035,.042,plum)
+  b(-24.38,north+h,-21.875,.042,.035,2.2,plum)
  }
  for(const z of [-22.975,-21.99,-21.91,-20.775])
   b(-24.38,north+.52,z,.055,1.04,.043,plum)
@@ -1490,20 +1506,51 @@ export function buildTour(b,scene){
  for(let j=1;j<=7;j++)b(-24.38,north+.38,-21.91+j*.14,.033,.61,.026,plum)
  for(const h of [.14,.64,.855])b(-24.416,north+h,-21.95,.041,.098,.116,0x727779)
  for(const z of [-22.87,-22.36,-21.51,-21.04])b(-24.38,north+.928,z,.032,.18,.03,plum)
- for(const x of [-33.95,-30.76,-27.71,-25.61,-24.38])
+ for(const x of [-33.95,-30.76,-27.71,-26.54,-25.52,-25.44,-24.38])
   b(x,north+.52,-20.775,.046,1.04,.04,plum)
- b(-24.99,north+.38,-20.775,1.16,.57,.034,0xc5dcda)
- for(const [left,right,base,accent] of [[-33.88,-30.9,0x84648d,0xd8bbd6],[-30.61,-25.76,0xb63734,0xf09534]]){
-  const w=right-left,x=(left+right)/2
-  b(x,north+.515,-20.824,w,.938,.029,base)
-  for(let j=0;j<3;j++)line(right-.04,north+.13+j*.113,-20.847,right-w*.74,north+.76+j*.07,-20.847,.048,accent)
-  for(let j=0;j<Math.floor(w/.52);j++)b(left+.19+j*.52,north+.982,-20.803,.013,.098,.078,white)
+ b(-26.03,north+.38,-20.775,.976,.57,.034,0xc5dcda)
+ for(let i=0;i<8;i++)b(-25.36+i*.124,north+.38,-20.775,.067,.612,.037,plum)
+ for(const x of [-26.48,-25.48,-24.42]){
+  b(x,north+.562,-20.81,.047,.455,.032,0x747778)
+  b(x,north+.822,-20.81,.067,.146,.051,0x797e7f)
  }
- for(const x of [-30.95,-27.95,-25.61]){
-  const z=x===-25.61?-20.79:-22.91,d=x===-25.61?.285:.365
-  if(x===-25.61)b(x,north+1.61,z,.28,3.22,.28,0xc69876)
+ // Cloth hangs on the corridor face with a gap above the floor.
+ // Approximate the colour blocks without inventing lettering.
+ for(const [left,right,violet] of [[-33.88,-30.94,true],[-30.58,-26.88,false]]){
+  const w=right-left,x=(left+right)/2
+  const sheet=document.createElement('canvas')
+  sheet.width=1024;sheet.height=256
+  const ink=sheet.getContext('2d')
+  ink.fillStyle=violet?'#9974a3':'#bd3635';ink.fillRect(0,0,1024,256)
+  ink.fillStyle=violet?'#bf99bb':'#ec9938'
+  ink.beginPath();ink.moveTo(0,0);ink.lineTo(310,0);ink.lineTo(515,256);ink.lineTo(0,256);ink.fill()
+  ink.lineWidth=6;ink.strokeStyle=violet?'#dfc7da':'#fed283'
+  ink.strokeRect(13,12,998,232)
+  ink.save();ink.translate(735,128);ink.rotate(-.11)
+  ink.fillStyle=violet?'#774f80':'#7d3435';ink.fillRect(-145,-87,290,174)
+  ink.strokeRect(-138,-80,276,160)
+  ink.restore()
+  for(let i=0;i<1024;i+=8){
+   ink.fillStyle='rgba(255,255,255,'+(.05+.045*Math.sin(i*.061))+')'
+   ink.fillRect(i,0,8,256)
+  }
+  const print=new CanvasTexture(sheet)
+  print.colorSpace=SRGBColorSpace
+  const cloth=new Mesh(new PlaneGeometry(w,.90),new MeshStandardMaterial({map:print,roughness:.95,side:DoubleSide}))
+  cloth.position.set(x,north+.531,-20.83)
+  cloth.castShadow=cloth.receiveShadow=true
+  scene.add(cloth)
+  for(let j=0;j<Math.floor(w/.52);j++)b(left+.19+j*.52,north+.991,-20.803,.013,.09,.078,white)
+ }
+ for(const x of [-30.95,-27.95,-30.76,-26.72]){
+  const outer=x===-30.76||x===-26.72
+  const z=outer?-20.79:-22.91,d=outer?.292:.365
+  if(outer)b(x,north+1.61,z,.29,3.22,.29,0xc69876)
   for(let j=1;j<15;j++)b(x,north+j*.215,z,d,.007,d,0x76533d)
-  for(const dx of [-.095,0,.095])b(x+dx,north+1.61,z,.006,3.22,d,0x76533d)
+  for(const offset of [-.088,0,.088]){
+   b(x+offset,north+1.61,z,.006,3.22,d+.004,0x76533d)
+   if(outer)b(x,north+1.61,z+offset,d+.004,3.22,.006,0x76533d)
+  }
  }
  b(-24.42,north+1.61,-23,.27,3.22,.26,0xc69876)
  slab(-26.54,-24.28,-23.15,-20.7,north+3.38,tile)

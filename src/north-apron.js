@@ -101,7 +101,9 @@ export function northApron(scene,grade,box,block,limb,crown){
  block(sx,-16.21,.45,.46)
  for(const sign of [-1,1]){
   const tip=new T.Vector3(sx+sign*.95,5.76,-15.92)
-  limb(trunk,tip,.214);crown(tip.x,tip.y,tip.z,1.73)
+  const fork=new T.Vector3(sx+sign*.48,2.73,-16.12+sign*.19)
+  limb(trunk,fork,.236);limb(fork,tip,.176)
+  crown(tip.x,tip.y,tip.z,1.73)
  }
  // Tall tree beside the west wing, distinct from the tree by the plaque.
  const tx=-43.83,tz=-15.68,base=grade(tx,tz)
@@ -134,6 +136,20 @@ export function northApron(scene,grade,box,block,limb,crown){
    const p=new T.Vector3(x+s*.34*r,y+h,v+s*.23)
    limb(new T.Vector3(x,y,v),p,h*.042)
    crown(p.x,p.y,p.z,r)
+  }
+ }
+}
+
+// 100416 04:33–35. The lower branches fill the eye-level view from 2F
+// while the paving and stone table remain visible below them.
+export function apronBranches(limb,crown){
+ for(const sign of [-1,1]){
+  const fork=new T.Vector3(-25.47+sign*.48,2.73,-16.12+sign*.19)
+  for(let i=0;i<5;i++){
+   const mid=new T.Vector3(fork.x+sign*(.21+.17*i),3.13+.33*i,fork.z+.54*Math.sin(i*2.4))
+   const tip=new T.Vector3(mid.x+sign*(i%2?.19:.54),mid.y+.38,mid.z+.6*Math.cos(i*2.4))
+   limb(fork,mid,.113);limb(mid,tip,.079)
+   crown(tip.x,tip.y,tip.z,1.21)
   }
  }
 }
