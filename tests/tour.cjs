@@ -195,7 +195,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(tourMove(1,u,-24.55,u,-24.6)!==false||tourMove(1,u,-23.5,u,-23.44)!==false)errors.push(['ramp edge',u])
    }
    for(let i=0;i<10;i++){
-    const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.089
+    const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.15
     if(Math.abs(tourHeight(1,u,-27.95)-y)>.001||!solid(u,y-.02,-27.95))errors.push(['Xinyi tread',i])
    }
    for(let v=-30.59;v>=-37;v-=.17){
@@ -203,27 +203,36 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    if(tourMove(1,-25.26,-29.2,-25.22,-29.2)!==false||tourMove(1,-25.4,-37.12,-25.4,-37.16)!==false||
     tourMove(1,-24.93,-34,-24.89,-34)!==false)errors.push(['lower aisle guard'])
+   const floorY=4.29
+   for(const [u,v] of [[-22.5,-27.95],[3.68,-24.03],[4.62,-27.95],[7.27,-29.42],[10.8,-37.8],[12.91,-41.2]]){
+    if(!(Math.abs(tourHeight(1,u,v)-floorY)<.001))errors.push(['Xinyi floor',u,v])
+   }
+   for(const sign of [-1,1])for(let j=0;j<11;j++){
+    const x=-2.92+sign*1.07,z=-30.603-j*.306,y=floorY+sign*(j+1)*.161
+    if(!solid(x,y-.05,z)||Math.abs(tourHeight(1,x,z)-y)>.001)errors.push(['split tread',sign,j])
+    for(let h=.15;h<=2.01;h+=.05)if(solid(x,y+h,z))errors.push(['split stair ceiling',sign,j,h])
+   }
    // 05:13–27. Open court side, guard at waist level and split stair.
    for(let u=-22.36;u< -5.33;u+=.2){
-    if(!solid(u,4.56,-26.6)||solid(u,5.25,-26.63))errors.push(['Xinyi parapet',u])
+    if(!solid(u,floorY+0.88,-26.6)||solid(u,floorY+1.57,-26.63))errors.push(['Xinyi parapet',u])
    }
-   const sight=new T.Raycaster(new T.Vector3(-5.6,5.33,-27.94),new T.Vector3(0,0,1),0,2.1)
+   const sight=new T.Raycaster(new T.Vector3(-5.6,floorY+1.65,-27.94),new T.Vector3(0,0,1),0,2.1)
    const panels=scene.children.filter(o=>o.geometry?.type==='ExtrudeGeometry')
    if(sight.intersectObjects(panels,false).length)errors.push(['legacy round wall'])
    sight.ray.origin.x=-1.24
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
-   if(!solid(-4,6.08,-31.27)||solid(-1.85,6.08,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
+   if(!solid(-4,floorY+2.4,-31.27)||solid(-1.85,floorY+2.4,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
    // 05:33–51. Trough is hollow with a protected lip and a passage opposite the cooler.
-   if(!solid(2.46,4.3,-27.04)||solid(2.46,4.48,-27.04)||!solid(2.46,4.48,-27.36))errors.push(['trough'])
-   if(!solid(1.56,4.55,-28.85)||solid(8.69,4.55,-28.85))errors.push(['cooler placement'])
+   if(!solid(2.46,floorY+0.62,-27.04)||solid(2.46,floorY+0.8,-27.04)||!solid(2.46,floorY+0.8,-27.36))errors.push(['trough'])
+   if(!solid(1.56,floorY+0.87,-28.85)||solid(8.69,floorY+0.87,-28.85))errors.push(['cooler placement'])
    for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.17,.05]]){
     if(tourMove(1,u,v,u,v+dv)!==false)errors.push(['fixture boundary',u,v])
    }
    for(const u of [3.1]){
-    if(!solid(u,4.11,-29.28)||solid(u,4.11,-29.15))errors.push(['blocked door reveal',u])
+    if(!solid(u,floorY+0.43,-29.28)||solid(u,floorY+0.43,-29.15))errors.push(['blocked door reveal',u])
    }
    // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
-   if(solid(7.27,5,-29.42)||solid(10.8,5,-37.8)||!solid(9.26,4.43,-32.29))errors.push(['study openings and table'])
+   if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
    for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
    if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
    // 04:02–07. Wider blank wall on the west, gold panels and soffit.
@@ -322,6 +331,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 06:46 and 06:56. Keep the equipment below the sightline in both wells.
    for(const [origin,dir] of [[14.21,1],[5.13,-1]]){
+    for(let h=3.56;h<floorY;h+=.06){
+     if(!solid(origin+dir*1.18,h,-39.02)||!solid(origin+dir*.08,h,-37.53))errors.push(['well return',origin,h])
+    }
     for(let j=0;j<5;j++){
      const u=origin+dir*(1.18+j*1.93)
      if(!solid(u,3.1,-36.47)||!solid(u,4.44,-39.02))errors.push(['unit or parapet missing',u])

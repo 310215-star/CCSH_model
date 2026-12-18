@@ -94,12 +94,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  window.courtCheck=()=>{
   const members=[...batches.values()].flat().map(([m])=>m.elements)
   const stray=members.filter(e=>[12,13,14].every(i=>e[i]===0)&&[0,5,10].every(i=>e[i]===1))
-  const slope=members.filter(e=>Math.abs(e[1]-.89)<.0001&&Math.abs(e[12]-(rampStart+rampEnd)/2)<.001)
+  const slope=members.filter(e=>Math.abs(e[1]-1.5)<.0001&&Math.abs(e[12]-(rampStart+rampEnd)/2)<.001)
   const saved=deck;deck=0
   const structure=slope.filter(e=>Math.abs(e[14]-rampZ)<.001)
   const frames=[-1,1].map(side=>slope.filter(e=>Math.abs(e[14]-rampZ-side*.855)<.001).length)
   const grips=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&
-   Math.abs(o.geometry.parameters.height-Math.hypot(27.968,.89))<.001&&Math.abs(Math.abs(o.position.z-rampZ)-.76)<.001)
+   Math.abs(o.geometry.parameters.height-Math.hypot(27.968,1.5))<.001&&Math.abs(Math.abs(o.position.z-rampZ)-.76)<.001)
   const checks=[stray.length,structure.length,slope.length,...frames,grips.length,goals.length,free(goals[0].bx,fieldZ),free(goals[0].bx-6,fieldZ)]
   deck=saved;return checks
  }

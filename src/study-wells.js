@@ -11,14 +11,15 @@ export function studyWells(box,levels){
   const b=(u,y,z,w,h,t,c)=>box(x+d*u,y,z,w,h,t,c)
   // Recessed drainage floor and the two long faces.
   b(len/2,.25,-37.5,len,.1,2.86,cap)
-  b(len/2,1.92,lip-.08,len,3.24,.16,stone)
+  const underside=levels[0]-.16
+  b(len/2,(underside+.3)/2,lip-.08,len,underside-.3,.16,stone)
   b(len/2,7.99,-36.02,len,15.5,.2,tile)
-  b(len-.08,1.96,-37.53,.16,3.32,2.84,tile)
+  b(len-.08,(levels[0]+.3)/2,-37.53,.16,levels[0]-.3,2.84,tile)
   for(let i=1;i<levels.length;i++){
    const soffit=levels[i-1]+3.18
    b(len/2,(levels[i]+soffit)/2,lip-.086,len,levels[i]-soffit,.172,stone)
   }
-  b(.08,1.99,-37.53,.16,3.48,2.84,stone)
+  b(.08,(levels[0]+.25)/2,-37.53,.16,levels[0]-.25,2.84,stone)
   for(let i=0;i<2;i++){
    b(len*(.27+i*.44),.46,-37.94,.58,.32,.42,steel)
    b(len*(.27+i*.44),.63,-37.94,.61,.035,.45,cap)

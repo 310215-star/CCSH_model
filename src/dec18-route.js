@@ -14,7 +14,9 @@ import {SRGBColorSpace,CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Flo
 const lastRiser=36.82,corner=-56.18,landingY=3.7
 const low=3.7-4*3.7/22
 export const rampZ=-24.03
-const north=2.79,high=3.68,study=[0,3.68,8.065,12.45]
+// 05:11. Ten risers, estimated from the tile courses and landing sightline.
+const shortCount=10,north=2.79,high=north+shortCount*.15
+const study=[0,high,8.065,12.45]
 // The supporting slab, wearing surface, rails and feet share this profile.
 export const northRamp={start:-24.288,end:3.68,low:north,high,board:.024}
 const rampLength=northRamp.end-northRamp.start
@@ -73,11 +75,11 @@ export const cuts=[
  [-46.8,-33.94,2.72,6.15,-24.37,-22.89],
  [-26.52,-23.91,2.76,5.94,-37.65,-30.75],
  [-26.52,-20.17,2.76,6.95,-30.76,-29.39],
- [-24.31,14.1,2.76,6.95,-29.45,-26.5],
- [-5.28,-.53,1.65,7.93,-34.65,-29.39],
+ [-24.31,14.1,2.76,high+3.26,-29.45,-26.5],
+ [-5.28,-.53,1.65,high+4.08,-34.65,-29.39],
 
- [3.65,5.78,3.55,6.95,-27,-24.33],
- [6.75,14.21,3.48,6.98,-38,-29.4],
+ [3.65,5.78,3.55,high+3.26,-27,-24.33],
+ [6.75,14.21,3.48,high+3.33,-38,-29.4],
  [6.75,14.21,7.87,11.31,-38,-29.4],
  [5.13,11.74,7.89,15.84,-37.81,-34.3],
  [5.13,6.8,7.89,15.84,-34.3,-29.4],
@@ -158,7 +160,7 @@ flat(1,-38.51,-24.3,-23,-20.73,north,basementStone,[-38.15,-24.64,-22.68,-21.1])
  flat(0,foot,exit,z-.99,z+.99,bottom,basementStone,[foot,exit,z-.65,z+.65])
 }
 // 05:11.12. First two treads project into the lower corridor.
-const shortStart=-25.2,shortRun=2.7,shortCount=10
+const shortStart=-25.2,shortRun=2.7
 flight(1,shortStart,-27.95,shortRun,0,2.47,north,high,shortCount,stone)
 flat(1,-26.5,northRamp.start,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
@@ -389,7 +391,12 @@ export function buildTour(b,scene){
     for(const d of [-.036,-.018,0,.018,.036])b(x+dx*f+d,h+.0006,z,.003,.0012,w,0x382e2a)
     continue
    }
-   if(x===shortStart)continue
+   if(x===shortStart){
+    // Darker riser face below the front lip of each tread.
+    const rise=(end-a)/count
+    b(x+dx*j/n-.003,h-(rise+.014)/2,z,.006,rise-.014,w-.012,0x847e73)
+    continue
+   }
    if(x===siweiStair.top)for(const d of [.012,.024,.036,.048])b(x+dx*(j+1)/n-d,h+.0015,z,.005,.003,w-.32,0xc4c2ba)
    else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
@@ -1679,7 +1686,7 @@ export function buildTour(b,scene){
   const [m]=b((x0+end)/2,(base+top)/2-.478,z,end-x0,.956,.151,tile)
   m.elements[1]=top-base
   line(x0,base,z,end,top,z,.054,tile)
-  for(let i=1;i<=20;i++){
+  for(let i=1;i*.082<top-north;i++){
    const h=north+i*.082
    const lo=Math.max(0,(h-base)/(top-base)),hi=Math.min(1,(h-base+.956)/(top-base))
    if(hi>lo)b(x0+(end-x0)*(lo+hi)/2,h,z,(end-x0)*(hi-lo),.007,.155,0x746b5e)
@@ -1735,10 +1742,10 @@ export function buildTour(b,scene){
   rail(east,rampZ-.855,east,-26.51,high,high,white,true)
  }
  // Exposed gallery edge and pipe visible from the ramp at 04:58.
- b(-9.42,3.49,-26.51,26.12,.31,.16,tile)
- for(let j=0;j<13;j++)b(-9.42,3.36+j*.096,-26.421,26.12,.009,.013,0x766e61)
- b(-9.42,3.04,-26.63,26.12,.11,.11,0xc04d24)
- for(let i=0;i<7;i++)b(-22.28+4*i,3.19,-26.63,.05,.34,.06,metal)
+ b(-9.42,high-.19,-26.51,26.12,.31,.16,tile)
+ for(let j=0;j<13;j++)b(-9.42,high-.32+j*.096,-26.421,26.12,.009,.013,0x766e61)
+ b(-9.42,high-.64,-26.63,26.12,.11,.11,0xc04d24)
+ for(let i=0;i<7;i++)b(-22.28+4*i,high-.49,-26.63,.05,.34,.06,metal)
  b(-10.16,1.132,-26.63,27.68,.012,.078,0xf3b52a)
 
  rail(3.67,rampZ+.86,5.61,rampZ+.86,high)
@@ -1845,12 +1852,12 @@ export function buildTour(b,scene){
  for(let i=-2;i<=2;i++)b(-.44+i*.078,high+1.574,-28.837,.006,2.88,.007,grout)
  // 05:24–27. Looking north, left descends under a low soffit, right rises.
  slab(-5.28,-.53,-30.45,-29.4,high,stone)
- for(const x of [-5.26,-.58])wall(x-.05,x+.05,-34.65,-29.4,1.65,6.25,white)
- slab(-5.23,-2.92,-34.65,-30.49,6.35,white,.26)
- b(-4.08,6.105,-31.27,2.29,.28,.37,white)
- slab(-2.92,-.53,-34.65,-29.48,7.92,white)
- wall(-5.21,-.63,-34.65,-34.52,1.65,6.25,white)
- wall(-2.97,-2.87,-34.56,-33.81,1.65,6.25,white)
+ for(const x of [-5.26,-.58])wall(x-.05,x+.05,-34.65,-29.4,1.65,high+4.07-1.65,white)
+ slab(-5.23,-2.92,-34.65,-30.49,high+2.67,white,.26)
+ b(-4.08,high+2.425,-31.27,2.29,.28,.37,white)
+ slab(-2.92,-.53,-34.65,-29.48,high+4.07,white)
+ wall(-5.21,-.63,-34.65,-34.52,1.65,high+4.07-1.65,white)
+ wall(-2.97,-2.87,-34.56,-33.81,1.65,high+4.07-1.65,white)
  for(const sign of [-1,1]){
   const x=-2.92+sign*1.07,inner=-2.92+sign*.074,outer=-2.92+sign*2.16
   const end=high+sign*flightRise
@@ -1874,23 +1881,23 @@ export function buildTour(b,scene){
   for(let j=0;j<4;j++)b(inner,end+.46,-33.879-j*.192,.026,.92,.026,metal)
   b(inner,high+.46,-30.18,.035,.92,.035,metal)
  }
- wall(-2.966,-2.874,-33.82,-30.449,1.78,1.9,trim)
+ wall(-2.966,-2.874,-33.82,-30.449,high-1.9,1.9,trim)
  for(let j=0;j<11;j++)b(-2.92,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,trim)
  b(-2.92,high+.92,-30.18,.19,.046,.046,metal)
- b(-1.64,6.505,-34.46,1.22,2.11,.077,0x827e73)
- b(-1.64,6.928,-34.41,1.08,1.125,.04,0x333d3e)
- b(-2.11,6.4,-34.369,.072,.071,.067,metal)
- b(-4.04,3.435,-34.46,2.07,2.85,.072,0x37383b)
- for(let j=0;j<=4;j++)b(-5.02+j*.49,3.43,-34.404,.031,2.81,.045,trim)
- b(-4.04,3.76,-34.403,2.07,.066,.048,metal)
+ b(-1.64,high+flightRise+1.055,-34.46,1.22,2.11,.077,0x827e73)
+ b(-1.64,high+flightRise+1.478,-34.41,1.08,1.125,.04,0x333d3e)
+ b(-2.11,high+flightRise+.95,-34.369,.072,.071,.067,metal)
+ b(-4.04,high-flightRise+1.526,-34.46,2.07,2.85,.072,0x37383b)
+ for(let j=0;j<=4;j++)b(-5.02+j*.49,high-flightRise+1.521,-34.404,.031,2.81,.045,trim)
+ b(-4.04,high-flightRise+1.851,-34.403,2.07,.066,.048,metal)
  for(const z of [-29.75,-30.08]){
   b(-5.045,high+.355,z,.203,.71,.23,red)
   b(-5.045,high+.75,z,.064,.09,.14,trim)
  }
  for(const z of [-30.82,-31.57])b(-5.187,high+1.69,z,.049,.41,.34,0x68807b)
  b(-.735,high+1.41,-29.71,.057,.06,.53,metal)
- b(-4.08,5.72,-33.58,2.28,.24,1.98,white)
- b(-4.08,6.117,-32.78,2.3,.19,2.92,white)
+ b(-4.08,high+2.04,-33.58,2.28,.24,1.98,white)
+ b(-4.08,high+2.437,-32.78,2.3,.19,2.92,white)
  for(const x of [-5.15,-.69])b(x,high+.061,-29.93,.11,.122,1.02,trim)
  b(-.71,high+1.41,-29.98,.16,.52,.25,0xd0bb84)
  for(const y of [1.295,1.58])b(-.808,high+y,-29.98,.057,.101,.096,red)
@@ -2014,10 +2021,10 @@ export function buildTour(b,scene){
    for(const x of [5.77,7.53])line(x,y+.91,-41.2,x,y+.033,-42.78,.044,metal)
   }
  }
- wall(5.54,5.68,-45.04,-41.2,study[1],11.62,white)
- wall(13.88,14.0,-45.04,-41.2,study[1],11.62,white)
- wall(7.62,11.94,-42.78,-41.29,study[1],11.62,white)
- wall(5.54,11.94,-45.19,-45.04,study[1],11.62,white)
+ wall(5.54,5.68,-45.04,-41.2,study[1],15.3-study[1],white)
+ wall(13.88,14.0,-45.04,-41.2,study[1],15.3-study[1],white)
+ wall(7.62,11.94,-42.78,-41.29,study[1],15.3-study[1],white)
+ wall(5.54,11.94,-45.19,-45.04,study[1],15.3-study[1],white)
  wall(11.94,14,-45.19,-45.04,study[1],study[3]-study[1],white)
  for(let k=1;k<=2;k++){
   const [first,second]=landings(k)
