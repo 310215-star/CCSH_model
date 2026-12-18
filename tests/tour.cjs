@@ -22,6 +22,8 @@ const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 ;(async()=>{
  for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,-34.14],[u,-27.94]]])
+ const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-24.03],[1.2,-24.03]]
+ routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -101,6 +103,15 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
    sight.ray.origin.x=-1.24
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
    if(!solid(-4,6.08,-31.27)||solid(-1.85,6.08,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
+   // 05:33–51. Trough is hollow with a protected lip and a passage opposite the cooler.
+   if(!solid(2.46,4.3,-27.04)||solid(2.46,4.48,-27.04)||!solid(2.46,4.48,-27.36))errors.push(['trough'])
+   if(!solid(1.56,4.55,-28.85)||solid(8.69,4.55,-28.85))errors.push(['cooler placement'])
+   for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.17,.05]]){
+    if(tourMove(1,u,v,u,v+dv)!==false)errors.push(['fixture boundary',u,v])
+   }
+   for(const u of [3.1,6.95,10.84]){
+    if(!solid(u,4.11,-29.28)||solid(u,4.11,-29.15))errors.push(['blocked door reveal',u])
+   }
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
@@ -207,7 +218,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
