@@ -1322,6 +1322,12 @@ for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
   crown(tip.x,tip.y,tip.z,byLanding?1.21:1.62,-Infinity,byLanding?28.04:Infinity)
  }
 }
+// 100912 #274–295. The canopy reaches the fourth-floor sightline.
+for(let j=0;j<10;j++){
+ const a=2.4*j,tip=new T.Vector3(41.83+1.37*Math.cos(a),12.1+.82*(j%4),23.54+1.63*Math.sin(a))
+ limb(new T.Vector3(41.9,7.62,23.48),tip,.135)
+ crown(tip.x,tip.y,tip.z,1.49,-Infinity,26.84)
+}
 // 100416 03:07–12. Canopy outside the open 2F bay, clear of the parapet.
 {
  const x=-46.57,z=.62
@@ -1587,6 +1593,7 @@ eastDeck(box,scene)
 sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
+import {galleryLean} from "./renai-gallery.js"
 import {buildTour,rampZ,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
@@ -1620,6 +1627,7 @@ views.push(['信義樓 · 圓窗往洗手槽',.36,-27.94,-1.89,-.28,5.33,0,true]
 views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,5.33,0,true],['信義樓 · 菱格櫃旁看教室',11.11,-30.46,1.04,-.24,5.33,0,true])
 views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
 views.push(['四樓 · 洗手槽內側',20.17,-26.62,-2.64,-.38,14.1,0,true],['四樓 · 圓孔牆及花架',29.62,-26.62,-2.04,-.18,14.1,0,true],['四樓 · 仁愛樓轉角',45.3,-26.62,-2.01,-.2,14.1,0,true])
+views.push(['四樓 · 仁愛樓南端水槽',47.12,19.3,3.03,-.18,14.1,0,true],['四樓 · 外梯與平台',46.51,27.15,1.94,-.24,14.1,0,true])
 views.push(['四樓 · 斜欄杆往操場',45,-23.5,2.03,-.41,14.1,0,true],['四樓 · 仁愛樓北端窗廊',47.12,-20.3,3.08,-.2,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
@@ -1748,7 +1756,7 @@ function frame(now){
  for(let i=0;i<steps;i++){move(x+dx/steps,z);move(x,z+dz/steps)}
  if(f||s)lookout=0
  const lean=lookout?0:railLean(deck,x,z,yaw,pitch)
- cam.position.set(x,lookout||1.65+walkHeight(),z-lean)
+ cam.position.set(x-(lookout?0:galleryLean(deck,x,z,yaw,pitch)),lookout||1.65+walkHeight(),z-lean)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  }
  else{

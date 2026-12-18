@@ -142,12 +142,12 @@ export function sharedStair(b,scene){
    matrix.elements[dx?1:9]=(end-h)*Math.sign(dx||dz)
   }
   run(.14,.53,.15,stone)
-  for(const dy of [.56,.74,.92])run(dy,.028,.032,0x525051)
+  for(const dy of [.56,.74,.92])run(dy,.028,.032,iron)
   run(1.055,.046,.05,iron)
   const n=Math.ceil(span/1.18)
   for(let i=0;i<=n;i++){
    const t=i/n,base=.4
-   b(x+dx*t,h+(end-h)*t+(base+1.05)/2,z+dz*t,.04,1.05-base,.04,0x525051)
+   b(x+dx*t,h+(end-h)*t+(base+1.05)/2,z+dz*t,.04,1.05-base,.04,iron)
   }
  }
  // 123342 01:26.6–30.2. The inside handrail returns around the

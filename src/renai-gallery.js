@@ -6,6 +6,12 @@ import {renaiPier,renaiWall} from './finishes.js'
 const pipe=new CylinderGeometry(.5,.5,1,12),run=pipe.clone().rotateX(Math.PI/2),tap=pipe.clone().rotateZ(Math.PI/2)
 const sinks=[-5.6,22.65]
 const tables=[-5.6,22.65,28.87]
+// #296–304. Only the eye moves. Fade out by the trough, post and landing.
+export function galleryLean(k,x,z,yaw,pitch){
+ if(k!==3||x<46.34)return 0
+ return .44*Math.max(0,Math.min(1,(46.74-x)/.32,(z-26.06)/.38,(27.9-z)/.45,
+  (Math.sin(yaw)-.61)/.23,(-pitch-.36)/.62))
+}
 export function renaiObstacle(x,z){
  if(x<46||x>48.2)return false
  if(x>47.24&&Math.abs(z+8.65)<.68)return true
@@ -13,11 +19,12 @@ export function renaiObstacle(x,z){
  if(x>47.36&&Math.abs(z+21.89)<.55)return true
  if(x<46.94&&sinks.some(s=>Math.abs(z-s)<1.39))return true
  if(x>47.32&&tables.some(s=>Math.abs(z-s)<1.41))return true
+ if(x>47.25&&z>23.92&&z<26.02)return true
  if(x>47.35&&Math.abs(z-14.2)<.62)return true
  return false
 }
 export function renaiGallery(box,y){
- const tile=0xe3dfd2,grout=0x77766f,metal=0xbfc2bc,black=0x383637,stone=0x9c9990
+ const tile=0xe3dfd2,grout=0x77766f,metal=0xb1b6bb,black=0x383637,stone=0x9c9990
  const b=(x,h,z,w,t,d,c,g)=>box(x,y+h,z,w,t,d,c,g)
  // Keep the line of the windows recessed behind the piers.
  const bays=15,depth=53.45/bays
@@ -37,7 +44,7 @@ export function renaiGallery(box,y){
   b(47.95,.062,p,.47,.124,.41,black)
   b(47.08,2.64,p,2.19,.28,.32,tile)
   b(47.11,2.74,z,.19,.065,1.12,0xfffbed)
-  if(i===1||i===13){
+  if(i===1||i===14){
    b(47.61,.34,p,.17,.55,.17,0xaf3431,pipe)
    b(47.61,.63,p,.087,.072,.087,black,pipe)
    b(47.61,.687,p,.052,.04,.176,black)
@@ -65,6 +72,16 @@ export function renaiGallery(box,y){
   }
  }
  for(const z of sinks){
+  if(z===sinks[1]){
+   // #273. Red containers under the open trough, exposed supply line.
+   for(const dz of [-.57,.55]){
+    b(46.39,.205,z+dz,.425,.41,.425,0x9c3027,pipe)
+    b(46.39,.41,z+dz,.454,.038,.454,0xc44a38,pipe)
+    b(46.39,.431,z+dz,.397,.009,.397,0x582724,pipe)
+    b(46.24,.34,z+dz,.054,.68,.054,grout,pipe)
+   }
+   b(46.12,1.306,z,.038,.038,2.1,metal,run)
+  }
   b(46.1,.625,z,.14,1.25,2.12,stone)
   b(46.37,.58,z,.56,.13,2.12,stone)
   b(46.37,.64,z,.4,.02,1.89,0x575753)
@@ -81,7 +98,7 @@ export function renaiGallery(box,y){
    b(46.24,1.16,p,.028,.029,.136,0x597077)
    b(46.24,1.126,p,.028,.078,.028,metal)
   }
-  b(46.182,1.11,z,.024,.16,.39,0x638e99)
+  if(z===sinks[0])b(46.182,1.11,z,.024,.16,.39,0x638e99)
  }
  for(const z of tables){
   if(z===sinks[0]){
@@ -94,9 +111,20 @@ export function renaiGallery(box,y){
   b(47.8,.706,z,.4,.076,1.97,black)
   if(z!==sinks[0])for(const s of [-1,1])for(const x of [47.61,47.99])b(x,.35,z+s*.88,.039,.7,.039,black)
  }
- b(47.81,.46,14.2,.41,.055,.48,0x9e794d)
- b(48,.73,14.2,.046,.51,.48,0x9e794d)
- for(const x of [47.65,47.98])for(const z of [14.02,14.38])b(x,.22,z,.033,.44,.033,black)
+ // #253–269. Slatted seat with floor runners, cross-braced table,
+ // extinguisher at the next pier and an upright metal cabinet beyond.
+ for(let i=0;i<6;i++)b(47.625+.063*i,.46,14.2,.056,.034,.47,0xaf885d)
+ for(const h of [.761,.839])b(47.99,h,14.2,.036,.069,.47,0xaf885d)
+ for(const z of [14.02,14.38]){
+  b(47.8,.024,z,.447,.039,.032,black)
+  b(47.937,.423,z,.032,.793,.032,black)
+  b(47.8,.427,z,.417,.034,.032,black)
+ }
+ for(const dz of [-.88,.88])b(47.8,.21,22.65+dz,.39,.033,.033,black)
+ b(47.99,.47,22.65,.032,.032,1.76,black)
+ b(47.79,.84,25.27,.49,1.68,.78,0x9ca9ac)
+ b(47.536,.96,25.27,.026,.51,.56,0x364347)
+ b(47.79,.086,25.27,.51,.172,.8,black)
  // High ventilation screen is on the field side. Leave the eye-level slot open.
  b(46.1,2.67,(cornerEnd+28.1)/2,.25,.2,28.1-cornerEnd,tile)
  for(let z=-20.44;z<28;z+=3.56){
@@ -104,5 +132,10 @@ export function renaiGallery(box,y){
   const post=trough===undefined?z:trough+Math.sign(z-trough)*1.18
   b(46.12,1.36,post,.112,2.72,.13,tile)
  }
- for(let i=0;i<10;i++)b(46.1,1.96+.063*i,12.57,.142,.041,30.92,0xc5c3b5)
+ b(46.12,1.36,28.035,.112,2.72,.13,tile)
+ for(let i=0;i<10;i++){
+  const [m]=b(46.1,1.96+.063*i,12.57,.142,.028,30.92,0xc5c3b5)
+  m.elements[1]=.054
+ }
+ for(let i=0;i<=28;i++)b(46.18,2.25,-2.88+1.1*i,.041,.671,.041,metal)
 }

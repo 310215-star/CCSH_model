@@ -51,6 +51,17 @@ for(const z of [-5.6,22.65]){
  assert.equal(eastFree(47.12,z),true)
  assert.equal(eastFree(47.64,z),false)
 }
+const {galleryLean}=read('src/renai-gallery.js')
+assert.equal(galleryLean(3,46.41,26.7,2.1,-1.03),.44)
+for(const args of [[2,46.41,26.7,2.1,-1],[3,46.41,26.7,2.1,0],[3,46.41,25.84,2.1,-1],[3,46.41,26.7,-2,-1],[3,47.12,26.7,2.1,-1]])
+ assert.equal(galleryLean(...args),0)
+// #253–284. Pass the chair and table, then move across after the sink.
+for(const z of [14.2,22.65,24.43,25.27]){
+ assert.equal(eastFree(47.6,z),false)
+ assert.equal(eastFree(47.12,z),true)
+}
+assert.equal(eastFree(46.65,23.5),false)
+assert.equal(eastFree(46.65,24.1),true)
 for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)
 
 // 100912 #114–162. Former rack is now in the diagonal landing.

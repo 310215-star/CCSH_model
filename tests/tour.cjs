@@ -201,6 +201,9 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
    }
    if(cornerRay(45,14.1,-23.5,-1,-.35,.5,4).length)errors.push(['blocked field view'])
    if(!cornerRay(45,13.61,-23.5,-1,0,1,.65).length)errors.push(['missing corner rail'])
+   // #311. No floating slat remnants between the corridor and stairs.
+   if(cornerRay(46.44,14.124,27.87,-1,0,0,.88).length)errors.push(['orphan louver'])
+   if(!solid(47.79,13.3,25.27))errors.push(['south cabinet'])
    if(!solid(47.79,13.3,-8.65)||!solid(47.74,13.45,-14.67))errors.push(['renai fittings'])
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=3.56;u<19.8;u+=.13){
