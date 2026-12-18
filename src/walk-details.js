@@ -581,10 +581,47 @@ export function eastStudy(b,start,end){
 // 162848 00:34–00:44, 00:51–00:56 and 01:04–01:15.
 // Street side only. The lower screen bays line up with the west stair,
 // but the depth of the space between the two screens is not measured.
+// 162848 00:52–55. One recessed window bay directly above the bicycles.
+function bikeGallery(b,l,r,y,south,front,upper){
+ const w=r-l,x=(l+r)/2,steel=0x9891ad,stone=0x9c9990
+ const back=south+.83
+ for(const u of [l,r])b(u,y+1.66,south+1.09,.12,3.32,2.16,stone)
+ b(x,y+.61,back,w,1.22,.2,0xc5bca9)
+ b(x,y+2.05,back,w,1.66,.14,0x969b94)
+ for(let j=0;j<=7;j++)b(l+j*w/7,y+2.05,back+.09,.046,1.68,.061,metal)
+ b(x,y+1.22,back+.1,w,.066,.12,ivory)
+ b(x,y+3.11,back,w,.46,.25,stone)
+ b(x,y+3.34,south+1.47,w,.065,1.59,ivory)
+ b(x,y-.11,front,w,.65,.38,stone)
+ for(let j=0;j<4;j++)b(x,y+.4+j*.246,front-.055,w,.032,.039,steel)
+ for(let j=0;j<=5;j++){
+  const u=l+j*w/5
+  for(const side of [-1,1])b(u+side*.064,y+.67,front-.055,.029,.96,.041,steel)
+ }
+ if(upper){
+  // Thin overhead bars run back into the opening, above the handrail.
+  for(let j=0;j<=22;j++)b(l+j*w/22,y+2.42,south+1.54,.026,.048,1.41,0xb5b5b1)
+  b(x,y+2.42,front,w,.055,.037,ivory)
+  return
+ }
+ for(const u of [x-1.56,x+1.56]){
+  b(u,y+3.29,south+1.58,.68,.04,.16,stone)
+  b(u,y+3.262,south+1.58,.57,.02,.093,ivory)
+ }
+ const u=l+1.31,z=front-.55
+ b(u,y+.65,z,.98,1.05,.56,ivory)
+ b(u-.09,y+.63,z+.286,.7,.8,.024,metal)
+ for(let j=0;j<=16;j++)b(u-.44+j*.044,y+.63,z+.31,.015,.81,.026,ivory)
+ for(const sign of [-1,1])b(u+sign*.34,y+.06,z,.083,.12,.62,metal)
+ b(u-.55,y+1.73,z,.063,2.35,.062,ivory)
+ b(u-.38,y+.56,z,.36,.065,.062,ivory)
+ b(u-.55,y+2.91,z-.32,.064,.064,.7,ivory)
+}
+
 export function westStreetFacade(b,level,left,right,south){
  const post=0x9c9990,edge=0xbdbab0,rail=0x65578b
  const front=south+2.24,y=level*3.7
- const cuts=[left,-59.48,-51.08,-48.81,-43.39,-38.22,-33.3,right]
+ const cuts=[left,-59.48,-51.08,-48.81,-43.39,-37.15,-30.6,right]
  const width=right-left,center=(left+right)/2
  b(center,y-.18,south+1.25,width,.37,2.51,post)
  b(center,y+3.54,south+1.25,width,.32,2.51,edge)
@@ -595,6 +632,10 @@ export function westStreetFacade(b,level,left,right,south){
  }
  for(let i=1;i<cuts.length;i++){
   const l=cuts[i-1]+.245,r=cuts[i]-.245,x=(l+r)/2,w=r-l
+  if(i===6&&(level===1||level===2)){
+   bikeGallery(b,l,r,y,south,front,level===2)
+   continue
+  }
   const screen=level<4&&(i===2||i===3||i===5||level>=2&&i===4)
   // 162848 01:12.98. The open bay sits below two screened floors.
   if(level===1&&i===4){
@@ -619,6 +660,14 @@ export function westStreetFacade(b,level,left,right,south){
    }
    b(l+.29,y+1.47,south+.46,.082,2.68,.084,ivory)
    b(l+.29,y+.18,south+1.02,.082,.082,1.2,ivory)
+   continue
+  }
+  if(screen&&i===5){
+   // Recessed square openings. Keep the window muntins out of the voids.
+   const n=22,rows=12
+   b(x,y+1.68,south+.09,w,3.36,.15,0x444443)
+   for(let j=0;j<=n;j++)b(l+j*w/n,y+1.68,front-.065,.086,3.36,.23,0xcdc9bc)
+   for(let j=0;j<=rows;j++)b(x,y+j*3.36/rows,front-.065,w,.104,.23,0xcdc9bc)
    continue
   }
   b(x,y+1.72,south+.048,w,2.11,.096,0x637480)

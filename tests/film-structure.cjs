@@ -168,3 +168,16 @@ assert.ok(relative(1.402,.29,.727,.88,.4,.075))
 assert.ok(relative(.567,.94,.18,.43,.068,.09))
 assert.ok(relative(1.095,.665,0,1.55,1.33,.19))
 assert.ok(relative(1.44,.572,.279,.086,.087,.29))
+
+// 162848 00:52–55. The opening spans the same two piers as the ground
+// floor. A low condenser occupies its west end, with overhead bars on 3F.
+const {westStreetFacade}=read('src/walk-details.js')
+for(const level of [1,2]){
+ const parts=[]
+ westStreetFacade((...args)=>parts.push(args),level,-70,-28.304,44.16)
+ const posts=parts.filter(([x,,z,w,h])=>x>=-37.16&&x<=-30.59&&z>46&&w>.45&&h>3)
+ assert.deepEqual(posts.map(([x])=>x),[-37.15,-30.6])
+ const bay=parts.filter(([x])=>x> -36.9&&x< -30.85)
+ assert.equal(bay.filter(([,y,,w,h])=>w===.98&&h===1.05&&y<5).length,level===1?1:0)
+ assert.equal(bay.filter(([,,,w,h,d])=>w===.026&&h===.048&&d>1.4).length,level===2?21:0)
+}
