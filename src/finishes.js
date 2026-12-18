@@ -167,12 +167,20 @@ function terrazzo(){
   a.lineTo(x+r,y+r*.52);a.lineTo(x-r*.4,y+r)
   a.fill()
  }
+ // Broken patches of exposed aggregate remain visible beyond the first tread.
+ for(let i=0;i<580;i++){
+  const x=rand()*512,y=rand()*512,r=3+rand()*39
+  const stain=a.createRadialGradient(x,y,0,x,y,r)
+  stain.addColorStop(0,i%2?'rgba(64,52,39,.18)':'rgba(255,247,228,.15)')
+  stain.addColorStop(1,'rgba(150,140,130,0)')
+  a.fillStyle=stain;a.fillRect(x-r,y-r,r*2,r*2)
+ }
  const map=wrap(a)
  const mat=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.0012,roughness:.67})
  mat.onBeforeCompile=s=>{
   s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
    vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
-   vMapUv=(abs(normal.y)>.5?p.xz:(abs(normal.x)>.5?p.zy:p.xy))*1.12;
+   vMapUv=(abs(normal.y)>.5?p.xz:(abs(normal.x)>.5?p.zy:p.xy))*.72;
    vBumpMapUv=vMapUv;`)
  }
  return mat

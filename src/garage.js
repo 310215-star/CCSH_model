@@ -112,17 +112,33 @@ export function garage(){
  }
  part(7,2.96,(stallEnd+endGuard)/2,8,.28,stallEnd-endGuard,gray)
  part((11+guardX)/2,2.96,55.5,11-guardX,.28,5,gray)
- part(-1.5,2.96,0,9,.28,7.64,0x858684)
+ // 02:54–03:01. Dark tiled crossing lit by the stair doorway.
+ const landing=new T.Mesh(new T.BoxGeometry(9,.28,7.64),new T.MeshStandardMaterial({
+  color:0x73767a,roughness:.32,metalness:.08
+ }))
+ landing.position.set(-1.5,2.96,0);landing.receiveShadow=true;room.add(landing)
+ for(const x of [-3.55,-2.63])part(x,5.49,0,.05,.12,7.62,0x696863)
+ for(let i=0;i<20;i++)part(-3.09,5.45,-3.61+i*.38,.92,.037,.038,0x555653)
+ for(const z of [-3.26,-1.35,1.35,3.26]){
+  part(-3.09,5.42,z,1.07,.042,.049,0x565650)
+  part(-2.595,5.49,z,.018,.085,.26,0xc6a84c)
+  for(const x of [-3.6,-2.58])part(x,5.68,z,.018,.54,.018,trim)
+ }
+ for(const z of [-2.72,2.72]){
+  part(-4.4,5.69,z,.23,.05,1.25,0xfffbe8)
+  const stairLamp=new T.PointLight(0xf4f7ff,z>0?8.5:1.8,5)
+  stairLamp.position.set(-5.18,5.37,z);room.add(stairLamp)
+ }
  part(11,3,mid,.16,6,len,white)
  for(const [a,b] of [[east,-3.82],[3.82,west]])part(-9,3,(a+b)/2,.16,6,b-a,white)
  part(1,3,east,20,6,.2,white)
  for(const y of [2.64,5.63]){
   part(-4.3,y,0,1.1,.08,.22,0xfffee3)
-  const light=new T.PointLight(0xfffcf4,8,7)
+  const light=new T.PointLight(0xfffcf4,y>3?4:8,7)
   light.position.set(-4.3,y-.11,0);room.add(light)
  }
- for(let j=0;j<15;j++)part(-5.91+j*.62,3.104,0,.012,.006,7.5,0x777779)
- for(let j=0;j<13;j++)part(-1.5,3.104,-3.7+j*.62,8.97,.006,.012,0x777779)
+ for(let j=1;j<15;j++)part(-6+j*.6,3.101,0,.007,.002,7.58,0x525458)
+ for(let j=-6;j<=6;j++)part(-1.5,3.101,j*.6,8.97,.002,.007,0x525458)
  for(const z of [-3.81,3.81]){
   for(let j=0;j<4;j++)part(-1.5,3.34+j*.25,z,9,.05,.05,rail)
   for(let i=0;i<=8;i++)part(-5.94+i*1.11,3.65,z,.058,1.11,.058,rail)

@@ -18,7 +18,7 @@ const profiles=new Map(levels.map(k=>{
  return [k,{lower,upper,mid,total,rise:(floorY(k+1)-floorY(k))/total}]
 }))
 // 162700 00:40–00:48. Different horizontal setbacks at the two 1F doors.
-function apron(k,s){return k===-2&&s>0?1.91:k===-1&&s<0?.94:k===0&&s>0?.36:0}
+function apron(k,s){return k===-2?(s>0?1.91:.59):k===-1&&s<0?.94:k===0&&s>0?.36:0}
 export function tread(k,u,d){
  const {lower,upper,mid,total,rise}=profiles.get(k),side=u>0?lower:upper
  const start=apron(k,u)
@@ -40,19 +40,25 @@ export function stairStep(k,active,u,d){
 function flights(put,scene){
 
  const steel=new T.MeshStandardMaterial({color:0xbcc3c5,metalness:.32,roughness:.31})
+ const brushed=steel.clone();brushed.color.setHex(0x74716e)
  function tube(points,r=.032){
   const path=new T.CatmullRomCurve3(points.map(([u,h,d])=>new T.Vector3(coreX+u,h,coreZ-d)))
-  scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),steel))
+  scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),points[0][1]<-2.1?brushed:steel))
  }
  for(const k of levels){
-  const stone=k===-2?basementStone:0x9c9990,edge=k===-2?0x726963:0x78766e
+  const stone=k===-2?basementStone:0x9c9990,edge=k===-2?0x928981:0x78766e
   const {lower,upper,mid,rise}=profiles.get(k),b=2*cross/mid
   const rear=(run+back)/2
-  put(-span,floorY(k+1)+.017,-.17,2.02,.02,.34,0xd3cec0)
+  if(k!==-2)put(-span,floorY(k+1)+.017,-.17,2.02,.02,.34,0xd3cec0)
   for(const s of [1,-1]){
    const side=s>0?lower:upper,u=s*span,start=apron(k,s),a=(run-start)/side
    // Same elevation as the garage, with a material joint at the door.
-   if(k===-2&&s>0)put(u,floorY(k)-.12,start/2,2.02,.24,start,stone)
+   if(k===-2){
+    // 162848 03:02–03:04 and 03:11–03:13. Level thresholds at both doors.
+    const top=floorY(s<0?k+1:k)
+    put(u,top-.12,start/2,2.02,.24,start,stone)
+    if(s<0)put(u,top+.002,.31,1.46,.004,.28,basementStrip)
+   }
    if(start&&k!==-2){
     put(u,-.096,start/2,2.02,.2,start,stone)
     if(s<0){
@@ -121,9 +127,9 @@ function flights(put,scene){
     const head=leaf?[[s*x,y0-.13,1.22],[s*x,y0,1.16]]:[
      [s*x,y0-.14,.31],[s*x,y0-.20,.19],[s*x,y0-.13,.105],
      [s*x,y0,.14],...extension]
-    const landing=leaf&&s<0?[[s*x,start-3.5*rise,1.28]]:[
+    const landing=leaf&&s<0?[[s*x,start-3*rise,flat+3*step]]:[
      [s*x,y0,Math.max(.18,flat)],[s*x,start+s*rise,flat+step]]
-    if(leaf&&s<0)for(const p of head)p[1]-=3*rise
+    if(leaf&&s<0)for(const p of head)p[1]-=(p[2]-flat)*rise/step
     tube([...head,...landing,
      [s*x,end-s*rise*.5,run-.18],[s*x,end,run],...(corner?[
      [s*x,end,run+.32],[s*x,end,z-.12],[s*(x-.12),end,z],[s*(x-.38),end,z],
@@ -346,13 +352,27 @@ export function lift(put,scene){
     b(side*span,2.49,-.053,.49,.15,.13,0xd7f8ce)
    }
    if(k===-1){
+    // Open leaf on the right-hand ascent and recessed tiled jambs.
+    b(3.58,1.1,.55,.055,2.2,1.04,0x3c4141)
+    b(3.51,1.02,.93,.095,.05,.18,0x878583)
+    for(const side of [-1,1]){
+     b(side*1.724,1.2,-.13,.08,2.4,.24,0xd2d0ca)
+     b(side*1.18,.065,-.135,1,.13,.018,0xadaaa3)
+    }
     // 03:01. Two-panel floor marker, call station and stair-side fittings.
     b(1.25,1.78,-.14,.47,.265,.04,0x294256)
     for(const [x,y,w,t] of [[1.09,1.78,.021,.19],[1.19,1.78,.02,.16],[1.14,1.865,.105,.02],[1.14,1.78,.105,.02],[1.14,1.695,.105,.02],[1.33,1.78,.023,.19],[1.307,1.857,.045,.018]])
      b(x,y,-.164,w,t,.012,0xe2edf2)
+    b(-.876,1.64,-.18,.31,.225,.019,0xbfc5c3)
+    for(const [i,num] of ['abcdefg','bc'].entries()){
+     for(const [seg,x,y] of [['a',0,1],['g',0,0],['d',0,-1],['b',1,.5],['c',1,-.5],['e',-1,-.5],['f',-1,.5]])
+      if(num.includes(seg))b(-.95+i*.114+x*.043,1.64+y*.077,-.194,x?.013:.09,x?.08:.014,.008,0x242a30)
+    }
     b(-1.59,1.58,-.22,.12,.36,.14,0x9e2726)
     b(-1.59,1.81,-.22,.08,.1,.09,0x343235)
     b(-1.59,1.57,-.295,.102,.16,.018,0xe8e3cd)
+    for(let i=0;i<3;i++)for(let j=0;j<4;j++)
+     b(-1.363+i*.05,1.32+j*.041,-.28,.032,.025,.018,0x554e48)
     b(-1.31,1.13,-.19,.029,.22,.028,0x59554e)
     b(-1.31,1.83,-.19,.035,.41,.035,0x827e74)
     for(let j=0;j<5;j++)b(-1.31,1.35+j*.038,-.267,.155,.013,.01,0x635950)
@@ -435,6 +455,11 @@ export function installCore(box,scene,garage){
  // Open leaf against the outside wall, stop at floor level.
  put(3.57,base+1.1,.53,.055,2.2,1.02,0x343f43)
  put(3.49,base+.028,.92,.115,.055,.24,0x82594b)
+ // West descent. Small wall fitting then the purple notice at the turn.
+ put(-3.69,-1.73,1.43,.096,.22,.13,0xb7ac93)
+ put(-3.65,-1.67,1.43,.046,.087,.069,0x968977)
+ put(-2.21,-1.95,back-.115,.24,.25,.025,0x53426d)
+ for(let j=0;j<3;j++)put(-2.21,-1.89-j*.05,back-.132,.15,.014,.012,0xeee7ed)
  put(-1.87,floorY(-1)+1.1,.53,.055,2.2,1.02,0x343f43)
  put(0,-1.55,back+.11,7.7,3.1,.12,0xe6e2db)
  // Keep the plaster face flush at the court retaining beam.

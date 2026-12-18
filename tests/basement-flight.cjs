@@ -29,6 +29,9 @@ for(const down of [true,false]){
  assert.equal(active,null)
  assert.equal(deck,down?-2:-1)
 }
+// 03:02. Crossing the B1 door and warning strip does not drop the feet.
+for(const d of [.01,.31,.58])assert.equal(tread(-2,-span,d),floorY(-1))
+assert.ok(tread(-2,-span,.61)<floorY(-1))
 for(const d of [.01,.6,1.42,1.9])assert.equal(tread(-2,span,d),floorY(-2))
 // Compare foot height with the actual core boxes, including both turns.
 // Offset samples avoid shared edges, where two tread boxes meet.
