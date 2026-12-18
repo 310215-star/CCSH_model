@@ -265,6 +265,7 @@ export function tourMove(k,x,z,u,v){
   if(k===0&&inside(u,v,-49.87,-48.03,46.08,49.6))return false
   if(k===0&&u< -53.06&&v>40.32&&v<44.8)return false
   if(k===1&&v>=-1.7&&v<=11.44&&u< -51.055&&Math.abs(v-10.8+4*Math.round((10.8-v)/4))<.48)return false
+  if(k===1&&Math.abs(v-6.8)<.46&&u> -49.91&&u< -49.15)return false
   if(k===1&&u> -49.84&&u< -49.3&&v> -9.84&&v< -6.15)return false
   if(k===1&&u> -49.59&&u< -47.39&&v>=-11.73&&v< -11.34)return false
   if(k>0&&inside(u,v,13.79,14.94,-41.2,-40.57))return false
@@ -1059,20 +1060,39 @@ export function buildTour(b,scene){
   }
  }
  for(const z of [10.8,6.8,2.8,-1.2])pier(-51.63,z,.64)
- for(const z of [10.8,6.8,2.8])pier(-49.28,z,.42)
- for(const [n,s] of [[-3.16,6.8],[10.8,11.44]]){
-  wall(-49.32,-49.15,n,s,low,.85)
-  b(-49.235,low+.868,(n+s)/2,.218,.036,s-n,0xf2eee4)
-  courses(-49.324,n,s,.85)
-  for(let d=n+.2;d<s;d+=.2)b(-49.235,low+.887,d,.216,.003,.005,grey)
+ // 100416 03:00–03:09. The two projecting ends of the high
+ // window stop on the sill. Only the next pier reaches the floor.
+ // 03:07. Opposite the extinguisher, both pier feet pass together.
+ pier(-49.39,6.8,.56)
+ const windowStart=10.8,windowEnd=15.12,midWindow=(windowStart+windowEnd)/2
+ for(const z of [windowStart,windowEnd]){
+  b(-49.33,low+1.945,z,.38,2.19,.44,tile)
+  for(let i=-2;i<=2;i++)b(-49.522,low+1.945,z+i*.081,.007,2.19,.006,grey)
+  for(let j=1;j<=8;j++)b(-49.33,low+.85+j*.242,z,.39,.006,.45,grey)
+  for(const side of [-1,1])for(let i=1;i<5;i++)
+   b(-49.52+i*.076,low+1.945,z+side*.222,.006,2.19,.007,grey)
  }
- wall(-49.32,-49.15,6.8,10.8,low,1.91)
- wall(-49.32,-49.15,6.8,10.8,low+2.71,.33)
- for(const [n,s] of [[6.8,7.95],[9.65,10.8]])wall(-49.32,-49.15,n,s,low+1.91,.8)
- courses(-49.324,6.8,10.8,1.91)
- b(-49.22,low+2.31,8.8,.042,.8,1.7,0xbacbc6)
- for(const z of [7.95,8.8,9.65])b(-49.255,low+2.31,z,.14,.81,.047,metal)
- for(const h of [1.91,2.71])b(-49.255,low+h,8.8,.18,.045,1.74,white)
+ const sillLength=windowStart+3.16
+ wall(-49.32,-49.15,-3.16,windowStart,low,.85)
+ b(-49.235,low+.868,windowStart-sillLength/2,.218,.036,sillLength,0xf2eee4)
+ courses(-49.324,-3.16,windowStart,.85)
+ for(let d=-2.96;d<windowStart;d+=.2)b(-49.235,low+.887,d,.216,.003,.005,grey)
+ const jambs=[windowStart,midWindow-.85,midWindow+.85,windowEnd]
+ wall(-49.32,-49.15,windowStart,windowEnd,low,1.91)
+ wall(-49.32,-49.15,windowStart,windowEnd,low+2.71,.51)
+ courses(-49.324,windowStart,windowEnd,1.91)
+ for(const [n,s] of [[jambs[0],jambs[1]],[jambs[2],jambs[3]]]){
+  wall(-49.32,-49.15,n,s,low+1.91,.8)
+  for(let j=0;j<10;j++)b(-49.324,low+1.957+j*.079,(n+s)/2,.007,.005,s-n,grey)
+ }
+ for(let j=0;j<6;j++)b(-49.324,low+2.745+j*.079,midWindow,.007,.005,windowEnd-windowStart,grey)
+ for(let z=windowStart+.2;z<windowEnd;z+=.2){
+  const above=Math.abs(z-midWindow)<.85
+  b(-49.324,low+(above?2.965:2.565),z,.008,above?.51:1.31,.005,grey)
+ }
+ b(-49.22,low+2.31,midWindow,.042,.8,1.7,0xbacbc6)
+ for(const z of [jambs[1],midWindow,jambs[2]])b(-49.255,low+2.31,z,.14,.81,.047,metal)
+ for(const h of [1.91,2.71])b(-49.255,low+h,midWindow,.18,.045,1.74,white)
  for(const z of [8.8,4.8,.8]){
   courses(-51.836,z-1.78,z+1.78,1.26)
   b(-51.812,low+1.88,z,.058,1.25,3.45,0x73756c)

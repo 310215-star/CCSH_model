@@ -33,8 +33,10 @@ export function whitePassage(b,y,scene){
  for(const [a,b] of [[north,17.75],[20.25,27]])box(inner-.04,1.7,(a+b)/2,.17,3.4,b-a,tile)
  box(inner-.04,3.05,19,.17,.7,2.5,tile)
  box((inner+outer)/2,3.33,z,outer-inner,.22,len,tile)
- box(outer,.42,z,.2,.84,len,tile)
- box(outer,.86,z,.25,.055,len,0xf2eee4)
+ // The high window bay from the next pier north is built with the lift gallery.
+ const sillStart=north+pitch,sillLength=railZ-sillStart
+ box(outer,.42,sillStart+sillLength/2,.2,.84,sillLength,tile)
+ box(outer,.86,sillStart+sillLength/2,.25,.055,sillLength,0xf2eee4)
  // 140832 30–39. A recessed stone skirting follows the short
  // dogleg beyond the column, with horizontal courses on both faces.
  function courses(x,start,end){
@@ -43,7 +45,7 @@ export function whitePassage(b,y,scene){
   for(let i=0;i<11;i++)box(x,.134+i*.066,c,.009,.008,d,dark)
   for(let i=.09;i<d;i+=.19)box(x,.49,start+i,.011,.71,.008,dark)
  }
- courses(outer-.104,north,railZ)
+ courses(outer-.104,sillStart,railZ)
  const face=outer-.42
  box(outer-.24,.42,bend+.55,.36,.84,.66,tile)
  box(outer-.26,.856,bend+.56,.385,.055,.67,0xf2eee4)
@@ -53,7 +55,7 @@ export function whitePassage(b,y,scene){
  box(outer-.24,.49,bend+.884,.008,.71,.01,dark)
  // 100416 02:14–02:42: the full exterior deck and its two
  // sloping guards now belong to dec18-route, not this level parapet.
- for(let i=1;i<104;i++)box(outer,.889,north+i*len/104,.247,.004,.005,0x898879)
+ for(let i=1;i<84;i++)box(outer,.889,sillStart+i*sillLength/84,.247,.004,.005,0x898879)
  // 100416 02:24–02:29. The rear pair stays level between tiled
  // posts while the front handrails descend independently with the deck.
  const start=bend+.22,stop=north+5*pitch-.22
@@ -69,7 +71,7 @@ export function whitePassage(b,y,scene){
   const d=north+j*pitch
   // 140832 39–45. Open span over the outer parapet at the two
   // nearest classroom bays. Keep the overhead cross beams.
-  for(const x of (j===5?[outer]:j===2?[]:j===3?[inner]:[inner,outer])){
+  for(const x of (j===5?[outer]:j===2?[]:j<=3?[inner]:[inner,outer])){
    const projection=x===inner&&j<=4?pierFace-inner-.2:0
    box(x+projection/2,1.65,d,.4+projection,3.3,.44,tile)
    const side=x===inner?x+.2+projection:x-.2

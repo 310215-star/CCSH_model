@@ -232,12 +232,23 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lift or bridge edge',u,v])
    }
    // 100416 03:02–11. Enclosed high window between two open spans.
-   if(solid(-51.5,3.09,11.431)||solid(-49.25,4.6,11.423))errors.push(["orphaned pier trim"])
-   for(const z of [4.8,1.3,-.4]){
+   if(solid(-51.5,3.09,11.431)||solid(-49.55,4.6,11.423))errors.push(["orphaned pier trim"])
+   for(const z of [8.8,4.8,2.8,1.3,-.4]){
     if(!solid(-49.22,3.72,z))errors.push(['missing parapet',z])
     for(let x=-49.35;x<-47.15;x+=.05)if(solid(x,4.63,z))errors.push(['blocked tree view',x,z])
    }
-   if(!solid(-49.22,4.45,8.8)||!solid(-49.22,5.28,8.57))errors.push(['missing high window bay'])
+   if(!solid(-49.22,4.45,12.96)||!solid(-49.22,5.28,12.73))errors.push(['missing high window bay'])
+   // 03:01–03:08. The window ends are clear below the projected
+   // returns. The column opposite the bottle extends down to the floor.
+   for(const z of [10.8,15.12]){
+    if(solid(-49.44,3.47,z)||!solid(-49.44,4.47,z))errors.push(['window return',z])
+   }
+   if(!solid(-49.58,3.47,6.8)||tourMove(1,-49.92,6.8,-49.87,6.8)!==false)errors.push(['court pier foot'])
+   const westTrunks=[...batches.get(branch)].map(([m])=>m.elements).filter(m=>m[12]<-45&&m[14]>-6&&m[14]<4&&m[13]<2&&m[13]>0)
+   if(westTrunks.length<2)errors.push(['missing lift-side canopy'])
+   for(const m of westTrunks){
+    if(Math.hypot(m[12]+26.2,m[14]-7.2)<21.75)errors.push(['trunk in curve',m[12],m[14]])
+   }
    for(const z of [10.8,6.8,2.8,-1.2]){
     if(tourMove(1,-51.04,z,-51.08,z)!==false||!solid(-51.42,4.52,z))errors.push(['gallery pier',z])
    }

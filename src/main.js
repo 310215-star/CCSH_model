@@ -1385,9 +1385,33 @@ for(let j=0;j<10;j++){
  limb(new T.Vector3(41.9,7.62,23.48),tip,.135)
  crown(tip.x,tip.y,tip.z,1.49,-Infinity,26.84)
 }
-// 100416 03:07–12. Canopy outside the open 2F bay, clear of the parapet.
+// 100416 03:07–03:21. A forked crown fills the side view just before
+// the lift. Keep both trunks west of the painted bend and clear of the deck.
 {
- const x=-46.57,z=.62
+ const canopySeed=seed
+ const vec=(x,y,z)=>new T.Vector3(x,y,z)
+ const x=-46.7,z=-4.12
+ block(x,z,.62,.68)
+ const base=vec(x,grade(x,z),z),split=vec(x+.07,2.15,z)
+ limb(base,split,.69)
+ for(const [dz,dx] of [[-.71,-.32],[.66,.19],[1.74,-.31]]){
+  const elbow=vec(x+dx,3.86,z+dz*.71)
+  const fork=vec(x+dx+.13,5.02,z+dz)
+  limb(split,elbow,.37)
+  limb(elbow,fork,.33)
+  for(let j=0;j<4;j++){
+   const a=j*1.57+dz,tip=vec(fork.x+1.24*Math.cos(a),5.74+.65*Math.sin(2*a),fork.z+1.56*Math.sin(a))
+   limb(fork,tip,.18)
+   crown(tip.x,tip.y,tip.z,1.53,-48.98)
+  }
+ }
+ // A lower branch crosses the view of the track when turning right.
+ limb(vec(x+.16,3.64,z+.42),vec(x+.78,4.09,z-.87),.18)
+ crown(x+.86,4.28,z-1.29,1.12,-48.98)
+ seed=canopySeed
+}
+{
+ const x=-47.65,z=1.08
  block(x,z,.48,.48)
  const fork=new T.Vector3(x+.15,3.48,z)
  limb(new T.Vector3(x,grade(x,z),z),fork,.56)
