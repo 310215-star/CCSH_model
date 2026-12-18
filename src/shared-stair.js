@@ -19,11 +19,33 @@ function flat(k,a,b,c,d,y,color=stone){
  surfaces.push({k,a,b,c,d,y})
  pieces.push([(a+b)/2,y-.1,(c+d)/2,b-a,.2,d-c,color])
 }
+// Both the walk surfaces and the parapets use the same landing datum.
+function bend(h,next){
+ const n=Math.round((next-h)/.166),split=Math.round(n*.55)
+ return {n,split,mid:h+(next-h)*split/n}
+}
 function flight(k,x,z,dx,dz,w,start,end,n){
  soffits.push({x,z,dx,dz,w,start,end})
  const sx=dx/n,sz=dz/n,wx=dx?Math.abs(sx):w,wz=dz?Math.abs(sz):w
  for(let i=0;i<n;i++){
   const u=x+sx*(i+.5),v=z+sz*(i+.5),h=start+(end-start)*(i+1)/n
+  // 01:22–01:31. The outer margin follows the treads around
+  // the left turn. Split each tread so the strip remains flush.
+  if(k===1&&x!==44.94){
+   const l=u-wx/2,r=u+wx/2,a=v-wz/2,c=v+wz/2
+   const edge=.31
+   if(dx){
+    flat(k,l,r,a,a+edge,h,0x928b80)
+    flat(k,l,r,a+edge,c,h,0xbeb5ab)
+   }else{
+    flat(k,l,l+edge,a,c,h,0x928b80)
+    flat(k,l+edge,r,a,c,h,0xbeb5ab)
+   }
+   const A=dx?u-sx*.5:u+edge/2,B=dz?v-sz*.5:v+edge/2
+   pieces.push([A,h-.012,B,dx?.019:w-edge,.024,dz?.019:w-edge,0x928b80])
+   pieces.push([A+sx*.13,h+.001,B+sz*.13,dx?.023:w-edge,.002,dz?.023:w-edge,0xb1b6bb])
+   continue
+  }
   const landingFlight=(k===2||k===1&&x===44.94)&&x!==sideStart
   flat(k,u-wx/2,u+wx/2,v-wz/2,v+wz/2,h,landingFlight?0x928b80:0xbeb5ab)
   if(landingFlight){
@@ -37,7 +59,14 @@ function flight(k,x,z,dx,dz,w,start,end,n){
 }
 for(let k=0;k<=4;k++){
  const y=floorY(k)
- if(k)flat(k,39,48.2,32.28,34.56,y,ink)
+ if(k===2){
+  // 01:31.5. Transverse threshold and a perpendicular strip
+  // to the pier under the escape-equipment sign.
+  flat(k,39,48.2,32.28,32.49,y,0xbeb5ab)
+  flat(k,39,40.63,32.49,34.56,y,ink)
+  flat(k,40.63,41.12,32.49,34.56,y,0xbeb5ab)
+  flat(k,41.12,48.2,32.49,34.56,y,ink)
+ }else if(k)flat(k,39,48.2,32.28,34.56,y,ink)
  if(k===4)break
  const high=y+rises[k],h=high-(k===3?.15:0)
  if(k){
@@ -53,10 +82,13 @@ for(let k=0;k<=4;k++){
  }
  flat(k,43.84,46.04,28.1,29.88,h)
  flat(k,46.04,48.17,limit(k),30.04,high,k===1?renaiFloor:k===2?0xbeb5ab:stone)
- const next=floorY(k+1),n=Math.round((next-h)/.166),split=Math.round(n*.55)
- const mid=h+(next-h)*split/n
+ const next=floorY(k+1),{n,split,mid}=bend(h,next)
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
- flat(k,39.3,41.1,28.1,29.88,mid)
+ if(k===1){
+  flat(k,39.3,41.1,28.1,28.41,mid,0x928b80)
+  flat(k,39.3,39.61,28.41,29.88,mid,0x928b80)
+  flat(k,39.61,41.1,28.41,29.88,mid,0xbeb5ab)
+ }else flat(k,39.3,41.1,28.1,29.88,mid)
  flight(k,40.2,29.88,0,2.4,1.8,mid,next,n-split)
 }
 export function sharedY(k,x,z){
@@ -131,11 +163,19 @@ export function sharedStair(b,scene){
  }
  for(let k=0;k<4;k++){
   const y=floorY(k),r=y+rises[k],h=r-(k===3?.15:0),next=floorY(k+1)
-  const n=Math.round((next-h)/.166),mid=h+(next-h)*Math.round(n*.55)/n
+  const {mid}=bend(h,next)
   rail(43.84,28.19,41.1,28.19,h,mid)
   rail(41.1,28.19,39.39,28.19,mid,mid)
   rail(39.39,28.19,39.39,29.88,mid,mid)
   rail(39.39,29.88,39.39,32.28,mid,next)
+  if(k===1){
+   // 01:25–26. Narrow seams on both edges of the landing.
+   b(40.35,mid+.001,28.41,1.5,.002,.012,0x595451)
+   b(39.61,mid+.001,29.14,.012,.002,1.48,0x595451)
+   for(const [x,z] of [[39.39,28.19],[39.39,29.88],[41.1,28.19]]){
+    b(x,mid+.414,z,.103,.018,.103,iron)
+   }
+  }
   b(41.2,y+1.85,31.1,.2,3.7,2.38,stone)
   hand(40.98,29.88,40.98,32.28,mid,next,1)
   b(40.98,mid+.765,29.88,1,1,1,iron,turn)
@@ -212,9 +252,9 @@ export function sharedStair(b,scene){
   if(k===2){officeLanding(b,y,scene);counterGallery(b,y)}
   else b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
   b(43.6,y+3.07,33.42,9.2,.13,2.28,tile)
-  for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
-  for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
   if(k!==2){
+   for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
+   for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
    b(40.9,y+1.61,34.49,3.58,1.46,.09,glass)
   for(let j=0;j<5;j++)b(39.13+j*.89,y+1.61,34.43,.046,1.5,.05,iron)
   b(40.9,y+.86,34.43,3.6,.08,.26,tile)
@@ -297,6 +337,10 @@ export function sharedStair(b,scene){
   b(x-.004,h-sideRise/2,33.42,.012,sideRise,1.675,0x756a60)
   b(x-.012,h-.018,33.42,.027,.028,1.675,0x443d39)
  }
+ // Daylight reaches the upper run from the open side of the well.
+ const daylight=new PointLight(0xdceaff,12,5.4)
+ daylight.position.set(39.68,floor+1.43,30.55)
+ scene.add(daylight)
  for(const [x,y,z,intensity] of [[50.8,floor+1.95,33.67,2.1],[54,floor+1.46,33.27,1.7],[sideTop,floor+sideCount*sideRise+1.82,33.42,8]]){
   const light=new PointLight(0xfff4dc,intensity,4)
   light.position.set(x,y,z)

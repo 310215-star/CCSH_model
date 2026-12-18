@@ -29,6 +29,26 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
   }
   return [steps,Math.round((walkHeight()-base)*1000),x>58.25&&x<58.55,!free(x,34.1)]
  }
+ window.leftBend=()=>{
+  deck=1; active=null;x=44.94;z=29
+  const profile=[]
+  for(const [u,v] of [[40.2,29],[40.2,33.46],[40.2,29],[44.94,29]]){
+   const a=x,b=z,n=Math.ceil(Math.hypot(u-a,v-b)/.03)
+   let rises=0
+   for(let j=1;j<=n;j++){
+    const h=walkHeight()
+    move(a+(u-a)*j/n,b+(v-b)*j/n)
+    const dy=walkHeight()-h
+    if(Math.abs(dy)>.001){
+     if(Math.abs(Math.abs(dy)-3.02/18)>.001)throw Error('unexpected rise '+dy)
+     rises+=Math.sign(dy)
+    }
+   }
+   if(Math.hypot(x-u,z-v)>.001)throw Error('blocked turn')
+   profile.push([rises,Math.round(walkHeight()*1000),deck])
+  }
+  return profile
+ }
  window.displayTurn=()=>{
   deck=1;active=null;x=45.4;z=29
   const base=walkHeight()
@@ -97,6 +117,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  // Walk each short flight independently and measure the last threshold.
  assert.deepEqual(await p.evaluate(()=>window.sideLanding()),[12,1860,true,true])
+ assert.deepEqual(await p.evaluate(()=>window.leftBend()),[[10,6058,1],[8,7400,2],[-8,6058,1],[-10,4380,1]])
  assert.deepEqual(await p.evaluate(()=>window.displayTurn()),[true,true,true,0])
  const levels=await p.evaluate(()=>window.shortFlights())
  assert.deepEqual(levels,[[4,680,0],[7,1190,0],[8,1200,150]])
