@@ -13,6 +13,8 @@ const route=[
 const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-24.03],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
+const sideBay=[[-53,39.67],[-52,39.67],[-52,43.95],[-50,43.95],[-50,39.67],[-48.12,39.67]]
+routes.push([0,sideBay],[0,[...sideBay].reverse()])
 // Facing south (+z), the branch to the left (+x) climbs, the right descends.
 const cabinet=[[-53.36,33.26],grille[3]]
 assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
@@ -45,6 +47,11 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 170957 00:56–59. From the stair, facing south: gate, panel, low sill.
+   if(!hit(-50.51,.82,44.72)||hit(-50.426,.82,44.72)||
+      !hit(-51.46,1.26,44.72)||!hit(-52.42,.73,44.72)||
+      hit(-52.42,1.36,44.72))errors.push(['red bay fence'])
+   if(!hit(-53.12,.845,42.7)||!hit(-52.27,1.1,38.76))errors.push(['red bay furniture'])
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){
@@ -285,7 +292,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,0,0,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
