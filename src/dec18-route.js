@@ -7,7 +7,11 @@ const north=2.79,high=3.68,study=[0,3.68,8.065,12.45]
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
 export const cuts=[
- [-66,-45,.07,3.04,54.45,56.51],
+ [-66,-43.56,.065,3.04,54.45,56.51],
+ // Avoid two coincident walking surfaces at the red bay and along the fence.
+ [-50.7,-48.03,.35,.44,45.97,48.79],
+ [-48.68,-48.23,.35,1.33,46.41,47.95],
+ [-48.7,-43.54,.065,.3,56.51,57.54],
  [-56.65,-48.04,.32,3.38,45.93,48.86],
  [-56.65,-51.64,3.37,6.61,43.34,48.3],
  [-53.03,-51.64,3.37,6.61,40.81,43.35],
@@ -55,8 +59,10 @@ function flight(k,x,z,dx,dz,w,a,b,count,c){
  runs.push({x,z,dx,dz,w,a,b,count,c,length,ex,ez})
 }
 // 00:37–01:48. Stair enters from the side of the ground link.
-flat(0,-65.99,-45.9,54.46,56.49,.07,0xb97e69,[-66.1,-45.95,54.82,56.15])
-flat(0,-47.34,-44.96,53.39,56.49,.07,0xb97e69,[-47.05,-45.28,53.32,56.15])
+flat(0,-65.99,-45.9,54.46,56.49,.07,0x9c9990,[-66.1,-45.95,54.82,56.15])
+flat(0,-45.9,-43.61,54.46,56.49,.07,0x9c9990,[-45.95,-43.89,54.46,56.15])
+flat(0,-48.25,-43.61,53.39,54.46,.07,0x9c9990,[-48,-43.89,53.32,54.46])
+flat(0,-48.25,-43.61,56.49,57.22,.07,0x9c9990,[-48,-43.89,56.15,56.94])
 flat(0,-50.7,-48.03,45.97,48.79,.36,0xb97e69,[-50.7,-48.03,46.38,48.38])
 flight(0,-50.7,47.22,-3.45,0,1.86,.36,2.364,12,stone)
 flat(0,-56.53,-54.15,46.29,48.15,2.364,stone,[-56.19,-54.15,46.29,47.83])
@@ -113,6 +119,7 @@ function surface(k,x,z){
 }
 export function tourHeight(k,x,z){return surface(k,x,z)}
 export function tourMove(k,x,z,u,v){
+ if(k===0&&inside(u,v,-49.46,-48.04,47.75,51.99))return false
  if(k===0&&inside(u,v,-48.49,-43.72,56.99,57.57))return false
  if(k===0&&inside(u,v,-81.46,-80.42,45.44,49.31))return false
  if(k<0||k>3)return null
@@ -136,7 +143,7 @@ export function tourMove(k,x,z,u,v){
   if(k>0&&inside(u,v,14.44,15.17,-38.63,-37.81))return false
   if(k===1&&((Math.abs(u-1.98)<.51||Math.abs(u-8.69)<.51)&&v> -29.49&&v< -28.46))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
-  if(k===0&&a===undefined&&u< -49&&v<49)return false
+  if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.74&&v>30.12&&v<31.32)return false
   if(k===1&&u< -49.12&&u> -49.68&&v>30.12&&v<31.43)return false
   if(k===1&&u> -48.27&&u< -47.64&&v> -11.73&&v< -11.33)return false
@@ -144,7 +151,7 @@ export function tourMove(k,x,z,u,v){
   return k
  }
  if(a===undefined)return null
- if(k===0&&(z>53||x> -48.4))return null
+ if(k===0&&(z>53||x> -48.4||z>48.25&&v>48.38&&u< -49.55))return null
  if(k===1&&((x< -49.9&&z>32.7)||(x< -49.9&&z>18&&z<20)||(x< -49.7&&z>11.5&&z<12)||(x< -52&&z>40.65&&z<41.04)))return null
  if(k===3&&(z> -37.75||u>12.07&&u<13.68&&v<=-41.19))return null
  return false
@@ -256,13 +263,22 @@ export function buildTour(b,scene){
  b(-60.81,-1.98,46.73,.61,.9,.024,0xcfcab9)
  b(-60.81,-1.56,46.75,.37,.07,.026,red)
  b(-61.43,-.55,47.8,.48,.48,2.72,stone)
+ // Fence returns on both sides of the sliding gate. The route back
+ // to B1 branches before the gate. Keep its clear width unobstructed.
+ for(const side of [-1,1]){
+  const x=-46.1+side*2.42
+  b(x,1.15,57.26,.41,2.3,.45,stone)
+  b(x,.99,57.02,.17,.16,.04,metal)
+  b(x+side*1.75,.37,57.26,3.24,.74,.32,stone)
+  for(let i=1;i<=12;i++)b(x+side*(.16+i*.25),1.24,57.26,.127,1.1,.14,grey)
+ }
  // Black slatted gate beyond the covered passage, 01:42.
  for(let i=0;i<21;i++)b(-48.2+i*.21,1.02,57.26,.158,1.97,.11,0x343b3d)
  for(const h of [.25,1.68])b(-46.1,h,57.36,4.48,.1,.12,grey)
  for(let j=0;j<10;j++)b(-48+j*.42,1.53,57.19,.38,.08,.024,j%2?grey:0xdca844)
  // 170957 01:50–02:06. Low channel by the wall, elevated red bay opposite.
- b(-60.5,.071,56.34,27.4,.009,.12,grey)
- for(let i=0;i<39;i++)b(-53-i*.57,.075,56.34,.029,.01,.13,metal)
+ b(-60.5,.073,56.34,27.4,.009,.12,grey)
+ for(let i=0;i<39;i++)b(-53-i*.57,.079,56.34,.029,.01,.13,metal)
  b(-56,.2,53.42,12,.26,1.45,0xa05a46)
  for(let i=0;i<31;i++)b(-62+i*.4,.332,53.42,.009,.005,1.45,tile)
  for(let i=0;i<4;i++)b(-56,.332,52.75+.4*i,12,.005,.01,tile)
@@ -289,11 +305,28 @@ export function buildTour(b,scene){
  for(let j=0;j<8;j++)b(-56.57,1.28+.27*j,45.13,.13,.068,2.1,tile)
  for(let j=0;j<9;j++)b(-56.57,2.24,44.06+.27*j,.13,2.02,.07,tile)
  // 00:48–01:02. The dispenser sits against a pier beyond the red tiles.
- b(-48.22,1.79,46.55,.4,2.9,.4,stone)
- b(-48.55,1.19,46.63,.43,1.67,.44,0x8e8177)
- b(-48.78,1.58,46.63,.035,.63,.37,0x423e40)
- b(-48.8,1.8,46.63,.024,.085,.18,0xad2925)
- b(-48.8,1.28,46.63,.13,.048,.32,metal)
+ // Leave the stair exit on the left of the dispenser. The sill is
+ // on the red floor side of the passage, not across the walking lane.
+ wall(-48.93,-48.38,47.96,48.49,.36,2.98,stone)
+ wall(-48.93,-48.38,51.38,51.94,.36,2.98,stone)
+ wall(-48.92,-48.38,48.49,51.38,.36,.62,stone)
+ slab(-48.98,-48.33,48.49,51.38,1.03,0xbdbab0,.05)
+ wall(-49.29,-48.38,48.46,51.95,3, .28,stone)
+ wall(-48.97,-48.35,46.02,48.49,2.98,.33,stone)
+ for(const z of [48.77,51.1]){
+  b(-48.69,1.155,z,.225,.25,.23,0x906856)
+  for(let i=0;i<12;i++){
+   const a=i*2.4
+   b(-48.69+.136*Math.cos(a),1.38+.1*Math.sin(a*3),z+.132*Math.sin(a),.1,.21,.115,i%3===0?0x496743:0x628149)
+  }
+ }
+ b(-49.12,1.14,48.22,.38,1.56,.48,0x837971)
+ b(-49.31,1.43,48.22,.035,.78,.4,0x36363b)
+ b(-49.33,1.74,48.22,.023,.076,.21,0xcd2325)
+ for(const z of [48.14,48.28])b(-49.37,1.49,z,.13,.045,.04,metal)
+ b(-49.36,1.09,48.22,.17,.046,.4,metal)
+ b(-49.06,1.04,48.58,.029,1.25,.03,red)
+ b(-49.06,.43,48.58,.075,.052,.38,grey)
  // Red tiled bay, folding table and utility tray over the stair entrance.
  for(let i=0;i<7;i++)b(-50.54+i*.31,.364,47.38,.009,.009,2.79,0xe4c4a3)
  for(let i=0;i<9;i++)b(-49.63,.364,46.08+i*.31,2.13,.009,.009,0xe4c4a3)

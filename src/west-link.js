@@ -18,7 +18,7 @@ export function linkFree(x,z){
 // Only replace the ground-level screen. The upper white passage stays.
 export const arcadeCut=[-49.29,-47.08,-1.08,2.69,11.15,30.02]
 export function westLink(b,grade){
- const stone=0x9c9990,trim=0xbdbab0
+ const stone=0x9c9990,trim=0xbdbab0,metal=0xb1b6bb
  // 01:11.65, left of the tree. Shutters sit behind the padded pier.
  const z0=11.2,bay=3.92
  for(let j=0;j<5;j++){
@@ -56,13 +56,27 @@ export function westLink(b,grade){
     for(let j=0;j<7;j++)b(x+dx+.09*Math.sin(j*2.4),1.49+(j%3)*.06,46.11+.09*Math.cos(j*2.4),.115,.16,.104,j%2?0x496237:0x739c42)
    }
   }
-  b(x,.59,47.97,.164,1.15,3.92,stone)
-  b(x,1.19,47.97,.22,.065,3.92,trim)
+  if(sign>0){
+   b(x,.59,47.97,.164,1.15,3.92,stone)
+   b(x,1.19,47.97,.22,.065,3.92,trim)
+  }
   for(const z of [31,35.98,40.96,46.03])b(x,1.74,z,.39,3.48,.55,stone)
  }
  for(const z of [31,35.98,40.96,46.03]){
   b(linkX,3.11,z,4.92,.4,.55,stone)
   if(z<45)for(const side of [-1,1])b(linkX+side*.94,3.15,z+2.48,1.27,.076,.21,0xfff7de)
+ }
+ // 170957 01:14–26: high awning windows and a glazed door beside the rail.
+ const east=linkX+half-.18
+ for(const z of [38.25,41.41,44.13]){
+  b(east,2.52,z,.085,.75,1.06,trim)
+  b(east-.05,2.52,z,.052,.61,.9,0x34464a)
+  b(east-.086,2.56,z,.045,.038,.9,metal)
+ }
+ for(const z of [34.58,35.42]){
+  b(east,1.42,z,.078,2.62,.82,0x445463)
+  for(const dz of [-.4,.4])b(east-.056,1.42,z+dz,.078,2.69,.058,metal)
+  for(const y of [.25,1.03,2.21,2.7])b(east-.056,y,z,.058,.058,.86,metal)
  }
  b(linkX,3.31,38.6,4.92,.24,15.4,0xbab6af)
  // The cable tray is below the lintel and must survive the passage cut.

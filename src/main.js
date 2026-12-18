@@ -1317,7 +1317,7 @@ streetWalk(box,block)
 for(let i=-60;i<60;i+=10)if(Math.abs(i)>15)tree(i,i<=-50?56.49:55)
 const streetSeed=seed
 for(let i=-65;i< -14;i+=10){
- tree(i,i< -50?56.82:i===-45?57.2:55.3)
+ tree(i===-45?-42.7:i,i< -50?56.82:i===-45?58.65:55.3)
  for(let j=0;j<7;j++)if(Math.abs(i+j*.84+46.1)>3)crown(i+j*.84,.64,56.5,.63)
 }
 seed=streetSeed
