@@ -41,12 +41,14 @@ function flights(put,scene){
 
  const steel=new T.MeshStandardMaterial({color:0xbcc3c5,metalness:.32,roughness:.31})
  const brushed=steel.clone();brushed.color.setHex(0x74716e)
+ let railMaterial=steel
  function tube(points,r=.032){
   const path=new T.CatmullRomCurve3(points.map(([u,h,d])=>new T.Vector3(coreX+u,h,coreZ-d)))
-  scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),points[0][1]<-2.1?brushed:steel))
+  scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),railMaterial))
  }
  for(const k of levels){
-  const stone=k===-2?basementStone:0x9c9990,edge=k===-2?0x928981:0x78766e
+  railMaterial=k<0?brushed:steel
+  const stone=k<0?basementStone:0x9c9990,edge=k<0?0x928981:0x78766e
   const {lower,upper,mid,rise}=profiles.get(k),b=2*cross/mid
   const rear=(run+back)/2
   if(k!==-2)put(-span,floorY(k+1)+.017,-.17,2.02,.02,.34,0xd3cec0)
@@ -123,11 +125,14 @@ function flights(put,scene){
     // A level extension over the B1 warning strip before the downward run.
     const extension=flat>.6?[[s*x,y0,.36],[s*x,y0,.65]]:[]
     const corner=outer&&k<0
-    const leaf=k===-2&&(s>0?outer:!outer)
+    const leaf=k===-2&&(s>0?outer:!outer)||k===-1&&s>0&&outer
     const head=leaf?[[s*x,y0-.13,1.22],[s*x,y0,1.16]]:[
      [s*x,y0-.14,.31],[s*x,y0-.20,.19],[s*x,y0-.13,.105],
      [s*x,y0,.14],...extension]
-    const landing=leaf&&s<0?[[s*x,start-3*rise,flat+3*step]]:[
+    if(k===-1&&leaf){
+     for(const p of head)p[1]=start+p[2]*rise/step+(p===head[0]?-.13:0)
+    }
+    const landing=k===-1&&leaf?[[s*x,start+3*rise,3*step]]:leaf&&s<0?[[s*x,start-3*rise,flat+3*step]]:[
      [s*x,y0,Math.max(.18,flat)],[s*x,start+s*rise,flat+step]]
     if(leaf&&s<0)for(const p of head)p[1]-=(p[2]-flat)*rise/step
     tube([...head,...landing,
@@ -353,7 +358,14 @@ export function lift(put,scene){
    }
    if(k===-1){
     // Open leaf on the right-hand ascent and recessed tiled jambs.
-    b(3.58,1.1,.55,.055,2.2,1.04,0x3c4141)
+    b(3.58,1.1,.55,.055,2.2,1.04,0x34383c)
+    b(3.58,2.18,.26,.055,.049,.4,0x20242b)
+    b(3.55,2.19,.09,.17,.07,.12,0x3a3d42)
+    // Broad grey courses on the return between the blue and open doors.
+    for(const y of [.5,1.08,1.66,2.24]){
+     b(1.18,y,-.131,1,.24,.008,0xc9c6bf)
+     b(3.69,y,-.066,.12,.24,.13,0xc9c6bf)
+    }
     b(3.51,1.02,.93,.095,.05,.18,0x878583)
     for(const side of [-1,1]){
      b(side*1.724,1.2,-.13,.08,2.4,.24,0xd2d0ca)
@@ -464,7 +476,13 @@ export function installCore(box,scene,garage){
  put(0,-1.55,back+.11,7.7,3.1,.12,0xe6e2db)
  // Keep the plaster face flush at the court retaining beam.
  put(0,-1.4,back-.045,7.53,3.54,.06,0xe6e2db)
- put(-span,.008,-.02,1.88,.016,.065,0xb5b6b2)
+ put(-span,.014,-.02,1.88,.026,.083,0xb5b6b2)
+ // 140600 frames 34–39. Stone reveals and the brushed threshold.
+ for(const side of [-1,1]){
+  put(-span+side*.946,1.12,.58,.051,2.24,1.12,0x9c9990)
+  put(-span+side*.952,1.14,.006,.054,2.28,.095,0x454444)
+ }
+ for(const y of [.17,.245,.33])put(-span,.025,-y,1.83,.009,.012,0x6a6760)
  put(0,18.43,2.38,7.68,.22,4.84,0x9c9990)
  for(let i=-2;i<4;i++){
   const y=(floorY(i)+floorY(i+1))/2

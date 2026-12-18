@@ -207,7 +207,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   assert.ok(Math.abs(pos[2]-1.65-3.7*k)<1e-5)
   if(k===0){
    assert.deepEqual(await p.evaluate(()=>[canWalk(-9.45,38),canWalk(-9.8,42.15),canWalk(-8.5,38)]),[false,false,true])
-   assert.deepEqual(await p.evaluate(()=>[canWalk(-4.08,38.53),canWalk(-5.36,38.07)]),[false,true])
+   assert.deepEqual(await p.evaluate(()=>[canWalk(-6.01,38.53),canWalk(-6.01,40.55),canWalk(-6.28,37.72),canWalk(-4.08,38.53),canWalk(-7.21,39.08)]),[false,false,true,true,true])
    // 162848: service counter, recess between window and pier, brick lane.
    assert.deepEqual(await p.evaluate(()=>[canWalk(-12.23,43.73),canWalk(-12.7,45.49),canWalk(-12,42.34),canWalk(-6.65,43.66)]),[true,false,false,true])
    await walk('a',2.14);await walk('s',7.48);await walk('a',3.81)

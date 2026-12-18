@@ -713,22 +713,30 @@ box(16.49,1.78,37.1,.04,.98,3.99,0xd8c59e)
 // The grey apron ends before the red pavers (162344 00:07, 162848 00:09).
 // 162344 00:41, 162848 00:06 and 140600 frames 36–44.
 // Bench ends at the hall pier, separate from the bulletin board plinth.
-const seatX=coreX-.52
-for(const x of [.54,seatX]){
- box(x,1.77,40.18,.94,3.54,1.02,stone)
- block(x,40.18,.94,1.02)
+// 140600 frames 36–44: the short edge stays nearly centred in the
+// descending doorway. Two transverse joints divide the seat into three.
+const seatX=coreX-2.45,seatFront=38.2,seatBack=40.04
+const seatLength=seatBack-seatFront,seatZ=(seatFront+seatBack)/2
+for(const [x,z] of [[.54,40.18],[seatX,seatBack+.51]]){
+ box(x,1.77,z,.94,3.54,1.02,stone)
+ block(x,z,.94,1.02)
 }
-for(let i=0;i<9;i++)box(seatX+(i-4)*.128,.429,38.53,.123,.058,2.36,0x66554a)
-for(const z of [37.4,38.51,39.64]){
- box(seatX,.39,z,1.18,.065,.066,0x353234)
- for(const side of [-1,1])box(seatX+side*.555,.21,z,.069,.38,.07,0x353234)
+for(let j=0;j<3;j++){
+ const z=seatFront+(j+.5)*seatLength/3
+ for(let i=-4;i<=4;i++)box(seatX+i*.128,.429,z,.125,.058,seatLength/3-.019,0x73635a)
+}
+for(let j=0;j<=3;j++){
+ const z=seatFront+.023+j*(seatLength-.046)/3
+ box(seatX,.391,z,1.18,.068,.046,0x252326)
+ for(const side of [-1,1])box(seatX+side*.555,.211,z,.054,.383,.046,0x252326)
 }
 for(const side of [-1,1]){
- box(seatX+side*.56,.08,38.51,.065,.07,2.32,0x353234)
- for(let i=0;i<4;i++)box(seatX+side*.475,.75+i*.59,40.18,.013,.012,1.02,0x69635d)
+ box(seatX+side*.56,.062,seatZ,.056,.052,seatLength,0x353234)
+ for(let i=0;i<4;i++)box(seatX+side*.475,.75+i*.59,seatBack+.51,.013,.012,1.02,0x69635d)
 }
-block(seatX,38.53,1.18,2.36)
-box(seatX-.482,.49,40.19,.14,.69,.21,0xad302a)
+box(seatX,.22,seatFront+.12,.05,.33,.16,0x29272a)
+block(seatX,seatZ,1.18,seatLength)
+box(seatX-.52,.49,seatBack+.34,.14,.69,.21,0xad302a)
 deckBox(3.15,.013,37.61,26.9,.014,5.62,0xb7aba0)
 for(let i=-16;i<28;i++)deckBox(i*.6,.022,37.61,.012,.004,5.62,0x91887e)
 for(let i=0;i<10;i++)deckBox(3.15,.022,34.9+.6*i,26.9,.004,.012,0x91887e)
@@ -1565,7 +1573,7 @@ const views=[
  ['01:01 · 平臺右轉看高差',44.97,29.54,-1.12,-.35,12.75,0,true],
  ['01:05 · 仁愛樓沿廊',47.08,27.74,-.04,-.16,12.75,0,true],
  ['16:23 · 橋底仰視',9.58,31.65,2.56,1.09],
- ['16:27 · 電梯與方孔牆',-5.36,38.07,-.49,-.1],
+ ['16:27 · 電梯與方孔牆',-4.61,38.24,-.30,-.1],
  ['16:28 · 西棟紅磚路',-16,50.3,1.57,-.15],
  ['16:28 · B1 機車柱列',-39,13,-1.57,-.19,0,1],
  ['16:28 · B2 回望上層車位',-9,6,-1.72,.12,0,2],
