@@ -50,6 +50,28 @@ export function entryFree(level,x,z){
 }
 export function entranceGeometry(scene,b,block){
  const grey=0x9c9990,steel=0x777363,ivory=0xe6e2db,violet=0x65578b
+ // Use the same world-scale aggregate across both slabs and the grip strips.
+ const pixels=new Uint8Array(256*256*4)
+ let seed=173
+ function noise(){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0
+  return seed/4294967296
+ }
+ const coarse=Array.from({length:256},noise)
+ for(let i=0;i<256*256;i++){
+  const u=i%256/16,v=Math.floor(i/256)/16,x=Math.floor(u),y=Math.floor(v)
+  const at=(a,b)=>coarse[(a%16)+16*(b%16)]
+  const row=b=>at(x,b)*(1-u+x)+at(x+1,b)*(u-x)
+  const stain=row(y)*(1-v+y)+row(y+1)*(v-y)
+  const value=Math.min(255,100+95*noise()+90*stain-(noise()<.025?90:0))
+  pixels.fill(value,i*4,i*4+3)
+  pixels[i*4+3]=255
+ }
+ const grit=new T.DataTexture(pixels,256,256)
+ grit.wrapS=grit.wrapT=T.RepeatWrapping
+ grit.magFilter=T.LinearFilter
+ grit.minFilter=T.LinearMipmapLinearFilter
+ grit.generateMipmaps=grit.needsUpdate=true
  // Continuous sloping slab. Its top centre line shares the walking plane.
  function slope(r,x1,x2,z,width,offset,height,color){
   const split=r.end-r.lowerRun
@@ -63,6 +85,14 @@ export function entranceGeometry(scene,b,block){
     new T.MeshStandardMaterial({color,roughness:.87}))
   mesh.rotation.z=angle
   mesh.position.set((x1+x2)/2+Math.sin(angle)*height/2,(rampY(r,x1)+rampY(r,x2))/2+offset-Math.cos(angle)*height/2,z)
+  if(r.level===-2&&(color===0x908b82||color===0x534e51)){
+   const {position,uv}=mesh.geometry.attributes
+   for(let i=0;i<uv.count;i++){
+    const u=(x1+x2)/2+position.getX(i)*Math.cos(angle)
+    uv.setXY(i,u/3,(z+position.getZ(i))/3)
+   }
+   mesh.material.map=grit
+  }
   mesh.receiveShadow=mesh.castShadow=true
   scene.add(mesh)
  }

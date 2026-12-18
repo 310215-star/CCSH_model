@@ -26,7 +26,15 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
   active=null;deck=k;[x,z]=points[0]
   let count=0,max=0
   const errors=[]
-  const obstacles=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9]&&m[13]+m[5]/2>0)
+  const solids=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9])
+  const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
+  if(k===0){
+   const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   for(const h of [-5,-4,-3]){
+    if(!hit(-53.94,h,36.9)||!hit(-53.74,h,36.5))errors.push(['missing ramp pier or inset',h])
+    if(hit(-53.94,h,36.5)||hit(-53.74,h,36.9))errors.push(['blocked ramp recess',h])
+   }
+  }
   // After all modules cut and rebuild the opening, the lower ceiling must
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){

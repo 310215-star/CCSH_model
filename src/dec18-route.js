@@ -808,38 +808,42 @@ function buildCarOpening(box,segment,wall){
  const line=(x,y,z,u,h,v,...args)=>segment(x,y+offset,z,u,h+offset,v,...args)
  const enamel=0xe3e3da,frame=0x444942,pane=0x35413c,steel=0x797b77
  wall(-56.8,-53.36,35.91,36.045,-.76,4.31,enamel)
- wall(-53.59,-53.48,36.03,37.8,-5.75,9.3,enamel)
+ wall(-53.59,-53.475,36.03,37.8,-5.75,9.3,enamel)
  wall(-53.5,-53.36,37.8,38.71,-.76,4.31,enamel)
  wall(-56.91,-56.775,36.03,38.74,-.76,4.32,enamel)
  wall(-56.8,-53.48,38.735,38.81,-.75,.97,stone)
  // Recess above the car lane. The service tray turns into the side wall.
  wall(-56.22,-55.98,36.03,36.68,-5.4,8.95,enamel)
- wall(-54.01,-53.48,36.03,36.96,-5.72,3.08,enamel)
- wall(-54.01,-53.48,36.84,36.96,-2.64,6.19,enamel)
- wall(-54.01,-53.91,36.03,36.84,-2.64,6.19,enamel)
- b(-54.02,1.51,36.47,.032,.96,.64,0x878986)
- for(const z of [36.14,36.8])b(-54.042,1.51,z,.026,1,.036,white)
+ // 170957 42.5 s: a narrow pier, inset face and a shadow gap behind
+ // the pier. Leave the ramp surface visible right up to the return.
+ wall(-54.01,-53.83,36.84,36.96,-5.72,3.08,enamel)
+ wall(-54.01,-53.48,36.03,36.96,-2.64,6.19,enamel)
+ wall(-53.89,-53.59,36.03,36.84,-5.72,3.08,0x827f78)
+ wall(-54.01,-53.89,36.03,36.17,-5.72,3.08,enamel)
+ wall(-54.01,-53.89,36.17,36.84,-5.72,.37,enamel)
+ wall(-53.77,-53.59,36.96,37.8,-2.76,6.31,enamel)
+ wall(-53.61,-53.59,37.01,37.78,-5.76,.32,0x98958c)
  wall(-56.8,-56.22,36.03,36.62,-5.4,8.95,0x807e78)
- for(let j=0;j<9;j++)b(-56.51,.43+j*.18,36.628,.58,.014,.012,0x565650)
+ for(let j=0;j<11;j++)b(-56.51,-.79+j*.25,36.628,.58,.014,.012,0x565650)
  // Two top-hung lights tilt outward over the well, with a dark reveal.
  {
-  const z=37.29
-  b(-53.591,2.235,z,.042,1.14,.573,0x1c2320)
-  for(const d of [-.279,.279])b(-53.62,2.235,z+d,.065,1.16,.032,frame)
-  for(const h of [1.69,2.25,2.79]){
-   b(-53.62,h,z,.063,.04,.56,frame)
-   if(h===1.69)continue
-   const [m]=b(-53.717,h-.235,z,.026,.51,.501,pane)
+  const z=37.42,face=-53.77,top=3.41
+  b(face,top-.555,z,.042,1.14,.573,0x1c2320)
+  for(const d of [-.279,.279])b(face-.03,top-.555,z+d,.065,1.16,.032,frame)
+  for(const h of [top-1.1,top-.54,top]){
+   b(face-.03,h,z,.063,.04,.56,frame)
+   if(h===top-1.1)continue
+   const [m]=b(face-.127,h-.235,z,.026,.51,.501,pane)
    m.elements[4]=.194
    m.elements[5]=.47
    m.elements[1]=-.011
-   for(const d of [-.25,.25])line(-53.62,h,z+d,-53.814,h-.47,z+d,.031,frame)
-   b(-53.814,h-.47,z,.038,.037,.53,frame)
+   for(const d of [-.25,.25])line(face-.03,h,z+d,face-.224,h-.47,z+d,.031,frame)
+   b(face-.224,h-.47,z,.038,.037,.53,frame)
   }
  }
  // Ladder tray comes down the back wall, bends out over the ramp
  // and turns diagonally into the side wall. Both sides share the bends.
- const bends=[[-55.38,36.085],[-54.48,36.085],[-54.04,36.36]]
+ const bends=[[-55.38,36.085],[-54.48,36.085],[-53.99,36.36]]
  for(const [x,z] of bends.slice(0,2)){
   b(x,4.86,z,.04,6.06,.06,steel)
   for(const y of [1.8,1.96])line(x,y,z,x,y,z+.58,.033,steel)
@@ -860,7 +864,7 @@ function buildCarOpening(box,segment,wall){
   const cable=0x383935
   line(-54.7+d,7.89,36.15,-54.7+d,2.1,36.15,.024,cable)
   line(-54.7+d,2.1,36.15,-54.61+d,1.89,36.42+d,.024,cable)
-  line(-54.61+d,1.89,36.42+d,-54.045,1.89,36.72+d,.024,cable)
+  line(-54.61+d,1.89,36.42+d,-53.99,1.89,36.72+d,.024,cable)
  }
  for(const y of [1.97,2.01])line(-56.8,y,36.066,-54.62,y,36.066,.021,grey)
 }
