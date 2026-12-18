@@ -83,7 +83,7 @@ export function sharedMove(k,x,z,u,v){
  if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[officeCut,linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
+export const sharedCuts=[officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
 export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -183,17 +183,19 @@ export function sharedStair(b,scene){
  }
  for(let k=1;k<=4;k++){
   const y=floorY(k)
-  if(k===2)officeLanding(b,y)
+  if(k===2)officeLanding(b,y,scene)
   else b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
   b(43.6,y+3.07,33.42,9.2,.13,2.28,tile)
   for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)
   for(let i=0;i<7;i++)b(43.6,y+.003,32.47+i*.31,9.2,.006,.008,0x66676a)
-  b(40.9,y+1.61,34.49,3.58,1.46,.09,glass)
+  if(k!==2){
+   b(40.9,y+1.61,34.49,3.58,1.46,.09,glass)
   for(let j=0;j<5;j++)b(39.13+j*.89,y+1.61,34.43,.046,1.5,.05,iron)
   b(40.9,y+.86,34.43,3.6,.08,.26,tile)
+  }
   // 01:29–32. Facing south, the extinguisher is left of centre on 3F.
   const fireX=k===2?40.85:39.45
-  b(fireX,y+.37,34.37,.18,.65,.18,0xb42b28)
+  if(k!==2)b(fireX,y+.37,34.37,.18,.65,.18,0xb42b28)
   b(fireX,y+.39,34.275,.12,.19,.014,0xeee8df)
   b(fireX,y+.73,34.37,.19,.065,.06,ink)
   b(fireX,y+.69,34.37,.058,.12,.058,iron)
@@ -203,15 +205,25 @@ export function sharedStair(b,scene){
    b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
    for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
   }
+  if(k===2){
+   b(42.1,y+.85,32.32,.72,1.7,.52,0x878889)
+   b(42.1,y+1.15,32.59,.57,.72,.04,0x373739)
+   b(42.1,y+1.14,32.616,.41,.45,.017,0x676667)
+   b(42.1,y+1.43,32.619,.17,.044,.013,0xce3022)
+   b(42.1,y+.85,32.68,.52,.05,.22,iron)
+   b(42.35,y+1.52,32.22,.078,3.04,.078,0xda4c21)
+   for(const h of [1.8,2.38,2.94])b(42.35,y+h,32.22,.097,.06,.097,0xbc401a)
+  }else{
   b(42.1,y+.85,32.32,.72,1.7,.52,iron)
   b(42.1,y+1.12,32.6,.57,.7,.05,ink)
   b(42.1,y+.85,32.68,.52,.05,.22,iron)
+  }
   // Openings stop at the respective terminal platforms.
   if(k===4){
    b(44.65,y+1.55,32.24,7.1,3.1,.15,tile)
    b(39,y+1.55,33.42,.12,3.1,2.28,tile)
   }
-  if(k===1||k===2){
+  if(k===1){
    for(const dx of [-1,0,1])b(40.82+dx,y+1.48,34.41,.59,.67,.025,dx===1?0xd3c8ae:0xcfcfcb)
    for(let i=0;i<6;i++)b(40.82,y+1.71-i*.072,34.39,.42,.015,.02,glass)
   }

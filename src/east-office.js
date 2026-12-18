@@ -1,11 +1,52 @@
 // 123342 01:56.5–02:02.5. Looking south from the stairs, the red
 // riser is to the right (west). Room interiors are shallow sightlines.
-export const officeCut=[42.72,48.17,7.395,10.6,34.55,38.45]
-export function officeLanding(box,y){
+import {CanvasTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,CylinderGeometry} from 'three'
+export const officeCut=[38.35,48.17,7.395,10.6,34.55,38.45]
+export function officeLanding(box,y,scene){
  const stone=0x9c9990,frame=0xb1b6bb,red=0xb42430,white=0xe3e1d9
  const b=(x,h,z,w,t,d,c)=>box(x,y+h,z,w,t,d,c)
  const wall=(l,r)=>b((l+r)/2,1.52,34.64,r-l,3.04,.16,stone)
- wall(39,42.72);wall(43.86,45.66);wall(47.75,48.2)
+ // 123342 01:29–01:38. The escape sign is fixed to a solid pier.
+ wall(38.35,39);wall(40.62,41.14);wall(41.14,42.72);
+ b(39.81,.43,34.64,1.62,.86,.16,stone)
+ b(39.81,2.68,34.64,1.62,.72,.16,stone)
+ for(const h of [.46,1.08,1.7,2.32]){
+  b(40.88,h,34.55,.52,.012,.022,0x6a6862)
+  if(h<.86)b(39.81,h,34.55,1.62,.012,.022,0x6a6862)
+ }
+ b(39.81,.86,34.56,1.64,.065,.26,frame)
+ for(const h of [.91,2.29])b(39.81,h,34.61,1.62,.05,.12,frame)
+ for(const x of [39.02,39.27,39.72,40.17,40.61])b(x,1.6,34.61,.03,1.4,.09,frame)
+ // Leave the sliding opening clear between the two centre stiles.
+ for(const x of [39.145,39.945,40.39]){
+  const width=x<39.2?.22:.415
+  b(x,1.38,34.62,width,.8,.025,0xbec4b7)
+  b(x,1.87,34.57,width*.85,.57,.016,0xf0eee7)
+  for(let j=0;j<8;j++)b(x,2.09-j*.056,34.559,width*(j%2?.61:.72),.013,.01,j===0?red:0x6b7681)
+ }
+ for(let j=0;j<5;j++)b(40.22+j*.067,1.055,34.75,.061,.29,.14,j%2?0x486092:0x364467)
+ b(40.85,.76,34.499,.43,.14,.08,0xfff5b1)
+ const canvas=document.createElement('canvas')
+ canvas.width=384;canvas.height=124
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#fff5b1';ctx.fillRect(0,0,384,124)
+ ctx.fillStyle='#212221';ctx.font='bold 56px sans-serif';ctx.textAlign='center'
+ ctx.fillText('避 難 器 具',192,67)
+ ctx.font='bold 23px sans-serif';ctx.fillText('Fire Escape Equipment',192,104)
+ const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace
+ const sign=new Mesh(new PlaneGeometry(.43,.14),new MeshBasicMaterial({map}))
+ sign.rotation.y=Math.PI;sign.position.set(40.85,y+.76,34.457);scene.add(sign)
+ b(39.6,1.04,35.2,.32,.37,.25,0x354477)
+ b(39.59,1.52,35.57,.39,.28,.06,0x35343a)
+ box(40.85,y+.37,34.37,1,.58,1,red,new CylinderGeometry(.079,.089,1,16))
+ b(39.82,.78,35.06,1.6,.067,.76,0xd7ccab)
+ b(39.64,1.14,35.57,.41,.32,.084,0x323434)
+ b(39.64,.95,35.57,.04,.29,.05,frame)
+ b(39.68,1.6,37.88,1.22,.92,.04,0xeae6c5)
+ for(let j=0;j<9;j++)b(39.1+j*.145,1.6,37.84,.038,.94,.05,stone)
+ for(let j=0;j<6;j++)b(39.68,1.15+j*.18,37.84,1.22,.04,.05,stone)
+ b(41.18,1.52,36.55,.11,3.04,3.8,white)
+wall(43.86,45.66);wall(47.75,48.2)
  for(let j=1;j<=6;j++)b(44.76,.43*j,34.555,1.8,.009,.012,0x77736d)
  for(const [l,r] of [[42.72,43.86],[45.66,47.75]]){
   b((l+r)/2,2.83,34.64,r-l,.42,.16,stone)
@@ -40,10 +81,10 @@ export function officeLanding(box,y){
  b(44.84,1.91,34.54,.43,.28,.055,white)
  for(const x of [44.74,44.94])b(x,1.93,34.509,.055,.125,.014,x<44.8?red:0x49576a)
  // Visible depth only. No assumption of a through route behind the doors.
- b(45.445,-.034,36.51,5.45,.068,3.88,0x917c62)
- b(45.445,3.06,36.51,5.45,.12,3.88,white)
- b(45.445,1.5,38.4,5.45,3,.1,0xbeb8a5)
- for(const x of [42.76,48.12])b(x,1.5,36.52,.08,3,3.86,white)
+ b(43.26,-.034,36.51,9.82,.068,3.88,0x917c62)
+ b(43.26,3.06,36.51,9.82,.12,3.88,white)
+ b(43.26,1.5,38.4,9.82,3,.1,0xbeb8a5)
+ for(const x of [38.39,42.76,48.12])b(x,1.5,36.52,.08,3,3.86,white)
  // Near desk is visible diagonally through the west opening.
  b(43.15,.38,35.89,.61,.73,1.47,0xb6ab91)
  b(43.15,.77,35.89,.68,.055,1.52,0xd5d3bc)
