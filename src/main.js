@@ -1545,7 +1545,7 @@ trackRamp(box)
 import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)
 eastDeck(box)
-sharedStair(box)
+sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
 import {buildTour,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'

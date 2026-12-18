@@ -1,7 +1,7 @@
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding} from './east-office.js'
-import {TorusGeometry} from 'three'
+import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
 import {lowerRenai,northLimit} from './lower-renai.js'
@@ -84,7 +84,7 @@ export function sharedMove(k,x,z,u,v){
  return j
 }
 export const sharedCuts=[officeCut,linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
-export function sharedStair(b){
+export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
  for(const {x,z,dx,dz,w,start,end} of soffits){
@@ -222,15 +222,47 @@ export function sharedStair(b){
  const floor=floorY(2),midX=(48.2+sideStart)/2,len=sideStart-48.2
  for(const z of [32.31,34.53])b(midX,floor+1.51,z,len,3.02,.09,z<33?0xe3dfd2:stone)
  b(midX,floor+3.07,33.42,len,.12,2.28,stone)
- b(50.29,floor+1.51,32.39,4.08,1.52,.08,0x266747)
+ b(50.29,floor+1.51,32.39,4.08,1.52,.08,0x288352)
  for(const h of [.75,2.27])b(50.29,floor+h,32.44,4.12,.037,.035,iron)
  for(const x of [48.26,52.32])b(x,floor+1.51,32.44,.034,1.5,.035,iron)
- b(50.42,floor+1.7,34.445,3.86,1.88,.075,0xd1d0b6)
- b(50.42,floor+1.23,34.401,3.86,.93,.02,0xaaa78c)
- for(const h of [.76,1.71,2.27,2.65])b(50.42,floor+h,34.37,3.94,.046,.081,iron)
- for(let j=0;j<=5;j++)b(48.49+j*.772,floor+1.7,34.368,.039,1.92,.08,iron)
+ // 02:02–02:03.47. Stone jamb, patterned privacy film below clear
+ // upper panes, then a narrow leaf immediately before the flight.
+ b(48.69,floor+1.5,34.39,.75,3,.24,stone)
+ b(50.79,floor+1.7,34.43,3.42,1.88,.075,0xf5efcb)
+ const pixels=new Uint8Array(128*128*4)
+ let seed=154
+ for(let i=0;i<pixels.length;i+=4){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0
+  const grain=(seed>>>24)*.54
+  pixels.set([119+grain*.74,126+grain*.66,90+grain*.55,255],i)
+ }
+ const film=new DataTexture(pixels,128,128)
+ film.colorSpace=SRGBColorSpace
+ film.needsUpdate=true
+ const pane=new Mesh(new PlaneGeometry(.855,1.04),new MeshBasicMaterial({map:film}))
+ for(let i=0;i<4;i++){
+  const panel=pane.clone()
+  panel.rotation.y=Math.PI
+  panel.position.set(49.08+.855*(i+.5),floor+1.31,34.385)
+  scene.add(panel)
+ }
+ for(const h of [.76,2.27,2.65])b(50.79,floor+h,34.37,3.48,.046,.081,iron)
+ for(let j=0;j<=4;j++)b(49.08+j*.855,floor+1.7,34.368,.039,1.92,.08,iron)
+ b(50.79,floor+.73,34.33,3.49,.056,.21,0x666259)
  for(const h of [.42,.71,2.76])b(midX,floor+h,34.48,len,.012,.02,ink)
- b(52.99,floor+1.14,34.41,.97,2.28,.07,0x575650)
+ b(53.05,floor+1.14,34.41,.98,2.28,.07,0xbfc6b2)
+ for(const x of [52.56,53.54])b(x,floor+1.14,34.34,.064,2.28,.11,0x413e3c)
+ for(const h of [.23,2.27])b(53.05,floor+h,34.34,1.04,.07,.11,0x413e3c)
+ for(let i=0;i<sideCount;i++){
+  const x=sideStart+i*sideRun/sideCount,h=floor+(i+1)*sideRise
+  b(x-.004,h-sideRise/2,33.42,.012,sideRise,1.675,0x756a60)
+  b(x-.012,h-.018,33.42,.027,.028,1.675,0x443d39)
+ }
+ for(const [x,y,z,intensity] of [[50.8,floor+1.95,33.67,2.1],[54,floor+1.46,33.27,1.7],[sideTop,floor+sideCount*sideRise+1.82,33.42,8]]){
+  const light=new PointLight(0xfff4dc,intensity,4)
+  light.position.set(x,y,z)
+  scene.add(light)
+ }
  for(const z of [33.1,33.74])b(midX,floor+2.73,z,len,.064,.031,ink)
  for(let j=0;j<25;j++)b(48.31+j*.236,floor+2.72,33.42,.036,.03,.68,iron)
  for(const x of [49.15,51.53,53.51])b(x,floor+2.89,33.42,.025,.32,.024,ink)
