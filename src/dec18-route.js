@@ -171,7 +171,7 @@ rect(1,-26.09,-24.65,-37.13,-28.68,north)
 rect(1,-24.66,-20.55,-30.32,-29.78,north)
 rect(1,-24.32,northRamp.end,rampZ-.53,rampZ+.56,rampHeight)
 flat(1,-22.5,14,-29.4,-26.51,high,stone,[-22.5,13.58,-28.82,-27.02])
-flat(1,3.68,5.68,-26.51,rampZ+.91,high,0x564841,[3.68,5.36,-27.6,rampZ+.55])
+flat(1,northRamp.end,5.68,-26.51,rampZ+.91,high,0x423a35,[northRamp.end,5.25,-27.6,rampZ+.48])
 // The video stops at the stair entrance. Stop navigation at the visible landings.
 const cooler=1.56
 const flightRise=11*.161
@@ -1737,13 +1737,11 @@ export function buildTour(b,scene){
    for(const h of [.628,1.078]){
     grip(west,north+h,inner,east,high+h,inner)
     grip(west,north+h,inner,west,north+h,z)
-    grip(east,high+h,inner,east,high+h,z)
    }
    // Close the reveal where wood meets the stone apron.
    b(west-.049,north+.512,z,.098,1.024,.05,white)
   }
   b(west-.013,north+.001,rampZ,.038,.003,1.69,metal)
-  rail(east,rampZ-.855,east,-26.51,high,high,white,true)
  }
  // Exposed gallery edge and pipe visible from the ramp at 04:58.
  b(-9.42,high-.19,-26.51,26.12,.31,.16,tile)
@@ -1752,8 +1750,6 @@ export function buildTour(b,scene){
  for(let i=0;i<7;i++)b(-22.28+4*i,high-.49,-26.63,.05,.34,.06,metal)
  b(-10.16,1.132,-26.63,27.68,.012,.078,0xf3b52a)
 
- rail(3.67,rampZ+.86,5.61,rampZ+.86,high)
- rail(5.61,rampZ+.86,5.61,-26.53,high)
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
  wall(-22.5,-5.28,-29.49,-29.38,high,3.2)
  wall(-.53,6.77,-29.49,-29.38,high,3.2)
@@ -1798,7 +1794,7 @@ export function buildTour(b,scene){
  wall(5.68,14,-26.67,-26.51,high,.93)
  for(let i=1;i<12;i++)b(9.84,high+i*.078,-26.676,8.32,.006,.012,grout)
  for(let i=1;i<36;i++)b(5.68+i*.233,high+.465,-26.677,.006,.93,.012,grout)
- for(const h of [1.04,1.222])b(9.84,high+h,-26.59,8.32,.04,.04,metal)
+ for(const h of [1.04,1.222])grip(5.71,high+h,-26.59,14,high+h,-26.59)
  for(let i=0;i<=7;i++)b(5.72+i*1.17,high+1.08,-26.59,.039,.29,.039,metal)
  for(let i=5;i<9;i++)b(-22.25+4*i,high+2.95,-27.97,.44,.24,2.9,white)
  // Close the narrow service recess at its last visible bay.
@@ -1818,9 +1814,16 @@ export function buildTour(b,scene){
   const cap=new Mesh(new ExtrudeGeometry(shape,{depth:.104,bevelEnabled:false}),new MeshStandardMaterial({color:basin}))
   cap.rotation.y=-Math.PI/2;cap.position.set(x+.052,high,0);scene.add(cap)
  }
+ // Inside the basin the splashback is recessed behind the raised rim.
+ b(2.53,high+.674,-27.023,1.61,.005,.538,0x514d47)
+ b(2.53,high+.962,-26.767,1.61,.564,.011,0x93897c)
+ b(2.53,high+1.274,-26.704,1.83,.025,.176,metal)
+ b(2.53,high+.839,-27.36,1.63,.016,.104,0xb9b4a8)
  for(const x of [2.09,2.96]){
-  b(x,high+1.015,-26.865,.04,.045,.23,metal)
-  b(x,high+.979,-26.966,.044,.106,.043,metal)
+  can(x,.679,-27.04,.056,.056,.005,0x3c3934)
+  b(x,high+1.026,-26.782,.104,.126,.022,0x675f56)
+  grip(x,high+1.015,-26.78,x,high+1.015,-26.966)
+  grip(x,high+1.015,-26.966,x,high+.929,-26.966)
   b(x,high+1.069,-26.84,.095,.025,.035,metal)
   b(x,high+1.137,-26.785,.19,.025,.06,white)
   b(x,high+1.051,-26.84,.029,.053,.028,metal)
@@ -1837,16 +1840,45 @@ export function buildTour(b,scene){
  }
  line(1.65,high+.18,-26.91,1.44,high+.18,-27.11,.081,0xd74b2f)
  b(1.44,high+.093,-27.11,.084,.186,.085,0xd74b2f)
- // Keep the stone threshold and the grooved boards level at the turn.
- for(let j=0;j<53;j++)b(3.71+j*.037,high+.002,-24.825,j%5?.011:.019,.004,3.326,0x251e1d)
- b(5.64,high+.46,-26.593,.093,.92,.164,stone)
- b(5.64,high+1.074,-26.593,.046,.294,.046,metal)
- b(4.68,high+.005,-26.493,2,.01,.042,metal)
- for(let j=0;j<21;j++)b(5.61,high+.43,-26.44+j*.155,.021,.71,.024,white)
- for(let j=0;j<12;j++)b(3.76+j*.155,high+.43,-23.17,.024,.71,.021,white)
- for(const h of [.74,1.08]){
-  b(5.57,high+h,-24.85,.049,.049,3.39,metal)
-  b(4.63,high+h,-23.179,1.93,.049,.049,metal)
+ // 05:39–42. Flush ribbed landing, three white frames and two
+ // continuous inboard handrails returning into the stone jambs.
+ {
+  const west=northRamp.end,east=5.61,south=rampZ+.855,northEdge=rampZ-.855
+  const threshold=-26.51
+  for(let j=0;j<96;j++){
+   const x=west+(j+.5)*2/96
+   b(x,high+.001,-24.815,j%8===0?.006:.004,.002,3.33,0x191918)
+   b(x+.006,high+.001,-24.815,.003,.002,3.33,0x827767)
+  }
+  b(4.68,high+.002,threshold,2,.004,.04,metal)
+  b(5.64,high+.46,-26.593,.093,.92,.164,stone)
+  b(5.64,high+1.074,-26.578,.046,.294,.136,metal)
+  for(const h of [1.04,1.222])grip(5.64,high+h,-26.59,5.71,high+h,-26.59)
+  b(west,high+1.012,-26.592,.052,.204,.164,metal)
+  b(5.64,high+.928,-26.593,.148,.033,.18,stone)
+  for(const [x,z,u,v,n] of [[west,south,east,south,16],[east,south,east,threshold,28],[west,northEdge,west,threshold,14]]){
+   for(const h of [.093,.837])line(x,high+h,z,u,high+h,v,.039,white)
+   for(let i=1;i<=n;i++){
+    const post=i===n||i===n/2,t=post?.045:.021
+    const a=x+(u-x)*i/n,c=z+(v-z)*i/n
+    b(a,high+(post?.539:.465),c,t,post?1.078:.744,t,white)
+    if(post&&i!==n)for(const h of [.628,1.078]){
+     const dx=a===east?-.095:a===west?.095:0,dz=c===south?-.095:0
+     grip(a,high+h-.028,c,a+dx,high+h,c+dz)
+    }
+   }
+  }
+  for(const dy of [.628,1.078]){
+   const h=high+dy
+   grip(east,h-.027,south,east-.095,h,south-.095)
+   grip(west,h,south-.095,east-.095,h,south-.095)
+   grip(east-.095,h,south-.095,east-.095,h,threshold)
+   grip(east-.095,h,threshold,5.64,h,threshold)
+   grip(west,h,northEdge+.095,west+.095,h,northEdge+.095)
+   grip(west+.095,h,northEdge+.095,west+.095,h,threshold)
+   grip(west+.095,h,threshold,west,h,threshold)
+   for(const x of [west,east])grip(x,h,threshold,x,h,threshold-.077)
+  }
  }
  for(let i=5;i<9;i++)b(-20.8+4*i,high+3.034,-27.93,1.38,.055,.2,0xfffae9)
  // Tile-faced return on the east jamb, before the next window.
@@ -1948,10 +1980,17 @@ export function buildTour(b,scene){
  const o=new Path();o.absarc(0,1.48,.7,0,Math.PI*2,true);panel.holes.push(o)
  const round=new Mesh(new ExtrudeGeometry(panel,{depth:.26,bevelEnabled:false,curveSegments:32}),new MeshStandardMaterial({color:white}))
  round.position.set(-.085,high,-26.79);scene.add(round)
+ // Pale stone lining visible obliquely at 05:32.
+ const lining=new Mesh(new CylinderGeometry(.697,.697,.264,128,1,true),
+  new MeshStandardMaterial({color:0xb8b3aa,side:DoubleSide,roughness:.83}))
+ lining.rotation.x=Math.PI/2
+ lining.position.set(-.085,high+1.48,-26.66)
+ scene.add(lining)
  // Return jambs, lower tiled courses and the next open bay.
  for(const x of [-1.46,1.31]){
   b(x,high+1.525,-26.72,.23,3.05,.36,tile)
   for(let j=1;j<=11;j++)b(x,high+j*.078,-26.72,.24,.007,.37,grout)
+  for(const side of [-1,1])b(x+side*.116,high+.428,-26.72,.01,.855,.37,grout)
  }
  b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
  for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)

@@ -226,6 +226,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    sight.ray.origin.x=-1.24
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
    if(!solid(-4,floorY+2.4,-31.27)||solid(-1.85,floorY+2.4,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
+   // Oblique stone lining must not fill the circular opening.
+   sight.ray.origin.set(-.085,floorY+1.48,-27.94)
+   const lining=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.697)
+   if(lining.length!==1||sight.intersectObjects([...panels,...lining],false).length)errors.push(['round window bore'])
+   const turnGrips=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&
+    Math.abs(o.geometry.parameters.height-3.24)<.001&&Math.abs(o.position.x-5.515)<.001)
+   for(const h of [.628,1.078])if(turnGrips.filter(o=>Math.abs(o.position.y-floorY-h)<.001).length!==1)errors.push(['turn grip',h])
+   for(const [u,v,du,dv] of [[5.24,-25,.04,0],[4.5,-23.56,0,.04],[3.96,-25.34,-.04,0]]){
+    if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['timber turn edge',u,v])
+   }
+   if(!solid(2.53,floorY+.674,-27.02)||solid(2.53,floorY+.73,-27.02))errors.push(['basin bed'])
    // 05:33–51. Trough is hollow with a protected lip and a passage opposite the cooler.
    if(!solid(2.46,floorY+0.62,-27.04)||solid(2.46,floorY+0.8,-27.04)||!solid(2.46,floorY+0.8,-27.36))errors.push(['trough'])
    if(!solid(1.56,floorY+0.87,-28.85)||solid(8.69,floorY+0.87,-28.85))errors.push(['cooler placement'])
