@@ -248,8 +248,6 @@ export function buildTour(b,scene){
  for(let j=0;j<23;j++)b(-81.14,2.15+j*.019,47.8,.06,.016,2.57,0x848883)
  for(let j=0;j<17;j++)b(-80.64,1.12,49.78+j*.19,.19,1.84,.115,0x716e65)
  b(-81.01,1.09,46.05,.31,2.18,.86,0x354252)
- b(-60.82,-1.94,46.59,.68,1.26,.24,white)
- for(const dx of [-.14,.14])b(-60.82+dx,-1.54,46.72,.098,.09,.035,red)
  // 01:52–58. Low edge to the red floor, then a taller planter.
  b(-55.85,.268,54.23,12.9,.404,.28,stone)
  b(-55.85,.486,54.23,12.9,.044,.31,0xbcb7ae)
@@ -276,28 +274,27 @@ export function buildTour(b,scene){
   const a=j*Math.PI/32
   b(-49.4+1.96*Math.sin(a),.51,52.34+1.96*Math.cos(a),.24,1,.24,stone)
  }
- // 00:00–00:17. Parked cycles on the south side of the exit aisle.
+ // 100416 00:02–05. Bikes face the aisle from the recess opposite
+ // the hydrant, beyond the solid entry wall. Keep both wheels in the bay.
  const tyre=new TorusGeometry(.305,.028,6,24),rubber=new MeshStandardMaterial({color:0x21262a})
  for(let i=0;i<3;i++){
-  const x=-58.8+i*1.52,z=48.84
+  const x=-55.84+i*.58,z=50.11+i*.065
   for(const a of [-.49,.49]){
    const m=new Mesh(tyre,rubber)
-   m.position.set(x+a,-2.775,z);scene.add(m)
+   m.rotation.y=Math.PI/2
+   m.position.set(x,-2.775,z+a);scene.add(m)
    for(let j=0;j<4;j++){
-    const dx=.29*Math.cos(j*Math.PI/4),dy=.29*Math.sin(j*Math.PI/4)
-    line(x+a-dx,-2.775-dy,z,x+a+dx,-2.775+dy,z,.01,metal)
+    const dz=.29*Math.cos(j*Math.PI/4),dy=.29*Math.sin(j*Math.PI/4)
+    line(x,-2.775-dy,z+a-dz,x,-2.775+dy,z+a+dz,.01,metal)
    }
+   line(x,-2.77,z+a,x,-2.25,z+a*.54,.04,grey)
+   line(x,-2.72,z,x,-2.28,z+a*.54,.035,grey)
   }
-  for(const dx of [-.49,.49])line(x+dx,-2.77,z,x+dx*.54,-2.25,z,.04,grey)
-  line(x-.28,-2.28,z,x+.28,-2.28,z,.04,metal)
-  line(x-.49,-2.77,z,x,-2.72,z,.03,metal)
-  line(x,-2.72,z,x+.28,-2.28,z,.045,metal)
-  line(x,-2.72,z,x-.28,-2.28,z,.035,grey)
-  b(x+.27,-2.24,z,.23,.063,.14,0x322f2c)
-  b(x-.29,-2.24,z,.045,.05,.43,grey)
+  line(x,-2.28,z-.28,x,-2.28,z+.28,.04,metal)
+  line(x,-2.77,z+.49,x,-2.72,z,.03,metal)
+  b(x,-2.24,z+.27,.14,.063,.23,0x322f2c)
+  b(x,-2.24,z-.29,.43,.05,.045,grey)
  }
- b(-60.81,-1.98,46.73,.61,.9,.024,0xcfcab9)
- b(-60.81,-1.56,46.75,.37,.07,.026,red)
  // The drain portal and its fascia are built together in vehicle-entry.
  // Run the tray below the ceiling past the first light, clear of the lane.
  for(const dz of [-.18,.18])b(-56.5,-.59,47.52+dz,9.3,.08,.036,metal)
@@ -321,11 +318,6 @@ export function buildTour(b,scene){
  b(-56,.2,53.42,12,.26,1.45,0xa05a46)
  for(let i=0;i<31;i++)b(-62+i*.4,.332,53.42,.009,.005,1.45,tile)
  for(let i=0;i<4;i++)b(-56,.332,52.75+.4*i,12,.005,.01,tile)
- // 02:24–35. Right hand side of the first B1 bay.
- b(-59.94,-2.75,49.01,.19,.69,.19,red)
- b(-59.94,-2.38,49.01,.25,.08,.1,grey)
- b(-59.94,-2.21,49.15,.35,.19,.04,white)
- for(let j=0;j<5;j++)b(-58.8+j*1.05,-3.087,50.21,.05,.013,2.04,white)
  // Side door beside the shutter.
  b(-80.75,1.13,46.05,.07,2.26,.85,0x334356)
  b(-80.26,1.13,46.59,.94,2.26,.076,0x303c49)

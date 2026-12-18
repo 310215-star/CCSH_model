@@ -14,6 +14,12 @@ for(let u=10;u<14;u+=.1){
  assert.ok(!garageFree(-1,u,15.5))
 }
 for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
+// Approach the east face of the hydrant and pass the opposite cycle recess.
+assert.equal(garageFree(-1,-52.34,11.65),false)
+assert.equal(garageFree(-1,-52.34,13),true)
+assert.equal(garageFree(-1,-51.92,11.65),true)
+assert.equal(garageFree(-1,-51.92,14.35),false)
+assert.equal(garageFree(-1,-53.25,13.76),false)
 // The first open railing is accessible from the B1 aisle only.
 for(const u of [-43,-50]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))

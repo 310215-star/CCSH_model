@@ -271,30 +271,40 @@ export function garage(){
   for(let j=0;j<10;j++)part(s*1.57,.026,3.94+dir*(.92+j*.09),.94-.09*j,.014,.095,white)
  }
  part(5.35,4.46,52.95,1.41,2.74,.42,white)
- part(6.07,4.15,52.95,.048,.16,.31,0xf0ffe3)
- part(8.47,4.45,53.14,.52,2.7,.32,white)
+ // 100416 00:04–09, 170957 02:23–30. Continuous wall from the drain
+ // to the extinguisher. The first recessed bay starts beyond this pier.
+ part(8.47,4.45,55.38,.52,2.7,5.24,white)
+ part(8.47,5.64,55.38,.93,.53,5.24,white)
+ part(9.62,4.46,53.01,2.79,2.74,.5,white)
+ part(8.05,3.41,53.25,.101,.62,.101,red,tube)
+ part(8.05,3.71,53.25,.1,.083,.1,red,helmet)
+ part(7.96,3.59,53.25,.018,.25,.018,trim,tube)
+ part(8.05,3.755,53.25,.15,.09,.1,trim)
+ part(8.2,3.95,53.25,.023,.31,.12,red)
+ // Solid upper band over the first two railing bays.
+ part(guardX-.095,5.105,55.59,.21,1.27,4.84,white)
+ part(guardX-.095,5.105,49.75,.21,1.27,6.5,white)
  // 140352: red riser on the left edge, turning over the wall to the ceiling.
  part(5.11,4.06,53.23,.036,1.92,.036,red,tube)
  part(5.61,5.02,53.23,.036,1,.036,red,tube,Math.PI/2)
  part(6.11,5.29,53.23,.036,.54,.036,red,tube)
  part(6.11,5.56,49.95,.055,.055,6.56,red,wheel)
  for(const [x,y] of [[5.11,5.02],[6.11,5.02],[6.11,5.56]])part(x,y,53.23,.049,.049,.049,red,helmet)
- for(let j=0;j<4;j++)part(guardX,3.29+j*.23,55.59,.042,.042,4.84,rail)
+ for(let j=0;j<4;j++)part(guardX,3.29+j*.23,55.59,.026,.026,4.84,rail)
  for(let j=0;j<5;j++)for(const dz of [-.04,.04])part(guardX,3.61,53.26+j*1.16+dz,.042,1.02,.043,rail)
  part(guardX,4.2,55.59,.059,.06,4.84,rail)
- part(guardX-.16,3.94,55.59,.089,.089,4.84,0xff7425,wheel)
- part(guardX-.1,5.46,55.61,.21,.79,4.78,white)
+ part(guardX-.21,3.94,55.59,.078,.078,4.84,0xff7425,wheel)
+ for(const z of [53.65,55.38,57.11]){
+  part(guardX-.21,4.17,z,.012,.46,.012,iron,tube)
+  part(guardX-.21,3.94,z,.088,.088,.034,iron,wheel)
+ }
+
  part(8.58,5.51,55.5,.28,.68,5,white)
  part(guardX,3.1,55.61,.15,.07,4.75,white)
- part(8.21,3.56,53.43,.103,.57,.103,red,tube)
- part(8.21,3.84,53.43,.098,.062,.098,red,helmet)
- part(8.21,3.93,53.43,.14,.064,.074,trim)
- part(8.28,4.22,53.317,.11,.28,.025,red)
- part(8.74,4.43,55.5,.22,2.72,5,white)
  for(let z=50;z<58;z+=2){
   part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
  }
- const opening=new T.PointLight(0xe9f5ed,6,9)
+ const opening=new T.PointLight(0xe9f5ed,3,9)
  opening.position.set(6.94,5.34,56.5);room.add(opening)
  for(let z=-15;z<51;z+=2.5){
   for(const x of [-6,6]){
@@ -383,7 +393,7 @@ export function garage(){
   const m=(near+far)/2,len=far-near
   part((11+guardX)/2,2.96,m,11-guardX,.28,len,gray)
   part(guardX+.1,2.68,m,.35,.31,len,white)
-  for(let i=0;i<5;i++)part(guardX,3.29+i*.225,m,.042,.043,len,rail)
+  for(let i=0;i<5;i++)part(guardX,3.29+i*.225,m,.026,i===4?.046:.026,len,rail)
   for(let j=0;j<=4;j++){
    const p=near+.16+j*(len-.32)/4
    for(const d of [-.045,.045])part(guardX,3.64,p+d,.039,1.11,.037,rail)
@@ -396,13 +406,19 @@ export function garage(){
  }
  part(guardX+.03,4.5,pipePier,.92,2.8,.54,white)
  const orange=0xf36619
- for(const h of [3.88,5.18]){
-  const x=guardX-.075-(h>4?.23:0)
-  part(x,h,(entryPier+pipePier)/2,.092,.092,entryPier-pipePier,orange,wheel)
-  part(x,h/2+1.55,pipePier+.37,.095,h-3.1,.095,orange,tube)
-  part(x,h,pipePier+.37,.104,.104,.104,orange,helmet)
-  for(let j=0;j<4;j++)part(x,h,pipePier+.74+j*1.65,.106,.106,.046,trim,wheel)
-  part(x,3.55,pipePier+.37,.1,.34,.1,white,tube)
+ // 162848 01:48 and 170957 02:30. Two distinct drops in front
+ // of the same pier, beyond the last pair of balusters.
+ for(const [h,drop] of [[3.91,pipePier+.69],[5.18,pipePier+.43]]){
+  const x=guardX-.21
+  part(x,h,(entryPier+drop)/2,.078,.078,entryPier-drop,orange,wheel)
+  part(x,(h+3.1)/2,drop,.078,h-3.1,.078,orange,tube)
+  part(x,h,drop,.084,.084,.084,orange,helmet)
+  for(let j=0;j<4;j++){
+   const z=pipePier+1.14+j*1.56
+   part(x,h,z,.088,.088,.04,trim,wheel)
+   if(h<4)part(x,4.15,z,.012,.48,.012,iron,tube)
+  }
+  part(x,3.49,drop,.083,.29,.083,white,tube)
  }
  part(guardX-.39,5.19,(stallEnd+pipePier)/2,.087,.087,pipePier-stallEnd,orange,wheel)
  part(guardX-.39,5.19,stallEnd,.087,.087,.087,orange,helmet)
@@ -417,10 +433,25 @@ export function garage(){
   part(8.26,3.113,(lo+hi)/2,.062,.014,hi-lo,white)
   for(let i=0;i<=count;i++){
    part(9.56,3.114,lo+i*step,2.6,.016,.045,white)
-   if(i>=count||i===0||i===count-1||lo>pipePier&&i===1)continue
+   if(i>=count||i===0||i===count-1||lo>pipePier&&i!==2)continue
    scooter(9.62,lo+(i+.5)*step,1,41+i,lo>pipePier&&i===2?0xd6e428:undefined)
   }
  }
+ // The transverse fascia is beyond the drain, leaving the car aisle open below.
+ part(.05,4.47,45.99,6.2,2.8,.22,white)
+ const rampLight=new T.PointLight(0xfff5e9,17,7)
+ rampLight.position.set(-2.16,2.63,45.33)
+ room.add(rampLight)
+ // 162848 01:48.55. The near roundel reads 20. No guessed text on its neighbour.
+ const speed=document.createElement('canvas')
+ speed.width=speed.height=128
+ const ink=speed.getContext('2d')
+ ink.fillStyle='#f1eee5';ink.fillRect(0,0,128,128)
+ ink.fillStyle='#302c28';ink.font='bold 68px sans-serif';ink.textAlign='center';ink.fillText('20',64,89)
+ const speedMap=new T.CanvasTexture(speed);speedMap.colorSpace=T.SRGBColorSpace
+ const disc=new T.Mesh(new T.CircleGeometry(.146,32),new T.MeshBasicMaterial({map:speedMap}))
+ disc.position.set(2.05,3.33,46.112);room.add(disc)
+ for(const x of [2.05,2.43])part(x,3.33,46.104,.17,.17,.014,red,wheel)
  // Two yellow drops and alarm buttons on the aisle face.
  for(const z of [-10,5,10,15,20,25,30,35]){
   part(4.37,4.51,z,1.58,2.82,.48,white)
@@ -457,6 +488,23 @@ export function garage(){
  part(5.05,4.96,-4.355,.039,.039,.028,trim,wheel)
  const led=new T.Mesh(new T.SphereGeometry(.064,12,8),new T.MeshBasicMaterial({color:0xff2135}))
  led.position.set(4.57,4.96,-4.386);room.add(led)
+ // 100416 00:03–06. East face of the entry pier, opposite the cycles.
+ part(5.31,4.29,52.615,.86,1.51,.25,0xbfbdae)
+ pipe([5.17,5,52.6],[5.17,5.59,52.6],.037,red)
+ pipe([5.17,5.59,52.6],[6.11,5.59,52.6],.037,red)
+ part(6.067,4.15,52.95,.024,.19,.36,0x456e51)
+ for(let j=0;j<3;j++)part(6.082,4.15,52.84+j*.11,.009,.082,.063,0xe2f9e4)
+ part(5.31,4.17,52.481,.8,1.19,.024,0xe2dfcd)
+ part(5.31,4.91,52.481,.8,.23,.024,0xd1ccba)
+ part(5.14,4.91,52.454,.077,.077,.04,0x752620,wheel)
+ part(5.65,4.16,52.453,.034,.11,.024,trim)
+ const westLabel=label.clone()
+ westLabel.rotation.y=Math.PI
+ westLabel.position.set(5.31,4.17,52.459);room.add(westLabel)
+ const westLed=led.clone()
+ westLed.position.set(5.5,4.91,52.448);room.add(westLed)
+ pipe([5.42,3.55,52.61],[5.42,3.43,52.61],.045,trim)
+ pipe([5.42,3.43,52.61],[5.42,3.43,52.76],.045,trim)
  const glow=new T.PointLight(0xff1726,.14,.55)
  glow.position.set(4.57,4.96,-4.29);room.add(glow)
  for(let j=0;j<4;j++)for(let k=0;k<5;k++)part(4.77+j*.026,4.91+k*.019,-4.403,.009,.009,.01,trim)
@@ -522,7 +570,7 @@ export function garage(){
  for(const x of [5.88,8.05])part(x,5.43,13,.075,.084,55,0xd8af4e)
  for(let z=-12.5;z<53;z+=5){
   part(7,5.5,z,1.58,.055,.56,0xf9faf4)
-  const light=new T.PointLight(0xfffdf0,z>37?24:10,6)
+  const light=new T.PointLight(0xfffdf0,z>37?7:6,6)
   light.position.set(7,5.32,z);room.add(light)
  }
  // Evaluate the entrance falloff over the surface. The long floor
@@ -544,7 +592,7 @@ export function garage(){
     float marks=sin(uvLane.x*19.+sin(uvLane.y*2.))*sin(uvLane.x*25.-uvLane.y*.8);
     float tracks=1.-smoothstep(.03,.22,abs(abs(uvLane.x-7.)-.72));
     float pavement=1.-smoothstep(.01,.06,abs(garagePoint.y-3.1));
-    diffuseColor.rgb*=mix(1.,2.45+pavement*(1.35+.35*marks-.68*tracks),entry);
+    diffuseColor.rgb*=mix(1.,1.21+pavement*(1.03+.21*marks-.42*tracks),entry);
     // 03:13–03:15. Light concrete beyond the B2 doorway.
     float spill=(1.-smoothstep(2.,7.,abs(garagePoint.z+2.72)))*
       (1.-smoothstep(0.,5.,garagePoint.x))*step(-6.01,garagePoint.x)*
@@ -569,7 +617,7 @@ export function garage(){
    // Keep the low parking rows in shade, leaving the upper opening bright.
    const inBay=geometry!==concrete&&y<2.26&&Math.abs(x)>3.8&&Math.abs(z)>5.2
    const lane=y<.05&&Math.abs(x)<1.7&&m.elements[10]>40
-   const gain=geometry===fixture?1.35:lane?.33:inBay?.21:y===2.96?.87:lit*(1-.18*Math.abs(x)/8+.06*Math.cos(z*1.25))
+   const gain=geometry===fixture?1.35:lane?.33:inBay?(z>41&&x<0?1.12:.21):y===2.96?.87:lit*(1-.18*Math.abs(x)/8+.06*Math.cos(z*1.25))
    mesh.setColorAt(i,new T.Color(c).multiplyScalar(gain))
   })
   mesh.castShadow=mesh.receiveShadow=true
@@ -584,7 +632,8 @@ export function garageFree(deck,u,south){
  // Convert door-relative coordinates to the parking group's axes.
  if(deck===-1&&-u>stallEnd-.58&&-u<entryPier+.58){
   const x=south-6,z=-u
-  if(z>entryPier-.58)return x>6.48&&x<7.76
+  if(z>entryPier-.58)return x>6.48&&x<7.67
+  if(z>entryPier-.88&&x<6.04)return false
   if(Math.abs(z-stallEnd)<.58)return x>6.16&&x<7.83
   if(Math.abs(z-pipePier)<.63)return x>5.98&&x<7.83
   return x>guardX+.36&&x<8.02
