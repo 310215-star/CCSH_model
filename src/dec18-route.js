@@ -24,7 +24,10 @@ const rampHeight=x=>north+(high-north)*Math.max(0,Math.min(1,(x-northRamp.start)
 const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
+// 05:25.7. The left flight starts past a level guard, behind the first riser on the right.
+const downSetback=1.08
 export const cuts=[
+ [-5.28,-2.87,1.65,high+2.68,-34.65-downSetback,-34.64],
  ...wellCuts,
  [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
  [-66,-43.56,.065,3.04,51.83,53.89],
@@ -175,8 +178,9 @@ const flightRise=11*.161
 rect(1,-4.68,-1.04,-30.17,-28.8,high)
 for(const sign of [-1,1]){
  const x=-2.92+sign*1.07
- rect(1,x-.71,x+.71,-34.16,-30.17,(_,v)=>{
-  const n=Math.min(11,Math.max(0,1+Math.floor((-30.45-v)/.306)))
+ const setback=sign<0?downSetback:0
+ rect(1,x-.71,x+.71,-34.16-setback,-30.17,(_,v)=>{
+  const n=Math.min(11,Math.max(0,1+Math.floor((-30.45-setback-v)/.306)))
   return high+sign*n*.161
  })
 }
@@ -1853,54 +1857,92 @@ export function buildTour(b,scene){
  // 05:24–27. Looking north, left descends under a low soffit, right rises.
  slab(-5.28,-.53,-30.45,-29.4,high,stone)
  for(const x of [-5.26,-.58])wall(x-.05,x+.05,-34.65,-29.4,1.65,high+4.07-1.65,white)
- slab(-5.23,-2.92,-34.65,-30.49,high+2.67,white,.26)
- b(-4.08,high+2.425,-31.27,2.29,.28,.37,white)
+ const dropEdge=-30.45-downSetback,lowerRear=-34.52-downSetback
+ slab(-5.21,-2.92,dropEdge,-30.45,high,stone)
+ // Deep reveal under the transverse beam, with the window above the lower landing.
+ slab(-5.23,-2.92,lowerRear-.13,-30.49,high+2.67,white,.26)
+ b(-4.08,high+2.425,dropEdge+.26,2.29,.28,.37,white)
+ slab(-5.21,-2.97,lowerRear,dropEdge-.72,high+2.34,0xb9b9b6,.21)
+ wall(-5.31,-5.21,lowerRear-.13,-34.65,1.65,high+2.67-1.65,white)
+ wall(-5.21,-2.97,lowerRear-.13,lowerRear,1.65,high+2.67-1.65,0x89898a)
+ wall(-2.97,-2.87,lowerRear-.13,-34.52,1.65,high+2.67-1.65,0x969699)
  slab(-2.92,-.53,-34.65,-29.48,high+4.07,white)
- wall(-5.21,-.63,-34.65,-34.52,1.65,high+4.07-1.65,white)
+ wall(-2.97,-.63,-34.65,-34.52,1.65,high+4.07-1.65,white)
  wall(-2.97,-2.87,-34.56,-33.81,1.65,high+4.07-1.65,white)
  for(const sign of [-1,1]){
   const x=-2.92+sign*1.07,inner=-2.92+sign*.074,outer=-2.92+sign*2.16
-  const end=high+sign*flightRise
-  slab(x-1.07,x+1.07,-34.57,-33.816,end,stone)
+  const end=high+sign*flightRise,offset=sign<0?downSetback:0
+  const first=-30.45-offset,last=first-3.366,rear=-34.52-offset
+  slab(x-1.07,x+1.07,rear-.05,last,end,stone)
   for(let j=0;j<11;j++){
-   const y=high+sign*.161*(j+1),z=-30.603-j*.306
-   b(x,y-.095,z,2.14,.19,.307,stone)
-   b(x,y+.007,z+.121,2.1,.015,.06,0xe2e2dd)
+   const y=high+sign*.161*(j+1),z=first-.153-j*.306
+   b(x,y-.095,z,2.14,.19,.307,sign<0?0x777574:stone)
+   b(x,y+.003,z+sign*.136,2.1,.006,.033,0xe2e2dd)
    b(outer,y+.064,z,.081,.158,.307,trim)
    for(const dz of [-.076,.076]){
-    const top=high+.92+sign*flightRise*(-30.45-z-dz)/3.366
+    const top=high+.92+sign*flightRise*(first-z-dz)/3.366
     b(inner,(y+top)/2,z+dz,.023,top-y,.023,metal)
    }
   }
   for(const u of [inner,outer]){
-   line(u,high+.92,-30.45,u,end+.92,-33.816,.046,metal)
-   line(u,end+.92,-33.816,u,end+.92,-34.52,.046,metal)
-   line(u,high+.92,-30.45,u,high+.92,u===outer?-29.52:-30.18,.046,metal)
+   grip(u,high+.92,first,u,end+.92,last)
+   grip(u,end+.92,last,u,end+.92,rear)
+   grip(u,high+.92,first,u,high+.92,u===outer?-29.52:-30.18)
   }
-  for(let j=0;j<5;j++)b(outer+sign*.08,high+.86+sign*flightRise*j/4,-30.45-.8415*j,.185,.045,.04,metal)
-  for(let j=0;j<4;j++)b(inner,end+.46,-33.879-j*.192,.026,.92,.026,metal)
-  b(inner,high+.46,-30.18,.035,.92,.035,metal)
+  for(let j=0;j<5;j++)b(outer+sign*.08,high+.89+sign*flightRise*j/4,first-.8415*j,.185,.045,.04,metal)
+  for(let j=0;j<4;j++)b(inner,end+.46,last-.063-j*.192,.026,.92,.026,metal)
+  const posts=sign<0?10:2
+  for(let j=0;j<posts;j++)b(inner,high+.46,-30.18+(first+30.18)*j/posts,.026,.92,.026,metal)
  }
- wall(-2.966,-2.874,-33.82,-30.449,high-1.9,1.9,trim)
- for(let j=0;j<11;j++)b(-2.92,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,trim)
- b(-2.92,high+.92,-30.18,.19,.046,.046,metal)
+ wall(-2.966,-2.874,-33.82,-30.449,high-1.9,1.9,0xadaaaa)
+ for(let j=0;j<11;j++)b(-2.92,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,0xbdbab4)
+ grip(-2.994,high+.92,-30.18,-2.846,high+.92,-30.18)
  b(-1.64,high+flightRise+1.055,-34.46,1.22,2.11,.077,0x827e73)
  b(-1.64,high+flightRise+1.478,-34.41,1.08,1.125,.04,0x333d3e)
  b(-2.11,high+flightRise+.95,-34.369,.072,.071,.067,metal)
- b(-4.04,high-flightRise+1.526,-34.46,2.07,2.85,.072,0x37383b)
- for(let j=0;j<=4;j++)b(-5.02+j*.49,high-flightRise+1.521,-34.404,.031,2.81,.045,trim)
- b(-4.04,high-flightRise+1.851,-34.403,2.07,.066,.048,metal)
- for(const z of [-29.75,-30.08]){
-  b(-5.045,high+.355,z,.203,.71,.23,red)
-  b(-5.045,high+.75,z,.064,.09,.14,trim)
+ // The dark balustrade below the window is distinct from the glazing.
+ const sill=high+.19
+ b(-4.04,sill+.765,lowerRear+.035,1.89,1.53,.065,0x485765)
+ for(let j=0;j<=4;j++)b(-4.98+j*.47,sill+.765,lowerRear+.085,.034,1.53,.045,0x25272c)
+ for(const dy of [0,.81,1.53])b(-4.04,sill+dy,lowerRear+.088,1.91,.053,.051,0x23262a)
+ b(-4.04,sill-.043,lowerRear+.132,2.02,.086,.264,0x636560)
+ b(-4.04,sill-.55,lowerRear+.081,1.96,.89,.104,0x3d4348)
+ for(const h of [.18,.965])b(-4.04,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
+ for(const x of [-5.04,-3.04])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
+ // The descending shaft receives less light beyond the beam.
+ for(const [x,near,side] of [[-5.205,dropEdge,1],[-2.975,-33.82,-1]]){
+  const face=new PlaneGeometry(near-lowerRear,3.98,8,1),colors=[]
+  for(let j=0;j<face.attributes.position.count;j++){
+   const z=(near+lowerRear)/2-side*face.attributes.position.getX(j)
+   const light=.09+.71*((z-lowerRear)/(dropEdge-lowerRear))**2
+   colors.push(light,light,light*1.04)
+  }
+  face.setAttribute('color',new Float32BufferAttribute(colors,3))
+  const reveal=new Mesh(face,new MeshStandardMaterial({vertexColors:true}))
+  reveal.rotation.y=side*Math.PI/2
+  reveal.position.set(x,high+.14,(near+lowerRear)/2)
+  scene.add(reveal)
  }
- for(const z of [-30.82,-31.57])b(-5.187,high+1.69,z,.049,.41,.34,0x68807b)
+ for(const z of [-29.75,-30.08]){
+  can(-5.045,.32,z,.094,.094,.62,red)
+  can(-5.045,.66,z,.036,.094,.06,red)
+  b(-5.045,high+.72,z,.064,.09,.14,trim)
+  b(-4.95,high+.31,z,.013,.27,.079,white)
+ }
+ for(const z of [-30.82,-31.57]){
+  b(-5.187,high+1.69,z,.049,.41,.34,metal)
+  b(-5.159,high+1.69,z,.012,.348,.28,z===-30.82?0x68807b:0x393a3b)
+ }
  b(-.735,high+1.41,-29.71,.057,.06,.53,metal)
- b(-4.08,high+2.04,-33.58,2.28,.24,1.98,white)
- b(-4.08,high+2.437,-32.78,2.3,.19,2.92,white)
  for(const x of [-5.15,-.69])b(x,high+.061,-29.93,.11,.122,1.02,trim)
+ b(-5.15,high+.061,dropEdge+downSetback/2,.11,.122,downSetback,trim)
  b(-.71,high+1.41,-29.98,.16,.52,.25,0xd0bb84)
- for(const y of [1.295,1.58])b(-.808,high+y,-29.98,.057,.101,.096,red)
+ for(const y of [1.295,1.58]){
+  const button=new Mesh(new CylinderGeometry(.061,.061,.059,18),new MeshStandardMaterial({color:red}))
+  button.rotation.z=Math.PI/2
+  button.position.set(-.808,high+y,-29.98)
+  scene.add(button)
+ }
  const panel=new Shape()
  panel.moveTo(-1.4,0);panel.lineTo(1.4,0);panel.lineTo(1.4,3.22);panel.lineTo(-1.4,3.22);panel.closePath()
  const o=new Path();o.absarc(0,1.48,.7,0,Math.PI*2,true);panel.holes.push(o)
