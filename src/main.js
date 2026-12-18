@@ -1615,9 +1615,9 @@ block(-47.01,21.43,.48,.48)
 block(-47.64,30,1.6,.22)
 block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
-import {eastWash,washCut} from './east-wash.js'
+import {eastWash,washCut,doorCut} from './east-wash.js'
 import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
-subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut])
+subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut,doorCut])
 eastWash(box)
 eastDeck(box,scene)
 sharedStair(box,scene)

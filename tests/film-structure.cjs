@@ -80,7 +80,22 @@ const {galleryFree}=read('src/gallery.js')
 assert.equal(galleryFree(15.95,32.8,{},3),false)
 assert.equal(galleryFree(15.2,35.36,{},3),false)
 for(let i=0;i<=180;i++)assert.equal(galleryFree(13.3+i*.05,33.55,{},3),true)
-const {washFree}=read('src/east-wash.js')
+const {washFree,eastWash,doorCut}=read('src/east-wash.js')
+// 164050 00:34–36, 01:25–27. The visible recess is not a walkable room.
+const corridor=[]
+eastWash((x,y,z,w,h,d)=>corridor.push([x,y-11.1,z,w,h,d]))
+function insideWash(u,v,t){
+ return corridor.some(([x,y,z,w,h,d])=>Math.abs(x-u)<w/2&&Math.abs(y-v)<h/2&&Math.abs(z-t)<d/2)
+}
+assert.ok(doorCut[0]<19.69&&doorCut[1]>19.69&&doorCut[5]>36)
+assert.equal(insideWash(19,1.4,34.77),true)
+for(let i=0;i<25;i++)assert.equal(insideWash(19.69,1.4,34.77+i*.05),false)
+assert.equal(washFree(19.69,34.85),false)
+assert.equal(washFree(18.12,34.11),true)
+assert.equal(insideWash(19.5,.83,32.42),false)
+assert.equal(insideWash(19.5,.49,32.42),true)
+assert.equal(insideWash(23.56,.52,32.52),false)
+assert.equal(insideWash(23.56,.68,32.52),true)
 for(const x of [37.61,35.44,32,27,25.23,23.56,21.02,19.87]){
  assert.equal(washFree(x,32.65),false)
  assert.equal(washFree(x,33.45),true)
