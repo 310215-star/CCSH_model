@@ -1,6 +1,6 @@
 // 123342 01:56.5–02:02.5. Looking south from the stairs, the red
 // riser is to the right (west). Room interiors are shallow sightlines.
-import {CanvasTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,CylinderGeometry} from 'three'
+import {CanvasTexture,MeshPhongMaterial,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,CylinderGeometry} from 'three'
 export const officeCut=[38.35,48.17,7.395,10.6,34.55,38.45]
 export function officeLanding(box,y,scene){
  const stone=0x9c9990,frame=0xb1b6bb,red=0xb42430,white=0xe3e1d9
@@ -18,11 +18,28 @@ export function officeLanding(box,y,scene){
  for(const h of [.91,2.29])b(39.81,h,34.61,1.62,.05,.12,frame)
  for(const x of [39.02,39.27,39.72,40.17,40.61])b(x,1.6,34.61,.03,1.4,.09,frame)
  // Leave the sliding opening clear between the two centre stiles.
+ // 01:35–37. Clear upper glass and film at desk height. The
+ // sliding opening is on the viewer's right when facing south.
+ const film=new MeshPhongMaterial({color:0xcbd4ce,transparent:true,opacity:.59,depthWrite:false})
+ const clear=new MeshPhongMaterial({color:0xddeeea,transparent:true,opacity:.14,depthWrite:false})
  for(const x of [39.145,39.945,40.39]){
   const width=x<39.2?.22:.415
-  b(x,1.38,34.62,width,.8,.025,0xbec4b7)
-  b(x,1.87,34.57,width*.85,.57,.016,0xf0eee7)
-  for(let j=0;j<8;j++)b(x,2.09-j*.056,34.559,width*(j%2?.61:.72),.013,.01,j===0?red:0x6b7681)
+  for(const [h,t,material] of [[1.18,.49,film],[1.86,.87,clear]]){
+   const pane=new Mesh(new PlaneGeometry(width,t),material)
+   pane.rotation.y=Math.PI
+   pane.position.set(x,y+h,34.61)
+   scene.add(pane)
+  }
+  if(x<39.2)continue
+  const paper=x>40?.30:.33
+  b(x,1.65,34.57,paper,.49,.016,0xf0eee7)
+  b(x,1.81,34.55,paper*.89,.108,.012,x>40?0xc9b59b:0xd7c5a8)
+  for(let j=0;j<7;j++)b(x,1.727-j*.043,34.55,paper*(j%2?.61:.84),.012,.01,j%3?0x6b7681:0x326969)
+ }
+ b(41.61,1.11,34.54,.87,2.22,.054,0x443d3d)
+ for(const h of [.58,1.63]){
+  b(41.61,h,34.496,.78,.91,.018,0xf4f2ea)
+  for(let j=0;j<8;j++)b(41.61,h+.31-j*.087,34.48,j%3?.58:.33,.024,.009,j%3?0x565364:red)
  }
  for(let j=0;j<5;j++)b(40.22+j*.067,1.055,34.75,.061,.29,.14,j%2?0x486092:0x364467)
  b(40.85,.76,34.499,.43,.14,.08,0xfff5b1)
@@ -76,21 +93,47 @@ wall(43.86,45.66);wall(47.75,48.2)
  for(const h of [.47,1.49,2.56])b(44.35,h,34.44,.122,.06,.17,0x8b2431)
  b(44.84,.922,34.422,.76,1.39,.247,0xe6e8e6)
  b(44.84,1.355,34.294,.738,.015,.013,0x747877)
- for(const x of [44.64,45.04])b(x,1.49,34.28,x<44.8?.132:.076,x<44.8?.132:.076,.042,red)
- b(44.85,1.11,34.285,.341,.085,.033,red)
+ const button=new CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2)
+ for(const x of [44.64,45.04]){
+  const d=x<44.8?.132:.076
+  box(x,y+1.49,34.28,d,d,.042,red,button)
+ }
+ b(44.84,1.49,34.274,.045,.095,.026,frame)
+ const label=document.createElement('canvas')
+ label.width=320;label.height=96
+ const c=label.getContext('2d')
+ c.fillStyle='#b82734';c.fillRect(0,0,320,96)
+ c.fillStyle='white';c.font='bold 73px sans-serif';c.textAlign='center'
+ c.fillText('消防栓',160,74)
+ const decal=new CanvasTexture(label)
+ decal.colorSpace=SRGBColorSpace
+ const plate=new Mesh(new PlaneGeometry(.34,.102),new MeshBasicMaterial({map:decal}))
+ plate.rotation.y=Math.PI;plate.position.set(44.85,y+1.11,34.283);scene.add(plate)
+ for(let i=0;i<6;i++)b(44.85,.99-i*.041,34.284,i%2?.19:.28,.013,.014,i%2?red:0x53657a)
+ b(44.84,.74,34.288,.015,1.12,.018,0x9c9990)
  b(44.84,1.91,34.54,.43,.28,.055,white)
  for(const x of [44.74,44.94])b(x,1.93,34.509,.055,.125,.014,x<44.8?red:0x49576a)
  // Visible depth only. No assumption of a through route behind the doors.
  b(43.26,-.034,36.51,9.82,.068,3.88,0x917c62)
  b(43.26,3.06,36.51,9.82,.12,3.88,white)
  b(43.26,1.5,38.4,9.82,3,.1,0xbeb8a5)
- for(const x of [38.39,42.76,48.12])b(x,1.5,36.52,.08,3,3.86,white)
- // Near desk is visible diagonally through the west opening.
- b(43.15,.38,35.89,.61,.73,1.47,0xb6ab91)
- b(43.15,.77,35.89,.68,.055,1.52,0xd5d3bc)
- for(let j=0;j<4;j++)b(43.15,.18+j*.14,35.146,.56,.012,.019,0x625746)
- b(43.14,1.01,35.62,.052,.47,.057,0x3c3e3d)
- b(43.14,1.21,35.62,.51,.32,.054,0x3c3e3d)
+ for(const x of [38.39,48.12])b(x,1.5,36.52,.08,3,3.86,white)
+ // Visible storage on the far side of the doorway. Keep the
+ // sightline across the jamb unobstructed during the return.
+ for(const h of [.12,.52,.92,1.32,1.72,2.12])b(41.99,h,38.12,1.4,.041,.42,frame)
+ for(let i=0;i<16;i++){
+  const x=41.4+i*.081
+  b(x,1.525,38.08,.065,.352,.3,[0xdab67c,0x486477,0x96786b,0xb9c5be][i%4])
+  b(x,1.94,38.08,.065,.36,.3,[0x67827a,0xc7a38d,0xd8d3c3][i%3])
+ }
+ for(const h of [2.42,2.55,2.68,2.81])
+  for(let j=0;j<17;j++)b(39.11+j*.14,h,38.34,.092,.086,.032,0xf7f6da)
+ // 01:57–59. Clear the entrance and keep the desk to one side.
+ b(44.36,.38,35.89,.68,.73,1.47,0xb6ab91)
+ b(44.36,.77,35.89,.73,.055,1.52,0xd5d3bc)
+ for(let j=0;j<4;j++)b(44.36,.18+j*.14,35.146,.56,.012,.019,0x625746)
+ b(44.36,1.01,35.62,.052,.47,.057,0x3c3e3d)
+ b(44.36,1.21,35.62,.51,.32,.054,0x3c3e3d)
  for(const x of [43.84,45.56,47.16]){
   b(x,.38,36.97,1.24,.73,.63,0xb29e79)
   b(x,.77,36.97,1.33,.054,.73,0xdad3bf)

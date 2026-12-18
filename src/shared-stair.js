@@ -10,6 +10,8 @@ import {outsideLink,linkOpening} from './east-link.js'
 export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
 const limit=k=>k===3?28.1:k===0?21:northLimit
 // Last visible frame of 123342. No verified connection past this landing.
+// 01:41–46 and 01:58. The return projects into the landing.
+const screenEnd=33.06,screenX=46.11
 const sideStart=54.1,sideCount=12,sideRise=.155,sideRun=sideCount*.27
 const sideTop=sideStart+sideRun,sideEnd=sideTop+1.52
 const surfaces=[],pieces=[],soffits=[]
@@ -119,6 +121,7 @@ export function sharedMove(k,x,z,u,v){
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
  if(v>=29.58&&v<32.28&&(u>40.8&&u<44.15||u>45.73&&u<46.36))return false
  if(u>41.08&&u<43.12&&v>32&&v<33.05||u>44.15&&u<45.6&&v>33.95)return false
+ if(k===2&&u>screenX-.38&&u<48.5&&v>=32.28&&v<screenEnd+.33)return false
  if(k===2&&u>sideStart-.32&&(u>sideEnd-.36||v<32.92||v>33.92))return false
  if(k!==2&&u>47.84)return false
  return j
@@ -215,10 +218,18 @@ export function sharedStair(b,scene){
    // End the wall at the top riser rather than leaving a slot at the turn.
    b(46.11,y+1.01,29.94,.14,2.02,.12,0xe2dfd6)
    b(46.11,y+2.05,29.94,.196,.06,.12,iron)
-   b(46.11,y+1.01,31.14,.14,2.02,2.28,0xe2dfd6)
-   b(46.11,y+2.05,31.14,.196,.06,2.3,iron)
+   const length=screenEnd-30
+   b(screenX,y+1.01,30+length/2,.14,2.02,length,0xe2dfd6)
+   b(screenX,y+2.05,30+length/2,.196,.06,length,iron)
+   b(47.18,y+1.01,screenEnd-.07,2,2.02,.14,0xe2dfd6)
+   b(47.18,y+2.05,screenEnd-.07,2,.06,.18,iron)
+   // Recess behind the low wall, with glazing above the cap.
+   b(47.19,y+1.04,32.19,2.02,2.08,.13,stone)
+   b(47.19,y+2.55,32.19,2.02,.93,.09,glass)
+   for(const a of [46.2,46.68,47.19,47.7,48.16])b(a,y+2.55,32.26,.041,.94,.05,iron)
+   for(const h of [2.1,2.89])b(47.19,y+h,32.26,2.02,.05,.06,iron)
   }else b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
-  b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
+  if(k!==2)b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
   if(k){
    const bottom=29.88+counts[k]*.30
    hand(43.96,29.88,43.96,bottom,h,y,-1)
@@ -273,13 +284,24 @@ export function sharedStair(b,scene){
   }
   if(k===1)secondTurn(b,y)
   else if(k===2){
-   b(42.1,y+.85,32.32,.72,1.7,.52,0x878889)
-   b(42.1,y+1.15,32.59,.57,.72,.04,0x373739)
-   b(42.1,y+1.14,32.616,.41,.45,.017,0x676667)
-   b(42.1,y+1.43,32.619,.17,.044,.013,0xce3022)
-   b(42.1,y+.85,32.68,.52,.05,.22,iron)
-   b(42.35,y+1.52,32.22,.078,3.04,.078,0xda4c21)
-   for(const h of [1.8,2.38,2.94])b(42.35,y+h,32.22,.097,.06,.097,0xbc401a)
+   // 01:40–43. Recess the machine between stone piers.
+   for(const x of [41.45,42.84]){
+    b(x,y+1.5,32.26,.43,3,.51,stone)
+    for(let j=1;j<6;j++)b(x,y+j*.5,32.52,.43,.012,.012,0x706d68)
+   }
+   b(42.13,y+1.47,31.99,1.04,2.94,.15,stone)
+   b(42.05,y+.804,32.37,.61,1.608,.56,0x878889)
+   b(42.05,y+1.61,32.37,.64,.04,.585,iron)
+   b(42.05,y+1.15,32.66,.41,.73,.03,0x373739)
+   b(42.05,y+1.244,32.681,.365,.37,.022,0x686766)
+   b(42.05,y+1.465,32.681,.124,.044,.013,0xce3022)
+   for(const x of [41.94,42.05,42.16])b(x,y+1.235,32.695,.052,.104,.012,0x302e2c)
+   b(42.05,y+.812,32.72,.43,.055,.19,iron)
+   b(42.05,y+1.145,32.26,.078,2.29,.078,0xda4c21)
+   for(const h of [1.78,2.18]){
+    b(42.05,y+h,32.26,.104,.06,.104,0xbc401a)
+    b(42.05,y+h,32.16,.025,.025,.22,iron)
+   }
   }else{
   b(42.1,y+.85,32.32,.72,1.7,.52,iron)
   b(42.1,y+1.12,32.6,.57,.7,.05,ink)
