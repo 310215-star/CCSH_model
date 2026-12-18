@@ -1784,14 +1784,9 @@ for(const x of apronBeds)for(const [z,h] of [[-23.03,1.015],[-25.01,1.56]]){
 import {removeExactCopies} from "./core/geometry-audit.js"
 removeExactCopies(batches,finish.mats)
 finish.bakeContacts(walls)
-let windows
-for(const [g,items] of batches){
- const m=new T.InstancedMesh(g,finish.mats.get(g)||new T.MeshStandardMaterial(),items.length)
- if(g===finish.pane)windows=m
- items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
- m.castShadow=m.receiveShadow=true;scene.add(m)
-}
-finish.capture(r,scene,windows,westShift)
+import {buildCampusScene} from './core/renderer.js'
+const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
+const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,keys={}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
@@ -1968,7 +1963,7 @@ function frame(now){
   map.strokeStyle='#ffdd74';map.lineWidth=2.3;map.stroke()
  }
  map.translate(x,z);map.rotate(-yaw);map.beginPath();map.moveTo(0,-8);map.lineTo(-5,5);map.lineTo(5,5);map.closePath();map.fillStyle='#ffda55';map.fill()
- r.render(scene,topView?overhead:cam)
+ drawCampus(topView?overhead:cam)
  if(r.shadowMap.autoUpdate)r.shadowMap.autoUpdate=false
  requestAnimationFrame(frame)
 }
