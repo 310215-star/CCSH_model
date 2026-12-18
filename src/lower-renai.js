@@ -1,0 +1,81 @@
+// 123342 01:13–18 and 01:50–54. The end beyond the sightline is
+// provisional. Keep the bridge opening specific to the second floor.
+import {linkNorth,linkSouth} from './east-link.js'
+export const northLimit=-23.4
+export function lowerRenai(box,k,y){
+ const tile=0xe3dfd2,grout=0x757471,base=0x343333,frame=0xbdb299,steel=0xbfc2bc
+ const b=(x,h,z,w,t,d,c)=>box(x,y+h,z,w,t,d,c)
+ const len=30.04-northLimit,mid=30.04-len/2
+ b(47.1,2.97,mid,2.14,.14,len,tile)
+ b(47.1,1.44,northLimit,2.14,2.88,.12,tile)
+ b(48.11,1.46,mid,.14,2.92,len,tile)
+ b(47.995,.064,mid,.12,.128,len,base)
+ for(let j=0;j<10;j++)b(48.028,.13+j*.082,mid,.026,.01,len,grout)
+ const span=len/15
+ for(let i=0;i<15;i++){
+  const p=30.04-i*span,z=p-span/2
+  const door=i===0||i%2===1
+  const w=span-(door?1.39:.52),center=z+(door?.47:0)
+  b(47.94,1.65,center,.13,1.49,w,i===0&&k===1?0x83746c:0x324343)
+  for(let j=0;j<=4;j++)b(47.858,1.65,center+w*(j/4-.5),.047,1.52,.046,frame)
+  for(const h of [.91,2.08,2.39])b(47.85,h,center,.055,.05,w+.05,frame)
+  b(47.93,.88,center,.24,.062,w+.09,tile)
+  for(let j=1;j<12;j++)b(48.022,.5,p-j*span/12,.02,.76,.009,grout)
+  if(door){
+   const a=p-span+.71
+   b(47.942,1.16,a,.142,2.32,.87,0x494136)
+   b(47.862,1.39,a,.04,1.29,.59,frame)
+   b(47.829,1.39,a,.028,1.21,.51,0x393739)
+   b(47.788,1.04,a+.333,.09,.06,.068,steel)
+   b(47.88,2.53,a,.136,.33,.86,0x404647)
+  }
+  if(i===0&&k===1){
+   // Pleated curtain behind the window next to the display.
+   for(let j=0;j<32;j++)b(47.898,1.63,center+w*((j+.5)/32-.5),.068,1.34,w/32,j%4===0?0x685354:0x977c77)
+  }
+  const post=p-.18
+  b(47.892,1.45,post,.37,2.9,.34,tile)
+  b(47.887,.065,post,.386,.13,.35,base)
+  for(let j=1;j<=8;j++)b(47.7,j*.316,post,.019,.01,.34,grout)
+  for(let j=-2;j<=2;j++)b(47.7,1.47,post+.067*j,.019,2.65,.009,grout)
+  b(47.08,2.75,post,2.09,.32,.34,tile)
+  b(47.14,2.84,z,.16,.065,1.16,0xfff9db)
+  if(i>0){
+   b(46.16,1.44,post,.24,2.88,.24,tile)
+   b(46.16,.07,post,.26,.14,.26,base)
+  }
+ }
+ function parapet(a,c){
+  const z=(a+c)/2,d=c-a
+  b(46.12,.34,z,.16,.68,d,tile)
+  for(let j=1;j<=8;j++)b(46.206,j*.081,z,.016,.009,d,grout)
+  for(const h of [.86,1.13])b(46.17,h,z,.05,.048,d,steel)
+  for(let j=a+.08;j<c;j+=1.2)b(46.17,.91,j,.043,.48,.043,steel)
+ }
+ if(k===1){
+  // 01:13–15. The ledge turns toward the display on the return wall.
+  b(47.1,1.44,30,2.1,2.88,.08,tile)
+  b(47.775,.455,29.12,.45,.91,1.65,tile)
+  b(47.75,.94,29.12,.52,.06,1.69,0x594335)
+  b(46.81,.46,29.87,1.44,.92,.18,tile)
+  b(46.81,.94,29.83,1.45,.06,.26,0x594335)
+  b(47.1,1.63,29.94,1.84,1.12,.08,0x805f44)
+  for(const x of [46.2,47.1,48])b(x,1.63,29.815,.04,1.12,.27,0x775238)
+  for(const h of [1.08,1.61,2.17])b(47.1,h,29.815,1.84,.035,.27,0x987552)
+  for(let j=0;j<10;j++){
+   const x=46.31+j*.175
+   for(const h of [1.1,1.63]){
+    b(x,h+.026,29.78,.126,.05,.097,base)
+    b(x,h+.11,29.78,.036,.132,.04,frame)
+    b(x,h+.21,29.78,.118,.12+(j%3)*.035,.08,[0xb79a57,0xc8bbaa,0x9e3840,0x3b5e74][j%4])
+   }
+  }
+  parapet(northLimit,linkNorth)
+  parapet(linkSouth,28.1)
+  b(46.67,2.54,mid,.077,.077,len,0xa7573a)
+  b(46.82,2.52,mid,.049,.049,len,steel)
+ }else{
+  parapet(northLimit,28.1)
+  for(let j=0;j<7;j++)b(46.075,2.24+j*.096,2.35,.13,.052,51.5,steel)
+ }
+}

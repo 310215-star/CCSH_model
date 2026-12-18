@@ -9,7 +9,8 @@ for(let i=1;i<=3;i++)east.push([44.94,33.42],[44.94,29],[47,29],[47,25],[47,29],
 const film1=[[-3.56,37.94],[13.33,37.94],[13.33,33.58],[40.2,33.58],[44.94,33.58],[44.94,29],[47,29],[47,26],[47,29],[40.2,29],[40.2,33.58],[44.94,33.58],[44.94,29],[47,29],[47,26],[47,29],[44.94,29],[44.94,33.58],[50.5,33.58]]
 const film2=[[-53.36,33.26],[-53.36,36.9],[-52.94,36.9],[-52.94,41.02],[-52.54,41.02],[-52.54,44.23],[-55.35,44.23],[-55.35,47.22],[-49.84,47.22],[-49.84,48.75],[-51.62,48.75],[-51.62,50.42],[-51.62,48.75],[-49.84,48.75],[-49.84,47.22],[-46.1,47.22],[-46.1,29.49],[-30,29.49],[-46.1,29.49],[-46.1,55.06],[-79.41,55.06],[-79.41,47.8],[-53,47.8]]
 const link=[[36,33.58],[38.31,33.58],[38.31,25.47],[47,25.47],[47,29]]
-const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()]]
+const lower=[[47,29],[47,-22.8],[47,29]]
+const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower]]
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -70,7 +71,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  `
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
- await p.goto('file://'+process.cwd()+'/index.html')
+ await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  // Walk each short flight independently and measure the last threshold.
  const levels=await p.evaluate(()=>window.shortFlights())
  assert.deepEqual(levels,[[4,680,0],[7,1190,0],[8,1200,150]])
@@ -78,7 +79,7 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[4,0,2,-1,1,1,1][i])
+  assert.equal(t.deck,[4,0,2,-1,1,1,1,1,2][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

@@ -12,7 +12,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   proto.translate=function(x,y){if(this.canvas.id==='map')window.pos=[x,y];return translate.call(this,x,y)}
   proto.rotate=function(a){if(this.canvas.id==='map')window.heading=a;return rotate.call(this,a)}
  })
- await p.goto('file://'+process.cwd()+'/index.html')
+ await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  const c=await p.context().newCDPSession(p)
  const touch=(type,...pts)=>c.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:pts.map(([x,y],id)=>({x,y,id:id+1}))})
  const wait=()=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))))

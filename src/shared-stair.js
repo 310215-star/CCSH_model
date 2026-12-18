@@ -3,8 +3,10 @@
 import {TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
-import {outsideLink,linkOpening,linkNorth,linkSouth} from './east-link.js'
+import {lowerRenai,northLimit} from './lower-renai.js'
+import {outsideLink,linkOpening} from './east-link.js'
 export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
+const limit=k=>k===3?28.1:k===0?21:northLimit
 const surfaces=[],pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
@@ -33,7 +35,7 @@ for(let k=0;k<=4;k++){
   if(k===2)flat(k,48.2,51.6,32.28,34.56,y,ink)
  }
  flat(k,43.84,46.04,28.1,29.88,h)
- flat(k,46.04,48.17,k===3?28.1:21,30.04,high)
+ flat(k,46.04,48.17,limit(k),30.04,high)
  const next=floorY(k+1),n=Math.round((next-h)/.166),split=Math.round(n*.55)
  const mid=h+(next-h)*split/n
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
@@ -42,7 +44,7 @@ for(let k=0;k<=4;k++){
 }
 export function sharedY(k,x,z){
  if(k===1&&outside.y(x,z)!==undefined)return outside.y(x,z)
- if(x<39||x>51.6||z<21||z>34.56)return
+ if(x<39||x>51.6||z<northLimit||z>34.56)return
  return surfaces.find(s=>s.k===k&&inside(x,z,s.a-1e-7,s.b+1e-7,s.c-1e-7,s.d+1e-7))?.y
 }
 export function sharedMove(k,x,z,u,v){
@@ -62,8 +64,8 @@ export function sharedMove(k,x,z,u,v){
  }
  if(a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
  if(a!==undefined&&Math.abs(a-b)>.205)return false
- if(k===1&&u>47.52&&v>27.89&&v<30.06)return false
- if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||v<21.35))return false
+ if(k===1&&(u>47.23&&v>27.94&&v<30.06||v>29.44&&v<30.06&&u>46.06))return false
+ if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
  if(v>=29.58&&v<32.28&&(u>40.8&&u<44.15||u>45.73&&u<46.36))return false
@@ -71,7 +73,7 @@ export function sharedMove(k,x,z,u,v){
  if(k===2&&u>51.22||k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[linkOpening,[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
+export const sharedCuts=[linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
 export function sharedStair(b){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -150,11 +152,12 @@ export function sharedStair(b){
    b(47.12,r+1.36,29.97,2.12,2.72,.12,tile)
    b(48.1,r+1.36,29.03,.14,2.72,1.92,tile)
    b(47.11,r+2.8,29.06,2.12,.16,1.94,tile)
+  }else if(k){
+   lowerRenai(b,k,r)
   }else{
    b(47.1,r+2.94,25.53,2.14,.13,9.06,tile)
    b(47.1,r+1.45,21,2.14,2.9,.1,tile)
-   rail(46.14,21,46.14,k===1?linkNorth:28.1,r,r)
-   if(k===1)rail(46.14,linkSouth,46.14,28.1,r,r)
+   rail(46.14,21,46.14,28.1,r,r)
    for(let i=0;i<3;i++){
     const z=22.52+i*3.01
     b(48.1,r+1.42,z,.13,2.84,2.99,tile)
@@ -163,11 +166,7 @@ export function sharedStair(b){
     b(46.2,r+1.45,z-1.44,.3,2.9,.24,tile)
    }
   }
-  if(k===1){
-   b(48,r+1.52,29.03,.28,1.45,1.8,0x92684a)
-   b(47.84,r+1.52,29.03,.06,1.32,1.68,0x635748)
-   for(let j=0;j<6;j++)b(47.78,r+1.32,28.35+j*.26,.1,.36+j%3*.11,.16,0xd4b57c)
-  }
+
  }
  for(let k=1;k<=4;k++){
   const y=floorY(k)
