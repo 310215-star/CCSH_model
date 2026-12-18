@@ -14,6 +14,20 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ window.shortFlights=()=>[1,2,3].map(k=>{
+  deck=k;active=null;x=44.94;z=33.42
+  const base=walkHeight()
+  let n=0
+  for(let i=1;i<=88;i++){
+   const prev=walkHeight()
+   move(44.94,33.42-i*.05)
+   if(walkHeight()-prev>.1)n++
+  }
+  const top=walkHeight()
+  for(let i=1;i<=40;i++)move(44.94+i*.05,29.02)
+  if(x<46.9)throw Error('blocked threshold '+k)
+  return [n,Math.round((top-base)*1000),Math.round((walkHeight()-top)*1000)]
+ })
  window.walkTour=([k,points])=>{
   active=null;deck=k;[x,z]=points[0]
   if(k===1&&x< -50){
@@ -56,6 +70,9 @@ const routes=[[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.s
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html')
+ // Walk each short flight independently and measure the last threshold.
+ const levels=await p.evaluate(()=>window.shortFlights())
+ assert.deepEqual(levels,[[4,680,0],[7,1190,0],[8,1200,150]])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){

@@ -51,7 +51,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   return counts
  }
  window.canWalk=(x,z)=>free(x,z)
- const solids=[],diagonal=[]
+ const solids=[],diagonal=[],slopes=[]
  scene.updateMatrixWorld(true)
  scene.traverse(o=>{
   if(!o.isInstancedMesh||o.geometry.type!=='BoxGeometry')return
@@ -60,6 +60,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
    const e=m.elements
    if(e[2]&&!e[1]&&!e[6]&&Math.abs(e[12]-43)<9&&Math.abs(e[14]+24)<10){
     diagonal.push([m.clone().invert(),e[13],Math.abs(e[5])])
+   }
+   // Vertical shear changes the slab height at the walker’s position.
+   if((e[1]||e[9])&&!e[2]&&!e[6]&&!e[4]&&!e[8]&&e[0]&&e[10]){
+    slopes.push([e[12],e[13],e[14],Math.abs(e[0]),Math.abs(e[5]),Math.abs(e[10]),e[1]/e[0],e[9]/e[10]])
+    continue
    }
    if(e[1]||e[2]||e[6])continue
    const [a,b,c]=[e[12],e[13],e[14]]
@@ -112,6 +117,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
    if(y+.1<=cy-h/2||y-1.33>=cy+h/2)continue
    const q=new T.Vector3(x,cy,z).applyMatrix4(inv)
    if(Math.max(Math.abs(q.x),Math.abs(q.z))<.5)throw Error('Library wall across route '+[x,z])
+  }
+  for(const [a,b,c,w,h,d,sx,sz] of slopes){
+   if(Math.abs(x-a)>=w/2+.07||Math.abs(z-c)>=d/2+.07)continue
+   const height=b+sx*Math.max(-w/2,Math.min(w/2,x-a))+sz*Math.max(-d/2,Math.min(d/2,z-c))
+   if(y+.1>height-h/2&&y-1.33<height+h/2)hits.add('slope '+[x,y,z,a,b,c])
   }
   for(const [a,b,c,w,h,d] of solids){
    if(Math.abs(x-a)<w/2+.07&&Math.abs(z-c)<d/2+.07&&y+.1>b-h/2&&y-1.33<b+h/2)hits.add([a,b,c,w,h,d].map(n=>n.toFixed(2)).join(' '))

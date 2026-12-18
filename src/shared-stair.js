@@ -2,7 +2,7 @@
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
-const surfaces=[],pieces=[]
+const surfaces=[],pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d
 function flat(k,a,b,c,d,y,color=stone){
@@ -10,6 +10,7 @@ function flat(k,a,b,c,d,y,color=stone){
  pieces.push([(a+b)/2,y-.1,(c+d)/2,b-a,.2,d-c,color])
 }
 function flight(k,x,z,dx,dz,w,start,end,n){
+ soffits.push({x,z,dx,dz,w,start,end})
  const sx=dx/n,sz=dz/n,wx=dx?Math.abs(sx):w,wz=dz?Math.abs(sz):w
  for(let i=0;i<n;i++){
   const u=x+sx*(i+.5),v=z+sz*(i+.5),h=start+(end-start)*(i+1)/n
@@ -68,12 +69,25 @@ export function sharedMove(k,x,z,u,v){
 export const sharedCuts=[[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,53.2,7.18,10.45,32.28,34.56]]
 export function sharedStair(b){
  for(const args of pieces)b(...args)
- function rail(x,z,u,v,h,end){
-  const steps=Math.ceil(Math.hypot(u-x,v-z)/.11)
-  for(let i=0;i<steps;i++){
-   const t=(i+.5)/steps,a=x+(u-x)*t,c=z+(v-z)*t,y=h+(end-h)*t
-   for(const dy of [.63,.93])b(a,y+dy,c,Math.abs(u-x)/steps+.05,.064,Math.abs(v-z)/steps+.05,iron)
-   if(i%7===0)b(a,y+.44,c,.05,1.02,.05,iron)
+ // Tie the individual treads together with a continuous sloping slab.
+ for(const {x,z,dx,dz,w,start,end} of soffits){
+  const [matrix]=b(x+dx/2,(start+end)/2-.13,z+dz/2,Math.abs(dx)||w-.02,.2,Math.abs(dz)||w-.02,stone)
+  matrix.elements[dx?1:9]=(end-start)*Math.sign(dx||dz)
+ }
+ // The parapet and handrail share the same slope as the tread run.
+ function rail(x,z,u,v,h,end,curb=true){
+  const dx=u-x,dz=v-z,span=Math.hypot(dx,dz)
+  function run(offset,t,w,color){
+   const [matrix]=b((x+u)/2,(h+end)/2+offset,(z+v)/2,dx?span:w,t,dz?span:w,color)
+   matrix.elements[dx?1:9]=(end-h)*Math.sign(dx||dz)
+  }
+  if(curb)run(.14,.53,.15,stone)
+  for(const dy of [.56,.74,.92])run(dy,.028,.032,0x525051)
+  run(1.055,.046,.05,iron)
+  const n=Math.ceil(span/1.18)
+  for(let i=0;i<=n;i++){
+   const t=i/n,base=curb?.4:0
+   b(x+dx*t,h+(end-h)*t+(base+1.05)/2,z+dz*t,.04,1.05-base,.04,0x525051)
   }
  }
  for(let k=0;k<4;k++){
@@ -85,12 +99,21 @@ export function sharedStair(b){
   for(const x of [39.39,41.02])rail(x,29.88,x,32.28,mid,next)
   rail(41.1,29.8,43.84,29.8,mid,h)
   rail(43.84,28.19,46.05,28.19,h,h)
-  b(44.94,h+.19,28.18,2.2,.38,.16,stone)
+  // Ribbed threshold between the landing and Renai corridor.
+  for(let i=0;i<6;i++)b(46.06+i*.036,r+.006,28.99,.017,.012,1.74,ink)
+  if(k===3)b(46.047,h+.075,28.99,.022,.15,1.78,stone)
+  // Inside corner at the intermediate landing.
+  b(41.055,mid+.14,29.835,.18,.53,.18,stone)
+  b(41.055,mid+.73,29.835,.05,.68,.05,iron)
   b(42.48,y+2.1,30.01,2.68,4.2,.19,stone)
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
-  b(46.11,y+2.1,31.14,.14,4.2,2.28,tile)
+  b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
   b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
-  if(k)rail(43.94,29.88,43.94,29.88+counts[k]*.30,h,y)
+  if(k){
+   const bottom=29.88+counts[k]*.30
+   rail(43.94,29.88,43.94,bottom,h,y,false)
+   b(43.84,y+1.47,32.13,.32,2.94,.3,stone)
+  }
   if(k===3){
    b(47.12,r+1.36,29.97,2.12,2.72,.12,tile)
    b(48.1,r+1.36,29.03,.14,2.72,1.92,tile)
@@ -123,6 +146,10 @@ export function sharedStair(b){
   for(let j=0;j<5;j++)b(39.13+j*.89,y+1.61,34.43,.046,1.5,.05,iron)
   b(40.9,y+.86,34.43,3.6,.08,.26,tile)
   b(39.45,y+.37,34.37,.18,.65,.18,0xb42b28)
+  b(39.45,y+.39,34.275,.12,.19,.014,0xeee8df)
+  b(39.45,y+.73,34.37,.19,.065,.06,ink)
+  b(39.45,y+.69,34.37,.058,.12,.058,iron)
+  b(39.56,y+.48,34.37,.032,.44,.032,ink)
   b(45.26,y+1.53,34.42,.1,3.06,.1,0xa22e23)
   b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
   for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
