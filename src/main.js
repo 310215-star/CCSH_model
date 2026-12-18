@@ -1200,7 +1200,9 @@ function crown(x,y,z,radius,minX=-Infinity,maxZ=Infinity){
   // Include the rotated plane half-width so corners stay outside as well.
   const halfX=(Math.abs(mat.elements[0])+Math.abs(mat.elements[4]))*.5
   const halfZ=(Math.abs(mat.elements[2])+Math.abs(mat.elements[6]))*.5
-  mat.setPosition(Math.max(minX+halfX,x+Math.sin(angle)*spread),y+up*spread*.84,Math.min(maxZ-halfZ,z+Math.cos(angle)*spread))
+  const galleryEdge=z>=-25&&z< -18&&x> -5&&x<34&&y>7?-25.31:-Infinity
+  const leafZ=Math.max(galleryEdge+halfZ,Math.min(maxZ-halfZ,z+Math.cos(angle)*spread))
+  mat.setPosition(Math.max(minX+halfX,x+Math.sin(angle)*spread),y+up*spread*.84,leafZ)
   foliage.push([mat,new T.Color([0x618057,0x91ad66,0x447252,0x799856][j%4]).multiplyScalar(.9+up*.28)])
  }
 }
@@ -1228,7 +1230,8 @@ function limb(a,b,d){
 }
 const savedSeed=seed
 for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-18:-22])]){
- const h=(z===-22?8.8:9.6)+rand()*2.55
+ const nearStudy=z===-22&&x>=0&&x<=26
+ const h=(nearStudy?(x<=9?9.55:8.64):z===-22?8.8:9.6)+rand()*2.55
  block(x,z,.62,.62);root(x,z)
  limb(new T.Vector3(x,0,z),new T.Vector3(x,6,z),.64)
  for(let j=0;j<6;j++){
@@ -1237,6 +1240,7 @@ for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32]
  limb(new T.Vector3(x,4+rand()*2,z),split,.31)
  limb(split,v,.22)
  const tip=v.clone().add(new T.Vector3(1.48*Math.sin(a),-1.15,-1.48*Math.cos(a)))
+ if(nearStudy)tip.z=Math.max(-24.96,tip.z)
  limb(split,tip,.124);crown(tip.x,tip.y,tip.z,z===-22?1.52:1.06)
  crown(v.x,v.y,v.z,(z===-22?2.26:1.75)+rand()*.68)
  }
@@ -1611,6 +1615,7 @@ views.push(['四維樓 · 二樓平台往東下樓',-34.48,-19.66,-1.57,-.72,4.4
 views.push(['信義樓 · 二樓往樓梯間',-3.02,-27.81,0,-.13,5.33,0,true])
 views.push(['信義樓 · 圓窗往洗手槽',.36,-27.94,-1.89,-.28,5.33,0,true])
 views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,5.33,0,true],['信義樓 · 菱格櫃旁看教室',11.11,-30.46,1.04,-.24,5.33,0,true])
+views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))

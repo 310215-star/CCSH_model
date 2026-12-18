@@ -92,7 +92,7 @@ export function eastDeck(box){
  northGallery(box)
 
  // 100912 frames 42–119. No rail through the basin or the solid bay.
- for(const [left,right] of [[14,19.82],[21.78,28.9],[32.7,46.05]]){
+ for(const [left,right] of [[21.78,28.9],[32.7,46.05]]){
   const length=right-left,n=Math.ceil(length/1.14),x=(left+right)/2
   for(let i=0;i<=n;i++)box(left+i*length/n,upper+.965,-25.5,.044,.45,.044,rail)
   for(const y of [.86,1.18])box(x,upper+y,-25.5,length,.052,.062,rail)

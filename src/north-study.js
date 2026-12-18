@@ -24,8 +24,7 @@ export function studyBay(box,y){
  // Window facing the court, with a sill, transoms, and a low table.
  b(9.21,.36,-27.77,4.82,.72,.16,tile)
  b(9.21,.74,-27.8,4.82,.05,.27,white)
- for(let j=0;j<=6;j++)b(6.83+j*.79,1.73,-27.77,.055,2.08,.1,steel)
- for(const h of [1.92,2.66])b(9.21,h,-27.77,4.82,.055,.1,steel)
+ // Exterior framing and glass are shared with studyGallery.
  b(8.95,.76,-28.55,3.36,.075,.76,wood)
  for(const x of [7.46,10.44])b(x,.36,-28.55,.065,.72,.59,dark)
  for(const x of [7.88,8.95,10.02]){
@@ -50,13 +49,4 @@ export function studyBay(box,y){
    b(11.91,h,z,.032,p+.03,p+.03,white,g)
   }
  }
- // The fourth-floor gallery continues west past the jamb.
- b(11.94,2.54,-26.56,.48,.51,2.22,tile)
- b(12.88,.007,-27.63,2.26,.014,.09,0xaca697)
- // The old parapet began east of the opening and left a gap in front.
- b(12.71,.375,-25.51,2.8,.75,.18,tile)
- for(let i=1;i<9;i++)b(12.71,i*.077,-25.606,2.8,.008,.014,0x68665b)
- for(let i=0;i<8;i++)b(11.38+i*.36,.35,-25.606,.009,.7,.014,0x68665b)
- for(const x of [11.4,12.78,14.03])b(x,.95,-25.51,.042,.5,.045,steel)
- for(const h of [.85,1.19])b(12.66,h,-25.49,2.7,.052,.071,steel)
 }

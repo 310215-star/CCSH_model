@@ -30,6 +30,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
   const path=[[2,-39.83],[6.65,-39.83],[6.65,-37.22],[10.6,-37.22],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
+ routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -179,6 +180,18 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
     for(let z=-37.46;z< -30;z+=.12)if(solid(8.61,y+1.53,z))errors.push(['study sightline',y,z])
     if(!solid(8.61,y+.75,-35.54)||!solid(4.55,y+1.06,-41.02))errors.push(['upper study fixtures',y])
    }
+   // 08:27–08:46. Test the whole length, including the two previous seams.
+   for(let u=3.56;u<19.8;u+=.13){
+    if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
+    if(solid(u,13.9,-26.61))errors.push(['gallery obstruction',u])
+   }
+   for(const u of [6.22,6.72,9.66,11.72,14.11,16.66,19.54]){
+    if(tourMove(3,u,-27,u,-27.05)!==false)errors.push(['gallery pier',u])
+   }
+   for(const [m] of foliage){
+    const a=m.elements
+    if(a[12]>3.5&&a[12]<20&&a[13]>10&&a[14]>-25.01&&a[14]-(Math.abs(a[2])+Math.abs(a[6]))/2< -25.32)errors.push(['leaf in gallery',a[12],a[14]])
+   }
    // 06:32 and 07:34. Both axes must remain clear after all scene cuts.
    for(const [x,y,n,s] of [[12.91,5.23,-42,-38],[6.65,9.6,-41.2,-36.72]]){
     for(let z=n;z<s;z+=.1)if(solid(x,y,z))errors.push(['lift lobby obstruction',x,z])
@@ -246,7 +259,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3,3][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
