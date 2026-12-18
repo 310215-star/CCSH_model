@@ -246,6 +246,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(let x=-52.76;x<=-51.3;x+=.05)if(solid(x,h,19.31))errors.push(['blocked door',x,h])
     for(const z of [17.53,20.47])if(!solid(-51.52,h,z))errors.push(['missing reveal',z,h])
    }
+   // Check all four lines of sight after the campus opening cuts.
+   for(const v of [18.0625,18.6875,19.3125,19.9375]){
+    for(let u=-54.41;u<=-51.86;u+=.1){
+     if(solid(u,4.91,v)||solid(u,5.42,v))errors.push(['door backing',u,v])
+    }
+    if(!solid(-54.62,4.91,v))errors.push(['missing interior return',v])
+   }
    for(const [u,v,du,dv] of [[-48.43,19.72,-.05,0],[-47.79,18.49,0,-.05],[-47.12,19,.05,0]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lower landing edge',u,v])
    }

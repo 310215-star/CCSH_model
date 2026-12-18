@@ -1,4 +1,4 @@
-import {PlaneGeometry,CylinderGeometry,Mesh,MeshStandardMaterial} from 'three'
+import {BoxGeometry,PlaneGeometry,TubeGeometry,CatmullRomCurve3,Vector3,CylinderGeometry,Mesh,MeshStandardMaterial} from 'three'
 import {basementRiser} from './finishes.js'
 // 140832 frames 9–50 and 140600 frames 244–248.
 // The short timber strip overlooks a separate, lower passage. Only the
@@ -30,8 +30,8 @@ export function whitePassage(b,y,scene){
  // Join to the white stair landing without a second coplanar slab.
  box((outer+inner)/2,-.091,(north+26.99)/2,outer-inner,.182,26.99-north,basementRiser)
  box((outer-55.8)/2,-.091,(26.99+railZ)/2,outer+55.8,.182,railZ-26.99,basementRiser)
- for(const [a,b] of [[north,19],[19.625,27]])box(inner-.04,1.7,(a+b)/2,.17,3.4,b-a,tile)
- box(inner-.04,2.86,19.3125,.17,1.08,.625,tile)
+ for(const [a,b] of [[north,17.75],[20.25,27]])box(inner-.04,1.7,(a+b)/2,.17,3.4,b-a,tile)
+ box(inner-.04,3.05,19,.17,.7,2.5,tile)
  box((inner+outer)/2,3.33,z,outer-inner,.22,len,tile)
  box(outer,.42,z,.2,.84,len,tile)
  box(outer,.86,z,.25,.055,len,0xf2eee4)
@@ -126,42 +126,72 @@ export function whitePassage(b,y,scene){
   for(let j=1;j<12;j++)box(inner+.17,j*.245,d,.75,.006,.45,dark)
   box(inner+.17,.065,d,.76,.13,.46,0x928f87)
  }
- // Only the strip behind the open sliding panel is visible.
- box(inner-1.1,1.16,19.3125,.04,2.32,.625,0x55524b)
- for(const d of [19,19.625])box(inner-.48,1.16,d,1.24,2.32,.035,0x767168)
- for(const h of [.01,2.31])box(inner-.48,h,19.3125,1.24,.02,.625,0x827e76)
- box(inner-1.07,1.935,19.3125,.027,.53,.59,0xc2bda1)
- for(let i=0;i<6;i++)box(inner-1.05,1.935,19.05+i*.105,.015,.53,.018,dark)
- for(const d of [18.0625,18.6875,19.9375])box(inner+.074,1.16,d,.045,2.32,.625,0x282f30)
- // 02:54. Two transom lights below the tiled lintel.
- box(inner+.117,2.475,19,.048,.35,2.5,0x687372)
- for(const d of [17.75,19,20.25])box(inner+.151,2.475,d,.06,.38,.044,steel)
- for(const h of [2.306,2.647])box(inner+.151,h,19,.066,.044,2.5,steel)
- box(inner+.17,2.8,19,.29,.26,2.5,tile)
- for(const d of [17.75,18.375,19,19.625,20.25])box(inner+.136,1.15,d,.085,2.3,.045,steel)
- for(const d of [18.0625,18.6875,19.9375]){
-  box(inner+.115,1.61,d,.04,1.3,.58,0x485c5d)
-  box(inner+.115,.48,d,.04,.96,.58,0xb5b7b3)
-  for(const h of [.055,.95,2.26])box(inner+.149,h,d,.059,.075,.6,steel)
-  box(inner+.165,.89,d+.236,.062,.19,.065,0xc1b798)
+ // 100416 02:42 and 02:54. A common backdrop is visible through
+ // the entrance, sliding panes and transom. Depth is not surveyed.
+ const back=inner-2.8
+ for(const d of [17.775,20.225])box(inner-1.4,1.35,d,2.8,2.7,.05,0x625f57)
+ for(const h of [.012,2.68])box(inner-1.4,h,19,2.8,.024,2.5,0x595854)
+ box(back,1.35,19,.06,2.7,2.5,0x454744)
+ for(let i=0;i<10;i++){
+  const d=17.92+i*.24
+  box(back+.04,2.09,d,.016,.42,.207,0xd5d5bd)
+  box(back+.04,1.52,d,.016,.49,.207,0x929a8a)
  }
- box(inner+.145,1.62,19.94,.02,.76,.53,0xdadacf)
- box(inner+.145,1.48,18.07,.02,.31,.21,0xddd8cc)
- box(inner+.415,.012,19.29,.48,.024,.86,0x793534)
+ const paneMat=new MeshStandardMaterial({color:0x61767a,transparent:true,opacity:.43,roughness:.24,depthWrite:false})
+ function glass(x,h,z,height,width){
+  const pane=new Mesh(new BoxGeometry(.014,height,width),paneMat)
+  pane.position.set(x,y+h,z)
+  scene.add(pane)
+ }
+ // The ribbed sliding leaf sits in front of the fixed panels.
+ const bottom=1.02,header=2.13
+ for(const z of [18.0625,18.6875,19.9375]){
+  const sliding=z===18.6875,x=inner+(sliding?.175:.084)
+  box(x,bottom/2,z,.043,bottom,.616,0xb4bbc2)
+  if(sliding)for(let j=-7;j<=7;j++)box(x+.023,.51,z+j*.036,.009,.884,.006,0x838994)
+  glass(x,(bottom+header)/2,z,header-bottom,.59)
+  for(const h of [.056,bottom,header])box(x+.015,h,z,.064,.068,.626,steel)
+  for(const side of [-1,1])box(x+.015,header/2,z+side*.294,.063,header,.037,steel)
+ }
+ for(const x of [inner+.085,inner+.18])box(x,.018,19,.026,.036,2.5,steel)
+ for(const z of [18.375,19.625])glass(inner+.096,2.39,z,.47,1.225)
+ for(const d of [17.75,19,20.25])box(inner+.134,2.39,d,.064,.506,.042,steel)
+ for(const h of [header,2.645])box(inner+.144,h,19,.13,.052,2.5,steel)
+ // Tile returns on the lintel, column plaque, lock and pulls.
+ for(let i=0;i<30;i++)box(inner+.30,2.652,17.79+i*.083,.37,.008,.006,dark)
+ for(let i=1;i<6;i++)box(inner+.135+i*.058,2.652,19,.006,.008,2.5,dark)
+ box(pierFace+.018,1.69,17.53,.034,.128,.283,0x585145)
+ box(pierFace+.038,1.704,17.53,.008,.087,.262,0xe5dec9)
+ for(const z of [18.30,19.69])box(inner+.168,1.036,z,.096,.21,.065,0xc9bb95)
+ box(inner+.235,.97,18.426,.057,.255,.07,steel)
+ box(inner+.268,.95,18.426,.014,.048,.022,0x743538)
+ box(inner+.115,1.62,19.94,.015,.72,.51,0xdadacf)
+ box(inner+.115,1.48,18.07,.015,.31,.21,0xddd8cc)
+ for(let i=0;i<7;i++)box(inner+.125,1.392+i*.067,19.94,.007,.012,.39,0x737678)
+ box(inner+.48,.009,19.29,.56,.018,.91,0x793534)
  box(inner+.434,.078,20.075,.205,.156,.219,0x8a2631)
  const fire=new Mesh(new CylinderGeometry(.077,.077,.47,12),new MeshStandardMaterial({color:0xb11f30}))
  fire.position.set(inner+.434,y+.304,20.075)
  scene.add(fire)
  box(inner+.434,.556,20.075,.063,.061,.107,0x393936)
- // Cantilever chair against the north return.
- for(const d of [17.86,18.18]){
-  box(inner+.49,.023,d,.44,.033,.028,0x383934)
-  box(inner+.29,.215,d,.03,.408,.03,0x383934)
-  box(inner+.49,.413,d,.44,.028,.028,0x383934)
-  box(inner+.315,.584,d,.026,.336,.03,0x383934)
+ box(inner+.517,.341,20.075,.012,.205,.06,0xe5dfcf)
+ box(inner+.434,.583,20.075,.035,.025,.123,0x373737)
+ function bentTube(points,radius){
+  const path=new CatmullRomCurve3(points.map(([x,h,z])=>new Vector3(inner+x,y+h,z)))
+  scene.add(new Mesh(new TubeGeometry(path,36,radius,8,false),new MeshStandardMaterial({color:0x302f2d})))
  }
- for(let j=0;j<4;j++)box(inner+.369+j*.094,.45,18.02,.088,.043,.41,0xb39a72)
- box(inner+.324,.74,18.02,.041,.13,.41,0xb39a72)
+ bentTube([[.43,.55,20.08],[.44,.54,20.16],[.45,.49,20.176],[.45,.23,20.176],[.46,.19,20.17]],.009)
+ // 02:56. Each tube makes two opposite bends below the slatted seat.
+
+ for(const d of [17.86,18.18]){
+  bentTube([[.76,.018,d],[.34,.018,d],[.289,.031,d],[.274,.078,d],
+   [.31,.12,d],[.643,.298,d],[.675,.35,d],[.65,.396,d],[.329,.413,d],
+   [.303,.431,d],[.284,.742,d]],.014)
+ }
+ for(let j=0;j<6;j++)box(inner+.346+j*.066,.443,18.02,.061,.037,.41,0xc2aa83)
+ box(inner+.305,.747,18.02,.041,.113,.41,0xc2aa83)
+ for(const d of [17.86,18.18])box(inner+.328,.748,d,.01,.017,.019,0x463f36)
+ box(inner+.55,.018,18.02,.026,.029,.32,0x383934)
  const win=16.23
  box(inner+.07,1.88,win,.067,1.19,2.11,0x757b70)
  for(let j=-2;j<=2;j++)box(inner+.112,1.88,win+j*.525,.045,1.2,.033,steel)

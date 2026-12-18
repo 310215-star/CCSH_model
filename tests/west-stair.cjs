@@ -4,9 +4,10 @@ const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {westMove,westY,westStair}=m.exports
 const boxes=[],officeGlazing=[]
-const covers=[]
+const doorLights=[],covers=[]
 const cheeks=[] ,seats=[],slopes=[], rails=[], bends=[], posts=[]
 westStair((...b)=>boxes.push(b),{add(mesh){
+ if(mesh.material.transparent&&mesh.position.z>17.75&&mesh.position.z<20.25&&mesh.geometry.type==='BoxGeometry')doorLights.push(mesh)
  if(mesh.geometry.type==='PlaneGeometry'&&mesh.material.color.getHex()===0xcb46bd)covers.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.color.getHex()===0xc4c2ba)cheeks.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.transparent&&mesh.position.z===34.43){
@@ -317,6 +318,13 @@ assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),0)
 // 100416 02:42. Reach the mat, keep clear of the jambs and chair.
 assert.equal(westMove(1,-55.81,19.31,-55.86,19.31),1)
 for(const z of [17.53,18.02,20.47,21.12])assert.equal(westMove(1,-55.73,z,-55.78,z),0)
+// 100416 02:42 and 02:54. Open slot, three glazed panels and two high lights.
+assert.equal(doorLights.length,5)
+const leaves=doorLights.filter(m=>m.geometry.parameters.height>1).sort((a,b)=>a.position.z-b.position.z)
+assert.equal(leaves.length,3)
+assert.ok(leaves[1].position.x>leaves[0].position.x+.08)
+assert.ok(leaves.every(m=>Math.abs(m.position.z-19.31)>.32))
+assert.equal(westMove(1,-55.86,19.31,-56.09,19.31),0)
 // 140832 39–46. Purple cabinet past the pier, not on its near side.
 assert.equal(westMove(1,-55.74,23.48,-55.80,23.48),1)
 for(const z of [22.34,22.96,26.88]){

@@ -31,7 +31,8 @@ export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
  passageCut(lowerLevel),
- [-57.68,-56.65,lowerLevel,lowerLevel+2.32,19,19.625],
+ // 100416 02:54. The transom and glazed leaves share a single interior.
+ [-59.4,-56.65,lowerLevel,lowerLevel+2.70,17.75,20.25],
  // 140832 4–10. Cut back the generic raised tile layer at the timber strip.
  [-55.8,-53.9,base-.044,base+.039,31.018,32.14],
  // 140832 9–12. Keep the existing full-height pier at the next bay.
