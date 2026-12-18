@@ -343,6 +343,12 @@ export function buildTour(b,scene){
    // 03:27. Board grooves continue across the turn.
    for(let j=0;j<Math.ceil((s-n)/.018);j++)
     b((l+r)/2,y+.0006,n+(j+.5)*.018,r-l,.0012,.003,0x382e2a)
+  }else if(c===wood&&n===-23){
+   // 03:40. A seam separates boards turned through ninety degrees.
+   const seam=l+1.54
+   for(let v=n+.009;v<s;v+=.018)b((l+seam)/2,y+.0006,v,seam-l,.0012,.003,0x382e2a)
+   for(let u=seam+.009;u<r;u+=.018)b(u,y+.0006,(n+s)/2,.003,.0012,s-n,0x382e2a)
+   b(seam,y+.001,(s+n)/2,.012,.002,s-n,0x362d26)
   }else if(c===wood){
    const count=Math.ceil((s-n)/.105)
    for(let i=0;i<count;i++)b((l+r)/2,y+.002,n+(i+.5)*(s-n)/count,r-l,.004,.007,0x382d28)
@@ -363,6 +369,10 @@ export function buildTour(b,scene){
      const [groove]=b(x,h+slope*d+.0006,z+dz*f+d,w,.0012,.003,0x382e2a)
      groove.elements[9]=slope*groove.elements[10]
     }
+    continue
+   }
+   if(x===-45.66){
+    for(const d of [-.036,-.018,0,.018,.036])b(x+dx*f+d,h+.0006,z,.003,.0012,w,0x382e2a)
     continue
    }
    if(x===siweiStair.top)for(const d of [.02,.035,.05])b(x+dx*(j+1)/n-d,h+.002,z,.008,.004,w-.19,0x625f55)
@@ -417,7 +427,7 @@ export function buildTour(b,scene){
      const f=i/Math.ceil(length),y=a+(end-a)*f+.86
      b(u+dx*f,y,v+dz*f,dx?.036:.16,.09,dx?.16:.036,metal)
     }
-   }else if(x===-47.79||x===-46.73)timberGuard(u,v,u+dx,v+dz,a,end)
+   }else if(x===-47.79||x===-46.73||x===-45.66)timberGuard(u,v,u+dx,v+dz,a,end)
    else rail(u,v,u+dx,v+dz,a,end,count?metal:white,!count)
    line(u,a-.06,v,u+dx,end-.06,v+dz,.14,count?stone:grey)
   }
@@ -1183,7 +1193,7 @@ export function buildTour(b,scene){
  timberGuard(-49.19,-9.62,-45.72,-9.62,low)
  timberGuard(-49.19,-11.65,-47.76,-11.65,low)
  timberGuard(-45.72,-11.73,-45.72,-9.62,low)
- rail(-47.74,-22.95,-47.74,-20.73,north)
+ timberGuard(-47.74,-22.94,-47.74,-20.73,north)
  for(const h of [.61,1.048]){
   if(h>1){
    grip(-45.83,low+h,-9.62,-45.83,low+h,-9.725)
@@ -1205,7 +1215,7 @@ export function buildTour(b,scene){
    }
   }
  }
- rail(-47.76,-22.94,-45.66,-22.94,north,north,white,true)
+ timberGuard(-47.74,-22.94,-45.66,-22.94,north)
  for(const z of [-11,-16,-21])b(-46.87,1.34,z,.19,2.68,.19,stone)
  // Wrap the approach grips around the landing without a second fence.
  for(const h of [.61,1.048]){
@@ -1213,6 +1223,19 @@ export function buildTour(b,scene){
   grip(-47.62,north+h,-22.82,-45.66,north+h,-22.82)
   grip(-45.83,north+h,-20.73,-45.83,north+h,-20.82)
   grip(-45.83,north+h,-20.82,-45.66,north+h,-20.82)
+ }
+ // The inside grip bends out toward the court, clear of the walking line.
+ for(const [z,edgeZ,start] of [[-22.82,-22.923,-22.82],[-20.90,-20.797,-20.82]]){
+  for(const h of [.61,1.048]){
+   if(start!==z)grip(-45.66,north+h,start,-45.66,north+h,z)
+   grip(-45.66,north+h,z,-37.15,north+h,z)
+   grip(-37.15,north+h,z,-37.15,north+h,edgeZ)
+   for(let i=0;i<=7;i++){
+    const x=-45.66+i*1.2
+    grip(x,north+h,z,x,north+h,edgeZ)
+    if(h>1)grip(x,north+h,edgeZ,x,north+.96,edgeZ)
+   }
+  }
  }
  // Pillars under the second timber route reach the edge beams.
  for(const x of [-45.55,-41.3,-37.14,-33,-27.84]){
@@ -1230,6 +1253,8 @@ export function buildTour(b,scene){
  wall(lobby,-47.81,-18.77,-18.6,low,.88,tile)
  b(-49.165,low+.895,-18.685,2.71,.03,.21,white)
  wall(lobby,-47.81,-18.77,-18.6,low+2.68,.34,white)
+ // The extinguisher is on the solid jamb at the foot of the down flight.
+ wall(lobby,-49.78,-18.77,-18.6,low+.88,1.8,white)
  // A shallow side bay between the two tiled columns. No bridge exit.
  wall(-51.07,-50.94,-18.6,-14.5,low,3.15,0x8e8981)
  slab(-51.07,-47.8,-18.6,-14.5,6.18,white,.19)
@@ -1261,7 +1286,7 @@ export function buildTour(b,scene){
  const [bridgeSoffit]=b((lobby+back)/2,5.29,-19.5,lobby-back,.21,1.47,0x99978f)
  bridgeSoffit.elements[1]=1.41
  slab(-54.72,back,-20.24,-18.77,4.69,0x88847e,.21)
- b(-54.68,2.36,-19.56,.064,1.79,.93,0x495050)
+ b(-54.68,2.36,-19.56,.064,1.79,.93,0x73766f)
  b(-54.63,2.58,-19.56,.044,.047,.94,metal)
  // Side opening behind the short return, seen through the two piers.
  wall(-50.68,-50.52,-22.91,-21.96,low,.88,tile)
@@ -1270,8 +1295,17 @@ export function buildTour(b,scene){
  b(-54.666,4.86,-22.435,.052,1.99,.944,0xbac9cc)
  b(-54.62,4.58,-22.435,.04,.049,.94,white)
  b(-54.62,5.13,-22.435,.04,1.52,.035,white)
- b(-51.43,5.76,-20.31,.39,.47,3.1,white)
- b(-49.58,5.83,-20.7,3.62,.32,.32,white)
+ // 03:35–38. Two transverse headers, with the sloping soffit
+ // terminating in the deeper one. Keep the centre of the ceiling clear.
+ // Finish the exposed edge of the inclined slab.
+ const [landingEdge]=b((lobby+back)/2,5.29,-20.262,lobby-back,.21,.068,white)
+ landingEdge.elements[1]=1.41
+ b(-50.67,5.735,-20.31,.36,.51,3.22,white)
+ b(-48.92,5.79,-20.33,.31,.4,3.29,white)
+ b(-49.98,5.79,-21.95,1.81,.4,.23,white)
+ b(-50.56,4.313,-21.93,.32,2.572,.285,tile)
+ for(let i=1;i<=10;i++)b(-50.56,low+i*.242,-21.93,.327,.006,.292,grey)
+ for(let i=-1;i<=1;i++)b(-50.398,4.313,-21.93+i*.08,.005,2.572,.005,grey)
  for(const z of [-19.08,-21.59])pier(-48.11,z,.45)
  for(const z of [-15.5,-11.91])pier(-48.035,z,.39)
  // 03:30–03:35. Fixed horizontal bars above the tiled parapet,
@@ -1284,15 +1318,27 @@ export function buildTour(b,scene){
  }
  for(const h of [.36,.81,1.26,1.72])grip(-47.935,low+h,-18.89,-47.935,low+h,-21.59)
  // Visible mounting, ceiling conduit and wall extinguisher.
- grip(-50.9,5.52,-18.81,-50.9,5.52,-21.71)
- grip(-50.9,5.52,-21.71,-48.18,5.52,-21.71)
- b(-50.9,5.606,-20.21,.19,.213,.18,grey)
- for(const d of [-19.21,-21.32])grip(-50.9,5.52,d,-50.9,5.61,d)
- b(-49.73,5.976,-20.14,1.06,.035,.126,0xfffae1)
+ for(const y of [5.395,5.451]){
+  grip(-50.45,y,-18.88,-50.45,y,-21.78)
+  grip(-50.45,y,-18.88,-50.45,y-.12,-18.8)
+  grip(-50.45,y,-21.78,-50.33,y,-21.9)
+  grip(-50.33,y,-21.9,-48.19,y,-21.9)
+ }
+ b(-50.42,5.492,-21.71,.15,.239,.18,grey)
+ for(const d of [-19.21,-21.32])grip(-50.45,5.394,d,-50.53,5.51,d)
+ for(let i=0;i<8;i++){
+  const drop=t=>5.39-.13*Math.sin(t*Math.PI)
+  line(-50.33+i*.145,drop(i/8),-21.85,-50.33+(i+1)*.145,drop((i+1)/8),-21.85,.014,0x312f32)
+ }
+ b(-48.59,5.968,-20.24,.24,.044,.52,0xf5f0df)
+ b(-48.59,5.942,-20.24,.163,.012,.448,0xfffae1)
+ b(-48.31,5.742,-19.334,.163,.168,.073,metal)
+ grip(-48.31,5.742,-19.334,-48.31,5.742,-19.58)
+ b(-48.31,5.742,-19.58,.36,.124,.153,white)
  const fire=extinguisher.clone()
  fire.position.set(-50.13,low+.36,-18.906)
  scene.add(fire)
- b(-50.13,low+.63,-18.906,.072,.078,.074,grey)
+ b(-50.13,low+.63,-18.84,.072,.078,.16,grey)
  // 03:42. A separate short rise towards the frosted gallery.
  const upper=low+.63
  slab(-50.65,-48.19,-24.72,-22.89,upper,stone,.36)

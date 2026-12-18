@@ -214,6 +214,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    if(solid(-49.9,4.6,-16.55)||solid(-48.1,4.65,-16.55)||!solid(-48.1,3.46,-16.55)||
       solid(-49.3,4.5,-18.69)||!solid(-49.3,3.6,-18.69))errors.push(['bridge sightline and sill'])
+   // 03:36. Two transverse beams flank the clear centre of the ceiling.
+   for(const v of [-19.2,-20.7,-21.6]){
+    if(!solid(-48.92,5.75,v)||!solid(-50.67,5.75,v)||solid(-49.58,5.76,v))errors.push(['landing beams',v])
+   }
+   if(!solid(-50.13,4.45,-18.7)||!solid(-50.56,4.6,-21.93))errors.push(['stair jambs'])
+   for(const v of [-22.923,-20.797]){
+    if(!solid(-45.66,3.3,v)||solid(-45.66,4.15,v))errors.push(['east timber guard',v])
+   }
    // 100416 03:35–45. Landing precedes the two flights behind the grille.
    for(const z of [-19.55,-21.08])for(let u=-48.52;u> -50.46;u-=.1){
     if(!solid(u,3.01,z)||solid(u,3.42,z)||solid(u,4.52,z))errors.push(['stair lobby',u,z])
