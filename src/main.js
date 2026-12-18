@@ -1294,16 +1294,19 @@ for(const [x,z] of [[29,-15.4],[34.4,-12.5]]){
 import {northApron} from './north-apron.js'
 northApron(scene,grade,box,block,limb,crown)
 // 123342 00:42 and 01:20–26. Two trunks just outside the steel link.
-for(const [x,z] of [[42.12,23.56],[42.92,23.24],[36.65,29.55]]){
+for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
  const base=grade(x,z)
  block(x,z,.45,.45)
+ // 01:38–40. The trunk appears after the parapet ends. Keep it
+ // in the gap between the steel walkway and the stair landing.
+ const byLanding=z===27.02
  const fork=new T.Vector3(x-.22,7.62,z-.08)
  limb(new T.Vector3(x,base,z),fork,.59)
  for(let j=0;j<8;j++){
   const a=j*2.4+x,h=8.35+(j%4)*.82
-  const tip=new T.Vector3(x+Math.cos(a)*2.06,h,z+Math.sin(a)*1.46)
+  const tip=new T.Vector3(x+Math.cos(a)*(byLanding?1.66:2.06),h,z+Math.sin(a)*(byLanding?.42:1.46))
   limb(new T.Vector3(x-.16,5.84+j*.22,z),tip,.16)
-  crown(tip.x,tip.y,tip.z,1.62)
+  crown(tip.x,tip.y,tip.z,byLanding?1.21:1.62)
  }
 }
 seed=savedSeed

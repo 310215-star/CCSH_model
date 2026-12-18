@@ -1,6 +1,6 @@
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
-import {officeCut,officeLanding} from './east-office.js'
+import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
@@ -83,7 +83,7 @@ export function sharedMove(k,x,z,u,v){
  if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
+export const sharedCuts=[...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideStart,7.18,11.06,32.28,34.56],[sideStart,sideEnd,7.18,12.2,32.28,34.56]]
 export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -183,7 +183,7 @@ export function sharedStair(b,scene){
  }
  for(let k=1;k<=4;k++){
   const y=floorY(k)
-  if(k===2)officeLanding(b,y,scene)
+  if(k===2){officeLanding(b,y,scene);counterGallery(b,y)}
   else b(43.6,y+1.6,34.63,9.2,3.2,.15,stone)
   b(43.6,y+3.07,33.42,9.2,.13,2.28,tile)
   for(let i=0;i<30;i++)b(39.1+i*.31,y+.003,33.42,.009,.006,2.27,0x66676a)

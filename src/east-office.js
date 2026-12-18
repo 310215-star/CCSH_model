@@ -100,3 +100,53 @@ wall(43.86,45.66);wall(47.75,48.2)
   for(let j=0;j<5;j++)b(x-.51+j*.061,1.02,36.96,.055,.44,.27,j%2?0x59776a:0x888b86)
  }
 }
+
+// 123342 01:36.25–01:40. Replace only the first two bays west of
+// the third-floor landing. The recesses do not establish a through route.
+export const counterCuts=[
+ [34.92,38.35,7.443,9.84,34.02,34.49],
+ [34.92,38.35,7.443,10.36,34.49,36.42],
+ [26.86,39,7.448,8.72,31.81,32.21],
+ [37.44,38.98,7.448,8.86,32.21,32.82]
+]
+export function counterGallery(box,y){
+ const b=(x,h,z,w,t,d,c)=>box(x,y+h,z,w,t,d,c)
+ const stone=0x9c9990,frame=0xb1b6bb,white=0xe7e5dc,dark=0x555459
+ // Solid field-side parapet. Restore the bases of columns intersecting the cut.
+ b(32.93,.55,32.016,12.14,1.04,.21,stone)
+ b(32.93,1.08,32.016,12.14,.049,.235,0x716d69)
+ for(const x of [27.021,32.051,37.082])b(x,.684,32.01,.68,1.272,.4,stone)
+ // Shallow open trough on the approach side of the column.
+ b(38.13,.107,32.37,1.4,.13,.45,stone)
+ for(const z of [32.17,32.57])b(38.13,.25,z,1.4,.35,.06,stone)
+ for(const x of [37.46,38.8])b(x,.25,32.37,.06,.35,.36,stone)
+ b(38.13,.176,32.37,1.26,.02,.32,0x4e4b46)
+ // Two inset entries, high lights and a common pier.
+ b(36.635,2.81,34.66,3.43,.30,.20,stone)
+ b(36.635,.031,35.39,3.43,.04,2.06,0x8f8982)
+ b(36.635,1.49,36.38,3.43,2.94,.08,0x847e72)
+ b(36.635,2.91,35.53,3.43,.10,1.76,white)
+ for(const x of [35.045,36.55,38.23])b(x,1.45,35.49,.24,2.86,1.85,stone)
+ for(const [l,r] of [[35.16,36.43],[36.67,38.11]]){
+  const w=r-l,m=(l+r)/2
+  for(const x of [l,r])b(x,1.34,34.64,.058,2.65,.13,frame)
+  b(m,2.44,34.65,w,.41,.046,0x7d8b87)
+  for(const h of [.064,2.218,2.65])b(m,h,34.64,w,.048,.13,frame)
+  b(l+.06,1.125,35.27,.061,2.12,1.11,0xb0b4aa)
+  b(l+.107,1.08,35.72,.043,.045,.15,dark)
+  b(m,.77,36.12,w-.15,1.45,.23,0x605f56)
+  b(m,1.7,36.15,w-.21,.42,.13,0x4b504a)
+ }
+ b(38.67,.86,34.53,.43,.18,.052,frame)
+ b(38.67,.86,34.5,.39,.132,.014,0x7cc26e)
+ b(38.67,.86,34.49,.24,.029,.011,white)
+ for(const s of [-1,1])for(let j=0;j<5;j++)b(38.78-j*.012,.86+s*j*.012,34.489,.022,.022,.012,white)
+ // Restore the outer stringer cut away above the door recesses.
+ b(36.635,2.58,34.686,3.43,.115,.042,dark)
+ b(36.635,2.6,34.576,3.43,.056,.064,0x48474a)
+ for(let j=0;j<12;j++)b(35.104+j*.2794,2.53,34.598,.034,.038,.216,dark)
+ // Continue the window-side tray through the gap to the landing.
+ for(const z of [34.146,34.686])b(39.91,2.58,z,1.82,.115,.042,dark)
+ for(let j=0;j<7;j++)b(39.13+j*.255,2.53,34.416,.034,.038,.58,dark)
+ for(const z of [34.30,34.45,34.58])b(39.91,2.6,z,1.82,.056,.063,0x48474a)
+}
