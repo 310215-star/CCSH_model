@@ -75,6 +75,11 @@ for(let i=0;i<35;i++){
 for(const z of [-21.89,-14.64,-8.65])assert.equal(eastFree(47.53,z),false)
 
 // 100912 #344–399. Rails, piers, both long troughs and low basins.
+// 164050 00:25–34 and 01:25–30. Pass the rack, then turn into the aisle.
+const {galleryFree}=read('src/gallery.js')
+assert.equal(galleryFree(15.95,32.8,{},3),false)
+assert.equal(galleryFree(15.2,35.36,{},3),false)
+for(let i=0;i<=180;i++)assert.equal(galleryFree(13.3+i*.05,33.55,{},3),true)
 const {washFree}=read('src/east-wash.js')
 for(const x of [37.61,35.44,32,27,25.23,23.56,21.02,19.87]){
  assert.equal(washFree(x,32.65),false)

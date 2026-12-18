@@ -96,6 +96,7 @@ export function galleryFree(x,z,wings,deck){
   if(Math.hypot(x-11.84,z-32.96)<.49||Math.hypot(x-12.11,z-32.61)<.49||
      Math.hypot(x-12.49,z-32.33)<.49||Math.hypot(x-12.76,z-32.26)<.42)return false
  }
+ if(deck===3&&x>=15.57&&x<16.8&&z<32.92)return false
  if(deck===3&&x>14.57&&x<15.78&&z>34.03&&z<36.85)return false
  if(deck===3&&x<12.59&&x>bridgeEast&&z>36.16&&z<37.04)return false
  if(deck===1&&x>11.4&&x<12.94&&z>31.71&&z<36.22)return false
@@ -423,15 +424,22 @@ function eastLanding(b,k){
  b(x,3.39,36.26,w,.21,6.79,0xc9c4b8)
  for(const z of [34.47,36.65,39.31])b(x,3.18,z,w,.37,.27,wall)
  b(bridgeEast,.27,34.2,.18,.54,5.06,wall)
- b(x,.27,31.71,w,.54,.18,wall)
+ const span=k===3?16.365-bridgeEast:w,midpoint=bridgeEast+span/2
+ b(midpoint,.27,31.71,span,.54,.18,wall)
+ if(k===3){
+  b(midpoint,3.38,32.20,span,.22,1.38,wall)
+  b(midpoint,2.93,32.46,span,.074,.074,0x923531)
+  for(const z of [32.63,32.75])b(midpoint,3.04,z,span,.054,.082,0x6e6d69)
+  for(let i=0;i<4;i++)b(bridgeEast+.45+i*1.21,3.13,32.59,.028,.42,.034,0x555452)
+ }
  streetReturn(b,k,bridgeEast,streetEdge,end)
  for(let i=0;i<4;i++){
   b(bridgeEast,.59+i*.18,34.2,.05,.045,5.06,rail)
-  b(x,.59+i*.18,31.71,w,.045,.045,rail)
+  b(midpoint,.59+i*.18,31.71,span,.045,.045,rail)
  }
  for(let i=0;i<=4;i++){
   b(bridgeEast,.86,31.71+i*1.24,.052,.64,.052,rail)
-  b(bridgeEast+i*w/4,.86,31.71,.052,.64,.052,rail)
+  b(bridgeEast+i*span/4,.86,31.71,.052,.64,.052,rail)
  }
  if(k!==1)for(const z of (k===2?[35,37.43,39.52]:[35,37.34,39.55])){
   b(end-.15,2.36,z,.1,.63,.66,0xdedacc)
@@ -448,18 +456,20 @@ function eastLanding(b,k){
   b(15.32,h/2,36.87+i*.38,.34,h,.34,i===1?0xa96854:0xd4cdbb)
   for(let j=-1;j<=1;j++)b(15.32+j*.09,h+.12,36.87+i*.38+j*.06,.16,.2+.09*j+.024*i,.13,0x51704b)
  }
- for(const z of [34.74,35.76]){
+ for(const z of [34.74,35.98]){
   b(15.28,.32,z,.72,.4,.78,0xb97f58)
   b(15.23,.54,z,.66,.09,.64,0xc4875d)
   for(const dx of [-.26,.26])for(const dz of [-.28,.28])b(15.28+dx,.07,z+dz,.065,.14,.065,0x744e37)
   b(15.55,.76,z,.17,.68,.78,0xb27753)
   for(const dz of [-.37,.37])b(15.25,.61,z+dz,.65,.2,.12,0xad7353)
  }
- b(15.14,.29,35.25,.53,.06,.29,0x8a5133)
- b(15.14,.16,35.25,.06,.32,.06,0x8a5133)
- b(15.14,.4,35.25,.27,.16,.24,0x973b36)
-
- b(16.13,.009,33.52,.39,.018,2.18,0xb9afa1)
+ // 164050 00:25: one open table between the two seats. The
+ // contrasting floor strip is already drawn at the first eastWash pier.
+ for(const y of [.13,.52])b(15.18,y,35.36,.58,.05,.42,0x966342)
+ for(const x of [14.94,15.42])for(const z of [35.2,35.52])b(x,.26,z,.042,.52,.042,0x815136)
+ b(15.14,.61,35.36,.28,.13,.27,0xb33330)
+ b(15.14,.68,35.36,.24,.018,.23,0x4e3d33)
+ for(let j=0;j<6;j++)b(15.14+.071*Math.cos(j),.7+j*.013,35.36+.074*Math.sin(j),.06,.082,.067,0x466336)
 }
 
 // 163307 04:11–18. Offset from bridge centre, positive toward Jiankang Rd.

@@ -667,7 +667,11 @@ eastCorner(box,block)
 box(14.1,18.37,35.66,5.45,.26,7.7,light)
 // Open bay and separate abutment, visible between classroom and bridge.
 for(const x of [13.18,16.8]){
- box(x,9.18,31.94,.87,18.36,.93,stone)
+ // 164050 00:25–29 and 01:28–31: uninterrupted 4F opening above the pots.
+ if(x===13.18){
+  box(x,5.55,31.94,.87,11.1,.93,stone)
+  box(x,16.58,31.94,.87,3.56,.93,stone)
+ }else box(x,9.18,31.94,.87,18.36,.93,stone)
  block(x,31.94,.87,.93)
 }
 for(let k=1;k<=5;k++){
