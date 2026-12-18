@@ -178,16 +178,17 @@ function terrazzo(){
 }
 // The corridor walls use narrow courses, with the same tile turned
 // vertically at piers. Use world-space UVs instead of extruded grout.
-export const renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=0xedece7
+export const sideTile=0x424442,renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=0xedece7
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
- const polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
+ const sideFloor=new T.BoxGeometry(),polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
  const stoneColors=new Set([0x928f87,0xbdbab0,0xb8b4aa,0xb3aa99,0x9c9990,0x696355])
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
  function kind(c,w,h,d,base){
+  if(c===sideTile)return sideFloor
   if(c===renaiWall)return courses
   if(c===renaiPier)return upright
   if(c===renaiFloor||c===basementRiser||c===basementStone||c===basementStrip)return chips
@@ -289,13 +290,45 @@ export function surfaces(){
    #include <opaque_fragment>`)
  }
  mats.set(polished,surface)
+ // The side passage has its own small capture. Reusing a west-wing
+ // reflection here placed open railings under the closed window wall.
+ const sideTarget=new T.WebGLCubeRenderTarget(64,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const sideProbe=new T.CubeCamera(.08,18,sideTarget)
+ sideProbe.position.set(50.93,8.42,33.42)
+ const side=mats.get(slate).clone()
+ side.roughness=.29
+ side.customProgramCacheKey=()=> 'eastSideGloss'
+ side.onBeforeCompile=s=>{
+  mats.get(slate).onBeforeCompile(s)
+  s.uniforms.sideMap={value:sideTarget.texture}
+  s.uniforms.sideCenter={value:sideProbe.position}
+  s.vertexShader='varying vec3 sideWS;\n'+s.vertexShader.replace('vBumpMapUv=vMapUv;', 'vBumpMapUv=vMapUv;sideWS=p;')
+  s.fragmentShader='varying vec3 sideWS;uniform samplerCube sideMap;uniform vec3 sideCenter;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 delta=sideWS-sideCenter;
+   if(delta.x> -2.73 && abs(delta.y+1.02)<.01){
+    vec3 ray=reflect(normalize(sideWS-cameraPosition),vec3(0.,1.,0.));
+    vec3 walls=mix(vec3(-2.73,-1.02,-1.04),vec3(3.17,1.78,1.),step(vec3(0.),ray));
+    vec3 hit=(walls-delta)/(ray+vec3(1.e-6));
+    vec3 lookup=delta+ray*max(0.,min(hit.x,min(hit.y,hit.z)));
+    float weight=smoothstep(-2.73,-2.35,delta.x);
+    outgoingLight+=weight*textureLod(sideMap,normalize(lookup),1.95).rgb*(.09+.30*pow(1.-abs(ray.y),3.));
+   }
+   #include <opaque_fragment>`)
+ }
+ mats.set(sideFloor,side)
  function capture(r,scene,windows,westShift){
   southOpening.set(westShift-57.52,3.7,41.25)
   windows.visible=false;probe.position.set(1,5,4)
   r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
   const floor=scene.children.find(m=>m.geometry===polished)
   if(floor)floor.visible=false
+  const passage=scene.children.find(m=>m.geometry===sideFloor)
+  if(passage)passage.visible=false
   probe.update(r,scene);windows.visible=true
+  if(passage){
+   sideProbe.update(r,scene)
+   passage.visible=true
+  }
   if(floor){
    hallProbe.position.set(-37,8.12,33.15)
    hallProbe.update(r,scene)

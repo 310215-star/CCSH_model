@@ -2,7 +2,7 @@
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
-import {renaiFloor} from './finishes.js'
+import {renaiFloor,sideTile} from './finishes.js'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
 import {lowerRenai,northLimit} from './lower-renai.js'
@@ -67,7 +67,7 @@ for(let k=0;k<=4;k++){
   flat(k,39,48.2,32.28,32.49,y,0xbeb5ab)
   flat(k,39,40.63,32.49,34.56,y,ink)
   flat(k,40.63,41.12,32.49,34.56,y,0xbeb5ab)
-  flat(k,41.12,48.2,32.49,34.56,y,ink)
+  flat(k,41.12,48.2,32.49,34.56,y,sideTile)
  }else if(k)flat(k,39,48.2,32.28,34.56,y,ink)
  if(k===4)break
  const high=y+rises[k],h=high-(k===3?.15:0)
@@ -76,14 +76,14 @@ for(let k=0;k<=4;k++){
   if(start<32.28)flat(k,43.84,46.04,start,32.28,y,ink)
   flight(k,44.94,start,0,29.88-start,2.2,y,h,counts[k])
   if(k===2){
-   flat(k,48.2,sideStart,32.28,34.56,y,ink)
+   flat(k,48.2,sideStart,32.28,34.56,y,sideTile)
    const top=y+sideCount*sideRise
    flight(k,sideStart,33.42,sideRun,0,1.68,y,top,sideCount)
    flat(k,sideTop,sideEnd,32.58,34.26,top,stone)
   }
  }
  flat(k,43.84,46.04,28.1,29.88,h)
- flat(k,46.04,48.17,limit(k),30.04,high,k===1?renaiFloor:k===2?0xbeb5ab:stone)
+ flat(k,46.04,48.17,limit(k),30.04,high,k===1||k===2?renaiFloor:stone)
  const next=floorY(k+1),{n,split,mid}=bend(h,next)
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
  if(k===1){
@@ -363,7 +363,7 @@ export function sharedStair(b,scene){
  const daylight=new PointLight(0xdceaff,12,5.4)
  daylight.position.set(39.68,floor+1.43,30.55)
  scene.add(daylight)
- for(const [x,y,z,intensity] of [[50.8,floor+1.95,33.67,2.1],[54,floor+1.46,33.27,1.7],[sideTop,floor+sideCount*sideRise+1.82,33.42,8]]){
+ for(const [x,y,z,intensity] of [[50.8,floor+1.95,33.67,1.2],[53.11,floor+2.41,33.42,6],[sideTop,floor+sideCount*sideRise+1.82,33.42,5]]){
   const light=new PointLight(0xfff4dc,intensity,4)
   light.position.set(x,y,z)
   scene.add(light)
@@ -378,7 +378,25 @@ export function sharedStair(b,scene){
  b((sideStart+sideEnd)/2,12.15,33.42,sideEnd-sideStart,.1,2.26,tile)
  hand(sideStart,32.69,sideTop,32.69,floor,top,-1)
  b(sideTop+.72,top+.88,32.69,1.44,.046,.046,iron)
- b(sideEnd-.055,top+1.42,33.42,.11,2.87,1.82,0xb8b5a5)
+ // 02:03.47. Only the head of the stairs is visible. The dark
+ // recess and lighter vertical frames do not establish an exit.
+ b(sideEnd-.055,top+1.42,33.42,.11,2.87,1.82,0x6d6b62)
+ for(const z of [32.67,33.11,33.9,34.18]){
+  b(sideEnd-.16,top+1.25,z,.12,2.5,.063,iron)
+ }
+ b(sideEnd-.17,top+2.48,33.42,.11,.074,1.65,iron)
+ b(sideEnd-.13,top+1.21,34.04,.03,2.42,.21,0xe1decd)
+ b(sideEnd-.13,top+1.21,32.88,.03,2.42,.36,0x454542)
+ b(sideEnd-.19,top+.27,33.51,.085,.54,.19,0x978448)
+ // A thin cap above the green board, skirting below the windows,
+ // and a jamb at the change from frosted glazing to the stair.
+ b(50.29,floor+2.34,32.43,4.14,.06,.12,iron)
+ b(midX,floor+.059,34.45,len,.118,.083,0x353434)
+ b(52.5,floor+1.42,34.381,.13,2.84,.17,stone)
+ b(53.89,floor+1.46,32.47,.25,2.92,.23,0xe3dfd2)
+ for(const h of [1.06,1.71])for(const x of [48.51,49.83,51.61])b(x,floor+h,32.488,.024,.024,.041,iron)
+ b(53.11,floor+2.53,33.42,1.76,.07,.15,0xfff6de)
+ b(sideStart+.09,floor+2.85,33.42,.28,.28,1.83,stone)
 }
 
 // 123342 00:56–01:07. The white link fence and the descending
