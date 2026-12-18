@@ -173,6 +173,11 @@ export function galleryDetails(box,wings,scene){
    for(const z of [coreZ+.08,side,courtEdge-.08])b(.21,.82,z,.05,.68,.05,purple)
    if(k===2){thirdRoomShell(b);timeline(scene,y,thirdRoom.front)}
    for(const z of [courtEdge,streetEdge]){
+    if(k===1){
+     for(let i=0;i<=9;i++)b(postX(i),1.96,z,.052,1.74,.054,purple)
+     for(let i=0;i<84;i++)b(bridgeWest+i*length/84,1.94,z,.009,1.72,.009,iron)
+     for(let i=0;i<15;i++)b(mid,1.12+i*.113,z,length,.009,.009,iron)
+    }
     const street=z===streetEdge
     const inner=street?-.075:.075
     for(let n=0;n<5;n++)b(mid,.22+n*.225,z,length,.028,.036,purple)
@@ -260,15 +265,40 @@ export function galleryDetails(box,wings,scene){
    b(-9.07,3.07,32.1,3.35,.38,.33,stone)
   }
   // 164050 00:18–00:31. Turn left off the bridge into a wider seating bay.
-  if(k===1)secondStudy(b)
+  if(k===1){
+   secondStudy(b)
+   for(const x of [17.6,19,24.6,28.2]){
+    b(x,.24,32.59,.82,.48,.38,0xa99885)
+    for(let j=0;j<9;j++)b(x+.33*Math.sin(j),.6+.14*Math.cos(j*4),32.59+.16*Math.cos(j),.17,.31,.16,j%2?0x54724a:0x6a884c)
+   }
+   for(let j=0;j<5;j++)b(18.4+4.73*j,.018,33.59,.18,.027,2.92,0xbfb9b2)
+  }
   if(k===2)readingBay(b)
   if(k===3)eastStudy(b,16.8,wings.east.right)
   if(k<4){
    eastLanding(b,k)
    if(k===1){
-    b(15.52,1.18,37.06,.15,2.36,.69,0x706961)
-    b(15.54,1.16,35.68,.08,1.69,1.67,0xb49dab)
-    for(let i=0;i<4;i++)for(let j=0;j<4;j++)b(15.47,.56+j*.39,35.11+i*.39,.05,.31,.3,(i+j)%2?0xe6dacd:0xa96e96)
+    // 123342 00:14–24. Backdrop faces west; the turn is clear on its north.
+    b(15.53,1.22,38.85,.18,2.44,1.22,0x736863)
+    b(15.42,1.38,38.85,.05,1.66,.98,0x385457)
+    for(const z of [38.3,39.4])b(15.37,1.24,z,.065,2.48,.06,steel)
+    b(15.39,1.32,35.09,.16,1.25,.62,0xebe7db)
+    for(const z of [34.95,35.23])b(15.29,1.74,z,.06,.09,.09,0xb32e2b)
+    for(const z of [35.36,38.05]){
+     b(15.05,.29,z,.38,.58,.38,0x943933)
+     for(let i=0;i<8;i++)b(15+.18*Math.sin(i),.64+.035*i,z+.19*Math.cos(i),.16,.33,.15,0x426534)
+    }
+    for(let i=0;i<15;i++){
+     const w=.042*(i-7)
+     b(12.13+w,.75,32.55,.043,.05,2*Math.sqrt(.118-w*w),0x555252)
+    }
+    b(12.13,.37,32.55,.07,.74,.07,steel)
+    for(const x of [11.67,12.59]){
+     b(x,.45,32.55,.36,.06,.38,iron)
+     for(const z of [32.4,32.7])b(x,.23,z,.044,.46,.045,steel)
+    }
+    b(15.54,1.16,37.03,.08,2.29,2.27,0xb49dab)
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++)b(15.47,.22+j*.375,36.08+i*.375,.05,.36,.36,(i+j)%2?0xf1ede8:0x876987)
    }else if(k===2){
     b(13.6,.006,37.94,4.37,.012,2.42,0x888780)
     // 02:43, pedestal table, chairs and notices below the high windows.

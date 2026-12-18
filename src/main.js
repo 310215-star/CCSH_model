@@ -773,7 +773,14 @@ for(let i=0;i<gradeX.length-1;i++)for(let j=0;j<3;j++){
    const y=grade(l,south)
    groundVertices.push(l,-drop,c,l,y,south,r,-drop,c,r,-drop,c,l,y,south,r,y,south)
   }
-  slope(a,west,d)
+  // Split out the trackside ramp and taper the tunnel approach.
+  for(const [l,r] of [[a,-44.4],[-44.4,-29.4]]){
+   for(const [n,s] of [[c,30.34],[30.34,d]]){
+    const h=(x,z)=>x>a&&z<d?-drop:grade(x,z)
+    groundVertices.push(l,h(l,n),n,l,h(l,s),s,r,h(r,n),n,r,h(r,n),n,l,h(l,s),s,r,h(r,s),s)
+   }
+  }
+  slope(-29.4,west,d)
   slope(west,east,north)
   slope(east,q,d)
   groundVertices.push(q,-drop,c,q,-drop,d,b,-drop,d,q,-drop,c,b,-drop,d,b,-drop,c)
@@ -947,6 +954,14 @@ for(let i=0;i<=laneCount;i++){
  a.fillStyle='#fff2dc';a.fillRect(sx0,1024-(offset+.0525)*pz,sx1-sx0,.105*pz)
 }
 for(const x of [sx0+1,sx1-4])a.fillRect(x,1024-(trackBand-.38)*pz,2.5,laneWidth*laneCount*pz)
+// West straight: lane 6 is by the building.
+a.save()
+a.textAlign='center';a.textBaseline='middle';a.font='bold 17px sans-serif'
+for(let i=0;i<laneCount;i++){
+ a.save();a.translate(sx0+28,1024-(outerMargin+(i+.5)*laneWidth)*pz)
+ a.rotate(Math.PI/2);a.fillText(String(laneCount-i),0,0);a.restore()
+}
+a.restore()
 const tex=new T.CanvasTexture(track);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 import {courtEquipment} from './court-equipment.js'
 courtEquipment(goals,fieldZ,drop,box,block,scene)
@@ -963,6 +978,8 @@ function terrace(x,z,w,d,h,color){
 }
 siwei(box,block,scene,grade)
 function elevation(x,z){
+ const rampFloor=trackRampHeight(x,z)
+ if(rampFloor!==undefined)return rampFloor
  const passage=linkHeight(x,z)
  if(passage!==null)return passage
  const entryY=siweiHeight(x,z)
@@ -1494,7 +1511,7 @@ const views=[
  ['永福路端 · 二樓白磚通道入口',westShift-55.36,29.95,0,-.11,5.35,0,true]]
 import {subtractBoxes,openings,eastDeck,eastFree,eastRise} from './east-route.js'
 import {ramps,rampAt,rampY,entryFree,entranceGeometry} from './vehicle-entry.js'
-import {linkCut,recessCut,arcadeCut,linkHeight,linkFree,westLink} from './west-link.js'
+import {linkCut,recessCut,arcadeCut,trackRamp,trackRampHeight,trackRampMove,linkHeight,linkFree,westLink} from './west-link.js'
 const portalCuts=[
  [-82,-59.8,-.38,3.1,37.8,43.8],
  [-82,-61.56,-.38,3.12,46.24,49.15],
@@ -1508,7 +1525,11 @@ entranceGeometry(scene,box,block)
 // The ground crossing also cuts the upper enclosure of the B2 ramp.
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[linkCut,recessCut,arcadeCut])
 westLink(box,grade)
+trackRamp(box)
+import {sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
+subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)
 eastDeck(box)
+sharedStair(box)
 import {hallCollision} from './hall-collision.js'
 import {buildTour,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
@@ -1522,16 +1543,18 @@ for(let i=foliage.length-1;i>=0;i--){
 const tourStart=views.length
 views.push(
  ['12/18 · B1 往永福路出口',-53.44,13,1.57,-.13,0,1],
- ['12/18 · 一樓紅磚梯口',-46.1,44.22,1.57,-.06],
+ ['12/18 · 一樓紅磚梯口',-46.1,47.22,1.57,-.06],
  ['12/18 · 二樓木坡道入口',westShift-55.25,33.26,0,-.27,5.35,0,true],
  ['12/18 · 白磚走廊回望坡道',-50.48,19,-1.65,-.19,5.35,0,true],
- ['12/18 · 電梯旁木橋',-50.5,-10.6,-1.57,-.12,5.35,0,true],
+ ['12/18 · 電梯旁木橋',-50.49,-6.8,-.27,-.12,5.35,0,true],
  ['12/18 · 四維樓二樓外廊',-34,-21.8,-1.57,-.07,5.35,0,true],
  ['12/18 · 信義樓坡道與短階',-25.3,-26,-1.57,-.1,5.35,0,true],
  ['12/18 · 二樓黃牆與格櫃',12.85,-28.1,0,-.1,5.35,0,true],
- ['12/18 · 教資中心二樓梯廳',18.45,-39.08,-.31,.01,5.35,0,true],
+ ['12/18 · 教資中心二樓梯廳',20.25,-39.64,-.28,.01,5.35,0,true],
  ['12/18 · 教資中心三樓',13,-39,3.14,-.11,9.05,0,true],
  ['12/18 · 教資中心四樓',13,-39,3.14,-.11,14.1,0,true])
+views.push(['二樓 · 東棟共用梯',44.94,33.54,0,-.32,5.35,0,true],['三樓 · 東棟共用梯',44.94,33.54,0,-.32,9.05,0,true])
+views.push(['一樓 · 跑道旁長坡',-45.24,29.49,-1.57,-.2],['仁愛樓一樓 · 共用梯',47,29,1.57,-.04],['五樓 · 東棟共用梯',40.2,33.43,0,-.55,16.45,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
@@ -1589,6 +1612,9 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 function free(u,v){
+ if(deck===0){const pass=trackRampMove(x,z,u,v);if(pass!==null)return pass}
+ const shared=sharedMove(deck,x,z,u,v)
+ if(shared!==null)return shared!==false
  const route=tourMove(deck,x,z,u,v)
  if(route!==null)return route!==false
  const west=westMove(deck,x-westShift,z,u-westShift,v)
@@ -1616,7 +1642,7 @@ function free(u,v){
  return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 function move(u,v){
  if(!free(u,v))return
- const nextTour=tourMove(deck,x,z,u,v)
+ const nextTour=sharedMove(deck,x,z,u,v)??tourMove(deck,x,z,u,v)
  deck=nextTour??westMove(deck,x-westShift,z,u-westShift,v)??deck
  if(active!==null||v<=coreZ&&z>coreZ&&Math.abs(u-coreX)<3.82){
   const next=stairStep(deck,active,u-coreX,coreZ-v)
@@ -1631,7 +1657,7 @@ function move(u,v){
  x=u;z=v
 }
 function walkHeight(){
- const route=tourHeight(deck,x,z)
+ const route=sharedY(deck,x,z)??tourHeight(deck,x,z)
  if(route!==undefined)return route
  const localX=x-westShift
  if((localX< -56||deck===2&&inTableBay(localX,z)||deck===1&&localX< -53.3&&z<31.06)&&(deck===1||deck===2))return westY(deck,localX,z)

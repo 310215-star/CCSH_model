@@ -72,6 +72,14 @@ export function westLink(b,grade){
  }
  for(let j=-10;j<=10;j++)b(linkX+j*.235,2.74,45.895,.035,.056,.64,0x757371)
  for(let j=0;j<4;j++)b(linkX,2.81,45.72+j*.11,4.76,.072,.074,0x454349)
+ // 170957 01:30–32. Sliding entrance and stacked mats by the start.
+ for(const z of [25.3,26.68]){
+  b(-48.03,.25,z,.09,2.55,1.33,0x344c50)
+  for(const d of [-.66,.66])b(-47.96,.25,z+d,.055,2.57,.055,0xc6c3bc)
+  for(const h of [.04,.12,1.51])b(-47.96,h,z,.05,.053,1.34,0x7eaa9d)
+ }
+ for(const z of [18.9,20.56,22.25])for(let i=0;i<9;i++)
+  b(-47.81,-.91+i*.091,z,.65,.085,1.48,0x317760+i%2*0x081009)
  // Fire cabinet and riser on the left, horizontal joints on both walls.
  const left=linkX-half
  b(left+.25,1.57,34.92,.114,3.14,.114,0x95362b)
@@ -95,4 +103,51 @@ export function westLink(b,grade){
  }
  b(linkX-half+.32,.67,36.92,.22,.65,.22,0xb43726)
  b(linkX-half+.32,1.04,36.92,.13,.1,.11,0x4f5253)
+}
+
+// 170957 01:36. The return at the far end isn't filmed. Keep the rail
+// closed there until the next landing is verified.
+const start=-44.4,end=-29.4,north=28.64,south=30.34
+export const trackRampY=x=>-1.035+(x-start)/(end-start)*1.12
+export function trackRampMove(x,z,u,v){
+ const inside=(a,b)=>a>=start&&a<end&&b>=north&&b<=south
+ if(!inside(x,z)&&!inside(u,v))return null
+ if(u<start)return v>north+.25&&v<south-.25
+ if(u>end-.24||v<north+.25||v>south-.25)return false
+ return inside(x,z)||x<start
+}
+export function trackRampHeight(x,z){
+ if(x>=start&&x<=end&&z>=north&&z<=south)return trackRampY(x)
+ // Transition from the tunnel apron to the track and ramp mouth.
+ if(x>=-47.5&&x<start&&z>=north&&z<=31.46){
+  const t=(x+47.5)/(start+47.5),v=(z-north)/(31.46-north)
+  return -1.055+1.055*((1-t)*v+t*Math.max(0,(z-south)/(31.46-south)))
+ }
+}
+export function trackRamp(b){
+ const rail=0xb1b6bb
+ const sloped=(z,w,h,t,color)=>{
+  const [m]=b((start+end)/2,trackRampY((start+end)/2)+h,z,end-start,t,w,color)
+  m.elements[1]=1.12
+ }
+ sloped(29.49,1.7,-.09,.18,0x9c9990)
+ for(const z of [north+.05,south-.05]){
+  for(const h of [.68,.96])sloped(z,.046,h,.048,rail)
+  for(let i=0;i<=14;i++){
+   const x=start+i*(end-start)/14
+   b(x,trackRampY(x)+.49,z,.05,.98,.05,rail)
+  }
+ }
+ for(const h of [.68,.96])b(end,h+.085,29.49,.05,.05,1.65,rail)
+ // Recessed panels below the tiled platform, visible at the ramp mouth.
+ b(-36.9,-.56,30.44,15,1.31,.18,0x9c9990)
+ for(let i=0;i<12;i++){
+  const x=start+.63+i*1.25
+  b(x,-.52,30.33,1.22,1.17,.04,0x777363)
+  for(let j=0;j<15;j++)b(x,-1.04+j*.073,30.302,1.16,.052,.019,0xb1b6bb)
+  b(x-.61,-.52,30.31,.044,1.17,.046,0x464449)
+ }
+ for(let i=0;i<9;i++)b(start+.6+i*1.65,trackRampY(start+.6+i*1.65)+.002,29.49,.012,.006,1.58,0x696355)
+ b(-36.9,-.04,30.96,15,.18,1.24,0xd4cbb9)
+ sloped(28.69,.08,-.64,1.25,0x85837d)
 }

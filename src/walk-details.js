@@ -162,7 +162,7 @@ export function streetWalk(b,block){
   block(x,47.34,.62,1.7)
  }
  const tyre=new T.TorusGeometry(.33,.024,6,24).rotateY(Math.PI/2)
- for(const x of [-50,-50.71]){
+ for(const x of [-40,-40.71]){
   for(const z of [46.84,47.95]){
    b(x,.43,z,1,1,1,0x333635,tyre)
    for(let i=0;i<6;i++)b(x,.43,z,.009,.648,.009,metal)[0].makeRotationX(i*Math.PI/6).scale(new T.Vector3(.009,.648,.009)).setPosition(x,.43,z)

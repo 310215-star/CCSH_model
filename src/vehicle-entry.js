@@ -218,6 +218,11 @@ export function entranceGeometry(scene,b,block){
   for(const s of [-1,1])b(e-.322,-.39,z+s*1.356,.026,.39,.043,ivory)
   b(e-.34,-.39,z,.026,.24,.33,ivory)
 
+  // 170957 02:22–02:30. A bright first bay beyond the drain.
+  const lamp=new T.PointLight(0xfff3da,8,7,2)
+  lamp.position.set(e+1.5,-.95,z)
+  scene.add(lamp)
+  b(e+1.4,-.32,z,.22,.08,1.65,0xfffae5)
   // Slab and portal past the low lintel.
   b(e+1,-.14,z,2,.26,2.75,grey)
   b(e+1,-1.56,z+1.36,2,3,.18,0xbec5b8)

@@ -55,8 +55,7 @@ export function studyBay(box,y){
    b(11.91,h,z,.032,p+.03,p+.03,white,g)
   }
  }
- // End the gallery against the window jamb with a solid return.
- b(11.75,1.38,-26.57,.16,2.76,2.24,tile)
+ // The fourth-floor gallery continues west past the jamb.
  b(11.94,2.54,-26.56,.48,.51,2.22,tile)
  b(12.88,.007,-27.63,2.26,.014,.09,0xaca697)
  // The old parapet began east of the opening and left a gap in front.

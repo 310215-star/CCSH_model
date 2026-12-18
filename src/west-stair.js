@@ -266,6 +266,13 @@ export function westStair(b,scene){
   back.setAttribute('color',new Float32BufferAttribute(colors,3))
   const glow=new Mesh(back,new MeshBasicMaterial({vertexColors:true,toneMapped:false}))
   glow.position.set(x-(alongZ?.45:0),7.16,z+(alongZ?0:.41))
+  // Leave the east return clear above the first-floor flight.
+  if(!alongZ){
+   // Keep the light backing behind the grille, out of the shared lobby.
+   // The inside edge of the 2F landing is at local x = -59.
+   glow.scale.x=(length/2+1)/length
+   glow.position.x-=(length/2-1)/2
+  }
   scene.add(glow)
  }
  whitePassage(b,lowerLevel,scene)
