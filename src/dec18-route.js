@@ -93,7 +93,7 @@ flat(1,-54.18,-53.02,36.43,38.61,landingY,stone,[-54.18,-53.02,36.2,38.29])
 
 // 02:14. Turn before the stone post. Stay behind the existing purple rail.
 rect(1,-50.94,-50.12,31.46,33.3,3.7)
-flat(1,-49.22,-46.44,30.14,32.14,3.7,wood,[-50.64,-46.8,30.14,31.86])
+flat(1,-49.16,-46.765,30.14,32.14,3.7,wood,[-50.64,-47.11,30.14,31.86])
 flight(1,-47.79,30.14,0,-10.18,2.05,3.7,low,0,wood)
 flat(1,-49.34,-46.76,18.04,19.96,low,wood,[-50.7,-47.1,18.37,19.96])
 // White corridor continues past the old artificial end wall.
@@ -173,7 +173,9 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&((Math.abs(u-1.98)<.51||Math.abs(u-8.69)<.51)&&v> -29.49&&v< -28.46))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
-  if(k===1&&u> -49.2&&u< -48.74&&v>30.12&&v<31.32)return false
+  if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
+  if(k===1&&u> -50.8&&u< -49.22&&v>30.12&&v<31.46)return false
+  if(k===1&&v>=19.96&&v<=30.14&&(u< -48.47||u> -47.11))return false
   if(k===1&&u< -49.12&&u> -49.68&&v>30.12&&v<31.43)return false
   if(k===1&&u> -48.27&&u< -47.64&&v> -11.73&&v< -11.33)return false
   if(k===1&&a===undefined&&u> -49.94&&v>20&&v<31.88)return false
@@ -207,7 +209,14 @@ export function buildTour(b,scene){
  }
  for(const [l,r,n,s,y,c] of material){
   slab(l,r,n,s,y,c)
-  if(c===wood){
+  if(c===wood&&n===30.14){
+   // Boards cross the direction of travel and turn with the ramp.
+   for(let i=0;i<18;i++){
+    const x=l+(r-l)*(i+.5)/18
+    b(x,y+.001,(s+n)/2,.006,.002,s-n,0x362d26)
+    for(const d of [-.04,-.02,.02,.04])b(x+d,y+.001,(s+n)/2,.003,.002,s-n,0x513e33)
+   }
+  }else if(c===wood){
    const count=Math.ceil((s-n)/.105)
    for(let i=0;i<count;i++)b((l+r)/2,y+.002,n+(i+.5)*(s-n)/count,r-l,.004,.007,0x382d28)
   }
@@ -218,6 +227,7 @@ export function buildTour(b,scene){
    const f=(j+.5)/n,h=a+(end-a)*(count?(j+1)/n:f)
    const t=count?.21:.135
    const [m]=b(x+dx*f,h-t/2,z+dz*f,dx?length/n:w,t,dx?w:length/n,count?c:[0x6b5146,0x805d4b,0x795747][j%3])
+   if(x===-47.79)for(const d of [-.036,-.018,0,.018,.036])b(x,h+.001,z+dz*f+d,w,.002,.003,0x46352f)
    if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
   }
@@ -733,13 +743,63 @@ export function buildTour(b,scene){
  slab(-54.18,-53.02,35.68,36.43,3.7,0x65666a,.04)
  b(-53.3626,3.702,36.435,1.62,.004,.115,stone)
  for(const z of [36.374,36.496])b(-53.3626,3.702,z,1.62,.004,.007,0x514f4d)
- // The low white landing and the timber entry are separated by a post.
- b(-49.51,4.09,30.63,.31,.77,.31,stone)
- rail(-49.51,30.64,-49.51,31.17,3.7,3.7,metal)
- // Timber bypass and lower landing. Leave both rail mouths clear.
- rail(-49.15,30.16,-48.8,30.16,3.7)
- rail(-46.81,30.14,-46.81,32.04,3.7)
- rail(-46.81,32.04,-49.77,32.04,3.7)
+ // 100416 02:04–02:23. Purple parapet on the gallery side,
+ // pickets on the track side. No second white fence across the gallery.
+ const edge=-46.832,insideEdge=-48.748
+ rail(edge,30.14,edge,32.14,3.7,3.7,white,true)
+ rail(edge,32.14,-47.72,32.14,3.7,3.7,white,true)
+ rail(-49.29,30.16,insideEdge,30.16,3.7,3.7,white,true)
+ // Replace the cropped pier below the transfer beam, behind the turn.
+ b(-47.963,5.04,32.44,.64,2.68,.6,stone)
+ b(-47.963,6.21,32.1,.64,.37,.72,stone)
+ for(const y of [3.84,4.57,5.30,6.03])b(-47.963,y,32.44,.644,.009,.604,grey)
+ // Small pots sit on the timber side of the purple rail (02:15).
+ const potShape=new CylinderGeometry(.045,.033,.074,10)
+ const clay=new MeshStandardMaterial({color:0x58443a})
+ const blade=new CylinderGeometry(.002,.017,.081,5)
+ const greens=[0x395125,0x657c36,0x859344].map(color=>new MeshStandardMaterial({color}))
+ for(let j=0;j<6;j++){
+  const x=-49.66+.21*j
+  const pot=new Mesh(potShape,clay)
+  pot.position.set(x,4.306,32.16)
+  scene.add(pot)
+  for(let i=0;i<7;i++){
+   const a=i*2.4+j
+   const leaf=new Mesh(blade,greens[(i+j)%3])
+   leaf.position.set(x+.022*Math.sin(a),4.362,32.16+.022*Math.cos(a))
+   leaf.rotation.set(.58+.17*(i%4),a,0,'YXZ')
+   scene.add(leaf)
+  }
+ }
+ // Round stainless handrails wrap the tiled pier and follow the slope.
+ function grip(x,y,z,u,h,v){
+  const mesh=new Mesh(new CylinderGeometry(.022,.022,Math.hypot(u-x,h-y,v-z),12),gripFinish)
+  mesh.position.set((x+u)/2,(y+h)/2,(z+v)/2)
+  mesh.quaternion.setFromUnitVectors(mesh.up,mesh.position.clone().set(u-x,h-y,v-z).normalize())
+  scene.add(mesh)
+ }
+ const gripFinish=new MeshStandardMaterial({color:0xb2b7b8,metalness:.44,roughness:.28})
+ for(const dy of [.7173,1.1773]){
+  const h=3.7+dy
+  grip(-49.242,h,31.206,-48.65,h,31.206)
+  grip(-48.65,h,31.206,-48.65,h,30.14)
+  grip(-48.65,h,30.14,-48.65,low+dy,19.96)
+  grip(-46.93,h,32.12,-46.93,h,30.14)
+  grip(-46.93,h,30.14,-46.93,low+dy,19.96)
+  grip(-46.93,h,32.12,-47.72,h,32.12)
+  grip(-47.72,h,32.12,-47.72,h,32.18)
+  for(const x of [-48.65,-46.93]){
+   const offset=x===-48.65?-.1:.1
+   grip(x,low+dy,19.96,x+offset,low+dy,19.96)
+   grip(x+offset,low+dy,19.96,x+offset,low+dy-.17,19.96)
+  }
+  for(const side of [-1,1])for(let j=0;j<=8;j++){
+   const z=30.14-10.18*j/8,y=h+(low-3.7)*j/8
+   const x=-47.79+side*.86
+   grip(x,y,z,x,y-.14,z)
+   grip(x,y-.14,z,x+side*.1,y-.14,z)
+  }
+ }
  rail(-46.81,18.11,-46.81,19.96,low)
  rail(-49.14,18.11,-46.81,18.11,low)
  // Ground supports follow the recessed door and track grade in westLink.

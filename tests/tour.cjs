@@ -72,6 +72,14 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 02:14–23. One purple parapet, a supported pier and a clear turn.
+   for(const y of [3.94,4.47,5.39,6.15]){
+    if(!solid(-47.96,y,32.44))errors.push(['missing turn pier',y])
+    if(solid(-49.1,y,32.04))errors.push(['duplicate gallery guard',y])
+   }
+   for(const [u,v,du,dv] of [[-50.4,31.47,0,-.05],[-47.13,31.55,.05,0],[-48.45,26,-.05,0],[-47.13,23,.05,0]]){
+    if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['timber edge',u,v])
+   }
    // 100416 01:56. Looking south, the east leaf opens into the room.
    for(const y of [4.15,5.2]){
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
