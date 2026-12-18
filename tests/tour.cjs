@@ -72,6 +72,14 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 02:39–44. The opening must survive final scene cuts.
+   for(const h of [3.39,4.19,5.11]){
+    for(let x=-52.76;x<=-51.3;x+=.05)if(solid(x,h,19.31))errors.push(['blocked door',x,h])
+    for(const z of [17.53,20.47])if(!solid(-51.52,h,z))errors.push(['missing reveal',z,h])
+   }
+   for(const [u,v,du,dv] of [[-48.43,19.72,-.05,0],[-47.79,18.49,0,-.05],[-47.12,19,.05,0]]){
+    if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lower landing edge',u,v])
+   }
    // 100416 02:14–23. One purple parapet, a supported pier and a clear turn.
    for(const y of [3.94,4.47,5.39,6.15]){
     if(!solid(-47.96,y,32.44))errors.push(['missing turn pier',y])

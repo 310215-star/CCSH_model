@@ -5,6 +5,8 @@ import {basementRiser} from './finishes.js'
 // visible portion is traversable; no destination has been established.
 const north=11.2,outer=-53.94,inner=-56.55,railZ=30.88
 const pitch=3.92, bend=north+4*pitch, pierFace=inner+.54
+// 100416 02:42. Opening between two reveals, under the original beam.
+const reveals=[17.53,20.47]
 export function passageCut(y){
  return [inner-.13,-49.28,y-.13,y+3.44,north,31.02]
 }
@@ -12,9 +14,12 @@ export function passageMove(x,z){
  if(z>=31.06||x< -56.69||x> -53.3)return null
  if(z<north+.42||z>railZ-.34||x>outer-.33)return false
  // Include body clearance at the reveals and projecting parapet.
- if(z<bend+.48&&Math.abs(z-north-Math.round((z-north)/pitch)*pitch)<.48&&x<pierFace+.24)return false
+ const bay=Math.round((z-north)/pitch)
+ if(z<bend+.48&&bay!==2&&Math.abs(z-north-bay*pitch)<.48&&x<pierFace+.24)return false
+ if(reveals.some(d=>Math.abs(z-d)<.48)&&x<pierFace+.24)return false
+ if(z>17.7&&z<18.38&&x<inner+1.07)return false
  if(z>bend-.47&&z<bend+1.13&&x>outer-.68)return false
- if(z>21.66&&z<22.99&&x<inner+1.01)return false
+ if(z>20.47&&z<22.99&&x<inner+1.01)return false
  if(z>26.98)return x> -56.52||z>27.96
  return x>inner+.5&&x<outer-.54
 }
@@ -25,7 +30,8 @@ export function whitePassage(b,y,scene){
  // Join to the white stair landing without a second coplanar slab.
  box((outer+inner)/2,-.091,(north+26.99)/2,outer-inner,.182,26.99-north,basementRiser)
  box((outer-55.8)/2,-.091,(26.99+railZ)/2,outer+55.8,.182,railZ-26.99,basementRiser)
- box(inner-.04,1.7,19.1,.17,3.4,15.8,tile)
+ for(const [a,b] of [[north,19],[19.625,27]])box(inner-.04,1.7,(a+b)/2,.17,3.4,b-a,tile)
+ box(inner-.04,2.86,19.3125,.17,1.08,.625,tile)
  box((inner+outer)/2,3.33,z,outer-inner,.22,len,tile)
  box(outer,.42,z,.2,.84,len,tile)
  box(outer,.86,z,.25,.055,len,0xf2eee4)
@@ -55,7 +61,7 @@ export function whitePassage(b,y,scene){
   const d=north+j*pitch
   // 140832 39–45. Open span over the outer parapet at the two
   // nearest classroom bays. Keep the overhead cross beams.
-  for(const x of (j===5?[outer]:j===2||j===3?[inner]:[inner,outer])){
+  for(const x of (j===5?[outer]:j===2?[]:j===3?[inner]:[inner,outer])){
    const projection=x===inner&&j<=4?pierFace-inner-.2:0
    box(x+projection/2,1.65,d,.4+projection,3.3,.44,tile)
    const side=x===inner?x+.2+projection:x-.2
@@ -87,7 +93,7 @@ export function whitePassage(b,y,scene){
    box(inner+.066,.06,center,.023,.12,3.48,0x928f87)
    for(let k=0;k<16;k++)box(inner+.066,.12+k*.052,center,.007,.005,3.48,dark)
    for(let k=-8;k<=8;k++)box(inner+.067,.54,center+k*.197,.009,.84,.005,dark)
-  }else if(j<3){
+  }else if(j===0){
    box(inner+.055,1.19,d+1.06,.06,2.38,1.05,0x586364)
    for(const h of [.18,1.01,2.21])box(inner+.1,h,d+1.06,.05,.035,1.08,steel)
    box(inner+.095,1.83,d+2.64,.08,1.34,1.78,0x708182)
@@ -102,10 +108,55 @@ export function whitePassage(b,y,scene){
   box(inner+.16,2.92,d,.63,.43,3.92,tile)
   box(inner+.16,2.68,d,.65,.05,3.92,0xb3b19e)
  }
- box(inner+.39,.59,22.34,.74,1.18,.77,0x9857aa)
- for(let j=0;j<3;j++){
-  box(inner+.77,.59,22.085+j*.255,.024,1.15,.248,0xd068d6)
-  box(inner+.785,.99,22.155+j*.255,.009,.068,.022,steel)
+ // The red mat faces the ramp. The second panel from the south is open.
+ for(const d of reveals){
+  box(inner+.17,1.48,d,.74,2.96,.44,tile)
+  for(let j=-2;j<=2;j++)box(pierFace,1.48,d+j*.086,.012,2.96,.006,dark)
+  for(const sign of [-1,1])for(let j=1;j<9;j++)box(inner-.2+j*.082,1.48,d+sign*.22,.005,2.96,.008,dark)
+  for(let j=1;j<12;j++)box(inner+.17,j*.245,d,.75,.006,.45,dark)
+  box(inner+.17,.065,d,.76,.13,.46,0x928f87)
+ }
+ // Only the strip behind the open sliding panel is visible.
+ box(inner-1.1,1.16,19.3125,.04,2.32,.625,0x55524b)
+ for(const d of [19,19.625])box(inner-.48,1.16,d,1.24,2.32,.035,0x767168)
+ for(const h of [.01,2.31])box(inner-.48,h,19.3125,1.24,.02,.625,0x827e76)
+ box(inner-1.07,1.935,19.3125,.027,.53,.59,0xc2bda1)
+ for(let i=0;i<6;i++)box(inner-1.05,1.935,19.05+i*.105,.015,.53,.018,dark)
+ for(const d of [18.0625,18.6875,19.9375])box(inner+.074,1.16,d,.045,2.32,.625,0x282f30)
+ box(inner+.17,2.55,19,.29,.5,2.5,tile)
+ for(const d of [17.75,18.375,19,19.625,20.25])box(inner+.136,1.15,d,.085,2.3,.045,steel)
+ for(const d of [18.0625,18.6875,19.9375]){
+  box(inner+.115,1.61,d,.04,1.3,.58,0x485c5d)
+  box(inner+.115,.48,d,.04,.96,.58,0xb5b7b3)
+  for(const h of [.055,.95,2.26])box(inner+.149,h,d,.059,.075,.6,steel)
+  box(inner+.165,.89,d+.236,.062,.19,.065,0xc1b798)
+ }
+ box(inner+.145,1.62,19.94,.02,.76,.53,0xdadacf)
+ box(inner+.145,1.48,18.07,.02,.31,.21,0xddd8cc)
+ box(inner+.415,.012,19.29,.48,.024,.86,0x793534)
+ box(inner+.434,.078,20.075,.205,.156,.219,0x8a2631)
+ const fire=new Mesh(new CylinderGeometry(.077,.077,.47,12),new MeshStandardMaterial({color:0xb11f30}))
+ fire.position.set(inner+.434,y+.304,20.075)
+ scene.add(fire)
+ box(inner+.434,.556,20.075,.063,.061,.107,0x393936)
+ // Cantilever chair against the north return.
+ for(const d of [17.86,18.18]){
+  box(inner+.49,.023,d,.44,.033,.028,0x383934)
+  box(inner+.29,.215,d,.03,.408,.03,0x383934)
+  box(inner+.49,.413,d,.44,.028,.028,0x383934)
+  box(inner+.315,.584,d,.026,.336,.03,0x383934)
+ }
+ for(let j=0;j<4;j++)box(inner+.369+j*.094,.45,18.02,.088,.043,.41,0xb39a72)
+ box(inner+.324,.74,18.02,.041,.13,.41,0xb39a72)
+ const win=16.23
+ box(inner+.07,1.88,win,.067,1.19,2.11,0x757b70)
+ for(let j=-2;j<=2;j++)box(inner+.112,1.88,win+j*.525,.045,1.2,.033,steel)
+ for(let j=1;j<16;j++)box(inner+.052,j*.079,win,.009,.005,2.14,dark)
+ for(let j=-5;j<=5;j++)box(inner+.052,.64,win+j*.2,.009,1.28,.006,dark)
+ box(inner+.39,.59,21.73,.74,1.18,1.96,0x9857aa)
+ for(let j=0;j<6;j++){
+  box(inner+.77,.59,20.92+j*.324,.024,1.15,.32,0xc247bd)
+  box(inner+.785,.99,21.02+j*.324,.009,.068,.022,steel)
  }
  // 140600 245–249 / 140832 11–14. Full-depth tiled return to
  // the beam. The vertical grille ends at the two inner reveals.

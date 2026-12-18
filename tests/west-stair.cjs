@@ -298,6 +298,9 @@ for(const z of [28,30]){
  assert.ok(Math.abs(westY(1,-59.64,z)-y)>.16)
 }
 assert.equal(westMove(1,-58.05,31.5,-58.09,31.5),0)
+// 100416 02:42. Reach the mat, keep clear of the jambs and chair.
+assert.equal(westMove(1,-55.81,19.31,-55.86,19.31),1)
+for(const z of [17.53,18.02,20.47,21.12])assert.equal(westMove(1,-55.73,z,-55.78,z),0)
 // 140832 39–46. Purple cabinet past the pier, not on its near side.
 assert.equal(westMove(1,-55.74,23.48,-55.80,23.48),1)
 for(const z of [22.34,22.96,26.88]){

@@ -95,7 +95,7 @@ flat(1,-54.18,-53.02,36.43,38.61,landingY,stone,[-54.18,-53.02,36.2,38.29])
 rect(1,-50.94,-50.12,31.46,33.3,3.7)
 flat(1,-49.16,-46.765,30.14,32.14,3.7,wood,[-50.64,-47.11,30.14,31.86])
 flight(1,-47.79,30.14,0,-10.18,2.05,3.7,low,0,wood)
-flat(1,-49.34,-46.76,18.04,19.96,low,wood,[-50.7,-47.1,18.37,19.96])
+flat(1,-49.16,-46.76,18.04,19.96,low,wood,[-50.7,-47.11,18.48,19.96])
 // White corridor continues past the old artificial end wall.
 flat(1,-51.89,-49.16,-14.4,11.42,low,0xfffdf9,[-51.1,-49.72,-13.94,11.84])
 flat(1,-49.16,-45.66,-11.73,-9.56,low,wood,[-50.45,-46,-11.73,-9.94])
@@ -175,6 +175,7 @@ export function tourMove(k,x,z,u,v){
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
   if(k===1&&u> -50.8&&u< -49.22&&v>30.12&&v<31.46)return false
+  if(k===1&&u< -48.46&&u> -49.49&&v>19.57&&v<19.96)return false
   if(k===1&&v>=19.96&&v<=30.14&&(u< -48.47||u> -47.11))return false
   if(k===1&&u< -49.12&&u> -49.68&&v>30.12&&v<31.43)return false
   if(k===1&&u> -48.27&&u< -47.64&&v> -11.73&&v< -11.33)return false
@@ -800,8 +801,26 @@ export function buildTour(b,scene){
    grip(x,y-.14,z,x+side*.1,y-.14,z)
   }
  }
- rail(-46.81,18.11,-46.81,19.96,low)
- rail(-49.14,18.11,-46.81,18.11,low)
+ // 02:39–42. The handrails wrap the end and return to the tile,
+ // leaving the west side clear across the double stone threshold.
+ rail(edge,18.11,edge,19.96,low,low,white,true)
+ rail(-49.16,18.11,edge,18.11,low,low,white,true)
+ rail(-49.16,19.93,insideEdge,19.93,low,low,white,true)
+ for(const dy of [.7173,1.1773]){
+  const h=low+dy
+  grip(-46.93,h,19.96,-46.93,h,18.21)
+  grip(-46.93,h,18.21,-49.22,h,18.21)
+  grip(-49.22,h,18.21,-49.22,h,18.015)
+  grip(-48.65,h,19.96,-48.65,h,19.83)
+  grip(-48.65,h,19.83,-49.22,h,19.83)
+  grip(-49.22,h,19.83,-49.22,h,20.02)
+ }
+ slab(-49.56,-49.16,18.04,19.96,low-.002,stone,.1)
+ for(const [x,c] of [[-49.26,stone],[-49.46,0xc6c1b7]])b(x,low+.002,19,.198,.004,1.91,c)
+ for(let j=0;j<24;j++){
+  const x=-48.39+j*.033+(j>=12?.046:0)
+  b(x,low+.432,18.21,.032,.62+.05*Math.sin(j*4),.107,j%2?0x293749:0x384451)
+ }
  // Ground supports follow the recessed door and track grade in westLink.
  // Western wing and the elevator. Glazed door on the inside of the landing.
  function door(x,z,y,axis=false){
@@ -810,8 +829,7 @@ export function buildTour(b,scene){
   for(const d of [-.75,0,.75])add(d,1.16,.13,2.36,metal)
   for(const h of [.12,.96,2.32])b(x,y+h,z,axis?1.63:.14,.09,axis?.14:1.63,white)
  }
- door(-51.72,19,low)
- b(-51.14,low+.012,19,.68,.024,1.16,0x8b353a)
+
  wall(-51.99,-51.84,-14.4,11.2,low,3.04)
  slab(-52,-49.12,-14.4,11.2,low+3.17,tile)
  for(let j=0;j<=6;j++){
