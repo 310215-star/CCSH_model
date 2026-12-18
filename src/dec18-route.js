@@ -2,7 +2,7 @@
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
 import {carOpening} from './vehicle-entry.js'
-import {Matrix4,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
+import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
@@ -14,6 +14,10 @@ const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
 export const cuts=[
  [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
  [-66,-43.56,.065,3.04,54.45,56.51],
+ // 100416 01:09–15. Clear the old second lattice and the partition
+ // across the turn, keeping the upper landing and its inclined underside.
+ [-59.49,-59.155,3.7,6.66,36.81,40.61],
+ [-59.18,-56.86,4.82,6.609,38.61,38.704],
  // Avoid two coincident walking surfaces at the red bay and along the fence.
  [-53.36,-48.03,.26,3.39,38.36,44.83],
  [-48.03,-45.92,.39,3.32,38.62,40.34],
@@ -404,9 +408,11 @@ export function buildTour(b,scene){
  // 100416 01:02–12. High sill above the rail, solid cheek along the run.
  wall(-59.24,-56.8,40.51,40.6,.36,3.65,stone)
  wall(-56.8,-53.34,40.51,40.6,.36,3.04,stone)
- for(let i=0;i<=10;i++)b(-59.18+.236*i,4.61,40.56,.078,1.2,.09,tile)
- for(let i=0;i<=5;i++)b(-58,4.01+i*.23,40.56,2.42,.076,.09,tile)
- b(-58,4,40.55,2.42,.12,.13,stone)
+ // The screen ends at the beam on the south side, 01:11.6–12.5.
+ wall(-59.24,-56.8,40.51,40.6,4.01,1.64,stone)
+ wall(-59.18,-56.8,40.15,40.51,5.35,.32,stone)
+ b(-58,5.308,40.326,1.2,.084,.19,metal)
+ for(const z of [40.279,40.373])b(-58,5.247,z,1.14,.039,.034,0xfff7db)
  // 170957 00:12–23 and 00:35–39. The lower ceiling ends below
  // the dark guard. A constant-height wall would hide the rising flight.
  const span=2.65,fall=1.18
@@ -440,8 +446,46 @@ export function buildTour(b,scene){
  for(let j=0;j<7;j++)b(-52.6+j*.116,1.152,38.76,.102,.033,.41,j%2?0x637480:tile)
  b(-51.82,1.19,38.76,.29,.13,.32,0xbf6280)
  wall(-59.33,-59.18,36.82,40.64,.34,3.65,stone)
- for(let j=0;j<15;j++)b(-59.25,4.88,36.84+.27*j,.14,1.79,.073,tile)
- for(let j=0;j<8;j++)b(-59.25,3.99+.27*j,38.73,.14,.069,3.82,tile)
+ // One continuous screen. The first seven bays finish at the sloping
+ // return. The remaining eight rise to the higher soffit above the steps.
+ const screenFace=0xb3bca2,screenEdge=0x969b86
+ const pitch=.25,baseY=3.99,northEdge=36.84
+ function grilleBar(y,z,h,d){
+  b(-59.259,y,z,.142,h,d,screenEdge)
+  b(-59.183,y,z,.01,h,d,screenFace)
+ }
+ for(let j=0;j<=15;j++){
+  const rows=j<=7?10:7
+  grilleBar(baseY+rows*pitch/2,northEdge+j*pitch,rows*pitch+.08,.081)
+ }
+ for(let j=0;j<=10;j++){
+  const width=(j<=7?15:7)*pitch
+  grilleBar(baseY+j*pitch,northEdge+width/2,.081,width)
+ }
+ wall(-59.33,-59.18,36.81,38.63,6.53,.14,stone)
+ wall(-59.33,-59.18,38.63,40.61,5.78,.93,stone)
+ b(-58.01,6.478,37.62,1.04,.065,.16,metal)
+ b(-58.01,6.439,37.62,.96,.023,.093,0xfff9d8)
+ // The lowest band immediately above the marker has shallow recesses
+ // without the through-light of the rows above (01:11.6).
+ b(-59.246,4.115,39.59,.024,.176,1.99,0x939d82)
+ // Borrowed light behind this screen only. The adjacent wing is still
+ // a solid mass. The backing is one-sided, facing into the staircase.
+ const lightPlane=new PlaneGeometry(3.84,2.7,15,10)
+ const shades=[]
+ for(let i=0;i<lightPlane.attributes.position.count;i++){
+  const z=38.715-lightPlane.attributes.position.getX(i)
+  const y=5.29+lightPlane.attributes.position.getY(i)
+  const fade=Math.max(0,Math.min(1,(y-4)/.85))
+  const sun=.35*Math.max(0,1-Math.abs(z-39.6)/1.15)
+  const value=.22+(.38+sun)*fade+.034*Math.cos(8*y+6*z)
+  shades.push(value,value*.98,value*.94)
+ }
+ lightPlane.setAttribute('color',new Float32BufferAttribute(shades,3))
+ const borrowedLight=new Mesh(lightPlane,new MeshBasicMaterial({vertexColors:true,toneMapped:false}))
+ borrowedLight.rotation.y=Math.PI/2
+ borrowedLight.position.set(-59.384,5.29,38.715)
+ scene.add(borrowedLight)
  // 100416 01:08–12. Floor marker above the handrail under the sill.
  for(const h of [2.73,3.28])b(-59.177,h,39.63,.009,.012,1.76,grey)
  b(-59.16,3.65,39.58,.04,.47,.36,white)
@@ -452,19 +496,36 @@ export function buildTour(b,scene){
  b(-59.12,3.61,39.617,.013,.028,.052,0xb44236)
  for(const h of [3.82,3.75,3.68])b(-59.12,h,39.58,.013,.036,.183,0x393430)
  for(const j of [-1,1])b(-59.12,3.75+j*.035,39.58-j*.074,.013,.07,.036,0x393430)
- wall(-59.18,-58.62,35.28,35.39,3.7,2.96,stone)
- wall(-57.38,corner,35.28,35.39,3.7,2.96,stone)
- wall(-58.62,-57.38,35.28,35.39,6.24,.42,stone)
- // Recess visible under the orange louvres. Interior depth unmeasured.
- wall(-58.62,-57.38,34.67,34.71,3.7,2.54,0x84a8bc)
- slab(-58.62,-57.38,34.7,35.36,3.7,tile)
- for(const x of [-58.62,-57.38])b(x,4.97,34.99,.07,2.54,.62,white)
- b(-58.0,3.735,35.35,1.18,.07,.24,tile)
- for(const x of [-58.61,-57.39])b(x,4.96,35.45,.075,2.55,.1,white)
- for(const y of [5.87,6.23])b(-58.0,y,35.45,1.22,.07,.1,white)
- for(let i=0;i<14;i++)b(-58.0,4.91+i*.07,35.48,1.1,.062,.07,0xb46a32)
- b(-57.15,5.32,35.41,.24,.24,.035,0x365997)
- b(-57.94,6.47,37.03,.2,.05,1.3,white)
+ // 100416 01:14–21. The orange swinging louvre occupies the middle
+ // of the opening. A frosted transom and a blue tiled reveal flank it.
+ const louvreX=-58.18,left=louvreX-.474,right=louvreX+.474
+ wall(-59.18,left,35.28,35.39,3.7,2.96,stone)
+ wall(right,corner,35.28,35.39,3.7,2.96,stone)
+ wall(left,right,35.28,35.39,6.36,.3,stone)
+ wall(left,right,34.67,34.71,3.7,2.66,0x84b8d1)
+ slab(left,right,34.7,35.36,3.7,tile)
+ slab(left,right,34.7,35.36,6.44,white,.08)
+ for(const x of [left,right]){
+  b(x,5.03,34.99,.065,2.66,.62,0xa3cce5)
+  b(x,5.03,35.43,.049,2.66,.082,white)
+ }
+ for(let i=1;i<12;i++)b(left+.079*i,4.24,34.714,.004,1.08,.006,0xa8cada)
+ for(let j=1;j<14;j++)b(louvreX,3.7+j*.079,34.714,.91,.004,.006,0xa8cada)
+ b(louvreX,3.735,35.35,.93,.07,.24,tile)
+ for(const y of [5.62,5.71,6.32])b(louvreX,y,35.43,.94,.05,.085,white)
+ b(louvreX,6.015,35.401,.89,.56,.028,0x95b5c2)
+ for(const x of [left+.055,right-.055])b(x,5.035,35.477,.054,1.05,.082,0x96451e)
+ for(let i=0;i<14;i++){
+  const [slat]=b(louvreX,4.617+i*.064,35.48,.8,.058,.042,0xc96a29)
+  slat.elements[6]=-.027
+ }
+ for(const h of [4.58,5.49])b(louvreX,h,35.49,.86,.049,.064,0xab5325)
+ for(const h of [4.73,5.35])b(left+.028,h,35.53,.061,.084,.031,metal)
+ for(const h of [4.26,4.91,5.56,6.21])b((right+corner)/2,h,35.393,corner-right,.009,.005,grey)
+ b(right+.164,5.53,35.407,.212,.157,.028,0x637881)
+ b(right+.164,5.53,35.424,.16,.094,.008,white)
+ b(right+.116,4.91,35.419,.127,.177,.028,0xb8546c)
+ b(right+.31,4.91,35.413,.14,.08,.035,0xc2a259)
  // Open left leaf, high transom and a short tiled reveal, 01:57.
  slab(-51.56,-49.5,36.45,37.54,3.712,0xbdbab0)
  wall(-51.56,-49.5,37.43,37.54,3.7,2.94,0xd3d3c4)

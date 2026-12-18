@@ -30,6 +30,22 @@ routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // Look through each aperture to the light backing. A second lattice
+   // with a different pitch used to block the openings behind the first.
+   for(let col=0;col<15;col++){
+    const z=36.965+col*.25
+    for(let row=0;row<(col<7?10:7);row++){
+     const y=4.115+row*.25
+     if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.125))errors.push(['grille bar',col,row])
+     if(col>=7&&row===0){
+      if(!hit(-59.24,y,z)||hit(-59.2,y,z))errors.push(['missing recessed sill',col])
+      continue
+     }
+     for(const x of [-59.2,-59.3,-59.34,-59.375])if(hit(x,y,z))errors.push(['grille obstruction',col,row,x])
+    }
+   }
+   if(!hit(-58.1,4.62,40.56))errors.push(['open south return'])
+   if(hit(-58.25,5.56,38.65))errors.push(['old divider at stair turn'])
    for(const z of [37.36,37.61,37.86]){
     const y=2.18-(z-37.36)*.5
     // Probe the former wall plane in front of the projecting elbow.
