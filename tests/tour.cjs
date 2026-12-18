@@ -72,6 +72,17 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 03:35–45. Landing precedes the two flights behind the grille.
+   for(const z of [-19.55,-21.08])for(let u=-48.52;u> -50.46;u-=.1){
+    if(!solid(u,3.01,z)||solid(u,3.42,z)||solid(u,4.52,z))errors.push(['stair lobby',u,z])
+   }
+   for(const sign of [-1,1])for(let j=0;j<10;j++){
+    const u=-50.52-(j+.5)*.293,v=sign>0?-21.095:-19.5
+    const h=3.7-4*3.7/22+sign*.157*(j+(sign>0?1:0))
+    if(!solid(u,h-.04,v)||solid(u,h+.045,v))errors.push(['behind grille',sign,j])
+   }
+   if(!solid(-49.3,3.59,-23.21)||solid(-49.3,4.59,-23.21))errors.push(['blocked upper return'])
+   if(tourMove(1,-47.38,-20.2,-47.43,-20.2)!==false)errors.push(['bridge side exit'])
    // 100416 03:15–27. Side cladding, recessed lift doors and bridge mouth.
    for(const h of [3.42,4.58,5.02]){
     if(!solid(-49.38,h,-6.52)||!solid(-49.16,h,-8.12)||solid(-49.39,h,-8.12))errors.push(['lift reveal',h])

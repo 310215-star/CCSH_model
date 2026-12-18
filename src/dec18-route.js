@@ -40,7 +40,9 @@ export const cuts=[
  // Clear legacy infill behind the 2F parapet only, retaining upper floors.
  [-49.05,-47.12,3.02,6.26,-7.16,11.44],
  [-49.35,-45.36,2.59,6.17,-23.15,-7.1],
- [-51.3,-47.78,2.59,6.18,-22.92,-18.6],
+ [-54.85,-47.78,2.79,6.18,-22.92,-18.6],
+ [-54.85,-50.52,1.29,2.79,-20.37,-18.77],
+ [-50.65,-47.78,3.25,6.18,-24.72,-22.92],
  [-45.36,-23.94,2.56,5.94,-23.2,-20.51],
  [-26.55,-23.35,2.56,5.94,-29.42,-22.95],
  [-46.8,-33.94,2.72,6.15,-24.37,-22.89],
@@ -973,30 +975,120 @@ export function buildTour(b,scene){
    }
   }
  }
- rail(-47.76,-22.94,-45.66,-22.94,north)
+ rail(-47.76,-22.94,-45.66,-22.94,north,north,white,true)
  for(const z of [-11,-16,-21])b(-46.87,1.34,z,.19,2.68,.19,stone)
- // Keep a continuous guard between the stair recess and timber landing.
- rail(-47.74,-20.74,-47.74,-18.98,north,north,white,true)
+ // Wrap the approach grips around the landing without a second fence.
+ for(const h of [.61,.86]){
+  grip(-47.62,north+h,-20.73,-47.62,north+h,-22.82)
+  grip(-47.62,north+h,-22.82,-45.66,north+h,-22.82)
+  grip(-45.83,north+h,-20.73,-45.83,north+h,-20.82)
+  grip(-45.83,north+h,-20.82,-45.66,north+h,-20.82)
+ }
  // Pillars under the second timber route reach the edge beams.
  for(const x of [-45.55,-41.3,-37.14,-33,-27.84]){
   b(x,1.31,-20.94,.22,2.71,.22,stone)
   b(x,2.56,-21.86,.26,.18,2.23,stone)
  }
- // 03:35–03:48. The return beside the bridge exposes a stair
- // behind a metal grille, then a band of frosted burgundy frames.
- for(let i=0;i<9;i++){
-  b(-48.15-i*.311,low+.13+i*.166,-20.52,.312,.19,1.71,stone)
+ // 100416 03:34–43. The grille belongs to the landing, not to
+ // the bridge. Looking west, the high flight is to the right.
+ const lobby=-50.52,back=-53.45
+ slab(lobby,-47.8,-22.92,-18.6,low,0xfffdf9)
+ slab(-54.85,-47.8,-22.92,-18.6,6.18,white,.19)
+ wall(-54.85,-54.7,-22.92,-18.6,1.29,4.76,0x797874)
+ wall(-54.85,-47.81,-18.77,-18.6,2.79,3.26,0xbdbab2)
+ wall(-54.85,lobby,-21.96,-21.83,2.79,3.26,0x989790)
+ wall(-54.85,lobby,-20.36,-20.23,1.29,3.17,stone)
+ const risers=10,rise=.157,step=(lobby-back)/risers
+ for(const sign of [-1,1]){
+  const z=sign>0?-21.095:-19.5
+  for(let i=0;i<risers;i++){
+   const x=lobby-(i+.5)*step,y=low+sign*rise*(i+(sign>0?1:0))
+   b(x,y-.109,z,step,.218,1.45,stone)
+   b(x+step/2-.024,y+.002,z,.031,.004,1.414,grey)
+  }
+  const h=low+sign*rise*risers
+  slab(-54.72,back,z-.726,z+.726,h,stone)
+  for(const edge of [z-.659,z+.659]){
+   grip(lobby,low+.884,edge,back,h+.884,edge)
+   for(let j=0;j<=4;j++){
+    const x=lobby-j*step*2.5,y=low+.884+sign*rise*j*2.5
+    grip(x,y,edge,x,y-.88,edge)
+   }
+  }
  }
- wall(-51.3,-47.81,-21.54,-21.38,low,3,white)
- wall(-51.3,-47.81,-19.65,-19.5,low,3,white)
- for(let i=0;i<7;i++)b(-47.83,low+.53,-21.44+i*.29,.032,1.06,.032,metal)
- for(const z of [-22.94,-19.24,-15.5,-11.91])b(-47.91,low+1.43,z,.27,2.97,.28,tile)
- for(let i=0;i<4;i++){
-  const x=-46.81+i*2.31
-  b(x,4.23,-23.44,2.33,2.16,.07,0xbccfcd)
-  for(const h of [3.18,4.64,5.31])b(x,h,-23.36,2.37,.066,.071,0x68404a)
-  b(x-1.14,4.23,-23.34,.055,2.23,.08,0x68404a)
+ // 03:37. The underside over the descending side falls towards the back.
+ const [bridgeSoffit]=b((lobby+back)/2,5.29,-19.5,lobby-back,.21,1.47,0x99978f)
+ bridgeSoffit.elements[1]=1.41
+ slab(-54.72,back,-20.24,-18.77,4.69,0x88847e,.21)
+ b(-54.68,2.36,-19.56,.064,1.79,.93,0x495050)
+ b(-54.63,2.58,-19.56,.044,.047,.94,metal)
+ // Side opening behind the short return, seen through the two piers.
+ wall(-50.68,-50.52,-22.91,-21.96,low,.88,tile)
+ b(-50.6,low+.894,-22.435,.195,.034,.95,white)
+ for(let j=1;j<=10;j++)b(-50.515,low+.079*j,-22.435,.008,.005,.95,grey)
+ b(-54.666,4.86,-22.435,.052,1.99,.944,0xbac9cc)
+ b(-54.62,4.58,-22.435,.04,.049,.94,white)
+ b(-54.62,5.13,-22.435,.04,1.52,.035,white)
+ b(-51.43,5.76,-20.31,.39,.47,3.1,white)
+ b(-49.58,5.83,-20.7,3.62,.32,.32,white)
+ for(const z of [-19.08,-21.59])pier(-48.11,z,.45)
+ for(const z of [-15.5,-11.91])b(-47.91,low+1.43,z,.27,2.97,.28,tile)
+ for(const z of [-18.89,-19.75,-20.87,-21.59]){
+  grip(-47.935,low,z,-47.935,low+1.74,z)
+  b(-47.935,low+.017,z,.09,.034,.09,metal)
  }
+ for(const h of [.36,.81,1.26,1.72])grip(-47.935,low+h,-18.89,-47.935,low+h,-21.59)
+ // Visible mounting, ceiling conduit and wall extinguisher.
+ grip(-50.9,5.52,-18.81,-50.9,5.52,-21.71)
+ grip(-50.9,5.52,-21.71,-48.18,5.52,-21.71)
+ b(-50.9,5.606,-20.21,.19,.213,.18,grey)
+ for(const d of [-19.21,-21.32])grip(-50.9,5.52,d,-50.9,5.61,d)
+ b(-49.73,5.976,-20.14,1.06,.035,.126,0xfffae1)
+ const fire=extinguisher.clone()
+ fire.position.set(-50.13,low+.36,-18.906)
+ scene.add(fire)
+ b(-50.13,low+.63,-18.906,.072,.078,.074,grey)
+ // 03:42. A separate short rise towards the frosted gallery.
+ const upper=low+.63
+ slab(-50.65,-48.19,-24.72,-22.89,upper,stone,.36)
+ wall(-50.65,-50.49,-24.72,-22.89,upper,.97,tile)
+ b(-50.57,upper+.987,-23.805,.19,.035,1.83,white)
+ for(let j=1;j<12;j++)b(-50.485,upper+j*.079,-23.805,.01,.005,1.83,grey)
+ b(-49.32,5.94,-23.77,2.91,.42,.36,0x94918a)
+ b(-48.17,4.83,-23.81,.38,2.39,.4,tile)
+ for(let j=0;j<4;j++)b(-49.42,low+(j+1)*.1575-.09,-21.85-(j+.5)*.26,1.94,.18,.26,stone)
+ for(const x of [-48.36,-50.48]){
+  const profile=new Shape()
+  profile.moveTo(-21.31,low-.14)
+  profile.lineTo(-21.31,low+.85)
+  profile.lineTo(-21.85,low+.85)
+  profile.lineTo(-22.89,upper+.85)
+  profile.lineTo(-22.89,low-.14)
+  profile.closePath()
+  const g=new ExtrudeGeometry(profile,{depth:.16,bevelEnabled:false})
+  g.rotateY(-Math.PI/2)
+  b(x+.08,0,0,1,1,1,tile,g)
+  line(x,low+.86,-21.31,x,low+.86,-21.85,.17,tile)
+  line(x,low+.86,-21.85,x,upper+.86,-22.89,.17,tile)
+  for(let j=1;j<=18;j++){
+   const dy=.079*j,from=dy<=.85?-21.31:-21.85-(dy-.85)*1.04/.63
+   if(from> -22.89)b(x,low+dy,(from-22.89)/2,.168,.005,from+22.89,grey)
+  }
+ }
+ grip(-50.34,low+.69,-21.31,-50.34,low+.69,-21.85)
+ grip(-50.34,low+.69,-21.85,-50.34,upper+.69,-22.89)
+ // Frosted guards are above a suspended beam, not full-height glazing.
+ slab(-48.19,-37.3,-24.76,-23.52,upper,stone,.36)
+ for(let i=0;i<7;i++){
+  const x=-47.25+i*1.51
+  b(x,upper+.47,-23.59,1.396,.78,.058,0xb2ced0)
+  b(x,upper+1.071,-23.59,1.418,.416,.039,0xddd4d0)
+  for(const h of [.066,.892,1.046,1.19,1.365])b(x,upper+h,-23.54,1.51,.042,.047,0x69404a)
+  for(const sign of [-1,1])b(x+sign*.71,upper+.702,-23.54,.042,1.376,.049,0x69404a)
+ }
+ pier(-47.97,-23.07,.38)
+ grip(-47.717,2.69,-22.98,-47.717,5.89,-22.98)
+ grip(-47.717,2.69,-22.98,-47.717,2.69,-23.58)
  // 04:00–04:16. Set doors back behind the covered apron.
  wall(-37.24,-33.95,-24.26,-24.12,north,3.24,white)
  wall(-37.24,-37.09,-24.26,-23,north,3.24)
