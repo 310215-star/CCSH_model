@@ -283,11 +283,7 @@ export function galleryDetails(box,wings,scene){
   // 164050 00:18–00:31. Turn left off the bridge into a wider seating bay.
   if(k===1){
    secondStudy(b)
-   for(const x of [17.6,19,24.6,28.2]){
-    b(x,.24,32.59,.82,.48,.38,0xa99885)
-    for(let j=0;j<9;j++)b(x+.33*Math.sin(j),.6+.14*Math.cos(j*4),32.59+.16*Math.cos(j),.17,.31,.16,j%2?0x54724a:0x6a884c)
-   }
-   for(let j=0;j<5;j++)b(18.4+4.73*j,.018,33.59,.18,.027,2.92,0xbfb9b2)
+
   }
   if(k===2)readingBay(b)
   if(k===3)eastStudy(b,16.8,wings.east.right)
@@ -315,7 +311,7 @@ export function galleryDetails(box,wings,scene){
   }
   // Corridor sinks, taps, extinguisher cabinets and contrasting floor strips.
   for(const x of [-45,-21,21,35]){
-   if(k===3&&x>0||k===2&&x===-45)continue
+   if((k===1||k===3)&&x>0||k===2&&x===-45)continue
    const z=(x<0?wings.west:wings.east).north+.17
    if(k===1||k===3){
     b(x-1.14,.2,z,.44,.4,.42,0x955639)

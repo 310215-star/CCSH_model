@@ -87,3 +87,74 @@ export function eastFacade(face,width,k,floors,depth){
   face(u+.39,.72,.92,.12,.055,.025,0x517895)
  }
 }
+
+// 123342 00:26–00:51. Align the threshold bands, basins and rail breaks
+// with the same piers as the ceiling beams. Distances are inferred.
+export function eastSecondBay(face,u,span,d,j){
+ const f=(x,h,z,w,t,l,c)=>face(u-span/2+x,h,z,w,t,l,c)
+ const m=span/2,stone=0xaba99e,metal=0xbabdbb,rail=0x625485
+ f(m,.014,d*.53,span,.035,d-.15,0x585b61)
+ f(.2,.032,d/2,.39,.006,d-.23,0xb9b5ac)
+ f(.16,1.85,d-.09,.68,3.7,.69,stone)
+ f(m,.285,d,span,.57,.21,stone)
+ f(m,.58,d,span,.045,.24,0xd1ccc2)
+ const basin=j===1||j===3
+ const start=basin?2.36:.47
+ for(let i=0;i<3;i++)f((span+start)/2,1.2-i*.215,d,span-start,.045,.055,rail)
+ for(let i=0;i<=3;i++)f(start+i*(span-start)/3,.9,d,.05,.64,.055,rail)
+ // A recessed door reveal at the end of the frosted glazing.
+ const end=j===0?span-1.15:span,mid=end/2
+ f(mid,1.47,.19,end,2.88,.2,0xd9d7cb)
+ f(mid,1.83,.31,end-.11,1.66,.04,j===0?0xc4d3cd:0x74868a)
+ const panes=Math.round(end/.92)
+ for(let i=0;i<=panes;i++)f(.055+i*(end-.11)/panes,1.83,.35,.045,1.7,.06,metal)
+ for(const h of [.99,2.65])f(mid,h,.35,end,.049,.09,metal)
+ if(!j){
+  f(end+.575,1.32,.08,1.15,2.58,.016,0x403c38)
+  for(const dx of [0,1.11])f(end+dx,1.32,.24,.064,2.6,.33,metal)
+  f(end+.56,2.76,.21,1.16,.34,.18,stone)
+  for(let i=0;i<3;i++)f(end+.36,.52+i*.34,.105,.6,.045,.04,0x987856)
+ }else{
+  for(const i of [1,3]){
+   f(i,1.8,.39,.56,.76,.02,i===1?0xc7b692:0x7293a6)
+   f(i,1.83,.405,.47,.56,.014,0xebe5cf)
+  }
+ }
+ if(basin){
+  f(1.42,.92,d,1.9,.68,.14,stone)
+  f(1.42,.72,d-.36,1.86,.13,.59,stone)
+  f(1.42,.79,d-.36,1.68,.016,.41,0x535957)
+  f(1.42,.81,d-.64,1.87,.13,.09,stone)
+  for(const a of [.54,2.29])f(a,.45,d-.36,.105,.83,.59,stone)
+  for(const a of [.93,1.8]){
+   f(a,1.07,d-.2,.04,.05,.29,metal)
+   f(a,1.03,d-.34,.04,.11,.045,metal)
+  }
+  f(1.48,.19,d-.41,.34,.3,.34,0x9d4037)
+  f(2.19,.99,d-.36,.14,.25,.14,0xdc8995)
+  f(2.19,1.14,d-.36,.087,.056,.08,metal)
+ }
+ if(!j||j===1){
+  const a=j?2.78:1.06
+  if(!j){
+   f(a,.12,d-.4,.92,.18,.59,stone)
+   f(a,.4,d-.12,.92,.74,.1,stone)
+   f(a,.22,d-.66,.92,.23,.08,stone)
+   for(const dx of [-.42,.42])f(a+dx,.21,d-.39,.09,.32,.6,stone)
+   f(a,.57,d-.26,.045,.05,.24,metal)
+  }
+  for(let i=0;i<3;i++){
+   const x=a+(j?0:1.17)+i*.49
+   f(x,.22,d-.33,.41,.39,.4,0x8b745a)
+   for(let n=0;n<10;n++)f(x+.18*Math.sin(n*4),.49+.14*Math.cos(n),d-.35+.16*Math.cos(n*4),.125,.25,.115,n%2?0x537448:0x719456)
+  }
+ }
+ if(j===1){
+  f(4.53,.48,d-.2,.28,.9,.29,0x777c7e)
+  f(4.46,.96,d-.21,.45,.12,.36,metal)
+  f(4.56,1.07,d-.21,.09,.12,.09,metal)
+  f(4.18,.12,d-.25,.39,.15,.36,0xd6d2c5)
+  f(4.5,.34,.51,.17,.58,.17,0xaf262b)
+  f(4.5,.67,.51,.11,.08,.09,0x333637)
+ }
+}

@@ -1,3 +1,4 @@
+import {eastSecondBay} from './zhongxiao.js'
 import {yanxiangCourt} from './yanxiang.js'
 import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
 import {siwei,siweiCut,siweiHeight} from './siwei.js'
@@ -262,6 +263,7 @@ for(const [name,l,t,b,e,n] of roofs){
  const officeBay=wing===wings.west&&k===2&&(j===5||j===6)
  if(south){
   galleryCeiling(face,u,span,depth,!officeBay)
+  if(k===1&&wing===wings.east&&j<4){eastSecondBay(face,u,span,depth,j);continue}
   if(!k&&wing===wings.east){
    face(u,.94,depth,span,4,.24,0xaaa599)
    face(u,1.64,depth+.14,span-.29,1.78,.09,0x586467)
