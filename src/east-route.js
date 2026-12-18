@@ -1,3 +1,5 @@
+import {renaiCorner,cornerStart,cornerFree} from './renai-corner.js'
+import {renaiFloor} from './finishes.js'
 import {renaiGallery,renaiObstacle} from './renai-gallery.js'
 import {studyBay,studyCut,studyFree} from './north-study.js'
 import {Matrix4} from 'three'
@@ -19,7 +21,7 @@ const plan=[
 ]
 // 100912 +01–09. Offsets along each bay remain estimates.
 const northSink=20.8
-const holders=[24.4,27.2,33.6,44.65]
+const holders=[24.4,27.2,33.6,41.67]
 export function eastFree(x,z){
  if(studyFree(x,z)||x>3.95&&x<12.22&&z> -27.14&&z< -25.9)return true
  if(x<12.19&&x>11.74&&z>-32.38&&z<-27.45)return false
@@ -28,6 +30,8 @@ export function eastFree(x,z){
  if(z> -26.04&&z< -25.4&&x>28.58&&x<33.02)return false
  if(z< -27.06&&z> -27.68&&x>20&&x<46&&Math.abs(x-16-5.9*Math.round((x-16)/5.9))<.46)return false
  if(renaiObstacle(x,z))return false
+ const bend=cornerFree(x,z)
+ if(bend!==null)return bend
  if(x>39.42&&x<47.8&&z>32.60&&z<34.18)return true
  if(x>44.18&&x<45.70&&z>28.45&&z<33.36)return true
  if(x>44.18&&x<47.82&&z>28.45&&z<29.59)return true
@@ -45,7 +49,7 @@ export function eastRise(x,z){
 // Keep the original volumes above, below and either side of each opening.
 export function openings(batches,shapes,extra=[]){
  const cuts=plan.map(([a,b,c,d],i)=>[a,b,11.08,i===4?14.18:15.24,c,d])
- cuts.push(studyCut,[48.16,48.35,12.45,15.24,-25.45,28.1],...extra)
+ cuts.push([cornerStart,46.04,12.41,15.24,-25.45,-21.95],studyCut,[48.16,48.35,12.45,15.24,-25.45,28.1],...extra)
  cuts.push([43.9,46.05,13.17,14.92,-24.9,27.8],[48.16,53.2,11.08,14.18,32.28,34.56],[41.2,43.84,12.28,16.6,28.1,29.88],[46.04,48.17,12.42,15.18,30.04,32.28])
  subtractBoxes(batches,shapes,cuts)
 }
@@ -85,7 +89,7 @@ export function subtractBoxes(batches,shapes,cuts){
 export function eastDeck(box,scene){
  const tile=0xd8d2c2
  function path(a,b,c,d,y){
-  box((a+b)/2,y-.11,(c+d)/2,b-a,.22,d-c,0x928e85)
+  box((a+b)/2,y-.11,(c+d)/2,b-a,.22,d-c,a===46.04?renaiFloor:0x928e85)
   box((a+b)/2,y+2.87,(c+d)/2,b-a,.15,d-c,tile)
  }
  path(11.74,14.02,-52,-27.68,upper)
@@ -96,8 +100,9 @@ export function eastDeck(box,scene){
  northGallery(box)
 
  const at=(x,y,z,w,h,d,c,g)=>box(x,upper+y,z,w,h,d,c,g)
- for(const [l,r] of [[21.78,28.9],[32.7,46.05]])galleryRail(at,upper,scene,l,r)
+ for(const [l,r] of [[21.78,28.9],[32.7,cornerStart]])galleryRail(at,upper,scene,l,r)
  galleryFixtures(at,northSink,holders)
+ renaiCorner(at)
  renaiGallery(box,upper)
  for(let z=-50;z<-34.5;z+=3.45){
   box(12.88,upper+2.41,z,1.18,.06,.2,0xf5f4e7)

@@ -1047,11 +1047,10 @@ function localBox(u,y,v,w,h,d,color,tilt=0){
   const low=Math.max(cutBase,bottom),high=Math.min(15.24,top)
   // z=libraryZ+(u+v)*L, x=libraryX+(u-v)*L
   const north=(-27.68-libraryZ)/L-v-d/2
-  const south=(-25.45-libraryZ)/L-v+d/2
-  const west=(46.04-libraryX)/L+v-d/2
-  for(const [a,b] of [[u-w/2,Math.min(north,u+w/2)],[Math.max(u-w/2,south),Math.min(west,u+w/2)]]){
-   if(b>a)libraryPart((a+b)/2,(low+high)/2,v,b-a,high-low,d,color)
-  }
+  // The fourth floor crosses above the diagonal library facade.
+  // Preserve only the part behind the north classroom wall at eye level.
+  const start=u-w/2,end=Math.min(north,u+w/2)
+  if(end>start)libraryPart((start+end)/2,(low+high)/2,v,end-start,high-low,d,color)
   return
  }
  libraryPart(u,y,v,w,h,d,color,tilt)
@@ -1621,6 +1620,7 @@ views.push(['信義樓 · 圓窗往洗手槽',.36,-27.94,-1.89,-.28,5.33,0,true]
 views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,5.33,0,true],['信義樓 · 菱格櫃旁看教室',11.11,-30.46,1.04,-.24,5.33,0,true])
 views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
 views.push(['四樓 · 洗手槽內側',20.17,-26.62,-2.64,-.38,14.1,0,true],['四樓 · 圓孔牆及花架',29.62,-26.62,-2.04,-.18,14.1,0,true],['四樓 · 仁愛樓轉角',45.3,-26.62,-2.01,-.2,14.1,0,true])
+views.push(['四樓 · 斜欄杆往操場',45,-23.5,2.03,-.41,14.1,0,true],['四樓 · 仁愛樓北端窗廊',47.12,-20.3,3.08,-.2,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))

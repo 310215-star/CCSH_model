@@ -42,7 +42,7 @@ for(let i=0;i<=410;i++){
 assert.equal(eastFree(11.9,-31),false)
 assert.equal(eastFree(9,-29.2),false)
 assert.equal(eastFree(12.88,-25.46),false)
-for(const x of [24.4,27.2,33.6,44.65]){
+for(const x of [24.4,27.2,33.6,41.67]){
  assert.equal(eastFree(x,-26.06),false)
  assert.equal(eastFree(x,-26.58),true)
 }
@@ -52,3 +52,13 @@ for(const z of [-5.6,22.65]){
  assert.equal(eastFree(47.64,z),false)
 }
 for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)
+
+// 100912 #114–162. Former rack is now in the diagonal landing.
+assert.equal(eastFree(44.65,-26.06),true)
+assert.equal(eastFree(47.12,-26.62),false)
+for(let i=0;i<35;i++){
+ const x=42.54+i*.1
+ assert.equal(eastFree(x,-25.45+i*.1),false)
+ assert.equal(eastFree(x+.8,-25.45+i*.1),true)
+}
+for(const z of [-21.89,-14.64,-8.65])assert.equal(eastFree(47.53,z),false)

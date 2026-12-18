@@ -31,7 +31,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
- routes.push([3,[[17,-26.62],[47.12,-26.62],[47.12,-24.44],[47.12,-26.62],[17,-26.62]]])
+ routes.push([3,[[17,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -191,6 +191,17 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
     if(crosses([30.8+dx,14.13+dy,-26.6],[0,0,1],1.38)!==(Math.hypot(dx,dy)>.54))errors.push(['round opening',dx,dy])
    }
    if(!solid(20.8,13.02,-25.92)||solid(20.8,13.29,-25.92))errors.push(['basin depth'])
+   // 100912 #118–160. Check the actual rendered surfaces. The old library
+   // wall was rotated, so it escaped the axis-aligned collider checks.
+   const cornerRay=(x,y,z,dx,dy,dz,far)=>new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize(),0,far).intersectObjects(scene.children,false)
+   for(let j=1;j<=5;j++){
+    const u=42.54+.5*j,v=-25.45+.5*j
+    const hits=cornerRay(u+.4,12.78,v,0,-1,0,.45)
+    if(!hits.length||Math.abs(hits[0].point.y-12.45)>.01)errors.push(['diagonal slab',u,v])
+   }
+   if(cornerRay(45,14.1,-23.5,-1,-.35,.5,4).length)errors.push(['blocked field view'])
+   if(!cornerRay(45,13.61,-23.5,-1,0,1,.65).length)errors.push(['missing corner rail'])
+   if(!solid(47.79,13.3,-8.65)||!solid(47.74,13.45,-14.67))errors.push(['renai fittings'])
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=3.56;u<19.8;u+=.13){
     if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
