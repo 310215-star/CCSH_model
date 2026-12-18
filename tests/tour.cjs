@@ -28,7 +28,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-25.32],[1.2,-25.206]]
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
  const yellowTurn=[[4.62,-27.95],[25.99,-27.95],[12.85,-27.95],[12.85,-34.12],[12.85,-27.95],[4.62,-27.95]]
- const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-37],[12.85,-37],[12.85,-27.91]]
+ const doorPath=[[7.27,-27.91],[7.27,-30.55],[10.96,-30.55],[10.96,-38.43],[12.85,-38.43],[12.85,-27.91]]
  routes.push([1,doorPath],[1,[...doorPath].reverse()])
  for(const level of [2,3]){
   const path=[[2,-39.83],[6.65,-39.83],[6.65,-37.22],[10.6,-37.22],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
@@ -259,7 +259,12 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     tourMove(1,17,-27.03,17,-26.99)!==false||tourMove(1,26.11,-27.95,26.15,-27.95)!==false)errors.push(['yellow corner'])
    // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
    if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
-   for(const z of [-30.48,-36.83])if(tourMove(1,11.1,z,11.15,z)!==1)errors.push(['shelf end',z])
+   if(tourMove(1,11.1,-30.48,11.15,-30.48)!==1||tourMove(1,11.1,-38.43,11.15,-38.43)!==1)errors.push(['shelf passage'])
+   for(const z of [-31.1,-34,-36.83,-37.51]){
+    if(tourMove(1,11.1,z,11.15,z)!==false||!solid(11.6,floorY+1.27,z))errors.push(['shelf side',z])
+   }
+   if(!solid(9.779,floorY+1.27,-37.78)||!solid(11.62,floorY+1.27,-37.78)||solid(10.71,floorY+1.27,-37.78))errors.push(['sidelight or rear exit'])
+   if(tourMove(1,7.99,-32.33,7.95,-32.33)!==false)errors.push(['fan chair'])
    if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
    // 04:02–07. Wider blank wall on the west, gold panels and soffit.
    for(const u of [-37.94,-34.63]){
