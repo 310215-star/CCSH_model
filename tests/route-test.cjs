@@ -18,11 +18,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   const counts=[]
   for(deck=1;deck<=4;deck++){
    const y=3.7*deck
-   const boxes=solids.filter(([a,b,c,w,h,d])=>a-w/2<18.1&&c+d/2>29&&c-d/2<48.1)
+   const boxes=solids.filter(([a,b,c,w,h,d])=>a-w/2<18.1&&c+d/2>28.5&&c-d/2<48.1)
    const obstacles=boxes.filter(([a,b,c,w,h])=>b+h/2>y+.25&&b-h/2<y+1.76)
    const floors=boxes.filter(([a,b,c,w,h,d])=>Math.abs(b+h/2-y)<.07&&w>.25&&d>.25)
    const grid=new Set()
-   for(let i=deck===2?-203:-105;i<180;i++)for(let j=299;j<480;j++){
+   for(let i=deck===2?-203:-105;i<180;i++)for(let j=deck===2?285:299;j<480;j++){
     x=i/10;z=j/10
     if(!free(x,z))continue
     grid.add(i*1000+j)

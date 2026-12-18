@@ -201,14 +201,23 @@ export function secondStudy(b){
  for(const dz of [-.16,.16])b(-9.79,1.57,39.55+dz,.045,.12,.12,0xa03e41)
 }
 // 100912 #529–560. Positions shared by the metal seats and walking limits.
-const cafeX=[-10.02,-12.6],cafeZ=31.68
+const cafeX=[-9.05,-11.05],cafeZ=31.38
+// #554–576. The cloth-covered table projects toward the field. The two
+// round tables are recessed behind the east return with diagonal stays.
+export const overlook={west:-18.85,east:-12.15,front:28.68,back:30.06}
+const tableX=-16.42,tableZ=31.24
+export function onOverlook(x,z){
+ return x>overlook.west+.46&&x<overlook.east-.55&&z>overlook.front+.37&&z<33.15
+}
 export function readingObstacle(x,z){
- if(x< -20.14||x> -6.57||z<29.77||z>39.16)return false
+ if(x< -20.14||x> -6.57||z<overlook.front||z>39.16)return false
  if(x< -7.68&&x> -10.02&&z>=34.45&&z<=35.63)return true
  if(x> -9.86&&z>37.83)return true
  if(z>36.28&&Math.abs(x+15.04)<1.13)return true
- if(x< -7.53&&x> -15.46&&z<30.62)return true
- if(x< -14.44&&x> -15.59&&z<31.88)return true
+ if(x< -7.53&&x>overlook.east-.55&&z<cafeZ-.5)return true
+ if(x>overlook.west&&x<overlook.east&&z<29.34&&x> -13.03)return true
+ if(Math.abs(x-tableX)<1.49&&Math.abs(z-tableZ)<.71)return true
+ if(Math.abs(x-tableX)<.65&&Math.abs(z-tableZ)<1.23)return true
  return cafeX.some(u=>Math.hypot(x-u,z-cafeZ)<.79||
   Math.abs(x-u)<1.23&&Math.abs(z-cafeZ)<.52)
 }
@@ -216,27 +225,34 @@ export function readingBay(b,scene,base){
  // 163307 01:39–02:06. Keep an east-west aisle between court seating
  // and the copier, high windows, armchairs and angled newspaper display.
  const wall=0xaaa59b,rail=0x544c60
- // 01:51–01:59. The sink and square table share the corridor line.
- for(const [left,right,front] of [[-20.14,-15.3,31.55],[-15.3,-10.304,29.77]]){
+ const {west,east,front:lip,back}=overlook
+ for(const [left,right,front] of [[-20.14,west,31.55],[west,east,lip-.1],[east,-10.304,back-.1]]){
   const mid=(left+right)/2,depth=39.16-front
   b(mid,-.11,front+depth/2,right-left,.22,depth,stone)
   b(mid,.012,front+depth/2,right-left,.024,depth,0x65666a)
   b(mid,3.39,front+depth/2,right-left,.12,depth,wall)
  }
- for(const [x,z] of [[-19.98,31.65],[-15.3,29.94],[-10.51,29.94]]){
-  b(x,1.67,z,.38,3.34,.37,wall)
-  b(x,3.1,(39.08+z)/2,.44,.48,39.08-z,stone)
+ for(const [x,z] of [[-19.98,31.65],[west,lip],[east,lip],[east,back]]){
+  b(x,1.67,z,.46,3.34,.46,stone)
+  for(let j=1;j<6;j++)b(x,.56*j,z,.464,.011,.464,0x716d69)
+  if(z!==back)b(x,3.1,(39.08+z)/2,.46,.48,39.08-z,stone)
  }
  function edge(x,z,len,turn=false){
   const bar=(offset,y,w,h,d,c)=>turn?b(x,y,z+offset,d,h,w,c):b(x+offset,y,z,w,h,d,c)
   bar(0,.29,len,.58,.15,stone)
-  for(const h of [.65,.86,1.08])bar(0,h,len,.05,.05,rail)
-  const n=Math.ceil(len/1.05)
-  for(let i=0;i<=n;i++)bar(len*(i/n-.5),.83,.046,.62,.05,rail)
+  bar(0,.58,len,.034,.18,0xbebbb7)
+  for(const h of [.73,.96,1.19])bar(0,h,len,h===1.19?.066:.037,.051,rail)
+  const n=Math.ceil(len/1.6)
+  for(let i=0;i<=n;i++)bar(len*(i/n-.5),.89,.05,.61,.05,rail)
+  for(let i=0;i<n;i++)bar(len*((i+.5)/n-.5),1.075,.041,.23,.04,rail)
  }
- edge(-17.72,31.65,4.84)
- edge(-15.3,30.78,1.74,true)
- edge(-12.802,29.91,4.996)
+ edge((west+east)/2,lip,east-west)
+ edge(east,(lip+back)/2,back-lip,true)
+ edge((east-10.304)/2,back,-10.304-east)
+ // #576–578. Parapet wraps toward the window side at the west end.
+ b(west,.64,(lip+31.65)/2,.18,1.28,31.65-lip,stone)
+ b((west-19.98)/2,.64,31.65,west+19.98,1.28,.19,stone)
+ b((west+east)/2,3.08,lip,east-west,.5,.39,stone)
  for(const x of [-17.64,-12.94]){
   b(x,3.28,34.88,1.22,.065,.16,0xfff6df)
   b(x,3.28,x< -15.3?32.38:31.69,1.22,.065,.16,0xfff6df)
@@ -246,8 +262,8 @@ export function readingBay(b,scene,base){
   const stays=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0x494348}),20)
   const piece=new T.Object3D()
   for(let i=0;i<10;i++)for(const sign of [-1,1]){
-   const w=i<6?.72:.64
-   piece.position.set((i<6?-15.04+i*w:-10.28+(i-6)*w)+w/2,base+1,29.98)
+   const w=.44
+   piece.position.set(east+.23+(i+.5)*w,base+1,back)
    piece.scale.set(Math.hypot(w,.76),.02,.025)
    piece.rotation.z=sign*Math.atan2(.76,w)
    piece.updateMatrix()
@@ -280,7 +296,7 @@ export function readingBay(b,scene,base){
    leaves.push([x+r*Math.sin(a),h+.43-r*.55,z+r*Math.cos(a),a,i])
   }
  }
- for(const x of [-14.34,-13.91,-13.49,-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])fern(x,30.18)
+ for(const x of [-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])fern(x,30.28)
  // Slender metal armchairs face each other across glass tops.
  function seat(x,z,side){
   const c=0x393c40
@@ -310,28 +326,37 @@ export function readingBay(b,scene,base){
   for(const s of [-1,1]){
    b(x,.05,cafeZ+s*.19,.58,.05,.04,metal)
    b(x,.08,cafeZ+s*.1,.05,.08,.22,metal)
-   seat(x+s*.816,cafeZ,s)
+   seat(x+s*.72,cafeZ,s)
   }
  }
  // #553. Blue and yellow cloth hangs past a central pedestal.
  const cloth=0xe1c988
- b(-17.53,.77,32.36,1.35,.06,.91,cloth)
- b(-17.53,.4,32.36,.09,.76,.09,metal)
+ b(tableX,.77,tableZ,1.35,.06,.91,cloth)
+ b(tableX,.4,tableZ,.09,.76,.09,metal)
  for(const s of [-1,1]){
-  b(-17.53,.06,32.36+s*.21,.83,.065,.053,metal)
-  b(-17.53,.073,32.36+s*.115,.06,.08,.23,metal)
-  b(-17.53+s*.665,.636,32.36,.024,.265,.91,cloth)
-  b(-17.53,.636,32.36+s*.448,1.34,.265,.024,cloth)
-  for(let i=-3;i<=3;i++)b(-17.53+i*.19,.64,32.36+s*.462,.069,.077,.006,0x7593ad)
-  seat(-17.53+s*1.04,32.36,s)
+  b(tableX,.06,tableZ+s*.21,.83,.065,.053,metal)
+  b(tableX,.073,tableZ+s*.115,.06,.08,.23,metal)
+  b(tableX+s*.665,.636,tableZ,.024,.265,.91,cloth)
+  b(tableX,.636,tableZ+s*.448,1.34,.265,.024,cloth)
+  for(let i=-3;i<=3;i++)b(tableX+i*.19,.64,tableZ+s*.462,.069,.077,.006,0x7593ad)
+  seat(tableX+s*1.04,tableZ,s)
  }
- for(const z of [30.4,30.87,31.34])fern(-14.99,z)
- for(let j=0;j<4;j++)fern(-16.74+j*.32,31.88,.035)
+ for(const s of [-1,1]){
+  const z=tableZ+s*.828
+  chair(b,tableX,z,s)
+ }
+ // Hanging plants and small labels wrap the corner, leaving a clear
+ // viewing position between the table and the east pier.
+ for(const z of [29.04,29.45,29.86])fern(east-.25,z,.15)
  for(let j=0;j<5;j++){
-  const x=-16.76+j*.29
-  b(x,.61,31.77,.267,.32,.018,0x443930)
-  b(x,.81,31.77,.032,.09,.027,metal)
+  const x=east-.47-j*.31
+  b(x,.68,lip+.14,.28,.36,.022,0x49372f)
+  b(x,.89,lip+.14,.038,.092,.029,metal)
+  if(j<2)fern(x,lip+.25,.15)
  }
+ // Raised channel returns into the corner under the hanging labels.
+ b(east-.24,.102,lip+.85,.35,.156,1.32,stone)
+ b(east-.59,.102,lip+.24,.38,.156,.35,stone)
  // Service corner visible when turning west past the covered table.
  b(-19.69,.62,31.42,.92,1.24,.17,stone)
  b(-19.68,.26,31.81,.84,.52,.1,stone)

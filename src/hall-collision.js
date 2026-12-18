@@ -9,7 +9,7 @@ export function hallCollision(batches,shapes,floorY){
    if(m[1]||m[2]||m[4]||m[6]||m[8]||m[9])continue
    const w=Math.abs(m[0])/2+.16,d=Math.abs(m[10])/2+.16,h=Math.abs(m[5])/2
    const a=Math.max(-20.6,m[12]-w),b=Math.min(18,m[12]+w)
-   const c=Math.max(29.9,m[14]-d),e=Math.min(48,m[14]+d)
+   const c=Math.max(28.5,m[14]-d),e=Math.min(48,m[14]+d)
    if(a>b||c>e)continue
    const bounds=[a,b,c,e]
    for(let floor=1;floor<=4;floor++){
@@ -24,7 +24,7 @@ export function hallCollision(batches,shapes,floorY){
   }
  }
  return (floor,x,z)=>{
-  if(x< -20.6||x>18||z<29.9||z>48)return false
+  if(x< -20.6||x>18||z<28.5||z>48)return false
   const list=cells.get(key(floor,Math.floor(x),Math.floor(z)))
   return !!list&&list.some(([a,b,c,e])=>x>=a&&x<=b&&z>=c&&z<=e)
  }

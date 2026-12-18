@@ -154,9 +154,12 @@ for(const x of [-26,-27]){
  assert.ok(!readingFree(x,33.76))
  assert.ok(readingFree(x,33.26))
 }
-assert.ok(!readingFree(-17.53,32.67))
-for(const x of [-10.02,-12.6]){
- for(const offset of [-.82,0,.82])assert.ok(!readingFree(x+offset,31.68))
+// #554–576. Former table location is open. Its four seats moved with it.
+assert.ok(readingFree(-17.53,32.67))
+for(const [x,z] of [[-16.42,31.24],[-17.46,31.24],[-15.38,31.24],[-16.42,30.41],[-16.42,32.07],[-13.36,28.87],[-12.4,29.12]])assert.ok(!readingFree(x,z))
+for(let z=29.12;z<33.27;z+=.04)assert.ok(readingFree(-13.36,z))
+for(const x of [-9.05,-11.05]){
+ for(const offset of [-.72,0,.72])assert.ok(!readingFree(x+offset,31.38))
  assert.ok(readingFree(x,33.1))
 }
 assert.ok(!readingFree(-9.69,35.42))

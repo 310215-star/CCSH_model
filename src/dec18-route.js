@@ -185,8 +185,10 @@ function surface(k,x,z){
 }
 // A downward glance over the car ramp moves only the eye, never the feet.
 export function railLean(k,x,z,yaw,pitch){
- // 100912 #568–576. Keep feet inside the parapet as the lens
- // follows the court. Ease back before reaching the broom wall.
+ // #570–572. The projecting bay has its own railing north of the aisle.
+ if(k===2&&z<30)return .48*Math.max(0,Math.min(1,(x+18.26)/.49,(-12.98-x)/.35,
+  (29.62-z)/.48,(Math.cos(yaw)-.46)/.37,(-pitch-.12)/.18))
+ // Separate view from the west aisle next to the cleaning tools.
  if(k===2)return .48*Math.max(0,Math.min(1,(x+23.11)/.42,(-20.61-x)/.48,
   (32.61-z)/.47,(z-31.84)/.22,(Math.cos(yaw)-.55)/.29,(-pitch-.11)/.21))
  // 04:35. Lean over the south rail only while looking down at the stone seats.

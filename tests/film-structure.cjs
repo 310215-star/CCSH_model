@@ -84,9 +84,23 @@ assert.equal(washFree(33.24,32.55),true)
 assert.equal(washFree(33.24,32.36),false)
 assert.equal(washFree(35.38,34.14),false)
 
-// 100912 #570. The lens may lean forward only on the open side.
+// Aisle by the wash station. Keep the lens inside near the stone wall.
 const {railLean}=read('src/dec18-route.js')
 assert.ok(railLean(2,-22.52,32.08,0,-.36)>.43)
 for(const args of [[2,-22.52,32.08,0,0],[2,-22.52,32.08,1.57,-.36],
  [2,-23.48,32.08,0,-.36],[2,-22.52,33.26,0,-.36],[3,-22.52,32.08,0,-.36]])
+ assert.equal(railLean(...args),0)
+
+// 100912 #554–576. Projecting edge, stepped return, pillars, camera limits.
+const {overlook,readingBay}=read('src/walk-details.js')
+const bayBoxes=[]
+readingBay((...v)=>bayBoxes.push(v))
+const {front,back,east,west}=overlook
+assert.ok(back-front>1)
+for(const [x,z] of [[east,front],[east,back],[west,front]])
+ assert.ok(bayBoxes.some(([u,y,v,w,h,d])=>u===x&&v===z&&h>3&&w>.35&&d>.35))
+assert.ok(bayBoxes.some(([x,y,z,w,h,d])=>z===front&&y>1&&w>=east-west))
+assert.ok(bayBoxes.some(([x,y,z,w,h,d])=>x===east&&y>1&&d===back-front))
+for(const yaw of [-.471,.012])assert.ok(Math.abs(railLean(2,-13.36,29.12,yaw,-.35)-.48)<.001)
+for(const args of [[2,-13.36,29.12,0,0],[2,-13.36,29.12,1.57,-.35],[2,east,29.12,0,-.35],[3,-13.36,29.12,0,-.35]])
  assert.equal(railLean(...args),0)
