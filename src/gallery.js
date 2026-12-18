@@ -4,7 +4,7 @@ import {secondLanding,bridgeRails} from './bridge-landing.js'
 import {timeline} from './timeline.js'
 import {streetReturn,onReturn} from './east-return.js'
 import {fourthFront,fifthLanding} from './upper-landing.js'
-import {officeEdge,thirdRoom,thirdRoomShell,readingBay,readingObstacle,onOverlook,secondStudy,eastStudy} from './walk-details.js'
+import {officeEdge,thirdRoom,thirdRoomShell,readingBay,readingObstacle,onOverlook,overlook,secondStudy,eastStudy} from './walk-details.js'
 import {coreZ} from './stairway.js'
 // The board's centre upright and the bridge mesh share one post line.
 // Lift alignment and clear width are estimates, not survey dimensions.
@@ -106,10 +106,10 @@ export function galleryFree(x,z,wings,deck){
   const {north,bay,right}=wings.west
   const dx=x-(right-6*bay)
   // #579–592. From the first sink to the white cubbies.
-  const wash=x-(right-3*bay)
+  const wash=x-overlook.west
   if(wash> -3.34&&wash< -.26&&z<north+1.13)return false
-  if(wash> -4.05&&wash< -1.05&&z>north+1.95)return false
-  if(((dx> -bay+.8&&dx< -1.63)||(wash>.92&&wash<bay-.79))&&z>=north+.395&&z<north+1.5)return true
+  if(wash> -3.54&&wash< -.86&&z>north+1.95)return false
+  if(((dx> -bay+.8&&dx< -1.63)||(wash> -bay*2+.65&&wash< -bay-.4))&&z>=north+.395&&z<north+1.5)return true
   // 121318 54–76: leave shoulder room between rack and trough.
   if(dx> .22&&dx<3.6&&z<north+1.23)return false
   if(dx>1.74&&dx<7.4&&z>north+1.86)return false
@@ -119,7 +119,7 @@ export function galleryFree(x,z,wings,deck){
   // The gap between two tucked-in chairs is not a walking lane.
   if(Math.abs(x+15.04)<.9&&z>37.31)return false
   if(x> -19.72&&x< -8.12&&z>(x< -15.2?32.98:32.53)&&z<37.98)return true
-  if(x> -12.15&&x< -8.12&&z>30.56&&z<=32.53)return true
+
  }
  if(x< -10.6)return Math.abs(z-wings.west.aisle)<.44
  if(x< -7.95)return z>32.56&&z<33.5
@@ -136,9 +136,10 @@ export function galleryDetails(box,wings,scene){
   function b(x,h,z,w,t,d,c,g){return box(x,y+h,z,w,t,d,c,g)}
   // Health Road side: lift opens south, the bridge crosses the entrance.
   const edge=k===1?officeEdge:deckEdge(k),westEnd=wings.west.right
-  b((westEnd+bridgeWest)/2,-.12,(coreZ+edge)/2,bridgeWest-westEnd,.24,edge-coreZ,stone)
+  const lobbyWest=k===2?-7.3:westEnd
+  b((lobbyWest+bridgeWest)/2,-.12,(coreZ+edge)/2,bridgeWest-lobbyWest,.24,edge-coreZ,stone)
   // Butt the three slabs together instead of coplanar overlapping faces.
-  b((westEnd-7.68)/2,-.12,(33.94+coreZ)/2,-7.68-westEnd,.24,coreZ-33.94,stone)
+  if(k!==2)b((westEnd-7.68)/2,-.12,(33.94+coreZ)/2,-7.68-westEnd,.24,coreZ-33.94,stone)
   if(k===3){
    b(14.1,-.14,(31.57+streetEdge)/2,5.4,.22,streetEdge-31.57,stone)
    b(14.1,-.015,(31.57+streetEdge)/2,5.4,.03,streetEdge-31.57,0x65666a)
@@ -251,8 +252,8 @@ export function galleryDetails(box,wings,scene){
    const x=-7.67
    if(k===2){
     // Leave the west turn clear at the lift and at the seating alcove.
-    for(let n=0;n<5;n++)b(x,.26+n*.22,coreZ-2.52,.068,.048,4.94,purple)
-    for(let n=0;n<5;n++)b(x,.59,coreZ-4.95+n*1.2,.064,1.18,.062,purple)
+    for(let n=0;n<5;n++)b(x,.26+n*.22,(coreZ+overlook.back)/2,.068,.048,coreZ-overlook.back,purple)
+    for(let n=0;n<3;n++)b(x,.59,overlook.back+n*.92,.064,1.18,.062,purple)
    }else{
     for(let n=0;n<5;n++)b(x,.26+n*.22,(32.55+coreZ)/2,.068,.048,coreZ-32.55,purple)
     for(let n=0;32.58+n*1.15<coreZ;n++)b(x,.59,32.58+n*1.15,.064,1.18,.062,purple)
@@ -260,7 +261,7 @@ export function galleryDetails(box,wings,scene){
   }
   if(k===2){
    // #502–514. The pale stair border turns toward the dark tile field.
-   b(-4.62,.006,37.02,9.75,.012,4.28,0x65666a)
+   b(-3.5225,.006,37.02,7.555,.012,4.28,0x65666a)
    b(-.84,.016,34.994,2.02,.012,.388,stone)
    b(-1.59,.016,35.318,.52,.012,.26,stone)
    b(-1.61,.016,39.01,3.78,.012,.27,stone)
@@ -279,7 +280,7 @@ export function galleryDetails(box,wings,scene){
    for(let j=0;j<4;j++)b(-4.9,.06+j*.044,signEdge-.26,10.4,.032,.04,0x514c49)
   }
   // Court-side landing.
-  b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,k===3?0x65666a:0x585b61)
+  if(k!==2)b((westEnd-7.3)/2,-.095,31.92,-7.3-westEnd,.19,4.04,k===3?0x65666a:0x585b61)
   if(k!==2){
    const l=westEnd,r=-7.32,m=(l+r)/2
    b(m,.27,29.99,r-l,.54,.20,stone)
@@ -290,18 +291,16 @@ export function galleryDetails(box,wings,scene){
    for(let i=0;i<4;i++)b(l,.71+.17*i,30.82,.055,.046,1.72,purple)
    b(l,.89,31.65,.06,.71,.06,purple)
   }
-  if(k===2){
-   b(-9.07,3.34,31.92,3.35,.24,4.12,stone)
-   b(-9.07,.29,29.91,3.35,.58,.15,stone)
-   for(let i=0;i<3;i++)b(-9.07,.68+i*.21,29.91,3.35,.05,.05,0x585155)
-   b(-9.07,3.07,32.1,3.35,.38,.33,stone)
-  }
   // 164050 00:18–00:31. Turn left off the bridge into a wider seating bay.
   if(k===1){
    secondStudy(b)
 
   }
-  if(k===2)readingBay(b,scene,y)
+  if(k===2){
+   readingBay(b,scene,y)
+   // Close the narrow return along the lift stair.
+   b(-7.53,1.62,(overlook.back+coreZ)/2,.15,3.24,coreZ-overlook.back,stone)
+  }
   if(k===3){
    eastStudy(b,16.8,wings.east.right)
    bridgeRails(scene,y,bridgeWest,bridgeEast,courtEdge,streetEdge,true)
@@ -330,7 +329,7 @@ export function galleryDetails(box,wings,scene){
   }
   // Corridor sinks, taps, extinguisher cabinets and contrasting floor strips.
   for(const x of [-45,-21,21,35]){
-   if((k===1||k===3)&&x>0||k===2&&x===-45)continue
+   if((k===1||k===3)&&x>0||k===2&&x<0)continue
    const z=(x<0?wings.west:wings.east).north+.17
    if(k===1||k===3){
     b(x-1.14,.2,z,.44,.4,.42,0x955639)

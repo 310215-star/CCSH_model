@@ -2,7 +2,7 @@ import {eastSecondBay} from './zhongxiao.js'
 import {yanxiangCourt} from './yanxiang.js'
 import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
 import {siwei,siweiCut,siweiHeight} from './siwei.js'
-import {westService,readingWash} from './west-service.js'
+import {westService} from './west-service.js'
 import {guardRoom,guardApron} from './guard-room.js'
 import * as T from 'three'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
@@ -303,9 +303,8 @@ for(const [name,l,t,b,e,n] of roofs){
   face(u,1.44,.24,span-.03,2.86,.06,0xaca99e)
   const service=wing===wings.west&&k===2
   if(service&&j===7)westService(face,u-span/2,depth)
-  if(washRun&&j===10)readingWash(face,u-span/2,depth)
-  const eastDoor=service&&j===8
-  const door=washRun?j===9:eastDoor||j%2===0&&!(service&&j===6)
+  const eastDoor=washRun&&j===9
+  const door=washRun||j%2===0&&!(service&&(j===6||j===8))
   const inset=eastDoor?.65:washRun&&door?.2:0
   const ww=span-(door?1.38+inset:.36),wx=u+(door?(eastDoor?-1:1)*(.54+inset/2):0)
   face(wx,1.92,.289,ww,1.49,.062,0x627583)
@@ -343,7 +342,7 @@ for(const [name,l,t,b,e,n] of roofs){
    continue
   }
   if(washRun){
-   const start=u-span/2+(j===10?1.39:0),end=u+span/2-(j===9?3.1:0)
+   const start=u-span/2,end=u+span/2-(j===10?3.32:0)
    const posts=Math.ceil((end-start)/1.2)
    face((start+end)/2,.27,depth,end-start,.54,.2,0x9c9990)
    for(const h of [.76,.97,1.22])face((start+end)/2,h,depth,end-start,h===1.22?.068:.04,.062,0x554b71)

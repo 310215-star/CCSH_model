@@ -86,9 +86,9 @@ assert.equal(washFree(35.38,34.14),false)
 
 // Aisle by the wash station. Keep the lens inside near the stone wall.
 const {railLean}=read('src/dec18-route.js')
-assert.ok(railLean(2,-22.52,32.08,0,-.36)>.43)
-for(const args of [[2,-22.52,32.08,0,0],[2,-22.52,32.08,1.57,-.36],
- [2,-23.48,32.08,0,-.36],[2,-22.52,33.26,0,-.36],[3,-22.52,32.08,0,-.36]])
+assert.ok(railLean(2,-27.1,32.08,0,-.36)>.43)
+for(const args of [[2,-27.1,32.08,0,0],[2,-27.1,32.08,1.57,-.36],
+ [2,-23.48,32.08,0,-.36],[2,-22.52,33.26,0,-.36],[3,-27.1,32.08,0,-.36]])
  assert.equal(railLean(...args),0)
 
 // 100912 #554–576. Projecting edge, stepped return, pillars, camera limits.
@@ -99,8 +99,18 @@ const {front,back,east,west}=overlook
 assert.ok(back-front>1)
 for(const [x,z] of [[east,front],[east,back],[west,front]])
  assert.ok(bayBoxes.some(([u,y,v,w,h,d])=>u===x&&v===z&&h>3&&w>.35&&d>.35))
-assert.ok(bayBoxes.some(([x,y,z,w,h,d])=>z===front&&y>1&&w>=east-west))
+assert.ok(bayBoxes.some(([x,y,z,w,h,d])=>z===front&&y>1&&w>=east-west-1.88))
 assert.ok(bayBoxes.some(([x,y,z,w,h,d])=>x===east&&y>1&&d===back-front))
-for(const yaw of [-.471,.012])assert.ok(Math.abs(railLean(2,-13.36,29.12,yaw,-.35)-.48)<.001)
-for(const args of [[2,-13.36,29.12,0,0],[2,-13.36,29.12,1.57,-.35],[2,east,29.12,0,-.35],[3,-13.36,29.12,0,-.35]])
+for(const yaw of [-.471,.012])assert.ok(Math.abs(railLean(2,-13.36,32.08,yaw,-.35)-.48)<.001)
+for(const args of [[2,-13.36,32.08,0,0],[2,-13.36,32.08,1.57,-.35],[2,east,32.08,0,-.35],[3,-13.36,32.08,0,-.35]])
  assert.equal(railLean(...args),0)
+
+// 163307 01:56–01:58. Both sinks must share the same pier as the rail.
+const relative=(x,y,z,w,h,d)=>bayBoxes.some(([a,b,c,i,j,k])=>
+ Math.abs(a-west-x)<.01&&Math.abs(b-y)<.01&&Math.abs(c-front-z)<.01&&
+ Math.abs(i-w)<.01&&Math.abs(j-h)<.01&&Math.abs(k-d)<.01)
+assert.ok(relative(-1.8,.61,.51,2.62,.095,.78))
+assert.ok(relative(1.402,.29,.727,.88,.4,.075))
+assert.ok(relative(.567,.94,.18,.43,.068,.09))
+assert.ok(relative(1.095,.665,0,1.55,1.33,.19))
+assert.ok(relative(1.44,.572,.279,.086,.087,.29))

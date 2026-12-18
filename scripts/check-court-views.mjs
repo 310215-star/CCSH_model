@@ -41,3 +41,7 @@ report(570,'bay',bay,[-.471,-.349,468.919,.002])
 report(572,'aisle',old,[-.266,-.357,504.32,-.151])
 report(572,'bay',bay,[.012,-.373,462.246,.079])
 report(370,'fourth',[33.24,13.805,32.55],[.681,-.324,509.036,-.024])
+// Batch 205. Position tied to the continuous wall and paired sinks in 163307.
+const aligned=[-13.36,10.105,31.6]
+report(570,'aligned',aligned,[-.422,-.316,526.249,.023])
+report(572,'aligned',aligned,[.006,-.333,528.009,.072])

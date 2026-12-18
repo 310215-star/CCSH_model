@@ -145,26 +145,24 @@ for(const dx of [-bay,-1.62,-1.35,-.46,.16,1.86])assert.ok(!canView(dx,.53))
 assert.ok(!canView(-1.65,.31))
 // 121318: approach the rail beside the reading bay, without entering the table.
 const readingFree=(x,z)=>g.exports.galleryFree(x,z,wings,2)
-for(let z=32.07;z<33.26;z+=.02)assert.ok(readingFree(-23.28,z))
-assert.ok(!readingFree(-23.28,31.81))
-assert.ok(readingFree(-22.52,32.08))
-assert.ok(!readingFree(-22.52,31.91))
-for(const x of [-26,-27]){
+for(let z=32.07;z<33.26;z+=.02)assert.ok(readingFree(-27.1,z))
+assert.ok(!readingFree(-27.1,31.81))
+for(const x of [-21.4,-22.52]){
+ assert.ok(!readingFree(x,32.08))
  assert.ok(!readingFree(x,32.58))
  assert.ok(!readingFree(x,33.76))
  assert.ok(readingFree(x,33.26))
 }
-// #554–576. Former table location is open. Its four seats moved with it.
-assert.ok(readingFree(-17.53,32.67))
-for(const [x,z] of [[-16.42,31.24],[-17.46,31.24],[-15.38,31.24],[-16.42,30.41],[-16.42,32.07],[-13.36,28.87],[-12.4,29.12]])assert.ok(!readingFree(x,z))
-for(let z=29.12;z<33.27;z+=.04)assert.ok(readingFree(-13.36,z))
+for(const [x,z] of [[-15.82,33.38],[-16.86,33.38],[-14.78,33.38],[-15.82,32.55],[-15.82,34.21],[-13.36,31.87],[-12.4,32.12],[-18.6,32.2]])assert.ok(!readingFree(x,z))
+for(let z=32.08;z<35.15;z+=.04)assert.ok(readingFree(-13.36,z))
 for(const x of [-9.05,-11.05]){
- for(const offset of [-.72,0,.72])assert.ok(!readingFree(x+offset,31.38))
- assert.ok(readingFree(x,33.1))
+ for(const offset of [-.72,0,.72])assert.ok(!readingFree(x+offset,33.74))
+ assert.ok(readingFree(x,36.1))
 }
 assert.ok(!readingFree(-9.69,35.42))
 assert.ok(readingFree(-9.69,36.3))
-for(let x=-24;x< -11;x+=.05)assert.ok(readingFree(x,33.26))
+for(let x=-28;x< -18.4;x+=.05)assert.ok(readingFree(x,33.26))
+for(let x=-17.72;x< -11;x+=.05)assert.ok(readingFree(x,35.1))
 // 140600 and 140832: the sloping cheek separates the wooden strip
 // from the stairs. The central path and the lower sightline stay clear.
 for(const z of [31.09,31.46,31.92,32.12]){

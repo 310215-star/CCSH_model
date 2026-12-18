@@ -230,7 +230,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   if(k===2){
    // 163307 01:39–02:07. Pass the display, turn at the table and leave
    // along the west corridor. Use actual key movement, including the return.
-   const lounge=[['a',7.52],['w',2.99],['a',14.6]]
+   const lounge=[['a',7.52],['w',1.15],['a',3.95],['w',1.84],['a',10.65]]
    for(const [key,d] of lounge)await walk(key,d)
    for(const [key,d] of lounge.reverse())await walk(key==='w'?'s':'d',d)
   }
@@ -252,7 +252,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
     await walk('w',5)
     await walk('a',20.83);await walk('w',1.695)
    }
-   assert.deepEqual(await p.evaluate(()=>[canWalk(5,32),canWalk(5,37.94),canWalk(-8.5,32),canWalk(13,33)]),[false,true,true,true])
+   assert.deepEqual(await p.evaluate(()=>[canWalk(5,32),canWalk(5,37.94),canWalk(-8.5,32),canWalk(13,33)]),[false,true,k!==2,true])
    // The outside steel shelf can be seen but is not a second walking lane.
    assert.deepEqual(await p.evaluate(()=>[canWalk(6,35.2),canWalk(6,37.94),canWalk(6,39.45)]),[false,true,false])
    if(k<3){
@@ -302,9 +302,11 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
    // turning north. The old turn at x=-8.49 would cross its plinth.
    await walk('a',7.65)
    assert.equal(await p.evaluate(()=>canWalk(-8.49,35.09)),false)
-   await walk('a',2.5);await walk('w',3.30);await walk('a',1.5)
+   // Turn beyond the round tables. Go all the way to the projecting rail.
+   await walk('a',4.87);await walk('w',4.17)
+   assert.deepEqual(await p.evaluate(()=>[canWalk(-11,33.74),canWalk(-13.36,31.78)]),[false,false])
    assert.equal(await p.evaluate(()=>canWalk(-9.8,31.55)),false)
-   await walk('d',1.5);await walk('s',3.30);await walk('d',10.15)
+   await walk('s',4.17);await walk('d',12.52)
   }
   if(k> -1)await walk('a',5.44)
  }

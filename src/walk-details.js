@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {readingWash} from './west-service.js'
 // Locations based on 20261217_162848, 163307, 164050. Coordinates are
 // visual estimates. Furniture heights are relative to each finished floor.
 const stone=0xaaa59b, metal=0x4f5253, wood=0x985e39, ivory=0xe2ddd0
@@ -201,21 +202,23 @@ export function secondStudy(b){
  for(const dz of [-.16,.16])b(-9.79,1.57,39.55+dz,.045,.12,.12,0xa03e41)
 }
 // 100912 #529–560. Positions shared by the metal seats and walking limits.
-const cafeX=[-9.05,-11.05],cafeZ=31.38
+const cafeX=[-9.05,-11.05],cafeZ=33.74
 // #554–576. The cloth-covered table projects toward the field. The two
 // round tables are recessed behind the east return with diagonal stays.
-export const overlook={west:-18.85,east:-12.15,front:28.68,back:30.06}
-const tableX=-16.42,tableZ=31.24
+export const overlook={west:-19.98,east:-12.15,front:31.648,back:32.83}
+const tableX=-15.82,tableZ=33.38
 export function onOverlook(x,z){
- return x>overlook.west+.46&&x<overlook.east-.55&&z>overlook.front+.37&&z<33.15
+ return x>overlook.west+1.97&&x<overlook.east-.55&&z>overlook.front+.37&&z<35.31
 }
 export function readingObstacle(x,z){
- if(x< -20.14||x> -6.57||z<overlook.front||z>39.16)return false
- if(x< -7.68&&x> -10.02&&z>=34.45&&z<=35.63)return true
+ if(x< -20.14||x> -6.57||z>39.16)return false
+ if(x< -18.03&&z<32.85)return true
+ if(x< -12.15&&z<overlook.front+.37)return true
+ if(x< -7.68&&x> -10.02&&z>=34.25&&z<=35.63)return true
  if(x> -9.86&&z>37.83)return true
  if(z>36.28&&Math.abs(x+15.04)<1.13)return true
  if(x< -7.53&&x>overlook.east-.55&&z<cafeZ-.5)return true
- if(x>overlook.west&&x<overlook.east&&z<29.34&&x> -13.03)return true
+ if(x>overlook.west&&x<overlook.east&&z<overlook.front+.66&&x> -13.03)return true
  if(Math.abs(x-tableX)<1.49&&Math.abs(z-tableZ)<.71)return true
  if(Math.abs(x-tableX)<.65&&Math.abs(z-tableZ)<1.23)return true
  return cafeX.some(u=>Math.hypot(x-u,z-cafeZ)<.79||
@@ -226,15 +229,15 @@ export function readingBay(b,scene,base){
  // and the copier, high windows, armchairs and angled newspaper display.
  const wall=0xaaa59b,rail=0x544c60
  const {west,east,front:lip,back}=overlook
- for(const [left,right,front] of [[-20.14,west,31.55],[west,east,lip-.1],[east,-10.304,back-.1]]){
+ for(const [left,right,front] of [[-20.14,east,lip-.1],[east,-7.3,back-.1]]){
   const mid=(left+right)/2,depth=39.16-front
   b(mid,-.11,front+depth/2,right-left,.22,depth,stone)
   b(mid,.012,front+depth/2,right-left,.024,depth,0x65666a)
   b(mid,3.39,front+depth/2,right-left,.12,depth,wall)
  }
- for(const [x,z] of [[-19.98,31.65],[west,lip],[east,lip],[east,back]]){
-  b(x,1.67,z,.46,3.34,.46,stone)
-  for(let j=1;j<6;j++)b(x,.56*j,z,.464,.011,.464,0x716d69)
+ for(const [x,z] of [[west,lip],[east,lip],[east,back]]){
+  b(x,1.67,z,x===west?.64:.46,3.34,x===west?.64:.46,stone)
+  for(let j=1;j<6;j++)b(x,.56*j,z,x===west?.645:.464,.011,x===west?.645:.464,0x716d69)
   if(z!==back)b(x,3.1,(39.08+z)/2,.46,.48,39.08-z,stone)
  }
  function edge(x,z,len,turn=false){
@@ -246,12 +249,15 @@ export function readingBay(b,scene,base){
   for(let i=0;i<=n;i++)bar(len*(i/n-.5),.89,.05,.61,.05,rail)
   for(let i=0;i<n;i++)bar(len*((i+.5)/n-.5),1.075,.041,.23,.04,rail)
  }
- edge((west+east)/2,lip,east-west)
+ const screenEnd=west+1.87
+ edge((screenEnd+east)/2,lip,east-screenEnd)
  edge(east,(lip+back)/2,back-lip,true)
- edge((east-10.304)/2,back,-10.304-east)
- // #576–578. Parapet wraps toward the window side at the west end.
- b(west,.64,(lip+31.65)/2,.18,1.28,31.65-lip,stone)
- b((west-19.98)/2,.64,31.65,west+19.98,1.28,.19,stone)
+ edge((east-7.52)/2,back,-7.52-east)
+ // 163307 01:56–01:58. One pier, with the hose basin on its
+ // east face and the long communal sink immediately to its west.
+ readingWash((x,y,d,...rest)=>b(x,y,lip+2.95-d,...rest),west,2.95)
+ b(west,.036,33.16,.45,.011,2.41,stone)
+
  b((west+east)/2,3.08,lip,east-west,.5,.39,stone)
  for(const x of [-17.64,-12.94]){
   b(x,3.28,34.88,1.22,.065,.16,0xfff6df)
@@ -296,7 +302,6 @@ export function readingBay(b,scene,base){
    leaves.push([x+r*Math.sin(a),h+.43-r*.55,z+r*Math.cos(a),a,i])
   }
  }
- for(const x of [-11.67,-11.21,-10.77,-9.35,-8.93,-8.51,-8.09,-7.68])fern(x,30.28)
  // Slender metal armchairs face each other across glass tops.
  function seat(x,z,side){
   const c=0x393c40
@@ -347,7 +352,7 @@ export function readingBay(b,scene,base){
  }
  // Hanging plants and small labels wrap the corner, leaving a clear
  // viewing position between the table and the east pier.
- for(const z of [29.04,29.45,29.86])fern(east-.25,z,.15)
+ for(const dz of [.34,.69,1.04])fern(east-.25,lip+dz,.19)
  for(let j=0;j<5;j++){
   const x=east-.47-j*.31
   b(x,.68,lip+.14,.28,.36,.022,0x49372f)
@@ -355,14 +360,17 @@ export function readingBay(b,scene,base){
   if(j<2)fern(x,lip+.25,.15)
  }
  // Raised channel returns into the corner under the hanging labels.
- b(east-.24,.102,lip+.85,.35,.156,1.32,stone)
+ b(east-.24,.102,lip+.64,.35,.156,1.14,stone)
  b(east-.59,.102,lip+.24,.38,.156,.35,stone)
- // Service corner visible when turning west past the covered table.
- b(-19.69,.62,31.42,.92,1.24,.17,stone)
- b(-19.68,.26,31.81,.84,.52,.1,stone)
- for(const x of [-20.04,-19.32])b(x,.26,31.63,.11,.52,.39,stone)
- for(const x of [-19.91,-19.69,-19.47])fern(x,31.64,.3)
- b(-19.97,.72,31.92,.033,1.4,.033,0xa04b43)
+ // Two branch connections run from the fire main into the edge beam.
+ const pipe=0x943933
+ b(west+1.76,2.62,lip+.6,3.86,.091,.091,pipe)
+ for(const dx of [1.19,2.17]){
+  b(west+dx,2.62,lip+.35,.082,.082,.52,pipe)
+  b(west+dx,2.62,lip+.51,.113,.112,.08,0x74302c)
+ }
+ b(west+3.68,2.62,lip+.31,.091,.091,.58,pipe)
+ b(west+1.86,3.27,lip+1.44,1.14,.12,.14,0xfff7df)
  // Lift-side display above a stone plinth. Keep the return aisle open.
  b(-8.78,.48,35.09,1.66,.96,.49,wall)
  b(-8.78,.98,35.09,1.76,.07,.55,wood)
@@ -374,15 +382,10 @@ export function readingBay(b,scene,base){
  // #524–534. The plinth turns toward the camera. Boxes sit behind it.
  b(-9.69,.5,35.09,.22,1,.91,wall)
  b(-9.69,.62,35.09,.225,.012,.915,0x78736d)
- for(let i=0;i<3;i++)b(-9.22,.19+i*.32,34.48,.71,.301,.51,i===2?0xb34b29:ivory)
+ for(let i=0;i<3;i++)b(-9.22,.19+i*.32,34.61,.71,.301,.51,i===2?0xb34b29:ivory)
  b(-9.3,1.11,35.14,.35,.2,.24,0xe06a24)
  b(-9.58,1.84,35.04,.022,.57,.4,0x749043)
  b(-9.595,1.84,35.04,.012,.41,.27,0xb5cb70)
- // #534. Low shelf beside the display and the slatted chair.
- for(const z of [32.94,34.03])b(-7.98,.66,z,.47,1.29,.052,wood)
- for(const h of [.08,.5,.91,1.28])b(-7.98,h,33.49,.47,.046,1.12,wood)
- for(let i=0;i<6;i++)b(-8.02,1.08,33.08+i*.09,.32,.28,.075,i%2?ivory:0x777951)
- fern(-7.99,33.83,1.31)
  b(-8.66,.77,35.35,.52,.16,.03,0xeac272)
  b(-8.66,.77,35.37,.14,.088,.018,0x448250)
  b(-8.81,.77,35.37,.11,.02,.018,0x448250)
