@@ -1,5 +1,6 @@
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
+import {TorusGeometry} from 'three'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
 const surfaces=[],pieces=[],soffits=[]
@@ -75,19 +76,33 @@ export function sharedStair(b){
   matrix.elements[dx?1:9]=(end-start)*Math.sign(dx||dz)
  }
  // The parapet and handrail share the same slope as the tread run.
- function rail(x,z,u,v,h,end,curb=true){
+ function rail(x,z,u,v,h,end){
   const dx=u-x,dz=v-z,span=Math.hypot(dx,dz)
   function run(offset,t,w,color){
    const [matrix]=b((x+u)/2,(h+end)/2+offset,(z+v)/2,dx?span:w,t,dz?span:w,color)
    matrix.elements[dx?1:9]=(end-h)*Math.sign(dx||dz)
   }
-  if(curb)run(.14,.53,.15,stone)
+  run(.14,.53,.15,stone)
   for(const dy of [.56,.74,.92])run(dy,.028,.032,0x525051)
   run(1.055,.046,.05,iron)
   const n=Math.ceil(span/1.18)
   for(let i=0;i<=n;i++){
-   const t=i/n,base=curb?.4:0
+   const t=i/n,base=.4
    b(x+dx*t,h+(end-h)*t+(base+1.05)/2,z+dz*t,.04,1.05-base,.04,0x525051)
+  }
+ }
+ // 123342 01:26.6–30.2. The inside handrail returns around the
+ // end of the wall. Its upper run is supported by wall brackets only.
+ const turn=new TorusGeometry(.115,.023,8,16,Math.PI).rotateZ(Math.PI/2).rotateY(-Math.PI/2)
+ const foot=turn.clone().rotateY(Math.PI)
+ function hand(x,z,u,v,h,end,side){
+  const dx=u-x,dz=v-z
+  const [m]=b((x+u)/2,(h+end)/2+.88,(z+v)/2,Math.abs(dx)||.046,.046,Math.abs(dz)||.046,iron)
+  m.elements[dx?1:9]=(end-h)*Math.sign(dx||dz)
+  for(const t of [.12,.55,.91]){
+   const a=x+dx*t,c=z+dz*t,y=h+(end-h)*t+.81
+   b(a,y+.03,c,.028,.091,.028,iron)
+   b(a+(dz?side*.068:0),y,c+(dx?side*.068:0),dz?.15:.032,.03,dx?.15:.032,iron)
   }
  }
  for(let k=0;k<4;k++){
@@ -96,8 +111,16 @@ export function sharedStair(b){
   rail(43.84,28.19,41.1,28.19,h,mid)
   rail(41.1,28.19,39.39,28.19,mid,mid)
   rail(39.39,28.19,39.39,29.88,mid,mid)
-  for(const x of [39.39,41.02])rail(x,29.88,x,32.28,mid,next)
-  rail(41.1,29.8,43.84,29.8,mid,h)
+  rail(39.39,29.88,39.39,32.28,mid,next)
+  b(41.2,y+1.85,31.1,.2,3.7,2.38,stone)
+  hand(40.98,29.88,40.98,32.28,mid,next,1)
+  b(40.98,mid+.765,29.88,1,1,1,iron,turn)
+  b(40.98,mid+.65,30.04,.046,.046,.32,iron)
+  b(41.04,mid+.65,30.2,.14,.046,.046,iron)
+  // The inner parapet above the first flight opens up near the turn.
+  const join=h+(mid-h)*.41
+  rail(41.1,29.8,42.7166,29.8,mid,join)
+  hand(42.7166,29.8,43.84,29.8,join,h,1)
   rail(43.84,28.19,46.05,28.19,h,h)
   // Ribbed threshold between the landing and Renai corridor.
   for(let i=0;i<6;i++)b(46.06+i*.036,r+.006,28.99,.017,.012,1.74,ink)
@@ -105,13 +128,18 @@ export function sharedStair(b){
   // Inside corner at the intermediate landing.
   b(41.055,mid+.14,29.835,.18,.53,.18,stone)
   b(41.055,mid+.73,29.835,.05,.68,.05,iron)
-  b(42.48,y+2.1,30.01,2.68,4.2,.19,stone)
+  b(43.268,y+1.85,30.01,1.104,3.7,.19,stone)
+  const [infill]=b(41.9083,(mid+join)/2-.18,30.01,1.6166,.36,.19,stone)
+  infill.elements[1]=join-mid
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
   b(46.11,y+2.1,31.14,.14,4.2,2.28,0xe2dfd6)
   b(47.16,y+1.71,32.18,2.13,3.42,.18,tile)
   if(k){
    const bottom=29.88+counts[k]*.30
-   rail(43.94,29.88,43.94,bottom,h,y,false)
+   hand(43.96,29.88,43.96,bottom,h,y,-1)
+   b(43.96,y+.765,bottom,1,1,1,iron,foot)
+   b(43.96,y+.65,bottom-.09,.046,.046,.18,iron)
+   b(43.9,y+.65,bottom-.18,.14,.046,.046,iron)
    b(43.84,y+1.47,32.13,.32,2.94,.3,stone)
   }
   if(k===3){
@@ -145,11 +173,13 @@ export function sharedStair(b){
   b(40.9,y+1.61,34.49,3.58,1.46,.09,glass)
   for(let j=0;j<5;j++)b(39.13+j*.89,y+1.61,34.43,.046,1.5,.05,iron)
   b(40.9,y+.86,34.43,3.6,.08,.26,tile)
-  b(39.45,y+.37,34.37,.18,.65,.18,0xb42b28)
-  b(39.45,y+.39,34.275,.12,.19,.014,0xeee8df)
-  b(39.45,y+.73,34.37,.19,.065,.06,ink)
-  b(39.45,y+.69,34.37,.058,.12,.058,iron)
-  b(39.56,y+.48,34.37,.032,.44,.032,ink)
+  // 01:29–32. Facing south, the extinguisher is left of centre on 3F.
+  const fireX=k===2?40.85:39.45
+  b(fireX,y+.37,34.37,.18,.65,.18,0xb42b28)
+  b(fireX,y+.39,34.275,.12,.19,.014,0xeee8df)
+  b(fireX,y+.73,34.37,.19,.065,.06,ink)
+  b(fireX,y+.69,34.37,.058,.12,.058,iron)
+  b(fireX+.11,y+.48,34.37,.032,.44,.032,ink)
   b(45.26,y+1.53,34.42,.1,3.06,.1,0xa22e23)
   b(44.75,y+1.19,34.46,.75,1.07,.16,tile)
   for(const x of [44.55,44.98])b(x,y+1.53,34.36,.08,.08,.04,0xaa3030)
