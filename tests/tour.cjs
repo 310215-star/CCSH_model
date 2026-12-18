@@ -420,12 +420,15 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // wall was rotated, so it escaped the axis-aligned collider checks.
    const cornerRay=(x,y,z,dx,dy,dz,far)=>new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize(),0,far).intersectObjects(scene.children,false)
    for(let j=1;j<=5;j++){
-    const u=42.54+.5*j,v=-25.45+.5*j
+    const u=44.04+.31*j,v=-25.45+.31*j
     const hits=cornerRay(u+.4,12.78,v,0,-1,0,.45)
     if(!hits.length||Math.abs(hits[0].point.y-12.45)>.01)errors.push(['diagonal slab',u,v])
    }
-   if(cornerRay(45,14.1,-23.5,-1,-.35,.5,4).length)errors.push(['blocked field view'])
-   if(!cornerRay(45,13.61,-23.5,-1,0,1,.65).length)errors.push(['missing corner rail'])
+   if(cornerRay(45.5,14.1,-24.6,-1,-.35,.5,4).length)errors.push(['blocked field view'])
+   for(const h of [.755,.945,1.16]){
+    if(!cornerRay(45.5,12.45+h,-24.6,-1,0,1,.65).length)errors.push(['missing corner rail',h])
+   }
+   if(!solid(46.18,14,-23.45)||solid(46.18,14,-21.95))errors.push(['corner post setback'])
    for(const rack of [-19.42,-16.82]){
     if(!cornerRay(45.45,12.98,rack+.15,1,0,0,.4).length||cornerRay(46.63,12.98,rack+.15,-1,0,0,.44).length)errors.push(['rack side',rack])
    }

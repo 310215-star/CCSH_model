@@ -15,6 +15,7 @@ const finish=surfaces()
 const batches=new Map(),walls=[],cube=new T.BoxGeometry()
 function box(x,y,z,w,h,d,color,g=cube){
  if(g===cube)g=finish.kind(color,w,h,d,cube)
+ else if(g.userData.useBoxFinish)finish.mats.set(g,finish.mats.get(finish.kind(color,w,h,d,cube)))
  if(!batches.has(g))batches.set(g,[])
  const item=[new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z),new T.Color(color)]
  batches.get(g).push(item)
@@ -1762,7 +1763,7 @@ views.push(['四樓 · 仁愛樓南端水槽',47.12,southTrough-3.35,3.03,-.18,1
 views.push(['四樓 · 東棟轉入橋頭',14.21,33.62,2.43,-.23,12.75,0,true],['四樓 · 連橋往電梯',10.23,37.94,1.57,-.19,12.75,0,true],['四樓 · 電梯與上樓梯',-.28,37.94,.86,-.07,12.75,0,true])
 views.push(['四樓 · 東棟第一座長槽',37.93,33.61,1.32,-.29,12.75,0,true],['四樓 · 東棟欄杆看操場',33.24,32.55,-.18,-.36,12.75,0,true],['四樓 · 東棟第二座長槽',25.81,33.48,1.39,-.26,12.75,0,true])
 views.push(['四樓 · 仁愛往忠孝短階',45.12,29.89,3.02,-.6,13.95,0,true],['四樓 · 轉角飲水機',43.64,33.48,1.52,-.27,12.75,0,true])
-views.push(['四樓 · 斜欄杆往操場',45,-23.5,2.03,-.41,14.1,0,true],['四樓 · 仁愛樓北端窗廊',47.12,-20.3,3.08,-.2,14.1,0,true])
+views.push(['四樓 · 斜欄杆往操場',45.5,-24.6,2.03,-.41,14.1,0,true],['四樓 · 仁愛樓北端窗廊',47.12,-20.3,3.08,-.2,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))

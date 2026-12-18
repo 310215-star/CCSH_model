@@ -100,8 +100,12 @@ for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)
 // 100912 #114–162. Former rack is now in the diagonal landing.
 assert.equal(eastFree(44.65,-26.06),true)
 assert.equal(eastFree(47.12,-26.62),false)
-for(let i=0;i<35;i++){
- const x=42.54+i*.1
+// A centreline through the old diagonal must now stay outside.
+for(let i=0;i<35;i++)assert.equal(eastFree(42.54+i*.1,-25.45+i*.1),false)
+assert.equal(eastFree(46.36,-23.48),false)
+assert.equal(eastFree(46.64,-23.48),true)
+for(let i=0;i<20;i++){
+ const x=44.04+i*.1
  assert.equal(eastFree(x,-25.45+i*.1),false)
  assert.equal(eastFree(x+.8,-25.45+i*.1),true)
 }

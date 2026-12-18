@@ -2,11 +2,16 @@
 // metres are estimates. Both runs meet a diagonal open metal guard.
 import {Shape,ExtrudeGeometry,Matrix4,CylinderGeometry} from 'three'
 import {renaiWall,renaiPier} from './finishes.js'
-const z0=-25.45,x1=46.04,span=3.5
+// #118–122, #157–161: the white return post is encountered before
+// the extinguisher pier. Estimate five paving modules on each axis.
+const z0=-25.45,x1=46.04,span=2
 export const cornerStart=x1-span,cornerEnd=z0+span
 const edge=cornerStart-z0,door=73.72
 export function cornerFree(x,z){
  if(x<cornerStart-.4||x>48.2||z< -27.68||z>cornerEnd+.4)return null
+ // Round the clearance around the post corners so the diagonal
+ // approach does not run into the corner of an inflated rectangle.
+ if(Math.hypot(Math.max(0,Math.abs(x-x1-.142)-.069),Math.max(0,Math.abs(z-cornerEnd)-.101))<.30)return false
  if(x-z>door-.43)return false
  if(x>cornerStart-.32&&x<46.45&&z>z0-.32&&z<cornerEnd+.32)return x-z>edge+.47
  return null
@@ -17,15 +22,12 @@ export function renaiCorner(b){
  const tile=0xd8d2c2,steel=0xb1b6bb,white=0xe8e9e1
  const triangle=new Shape()
  triangle.moveTo(0,0);triangle.lineTo(span,0);triangle.lineTo(span,span);triangle.closePath()
- const slab=new ExtrudeGeometry(triangle,{depth:.22,bevelEnabled:false}).rotateX(Math.PI/2)
- b(cornerStart,0,z0,1,1,1,0x928e85,slab)
- // Extend the square paving only as far as the diagonal.
- for(let i=1;i<7;i++){
-  const d=i*.5,r=span-d
-  b(x1-r/2,.002,z0+d,r,.004,.008,0x6e6d69)
-  b(cornerStart+d,.002,z0+d/2,.008,.004,d,0x6e6d69)
- }
- b(cornerStart,3.015,z0,1,1,1,tile,slab)
+ const slab=new ExtrudeGeometry(triangle,{depth:1,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,.5,0)
+ // Use the same world-aligned floor material across all three pieces.
+ const paving=slab.clone()
+ paving.userData.useBoxFinish=true
+ b(cornerStart,-.11,z0,1,.22,1,0x928e85,paving)
+ b(cornerStart,2.905,z0,1,.22,1,tile,slab)
  // A local frame parallel to the bevel. Keep the same basis for
  // guard rails, pickets and the recessed opposite doorway.
  const basis=new Matrix4().makeRotationY(-Math.PI/4)
@@ -35,16 +37,22 @@ export function renaiCorner(b){
   m.copy(basis).scale({x:length,y:height,z:depth}).setPosition(...pos)
  }
  const cx=cornerStart+span/2,cz=z0+span/2,len=Math.SQRT2*span
- for(const h of [.945,1.16]){
+ for(const h of [.755,.945,1.16]){
   along(cx,h,cz,len,.055,.055,steel,rail)
   along(cx-.016,h+.016,cz+.016,len,.006,.006,white,rail)
  }
- for(let i=0;i<=36;i++){
-  const u=i*span/36,post=i%9===0
-  b(cornerStart+u,post?.58:.5,z0+u,post?.046:.023,post?1.16:.89,post?.046:.023,steel,pipe)
+ const divisions=24
+ for(let i=0;i<=divisions;i++){
+  const u=i*span/divisions,post=i%8===0
+  b(cornerStart+u,post?.58:.3775,z0+u,post?.046:.023,post?1.16:.755,post?.046:.023,steel,pipe)
+  if(!post&&i%4===0)b(cornerStart+u,1.052,z0+u,.033,.215,.033,steel,pipe)
   b(cornerStart+u,.017,z0+u,.062,.034,.062,steel,pipe)
  }
- b(x1,1.39,cornerEnd,.19,2.78,.19,tile)
+ // The upright is on the walking side of the tiled end cap.
+ b(x1+.142,1.39,cornerEnd,.137,2.78,.201,white)
+ b(x1,.36,cornerEnd,.167,.72,.092,renaiWall)
+ for(let j=1;j<=10;j++)b(x1,.07*j,cornerEnd-.049,.167,.005,.007,0x77766f)
+ for(const h of [.755,.945,1.16])b(x1,h,cornerEnd,.083,.08,.087,steel,pipe)
  // #109–116. The dark central gap has a reveal behind the sliding
  // leaves. Coordinates along the bevel and towards the walking side.
  const x=47.06,z=x-door
