@@ -371,6 +371,7 @@ export function buildTour(b,scene){
  }
  for(const [l,r,n,s,y,c] of material){
   slab(l,r,n,s,y,c)
+  if(c===blue&&y>study[2])slab(l,r,n,s,y-.16,white,.147)
   if(c===wood&&n===30.14){
    // Boards cross the direction of travel and turn with the ramp.
    for(let i=0;i<18;i++){
@@ -395,6 +396,12 @@ export function buildTour(b,scene){
  }
  for(const {x,z,dx,dz,w,a,b:end,count,c,length,ex,ez} of runs){
   const n=count||Math.ceil(length/.105)
+  const lowerStudy=c===blue&&end<=study[2]
+  if(c===blue&&!lowerStudy){
+   // The lower flight looks up at a plastered soffit, not blue tread undersides.
+   const [soffit]=b(x+dx/2,(a+end)/2-.174,z+dz/2,dx?length:w,.324,dx?w:length,white)
+   soffit.elements[dx?1:9]=(end-a)*(ex+ez)
+  }
   for(let j=0;j<n;j++){
    const f=(j+.5)/n,h=a+(end-a)*(count?(j+1)/n:f)
    const t=count?.21:.135
@@ -412,6 +419,12 @@ export function buildTour(b,scene){
    }
    if(x===-45.66){
     for(const d of [-.036,-.018,0,.018,.036])b(x+dx*f+d,h+.0006,z,.003,.0012,w,0x382e2a)
+    continue
+   }
+   if(lowerStudy){
+    const noseX=x+dx*j/n,noseZ=z+dz*j/n,rise=(end-a)/count
+    b(noseX-ex*.003,h-rise/2,noseZ-ez*.003,dx?.006:w-.012,rise-.014,dx?w-.012:.006,0x375367)
+    for(const d of [.012,.031,.05])b(noseX+ex*d,h+.001,noseZ+ez*d,dx?.008:w-.012,.002,dx?w-.012:.008,0x8da2ab)
     continue
    }
    if(x===shortStart){
@@ -466,7 +479,22 @@ export function buildTour(b,scene){
     // Wall-mounted handrail with short brackets on the study flights.
     const ox=-ez*sign*.024,oz=x===-53.35?-.15:ex*sign*.024
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+dz+oz,.044,c===blue?metal:handrail)
-    if(c!==blue){
+    if(lowerStudy){
+     // Ascending, positive sign is the inside (left) wall on all three flights.
+     const X=u+ox,Z=v+oz,N=Math.ceil(length/.61)
+     for(const height of sign===1?[.91,.65]:[.91]){
+      if(height<.9)line(X,a+height,Z,X+dx,end+height,Z+dz,.038,metal)
+      for(let j=0;j<N;j++){
+       const f=(j+.5)/N,H=a+(end-a)*f+height
+       b(X+dx*f-ox*2,H-.083,Z+dz*f-oz*2,dx?.024:.118,.023,dx?.118:.024,metal)
+       b(X+dx*f,H-.047,Z+dz*f,.024,.093,.024,metal)
+      }
+     }
+     if(!dx){
+      const exit=dz>0
+      b(X,(exit?end:a)+.455,Z+(exit?dz:0),.041,.91,.041,metal)
+     }
+    }else if(c!==blue){
      const n=dx?4:2
      for(let i=0;i<n;i++){
       const f=(i+.5)/n
@@ -2194,12 +2222,34 @@ export function buildTour(b,scene){
  for(let k=1;k<=2;k++){
   const [first,second]=landings(k)
   for(const [x,h] of [[12.91,first],[6.65,second]]){
+   if(k===1){
+    const light=new Mesh(new PlaneGeometry(1.829,1.21),new MeshBasicMaterial({color:0xfffaed}))
+    light.position.set(x,h+1.978,-45.012)
+    scene.add(light)
+    for(let i=-7;i<=7;i++)b(x+i*.129,h+1.978,-44.977,i%7?.022:.047,1.23,.048,metal)
+    for(const dy of [1.36,2.595])b(x,h+dy,-44.983,1.86,.044,.095,metal)
+    b(x,h+1.32,-44.949,1.89,.046,.178,white)
+    continue
+   }
    b(x,h+1.82,-45.01,1.8,1.52,.032,0xc8dee3)
    for(let i=0;i<10;i++)b(x-.855+i*.19,h+1.82,-44.98,.033,1.53,.038,metal)
   }
+  if(k===1){
+   for(const h of [.65,.91]){
+    line(12.031,first+h,-42.7,12.031,first+h,-42.871,.04,metal)
+    line(12.031,first+h,-42.871,11.94,first+h,-42.871,.04,metal)
+    line(7.62,second+h,-42.871,7.529,second+h,-42.871,.04,metal)
+    line(7.529,second+h,-42.871,7.529,second+h,-42.78,.04,metal)
+   }
+   // Short vertical returns at the open ends of the lower rail.
+   for(const [x,y] of [[12.031,study[1]],[7.529,study[2]]])b(x,y+.78,-41.2,.044,.26,.044,metal)
+  }
   for(const [x,z,u,v,h] of [[13.79,-42.7,13.79,-44.95,first],[13.79,-44.95,11.94,-44.95,first],[7.62,-44.95,5.77,-44.95,second],[5.77,-44.95,5.77,-42.78,second]]){
    line(x,h+.91,z,u,h+.91,v,.044,metal)
-   for(const f of [.21,.78])b(x+(u-x)*f,h+.86,z+(v-z)*f,x===u?.17:.04,.09,x===u?.04:.17,metal)
+   for(const f of [.125,.375,.625,.875]){
+    b(x+(u-x)*f,h+.864,z+(v-z)*f,.025,.093,.025,metal)
+    b(x+(u-x)*f+(x===u?(x>10?.044:-.044):0),h+.82,z+(v-z)*f-(z===v?.044:0),x===u?.109:.025,.023,x===u?.025:.109,metal)
+   }
   }
  }
  slab(5.5,14.02,-45.22,-41.18,15.58,white)
