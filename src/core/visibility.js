@@ -65,13 +65,17 @@ export function makeDraw(renderer,scene,regions,layers){
  const frustum=new Frustum(),vp=new Matrix4()
  const active=layers.filter(({mesh})=>mesh.count>=64).map(visibilityLayer)
  return camera=>{
-  camera.updateMatrixWorld()
-  frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
-  try{
+  const before=scene.onBeforeRender
+  scene.onBeforeRender=function(...args){
+   before.apply(this,args)
+   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
    for(const layer of active)layer.prepare(frustum.planes,camera)
+  }
+  try{
    renderer.render(scene,camera)
   }finally{
+   scene.onBeforeRender=before
    // Picking and later reflection captures must still see the complete model.
    for(const layer of active)layer.restore()
   }

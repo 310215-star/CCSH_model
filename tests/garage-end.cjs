@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const code=require('esbuild').buildSync({entryPoints:['src/garage.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({entryPoints:['src/buildings/parking/garage.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {garageFree}=m.exports
@@ -38,7 +38,7 @@ for(const u of [-53,-46.5,-40]){
 }
 for(const [u,south] of [[-43,9.3],[-45,10],[-50,11],[-39,11]])assert.ok(!garageFree(-1,u,south))
 // Regression: the B2 wall formerly filled the entire B1 opening.
-const entry=require('esbuild').buildSync({stdin:{contents:"export * from './src/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const entry=require('esbuild').buildSync({stdin:{contents:"export * from './src/buildings/parking/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const r={exports:{}},boxes=[]
 new Function('module','exports','document',entry)(r,r.exports,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})})
 const pipes=[],surfaces=[]
@@ -110,7 +110,7 @@ for(const z of [49.44,47.8])assert.equal(r.exports.entryFree(0,-79.41,z),true)
 // Ground passage over the garage, including the setback by the planters.
 const passage={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({
- entryPoints:['src/west-link.js'],bundle:true,platform:'node',format:'cjs',write:false
+ entryPoints:['src/routes/west-link.js'],bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(passage,passage.exports)
 const {linkX,half,linkFree,linkHeight}=passage.exports
 for(let z=31.5;z<50;z+=.05){
@@ -128,7 +128,7 @@ assert.equal(linkFree(linkX+half,44),false)
 // The raised tile platform should be level, with both exposed edges solid.
 const street={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({
- stdin:{contents:"export {streetWalk,pavingHeight} from './src/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
+ stdin:{contents:"export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
 const kerbs=[],streetParts=[]
 street.exports.streetWalk((...args)=>{streetParts.push(args);return [new street.exports.Matrix4()]},(...args)=>kerbs.push(args))

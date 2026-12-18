@@ -1,7 +1,7 @@
 // 100912 #114–123 and the reverse pan at #155–162. Coordinates in
 // metres are estimates. Both runs meet a diagonal open metal guard.
 import {Shape,ExtrudeGeometry,Matrix4,CylinderGeometry} from 'three'
-import {renaiWall,renaiPier} from './finishes.js'
+import {renaiWall,renaiPier} from '../../materials/finishes.js'
 // #118–122, #157–161: the white return post is encountered before
 // the extinguisher pier. Estimate five paving modules on each axis.
 const z0=-25.45,x1=46.04,span=2

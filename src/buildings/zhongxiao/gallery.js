@@ -2,11 +2,11 @@ import {courtNotch,secondCourt} from './west-service.js'
 import {fourthAbutment,fourthSpan} from './fourth-bridge.js'
 import {washFree} from './east-wash.js'
 import {secondLanding,bridgeRails} from './bridge-landing.js'
-import {timeline} from './timeline.js'
+import {timeline} from '../../controls/timeline.js'
 import {streetReturn,onReturn} from './east-return.js'
 import {fourthFront,fifthLanding} from './upper-landing.js'
-import {officeEdge,thirdRoom,thirdRoomShell,readingBay,readingObstacle,onOverlook,overlook,secondStudy,eastStudy} from './walk-details.js'
-import {coreZ} from './stairway.js'
+import {officeEdge,thirdRoom,thirdRoomShell,readingBay,readingObstacle,onOverlook,overlook,secondStudy,eastStudy} from '../../environment/walk-details.js'
+import {coreZ} from '../../routes/stairway.js'
 // The board's centre upright and the bridge mesh share one post line.
 // Lift alignment and clear width are estimates, not survey dimensions.
 export const courtEdge=coreZ+1.93,bridgeWidth=2.43,bridgeZ=courtEdge+bridgeWidth/2,streetEdge=courtEdge+bridgeWidth

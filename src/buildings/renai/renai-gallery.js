@@ -2,7 +2,7 @@
 // estimated spacing. Positive z goes south, the court is to the west.
 import {CylinderGeometry} from 'three'
 import {cornerEnd} from './renai-corner.js'
-import {renaiPier,renaiWall,renaiFloor,galleryTube} from './finishes.js'
+import {renaiPier,renaiWall,renaiFloor,galleryTube} from '../../materials/finishes.js'
 const pipe=new CylinderGeometry(.5,.5,1,12),run=pipe.clone().rotateX(Math.PI/2),tap=pipe.clone().rotateZ(Math.PI/2)
 // 164050 01:04–06, looking north. Two clear piers precede the cabinet.
 // From the other end, 100912 #255–274 passes the table before the extinguisher.

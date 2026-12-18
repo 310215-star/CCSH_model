@@ -1,8 +1,8 @@
 // 123342 01:13–18 and 01:50–54. The end beyond the sightline is
 // provisional. Keep the bridge opening specific to the second floor.
 import {CylinderGeometry,SphereGeometry,Mesh,MeshPhongMaterial,PlaneGeometry} from 'three'
-import {linkNorth,linkSouth} from './east-link.js'
-import {renaiWall,renaiPier} from './finishes.js'
+import {linkNorth,linkSouth} from '../../routes/east-link.js'
+import {renaiWall,renaiPier} from '../../materials/finishes.js'
 export const northLimit=-23.4
 export function lowerRenai(box,k,y,scene){
  const tile=0xe3dfd2,base=0x343333,frame=0xbdb299,steel=0xbfc2bc

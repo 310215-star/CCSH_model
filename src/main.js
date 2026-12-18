@@ -1,15 +1,15 @@
-import {eastSecondBay} from './zhongxiao.js'
-import {yanxiangCourt} from './yanxiang.js'
-import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './west-stair.js'
-import {siwei,siweiCut,siweiHeight} from './siwei.js'
-import {secondWash,westService,westClassBay,westCourtRail} from './west-service.js'
-import {guardRoom,guardApron} from './guard-room.js'
+import {eastSecondBay} from './buildings/zhongxiao/zhongxiao.js'
+import {yanxiangCourt} from './buildings/west/yanxiang.js'
+import {inTableBay,westMove,westY,westStair,westCut,westRecesses,southRunOffset} from './buildings/zhongxiao/west-stair.js'
+import {siwei,siweiCut,siweiHeight} from './buildings/west/siwei.js'
+import {secondWash,westService,westClassBay,westCourtRail} from './buildings/zhongxiao/west-service.js'
+import {guardRoom,guardApron} from './buildings/zhongxiao/guard-room.js'
 import * as T from 'three'
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 function resize(){cam.fov=innerWidth<innerHeight?69:55;r.setPixelRatio(Math.min(1.6,devicePixelRatio));r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
-import {daylight,surfaces} from './finishes.js'
+import {daylight,surfaces} from './materials/finishes.js'
 daylight(scene,r)
 const finish=surfaces()
 const batches=new Map(),walls=[],cube=new T.BoxGeometry()
@@ -34,8 +34,8 @@ import buildings from '../data/buildings/roofs.json'
 const {metersPerPixel:scale,originPixel:[originX,originZ]}=campus
 const X=u=>(u-originX)*scale,Z=v=>(v-originZ)*scale
 const stone=0xb3aa99,light=0xd8d2c2,metal=0x777363
-import {thirdOffice,office} from './east-return.js'
-import {wingPlan,eastFacade,galleryCeiling} from './zhongxiao.js'
+import {thirdOffice,office} from './buildings/zhongxiao/east-return.js'
+import {wingPlan,eastFacade,galleryCeiling} from './buildings/zhongxiao/zhongxiao.js'
 const wings=wingPlan(buildings,campus)
 // Align the low passage on the court-facing edge of Yanxiang.
 // Keep the stairs in local coordinates, including their cut-outs and collision.
@@ -573,7 +573,7 @@ gallery(X(580),Z(297.5),37*scale,7*scale,4)
 gallery(X(465),Z(92),5.9,1.53,4)
 box(X(465),14.96,Z(92),6.35,.31,2.38,stone)
 // Jiankang Rd, Jan 2025. The tiled wall fronts an open sidewalk.
-import {southeastStreet} from './southeast-street.js'
+import {southeastStreet} from './environment/southeast-street.js'
 southeastStreet(box,block)
 const gate=X(435)
 function front(u,y,z,w,h,d,c){box(gate+u,y,z,w,h,d,c)}
@@ -661,7 +661,7 @@ box(-6.65,5.4,43.66,.86,3.8,1.15,stone)
 box(porticoX,7.22,41.61,porticoWidth,.13,5.14,0xded8ca)
 box(porticoX,3.5,signEdge-.2,porticoWidth,.38,.41,stone)
 guardFront(box,block,porticoLeft,wings.west.south)
-import {guardElevation} from './guard-elevation.js'
+import {guardElevation} from './buildings/zhongxiao/guard-elevation.js'
 guardElevation(box,lettering,gate,porticoLeft,bridgeWest,signEdge,upperEdge,streetEdge)
 box(porticoLeft+.16,16.53,41.16,.32,3.46,4.54,stone)
 box(porticoX,18.48,41.16,porticoWidth,.18,4.54,light)
@@ -673,9 +673,9 @@ for(let j=0;j<6;j++)box(12.33+j*.13,1.56,40.73,.057,3.12,.15,violet)
 // Outer steel frames are offset from the walking surface (163307 02:37).
 
 for(let k=1;k<=3;k++)box(boardX,3.7*k+1.84,coreZ,.062,3.68,.074,0x877aa0)
-import {screens,tower,guardFront} from './entrance.js'
+import {screens,tower,guardFront} from './environment/entrance.js'
 screens(scene,box,bridgeWest,bridgeEast,coreZ,streetEdge+.46)
-import {eastCorner} from './east-corner.js'
+import {eastCorner} from './buildings/zhongxiao/east-corner.js'
 eastCorner(box,block)
 box(14.1,18.37,35.66,5.45,.26,7.7,light)
 // Open bay and separate abutment, visible between classroom and bridge.
@@ -695,13 +695,13 @@ for(let k=1;k<=5;k++){
  }
 }
 // 00:09 — courtyard side of the entrance. Perforated stair enclosure on the west.
-import {installCore,coreX,coreZ,wellHalf,wellDepth,slab,stairStep,tread,floorY,floorName} from './stairway.js'
+import {installCore,coreX,coreZ,wellHalf,wellDepth,slab,stairStep,tread,floorY,floorName} from './routes/stairway.js'
 installCore(box,scene,garage)
 const deckBox=(...args)=>slab(box,...args)
 block(coreX,coreZ-2.4,7.6,4.8)
 tower(box,coreX,coreZ)
-import {entryCut} from './bridge-landing.js'
-import {galleryDetails,galleryFree,bridgeZ,streetEdge,bridgeWest,bridgeEast,signEdge,upperEdge,boardX,noticeBoard} from './gallery.js'
+import {entryCut} from './buildings/zhongxiao/bridge-landing.js'
+import {galleryDetails,galleryFree,bridgeZ,streetEdge,bridgeWest,bridgeEast,signEdge,upperEdge,boardX,noticeBoard} from './buildings/zhongxiao/gallery.js'
 // 163307 01:39–02:06. The third-floor reading area continues west
 // of the lift lobby, through the generic classroom wall and window array.
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],
@@ -1015,7 +1015,7 @@ for(let i=0;i<laneCount;i++){
 }
 a.restore()
 const tex=new T.CanvasTexture(track);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
-import {courtEquipment,eastFlags} from './court-equipment.js'
+import {courtEquipment,eastFlags} from './environment/court-equipment.js'
 courtEquipment(goals,fieldZ,drop,box,block,scene)
 eastFlags(box,block,scene,grade)
 box(patchX-.91,.37-drop,patchZ-1.51,.052,.74,.052,0x57504a)
@@ -1393,7 +1393,7 @@ for(const [x,z] of [[29,-15.4],[34.4,-12.5]]){
  }
  crown(x,y+4.33,z,1.86)
 }
-import {northApron,apronBranches} from './north-apron.js'
+import {northApron,apronBranches} from './environment/north-apron.js'
 northApron(scene,grade,box,block,limb,crown)
 {
  const beforeBranches=seed
@@ -1488,7 +1488,7 @@ for(const [z,d] of parking){
  }
 }
 for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&&Math.abs(i-9)>5)tree(73,i);if(Math.abs(i-5)>6&&i<35)tree(-76,i)}
-import {streetWalk,pavingHeight,westStreetFacade} from './walk-details.js'
+import {streetWalk,pavingHeight,westStreetFacade} from './environment/walk-details.js'
 streetWalk(box,block)
 for(let i=-60;i<60;i+=10)if(Math.abs(i)>15)tree(i,i<=-50?57.86:55)
 const streetSeed=seed
@@ -1508,7 +1508,7 @@ for(const [x,z] of [[-55,57.86],[-35,55.3]]){
  }
 }
 seed=streetSeed
-import {southwest,westOutlook} from './southwest.js'
+import {southwest,westOutlook} from './environment/southwest.js'
 southwest(box,block)
 westOutlook(box)
 // Wide shade canopy and aerial roots on the southwest pedestrian corner.
@@ -1559,7 +1559,7 @@ for(let i=-56;i<58;i+=4){
 box(0,-.025,-71,162,.045,18,0x636362)
 box(0,.002,-71,162,.009,.1,0xe4c78b)
 box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
-import {garage,garageFree} from './garage.js'
+import {garage,garageFree} from './buildings/parking/garage.js'
 let deck=0,active=null
 const routeHint=document.querySelector('#routeHint')
 const views=[
@@ -1696,9 +1696,9 @@ const views=[
  ['永福路端 · 二樓木地板望白磚通道',westShift-55.25,33.26,0,-.14,5.35,0,true],
  ['西彎道 · 四維樓',-38.55,-8,0,.26],
  ['永福路端 · 二樓白磚通道入口',westShift-55.36,29.95,0,-.11,5.35,0,true]]
-import {subtractBoxes,openings,eastDeck,eastFree,eastRise} from './east-route.js'
-import {ramps,rampAt,rampY,entryFree,entranceGeometry} from './vehicle-entry.js'
-import {linkCut,recessCut,arcadeCut,trackRamp,trackRampHeight,trackRampMove,linkHeight,linkFree,westLink} from './west-link.js'
+import {subtractBoxes,openings,eastDeck,eastFree,eastRise} from './routes/east-route.js'
+import {ramps,rampAt,rampY,entryFree,entranceGeometry} from './buildings/parking/vehicle-entry.js'
+import {linkCut,recessCut,arcadeCut,trackRamp,trackRampHeight,trackRampMove,linkHeight,linkFree,westLink} from './routes/west-link.js'
 const portalCuts=[
  [-82,-59.8,-.38,3.1,37.8,43.8],
  [-82,-61.56,-.38,3.12,46.24,49.15],
@@ -1716,16 +1716,16 @@ block(-47.01,21.43,.48,.48)
 block(-47.64,30,1.6,.22)
 block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
-import {eastWash,washCut,doorCut} from './east-wash.js'
-import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
+import {eastWash,washCut,doorCut} from './buildings/zhongxiao/east-wash.js'
+import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './routes/shared-stair.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut,doorCut])
 eastWash(box)
 eastDeck(box,scene)
 sharedStair(box,scene)
 outside.build(box,grade,block)
-import {hallCollision} from './hall-collision.js'
-import {galleryLean} from "./renai-gallery.js"
-import {buildTour,rampAxis,northRamp,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+import {hallCollision} from './buildings/zhongxiao/hall-collision.js'
+import {galleryLean} from "./buildings/renai/renai-gallery.js"
+import {buildTour,rampAxis,northRamp,railLean,cuts as tourCuts,tourHeight,tourMove} from './routes/dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
@@ -1758,7 +1758,7 @@ views.push(['信義樓 · 圓窗往洗手槽',.36,-27.94,-1.89,-.28,northRamp.hi
 views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,northRamp.high+1.65,0,true],['信義樓 · 菱格櫃旁看教室',11.11,-30.46,1.04,-.24,northRamp.high+1.65,0,true])
 views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
 views.push(['四樓 · 洗手槽內側',20.17,-26.62,-2.64,-.38,14.1,0,true],['四樓 · 圓孔牆及花架',29.62,-26.62,-2.04,-.18,14.1,0,true],['四樓 · 仁愛樓轉角',45.3,-26.62,-2.01,-.2,14.1,0,true])
-import {southTrough} from './renai-gallery.js'
+import {southTrough} from './buildings/renai/renai-gallery.js'
 views.push(['四樓 · 仁愛樓南端水槽',47.12,southTrough-3.35,3.03,-.18,14.1,0,true],['四樓 · 外梯與平台',46.51,27.15,1.94,-.24,14.1,0,true])
 views.push(['四樓 · 東棟轉入橋頭',14.21,33.62,2.43,-.23,12.75,0,true],['四樓 · 連橋往電梯',10.23,37.94,1.57,-.19,12.75,0,true],['四樓 · 電梯與上樓梯',-.28,37.94,.86,-.07,12.75,0,true])
 views.push(['四樓 · 東棟第一座長槽',37.93,33.61,1.32,-.29,12.75,0,true],['四樓 · 東棟欄杆看操場',33.24,32.55,-.18,-.36,12.75,0,true],['四樓 · 東棟第二座長槽',25.81,33.48,1.39,-.26,12.75,0,true])
@@ -1810,7 +1810,7 @@ document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=(
 onkeydown=e=>{if(e.target===picker)return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={}}
-import {controls} from './gestures.js'
+import {controls} from './controls/gestures.js'
 const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
  yaw-=dx*.005/cam.zoom
  pitch=T.MathUtils.clamp(pitch-dy*.005/cam.zoom,-1.3,1.3)

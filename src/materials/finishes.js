@@ -1,4 +1,4 @@
-import {walkFinish,brickFace,coverFace} from './bicycle-walk.js'
+import {walkFinish,brickFace,coverFace} from '../environment/bicycle-walk.js'
 import * as T from 'three'
 // A separate seed keeps the campus layout independent of material detail.
 let seed=117

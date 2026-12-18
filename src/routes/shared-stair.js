@@ -1,13 +1,13 @@
-import {band,fourthTurn} from './fourth-turn.js'
+import {band,fourthTurn} from '../buildings/zhongxiao/fourth-turn.js'
 // 123342 01:01–01:53. The levels and left turns are confirmed. Counts
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
-import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
+import {officeCut,officeLanding,counterCuts,counterGallery} from '../buildings/zhongxiao/east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
-import {renaiObstacle} from './renai-gallery.js'
-import {renaiFloor,sideTile} from './finishes.js'
+import {renaiObstacle} from '../buildings/renai/renai-gallery.js'
+import {renaiFloor,sideTile} from '../materials/finishes.js'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
-import {lowerRenai,northLimit} from './lower-renai.js'
+import {lowerRenai,northLimit} from '../buildings/renai/lower-renai.js'
 import {outsideLink,linkOpening} from './east-link.js'
 export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
 const limit=k=>k===3?28.1:k===0?21:northLimit
@@ -16,7 +16,7 @@ const limit=k=>k===3?28.1:k===0?21:northLimit
 const screenEnd=33.06,screenX=46.11
 const sideStart=54.1,sideCount=12,sideRise=.155,sideRun=sideCount*.27
 const sideTop=sideStart+sideRun,sideEnd=sideTop+1.52
-import {surfaceGrid} from './core/surfaces.js'
+import {surfaceGrid} from '../core/surfaces.js'
 const surfaces=surfaceGrid(1e-7),pieces=[],soffits=[]
 const stone=0x9c9990,tile=0xd8d2c2,iron=0xb1b6bb,ink=0x585b61,glass=0x445463
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d

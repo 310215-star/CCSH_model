@@ -1,12 +1,12 @@
-import {westMove,westY,inTableBay} from '../west-stair.js'
-import {sharedMove,sharedY} from '../shared-stair.js'
-import {tourMove,tourHeight} from '../dec18-route.js'
-import {trackRampMove,linkFree} from '../west-link.js'
-import {coreX,coreZ,stairStep,tread,floorY} from '../stairway.js'
-import {rampAt,ramps,rampY,entryFree} from '../vehicle-entry.js'
-import {garageFree} from '../garage.js'
-import {eastFree,eastRise} from '../east-route.js'
-import {galleryFree} from '../gallery.js'
+import {westMove,westY,inTableBay} from '../buildings/zhongxiao/west-stair.js'
+import {sharedMove,sharedY} from '../routes/shared-stair.js'
+import {tourMove,tourHeight} from '../routes/dec18-route.js'
+import {trackRampMove,linkFree} from '../routes/west-link.js'
+import {coreX,coreZ,stairStep,tread,floorY} from '../routes/stairway.js'
+import {rampAt,ramps,rampY,entryFree} from '../buildings/parking/vehicle-entry.js'
+import {garageFree} from '../buildings/parking/garage.js'
+import {eastFree,eastRise} from '../routes/east-route.js'
+import {galleryFree} from '../buildings/zhongxiao/gallery.js'
 
 export function navigation({westShift,hitsHall,wings,lowGallery,walls,elevation}){
  const L=Math.SQRT1_2

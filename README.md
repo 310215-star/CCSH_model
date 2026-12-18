@@ -61,9 +61,16 @@ npm test
 
 用 Chrome 開啟 `dist/index.html` 預覽。修改程式後用 `npm run build` 更新根目錄的 `campus.js`，要同步更新 `dist/` 則執行 `npm run build:pages`。測試涵蓋樓梯高度、碰撞、路線、廣場、跑道與模擬手機手勢。實景相似度仍需逐段對照影片。
 
-- [src/main.js](src/main.js) 整合場景和視角，[src/gestures.js](src/gestures.js) 處理觸控與鳥瞰。
-- [src/west-stair.js](src/west-stair.js) 和 [src/white-passage.js](src/white-passage.js) 定義西棟雙梯、平台與走廊。[data/campus.json](data/campus.json) 記錄校園配置。
+- [src/main.js](src/main.js) 整合場景和視角，[src/controls/gestures.js](src/controls/gestures.js) 處理觸控與鳥瞰。
+- [src/buildings/zhongxiao/west-stair.js](src/buildings/zhongxiao/west-stair.js) 和 [src/buildings/zhongxiao/white-passage.js](src/buildings/zhongxiao/white-passage.js) 定義西棟雙梯、平台與走廊。[data/campus.json](data/campus.json) 記錄校園配置。
 - 新素材放在本機 `references/inbox/`。原片、照片和私人比對頁不隨網站發布，公開文件裡的素材編號可用來對照原始工作區。
 - 推送至 `main` 後，[GitHub Actions](.github/workflows/pages.yml) 會重新建置、測試，通過後將 `dist/` 發布到 Pages。網站只包含 `index.html`、`campus.js` 和 `three-LICENSE.txt`。
 
 [效能實測與優化紀錄](docs/performance/README.md)
+
+### 模型與效能維護
+
+- [建築](src/buildings/) 分為忠孝樓、仁愛樓、北側、西側及地下停車區。
+- [跨棟動線](src/routes/) 保留各座樓梯與連廊的高差和幾何。[行走判定](src/core/navigation.js) 整合移動、地坪與碰撞。
+- [場景組裝](src/core/renderer.js) 管理靜態批次與反射。[空間索引](src/core/regions.js)、[可見性](src/core/visibility.js) 和[遠近細節](src/core/detail.js) 負責減少繪製負擔。
+- [環境](src/environment/)、[材質](src/materials/) 與[操作](src/controls/) 各自維護。模型入口仍在 src/main.js，保留整體組裝和部分既有校舍、道路與植栽的建模程式。

@@ -1,5 +1,5 @@
 import {carOpening} from './vehicle-entry.js'
-import {aggregate} from './finishes.js'
+import {aggregate} from '../../materials/finishes.js'
 import * as T from 'three'
 
 // B1 and B2 are placed below the campus relative to the lift.

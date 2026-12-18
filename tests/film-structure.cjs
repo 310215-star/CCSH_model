@@ -6,8 +6,8 @@ function read(entry){
  Function('exports','module',buildSync({entryPoints:[entry],bundle:true,write:false,platform:'node'}).outputFiles[0].text)(lib.exports,lib)
  return lib.exports
 }
-const {tread,stairStep,levels,floorY,span}=read('src/stairway.js')
-const {eastFree}=read('src/east-route.js')
+const {tread,stairStep,levels,floorY,span}=read('src/routes/stairway.js')
+const {eastFree}=read('src/routes/east-route.js')
 assert.equal(tread(-1,-span,.8),0)
 assert.ok(tread(-1,-span,1.01)<0)
 assert.equal(tread(0,span,.29),0)
@@ -33,7 +33,7 @@ assert.equal(eastFree(47.12,-5.6),true)
 console.log('Six stair routes, two approach slabs and two corridor obstacles OK')
 // 100912. Enter the seating bay through its north opening and return;
 // a direct shortcut through the shelving must stay blocked.
-const {eastRise,upperRise}=read('src/east-route.js')
+const {eastRise,upperRise}=read('src/routes/east-route.js')
 for(let i=0;i<=410;i++){
  const x=12.88-i*.01
  assert.ok(eastFree(x,-33.15))
@@ -59,7 +59,7 @@ for(const z of [-5.6,15.99]){
  assert.equal(eastFree(47.12,z),true)
  assert.equal(eastFree(47.64,z),false)
 }
-const {galleryLean,renaiGallery}=read('src/renai-gallery.js')
+const {galleryLean,renaiGallery}=read('src/buildings/renai/renai-gallery.js')
 // 164050 01:05.85. Check actual pier / cabinet / trough order, not only hitboxes.
 {
  const parts=[]
@@ -113,11 +113,11 @@ for(const z of [-21.89,-14.64,-8.65])assert.equal(eastFree(47.53,z),false)
 
 // 100912 #344–399. Rails, piers, both long troughs and low basins.
 // 164050 00:25–34 and 01:25–30. Pass the rack, then turn into the aisle.
-const {galleryFree}=read('src/gallery.js')
+const {galleryFree}=read('src/buildings/zhongxiao/gallery.js')
 assert.equal(galleryFree(15.95,32.8,{},3),false)
 assert.equal(galleryFree(15.2,35.36,{},3),false)
 for(let i=0;i<=180;i++)assert.equal(galleryFree(13.3+i*.05,33.55,{},3),true)
-const {washFree,eastWash,doorCut}=read('src/east-wash.js')
+const {washFree,eastWash,doorCut}=read('src/buildings/zhongxiao/east-wash.js')
 // 164050 00:34–36, 01:25–27. The visible recess is not a walkable room.
 const corridor=[]
 eastWash((x,y,z,w,h,d)=>corridor.push([x,y-11.1,z,w,h,d]))
@@ -143,7 +143,7 @@ assert.equal(washFree(35.38,34.14),false)
 
 // 164050 00:53–55. Straight passage beyond the fourth-floor turn.
 {
- const {sharedMove,sharedY}=read('src/shared-stair.js')
+ const {sharedMove,sharedY}=read('src/routes/shared-stair.js')
  for(let i=0;i<170;i++){
   const x=45.2+i*.05
   assert.equal(sharedMove(3,x,33.45,x+.05,33.45),3)
@@ -160,14 +160,14 @@ assert.equal(washFree(35.38,34.14),false)
  assert.equal(sharedMove(3,47.11,28.07,47.11,28.11),3)
 }
 // Aisle by the wash station. Keep the lens inside near the stone wall.
-const {railLean}=read('src/dec18-route.js')
+const {railLean}=read('src/routes/dec18-route.js')
 assert.ok(railLean(2,-27.1,32.08,0,-.36)>.43)
 for(const args of [[2,-27.1,32.08,0,0],[2,-27.1,32.08,1.57,-.36],
  [2,-23.48,32.08,0,-.36],[2,-22.52,33.26,0,-.36],[3,-27.1,32.08,0,-.36]])
  assert.equal(railLean(...args),0)
 
 // 100912 #554–576. Projecting edge, stepped return, pillars, camera limits.
-const {overlook,readingBay}=read('src/walk-details.js')
+const {overlook,readingBay}=read('src/environment/walk-details.js')
 const bayBoxes=[]
 readingBay((...v)=>bayBoxes.push(v))
 const {front,back,east,west}=overlook
@@ -192,7 +192,7 @@ assert.ok(relative(1.44,.572,.279,.086,.087,.29))
 
 // 162848 00:52–55. The opening spans the same two piers as the ground
 // floor. A low condenser occupies its west end, with overhead bars on 3F.
-const {westStreetFacade}=read('src/walk-details.js')
+const {westStreetFacade}=read('src/environment/walk-details.js')
 for(const level of [1,2]){
  const parts=[]
  westStreetFacade((...args)=>parts.push(args),level,-70,-28.304,44.16)

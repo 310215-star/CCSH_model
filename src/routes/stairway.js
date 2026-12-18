@@ -1,4 +1,4 @@
-import {basementStone,basementStrip} from './finishes.js'
+import {basementStone,basementStrip} from '../materials/finishes.js'
 import * as T from 'three'
 // The deck numbers are internal: -1 B1, 0 ground, 1 second floor, etc.
 // Both meshes and collision heights use these same dimensions.

@@ -1,13 +1,13 @@
-import {pavingHeight,coverFace} from './bicycle-walk.js'
+import {pavingHeight,coverFace} from '../environment/bicycle-walk.js'
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
-import {studyGallery,galleryBlocked,westGalleryEnd} from './study-gallery.js'
-import {upperStudy} from './upper-study.js'
-import {studyWells,wellCuts,lip} from './study-wells.js'
-import {xinyiStudy,studyBlocked} from './xinyi-study.js'
-import {carOpening} from './vehicle-entry.js'
-import {basementStone} from "./finishes.js"
+import {studyGallery,galleryBlocked,westGalleryEnd} from '../buildings/north/study-gallery.js'
+import {upperStudy} from '../buildings/north/upper-study.js'
+import {studyWells,wellCuts,lip} from '../buildings/north/study-wells.js'
+import {xinyiStudy,studyBlocked} from '../buildings/north/xinyi-study.js'
+import {carOpening} from '../buildings/parking/vehicle-entry.js'
+import {basementStone} from "../materials/finishes.js"
 import {SRGBColorSpace,CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
@@ -100,7 +100,7 @@ export const cuts=[
 ]
 // 100416 04:09–16. The exterior stair parallels the gallery to its south.
 const siweiStair={top:-33.95,foot:-28.85,exit:-27.72,z:-19.66,count:17,bottom:-.207}
-import {surfaceGrid} from './core/surfaces.js'
+import {surfaceGrid} from '../core/surfaces.js'
 const {add:rect,at:surface}=surfaceGrid(1e-6)
 const inside=(x,z,l,r,n,s)=>x>=l&&x<=r&&z>=n&&z<=s
 const material=[]

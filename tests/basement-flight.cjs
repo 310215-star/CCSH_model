@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const code=require('esbuild').buildSync({entryPoints:['src/stairway.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({entryPoints:['src/routes/stairway.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {stairStep,tread,span,floorY}=m.exports
@@ -65,7 +65,7 @@ installCore(collect,{add(mesh){
  const curve=mesh.geometry?.parameters?.path
  if(curve)paths.push(curve.getPoints(250))
 }},()=>({rotation:{},position:{set(){}}}))
-const entry=require('esbuild').buildSync({entryPoints:['src/entrance.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const entry=require('esbuild').buildSync({entryPoints:['src/environment/entrance.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const facade={exports:{}}
 new Function('module','exports',entry)(facade,facade.exports)
 facade.exports.tower(collect,coreX,coreZ)

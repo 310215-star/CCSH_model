@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {readingWash} from './west-service.js'
+import {readingWash} from '../buildings/zhongxiao/west-service.js'
 // Locations based on 20261217_162848, 163307, 164050. Coordinates are
 // visual estimates. Furniture heights are relative to each finished floor.
 const stone=0xaaa59b, metal=0x4f5253, wood=0x985e39, ivory=0xe2ddd0

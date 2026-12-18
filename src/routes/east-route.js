@@ -1,10 +1,10 @@
-import {renaiCorner,cornerStart,cornerEnd,cornerFree} from './renai-corner.js'
-import {renaiFloor,basementStone} from './finishes.js'
-import {renaiGallery,renaiObstacle} from './renai-gallery.js'
-import {studyBay,studyCut,studyFree,passageEnd} from './north-study.js'
+import {renaiCorner,cornerStart,cornerEnd,cornerFree} from '../buildings/renai/renai-corner.js'
+import {renaiFloor,basementStone} from '../materials/finishes.js'
+import {renaiGallery,renaiObstacle} from '../buildings/renai/renai-gallery.js'
+import {studyBay,studyCut,studyFree,passageEnd} from '../buildings/north/north-study.js'
 import {Matrix4} from 'three'
-import {galleryRail,westGalleryEnd} from './study-gallery.js'
-import {galleryFixtures,galleryRecess} from './gallery-fixtures.js'
+import {galleryRail,westGalleryEnd} from '../buildings/north/study-gallery.js'
+import {galleryFixtures,galleryRecess} from '../buildings/north/gallery-fixtures.js'
 // The route order is observed. Widths, exact junctions and step count are estimates.
 // Rectangles are [west,east,north,south]. Positive Z points toward Jiankang Rd.
 // 164050 +00:54–01:10. North flight, landing, then a single raised

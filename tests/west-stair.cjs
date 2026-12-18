@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const code=require('esbuild').buildSync({entryPoints:['src/west-stair.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({entryPoints:['src/buildings/zhongxiao/west-stair.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {westMove,westY,westStair}=m.exports
@@ -137,7 +137,7 @@ for(const [x,solid] of [[-56.4,true],[-52.48,false],[-51.62,true],[-50.32,false]
 }
 // 140832: step forward from the aisle, stop at the rail. Both basins
 // and the column remain outside this viewing area.
-const plan=require('esbuild').buildSync({stdin:{contents:"export {galleryFree} from './src/gallery.js';export {wingPlan} from './src/zhongxiao.js'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const plan=require('esbuild').buildSync({stdin:{contents:"export {galleryFree} from './src/buildings/zhongxiao/gallery.js';export {wingPlan} from './src/buildings/zhongxiao/zhongxiao.js'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const g={exports:{}}
 new Function('module','exports',plan)(g,g.exports)
 const wings=g.exports.wingPlan(require('../data/buildings/roofs.json'),require('../data/campus.json'))

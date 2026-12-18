@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict')
-const source=require('esbuild').buildSync({entryPoints:['src/yanxiang.js'],format:'cjs',bundle:true,write:false}).outputFiles[0].text
+const source=require('esbuild').buildSync({entryPoints:['src/buildings/west/yanxiang.js'],format:'cjs',bundle:true,write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',source)(m,m.exports)
 function bay(k,j){

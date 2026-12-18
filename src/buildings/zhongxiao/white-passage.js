@@ -1,5 +1,5 @@
 import {BoxGeometry,PlaneGeometry,TubeGeometry,CatmullRomCurve3,Vector3,CylinderGeometry,Mesh,MeshStandardMaterial} from 'three'
-import {basementRiser} from './finishes.js'
+import {basementRiser} from '../../materials/finishes.js'
 // 140832 frames 9–50 and 140600 frames 244–248.
 // The short timber strip overlooks a separate, lower passage. Only the
 // visible portion is traversable; no destination has been established.
