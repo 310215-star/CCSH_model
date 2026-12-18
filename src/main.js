@@ -1325,6 +1325,17 @@ for(const [x,z] of [[42.12,23.56],[42.92,23.24],[39.97,27.02]]){
   crown(tip.x,tip.y,tip.z,1.74,-48.98)
  }
 }
+// 100416 03:28–32. Low branches reach the east rail of the timber
+// landing from the Siwei tree. Keep both the deck and lane unobstructed.
+{
+ const fork=new T.Vector3(-43.82,5.12,-13.75)
+ limb(new T.Vector3(-42.77,3.16,-16.76),fork,.26)
+ for(let i=0;i<9;i++){
+  const tip=new T.Vector3(-43.92+.78*Math.sin(i*2.4),4.55+.78*Math.cos(i*1.7),-13.9+i*.56)
+  limb(fork,tip,.115)
+  crown(tip.x,tip.y,tip.z,1.62,-45.55)
+ }
+}
 seed=savedSeed
 for(let i=0;i<4*12*5;i++)rand()
 // Three parking levels in the 114 handbook. The two bays follow the 115 schematic.

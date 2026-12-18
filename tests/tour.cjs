@@ -72,6 +72,14 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
   // stay below eye level and both arms of the 2F guard must remain intact.
   if(k===1){
    const solid=(x,y,z)=>obstacles.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 100416 03:15–27. Side cladding, recessed lift doors and bridge mouth.
+   for(const h of [3.42,4.58,5.02]){
+    if(!solid(-49.38,h,-6.52)||!solid(-49.16,h,-8.12)||solid(-49.39,h,-8.12))errors.push(['lift reveal',h])
+    for(let x=-49.7;x<=-46.45;x+=.05)if(solid(x,h,-10.54))errors.push(['bridge obstruction',x,h])
+   }
+   for(const [u,v,du,dv] of [[-49.85,-6.63,.05,0],[-48.9,-11.32,0,-.05],[-47.37,-15,-.05,0],[-46.09,-18,.05,0]]){
+    if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(['lift or bridge edge',u,v])
+   }
    // 100416 03:02–11. Enclosed high window between two open spans.
    if(solid(-51.5,3.09,11.431)||solid(-49.25,4.6,11.423))errors.push(["orphaned pier trim"])
    for(const z of [4.8,1.3,-.4]){
