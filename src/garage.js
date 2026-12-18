@@ -345,8 +345,15 @@ export function garage(){
   part(x,0,z,1,1,1,c,shell('base',[[-2.14,.36],[-2.13,.84],[-1.88,1.02],[1.13,.97],[2.02,.83],[2.16,.56],[2.08,.31],[-1.85,.28]],1.69,dir))
   part(x,0,z,1,1,1,0x1d292e,shell('glass',[[-1.98,1.03],[-1.61,1.52],[.37,1.49],[1.22,.954]],1.56,dir))
   body(-.63,1.55,0,2.07,.075,1.62,c)
-  body(2.173,.568,0,.105,.302,1.04,0x171c1e)
-  body(2.236,.49,0,.028,.15,.41,white)
+  if(z===45.28){
+   body(2.156,.73,0,.075,.075,1.22,0x28292d)
+   body(2.162,.435,0,.088,.145,1.43,0x212325)
+   for(const side of [-1,1]){
+    body(2.18,.435,side*.685,.063,.088,.13,0xeae6d9)
+    body(2.17,.747,side*.631,.062,.085,.342,0x979d9d)
+   }
+  }else body(2.173,.568,0,.105,.302,1.04,0x171c1e)
+  body(z===45.28?2.211:2.236,.49,0,.028,.15,.41,white)
   body(-2.16,.58,0,.046,.16,.46,white)
   body(-2.17,.37,0,.05,.11,1.61,trim)
   for(const s of [-1,1]){
@@ -414,9 +421,13 @@ export function garage(){
   part(guardX+.1,2.68,m,.35,.31,len,white)
   const stop=near+.27,start=far-(far===entryPier?.26:.27)
   for(let i=0;i<5;i++)part(guardX,3.29+i*.225,(start+stop)/2,.026,i===4?.046:.026,start-stop,rail)
-  for(let j=0;j<=4;j++){
-   const p=stop+.055+j*(start-stop-.11)/4
-   for(const d of [-.045,.045])part(guardX,3.64,p+d,.039,1.11,.037,rail)
+  const sections=far===entryPier?5:4
+  for(let j=0;j<=sections;j++){
+   const p=stop+.055+j*(start-stop-.11)/sections
+   for(const d of [-.045,.045]){
+    part(guardX,3.64,p+d,.039,1.11,.037,rail)
+    part(guardX,3.112,p+d,.095,.024,.081,trim)
+   }
   }
   const edge=near
   part(9.59,4.51,edge,2.82,2.82,.48,white)
@@ -429,14 +440,14 @@ export function garage(){
  // 162848 01:48 and 170957 02:30. Two distinct drops in front
  // of the same pier, beyond the last pair of balusters.
  const drop=pipePier+.38
- for(const [h,endX] of [[3.91,5.04],[5.18,5.25]]){
+ for(const [h,endX] of [[4.025,5.04],[5.18,5.25]]){
   const x=guardX-(h>5?.31:.21)
   // Bring the high main through the fascia before turning down.
   bends([[x,h,entryPier],[x,h,drop],[endX,h,drop],[endX,3.1,drop]],.078,orange)
   for(let j=0;j<4;j++){
    const z=pipePier+1.14+j*1.56
-   part(x,h,z,.088,.088,.04,trim,wheel)
-   if(h<4)part(x,4.15,z,.012,.48,.012,iron,tube)
+   part(x,h,z,.088,.088,.04,0xaaaeb5,wheel)
+   if(h<4.2)part(x,4.245,z,.012,.44,.012,iron,tube)
   }
   part(endX,3.68,drop,.083,.18,.083,white,tube)
   for(const y of [3.18,3.81])part(endX,y,drop,.087,.042,.087,trim,tube)
@@ -459,9 +470,12 @@ export function garage(){
   }
  }
  // The transverse fascia is beyond the drain, leaving the car aisle open below.
- part(.05,4.47,45.99,6.2,2.8,.22,white)
- const rampLight=new T.PointLight(0xfff5e9,17,7)
- rampLight.position.set(-2.16,2.63,45.33)
+ // 162848 01:48.3. The roundels sit on the low fascia at the
+ // flat end of the striped ramp. Keep the opening below it clear.
+ part(.05,4.195,45.99,6.2,3.35,.22,white)
+ part(.05,2.545,45.87,6.2,.05,.45,0xb1aba3)
+ const rampLight=new T.PointLight(0xfff5e9,16,8)
+ rampLight.position.set(-1.42,2.25,44.08)
  room.add(rampLight)
  // 162848 01:48.55. The near roundel reads 20. No guessed text on its neighbour.
  const speed=document.createElement('canvas')
@@ -471,8 +485,8 @@ export function garage(){
  ink.fillStyle='#302c28';ink.font='bold 68px sans-serif';ink.textAlign='center';ink.fillText('20',64,89)
  const speedMap=new T.CanvasTexture(speed);speedMap.colorSpace=T.SRGBColorSpace
  const disc=new T.Mesh(new T.CircleGeometry(.146,32),new T.MeshBasicMaterial({map:speedMap}))
- disc.position.set(2.05,3.33,46.112);room.add(disc)
- for(const x of [2.05,2.43])part(x,3.33,46.104,.17,.17,.014,red,wheel)
+ disc.position.set(2.05,2.79,46.125);room.add(disc)
+ for(const x of [2.05,2.43])part(x,2.79,46.104,.17,.17,.014,red,wheel)
  // Two yellow drops and alarm buttons on the aisle face.
  for(const z of [-10,5,10,15,20,25,30,35]){
   part(4.37,4.51,z,1.58,2.82,.48,white)
@@ -605,16 +619,16 @@ export function garage(){
   shader.fragmentShader='varying vec3 garagePoint;\n'+shader.fragmentShader.replace(
    '#include <color_fragment>',`#include <color_fragment>
     float shade=smoothstep(24.,42.,garagePoint.z)*smoothstep(1.,4.,garagePoint.x)*smoothstep(2.8,3.05,garagePoint.y);
-    diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.46,.42),shade);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.46,.435),shade);
     // 170957 02:22–02:36. Continuous daylight across both slab joints.
     float entry=smoothstep(32.,49.,garagePoint.z)*smoothstep(3.,4.8,garagePoint.x)
         *smoothstep(2.98,3.09,garagePoint.y);
     vec2 uvLane=garagePoint.xz;
-    float marks=sin(uvLane.x*19.+sin(uvLane.y*2.))*sin(uvLane.x*25.-uvLane.y*.8);
+    float marks=texture2D(map,uvLane*vec2(.43,.21)).r-.68;
     float tracks=1.-smoothstep(.03,.22,abs(abs(uvLane.x-7.)-.72));
     float pavement=1.-smoothstep(.01,.06,abs(garagePoint.y-3.1));
-    float scuffs=sin(uvLane.y*4.7+sin(uvLane.x*11.))*sin(uvLane.y*2.5-uvLane.x*6.);
-    diffuseColor.rgb*=mix(1.,1.21+pavement*(.83+.31*marks-.51*tracks+.16*scuffs),entry);
+    float scuffs=texture2D(map,uvLane.yx*vec2(.81,.97)).g-.68;
+    diffuseColor.rgb*=mix(1.,1.21+pavement*(1.19+1.21*marks-.33*tracks+.68*scuffs),entry);
     float recess=smoothstep(34.,40.,garagePoint.z)*(1.-smoothstep(42.,52.,garagePoint.z));
     diffuseColor.rgb*=1.-.36*recess*smoothstep(3.,3.1,garagePoint.y);
     // 03:13–03:15. Light concrete beyond the B2 doorway.
@@ -628,6 +642,8 @@ export function garage(){
     diffuseColor.rgb*=mix(1.,mix(.54,.13,deep),lower*away);
     diffuseColor.rgb*=mix(1.,.51,overhead*away);
     diffuseColor.rgb*=1.-.56*(1.-smoothstep(-33.,-13.,garagePoint.z));
+    float rampExit=(1.-smoothstep(2.9,6.1,abs(garagePoint.x+1.)))*(1.-smoothstep(1.,4.,abs(garagePoint.z-45.5)));
+    diffuseColor.rgb*=1.+1.65*rampExit*(1.-smoothstep(.02,.2,abs(garagePoint.y)));
     diffuseColor.rgb*=1.+3.35*spill;`)
  }
  for(const [geometry,items] of groups){

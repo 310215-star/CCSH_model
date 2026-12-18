@@ -45,6 +45,16 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  scene.updateMatrixWorld(true)
  // 162848 01:48–50. Both drops stand on the approach face of
  // one pier. Inspect the assembled instances after the garage rotation.
+ // 162848 01:48.5. Probe the underside of the exit beam across
+ // the B2 lane in world space. Do not count the B1 floor as clearance.
+ window.exitBeam=[]
+ const beamMeshes=[]
+ scene.traverse(o=>{if(o.isInstancedMesh&&o.geometry.type==='BoxGeometry'&&o.parent!==scene)beamMeshes.push(o)})
+ for(const off of [-2,0,2]){
+  const origin=new T.Vector3(coreX-45.99,floorY(-2)+.1,coreZ+6+off)
+  const hit=new T.Raycaster(origin,new T.Vector3(0,1,0),0,3).intersectObjects(beamMeshes,false)[0]
+  window.exitBeam.push(hit?.distance+.1)
+ }
  window.riserOffsets=[]
  scene.traverse(o=>{
   if(!o.isInstancedMesh||o.geometry.type!=='CylinderGeometry')return
@@ -325,6 +335,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ for(const h of await p.evaluate(()=>window.exitBeam))assert.ok(h>=2.50&&h<2.56,"B2 beam "+h)
  assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
