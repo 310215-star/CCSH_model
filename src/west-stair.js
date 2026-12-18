@@ -1092,7 +1092,7 @@ export function westStair(b,scene){
    for(const d of [35.55+shift,36.52+shift,37.49+shift])b(-58.96,base+.65,d,.05,.59,.05,0x514944)
    for(const leg of [-1,1]){
     const length=n*run,dy=leg*n*rise,origin=mid+leg*split
-    const underside=new Mesh(new BoxGeometry(Math.hypot(length,dy),.21,1.99),new MeshStandardMaterial({color:stone}))
+    const underside=new Mesh(new BoxGeometry(Math.hypot(length,dy),.21,1.99),new MeshStandardMaterial({color:leg>0?0xe7e6dc:stone}))
     underside.rotation.z=Math.atan2(dy,length)
     underside.position.set((turn+edge)/2,origin+dy/2-.325,z+leg*side)
     scene.add(underside)

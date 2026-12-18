@@ -4,15 +4,19 @@ const {chromium}=require('playwright-core')
 const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
- [-57,47.8],[-79.41,47.8],[-79.41,55.06],[-46.1,55.06],[-46.1,47.22],[-55.35,47.22],[-55.35,44.23],[-52.54,44.23],[-52.54,41.02],[-52.94,41.02],[-52.94,36.9],[-53.36,36.9],[-53.36,33.26],
+ [-57,47.8],[-79.41,47.8],[-79.41,55.06],[-46.1,55.06],[-46.1,47.22],[-49.84,47.22],[-49.84,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-25.55],[-21,-25.55],[-25.42,-25.55],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-34.28],[10.65,-34.28],[12.85,-34.28],[12.85,-39.42],[6.66,-39.42],[26.5,-39.42],[21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],
  [21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
-const grille=[[-49.84,47.22],[-55.35,47.22],[-55.35,44.14],[-53.13,44.14],[-53.13,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
+const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-25.55],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
-routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,5)])
+routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
+// Facing south (+z), the branch to the left (+x) climbs, the right descends.
+const cabinet=[[-53.36,33.26],grille[3]]
+assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
+routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -56,7 +60,7 @@ routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
