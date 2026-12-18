@@ -31,6 +31,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
  routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
+ routes.push([3,[[17,-26.62],[47.12,-26.62],[47.12,-24.44],[47.12,-26.62],[17,-26.62]]])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
@@ -180,6 +181,16 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
     for(let z=-37.46;z< -30;z+=.12)if(solid(8.61,y+1.53,z))errors.push(['study sightline',y,z])
     if(!solid(8.61,y+.75,-35.54)||!solid(4.55,y+1.06,-41.02))errors.push(['upper study fixtures',y])
    }
+   // The old freestanding stair front was an extrusion, invisible to
+   // the axis-aligned box tests. Probe both directions and the new aperture.
+   const crosses=(origin,direction,length)=>new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction),0,length).intersectObjects(panels,false).length>0
+   for(const z of [-26.86,-26.64,-26.38])for(const y of [12.55,13.24,14.08,14.45]){
+    if(crosses([28,y,z],[1,0,0],10)||crosses([38,y,z],[-1,0,0],10))errors.push(['old wall in gallery',y,z])
+   }
+   for(const [dx,dy] of [[0,0],[.48,0],[0,-.48],[.42,.42],[-.61,0],[0,-.66]]){
+    if(crosses([30.8+dx,14.13+dy,-26.6],[0,0,1],1.38)!==(Math.hypot(dx,dy)>.54))errors.push(['round opening',dx,dy])
+   }
+   if(!solid(20.8,13.02,-25.92)||solid(20.8,13.29,-25.92))errors.push(['basin depth'])
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=3.56;u<19.8;u+=.13){
     if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
@@ -259,7 +270,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3,3][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1,1,1,1,2,3,3,3][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

@@ -10,8 +10,7 @@ const tile=0xe2dfd4,grout=0x777670,steel=0xbcc1c3,trim=0x555858
 export function galleryBlocked(x,z){
  return z< -27.01&&z> -27.91&&(posts.some(p=>Math.abs(x-p)<.43)||Math.abs(x-6.22)<.33)
 }
-export function studyGallery(box,level,scene){
- const b=(x,y,z,w,h,d,c,g)=>box(x,y+level,z,w,h,d,c,g)
+export function galleryRail(b,level,scene,left,right){
  // The campus-wide shadow texture cannot resolve a 32 mm rail.
  // Project the two horizontal pipes and their connectors along the sun.
  const verts=[]
@@ -30,19 +29,25 @@ export function studyGallery(box,level,scene){
   b(x,.778,edge,.009,.005,.18,grout)
  }
  // Main uprights anchor to the coping, with shorter posts between rails.
- for(let i=0;i<=14;i++){
-  const x=left+.06+i*(width-.12)/14
+ const n=Math.ceil((width-.12)/1.16)
+ for(let i=0;i<=n;i++){
+  const x=left+.06+i*(width-.12)/n
   if(i)shadow(x,.78,x,1.16,.032)
-  if(i<14)shadow(x+(width-.12)/28,.945,x+(width-.12)/28,1.16,.026)
+  if(i<n)shadow(x+(width-.12)/(2*n),.945,x+(width-.12)/(2*n),1.16,.026)
   b(x,.97,edge,.043,.39,.043,steel,vertical)
   b(x,.787,edge,.078,.027,.078,trim,vertical)
-  if(i<14)b(x+(width-.12)/28,1.055,edge,.032,.21,.032,steel,vertical)
+  if(i<n)b(x+(width-.12)/(2*n),1.055,edge,.032,.21,.032,steel,vertical)
  }
  for(const [h,t] of [[.945,.044],[1.16,.054]])b(mid,h,edge,width,t,t,steel,tube)
  for(const [h,t] of [[.945,.044],[1.16,.054]])shadow(left+.54,h,right,h,t)
  const projected=new BufferGeometry()
  projected.setAttribute('position',new Float32BufferAttribute(verts,3))
  scene.add(new Mesh(projected,new MeshBasicMaterial({color:0x22232a,opacity:.36,transparent:true,side:DoubleSide,depthWrite:false})))
+}
+export function studyGallery(box,level,scene){
+ const b=(x,y,z,w,h,d,c,g)=>box(x,y+level,z,w,h,d,c,g)
+ const width=right-left,mid=(left+right)/2
+ galleryRail(b,level,scene,left,right)
  // The roof stops short of the parapet. Maintain headroom at the door.
  b(12.88,2.52,-27.64,2.24,.54,.14,tile)
  b(mid,2.87,-26.95,width,.16,1.46,tile)

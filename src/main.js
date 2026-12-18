@@ -167,9 +167,12 @@ for(const [name,l,t,b,e,n] of roofs){
  if(k===1&&j===3)continue
  if(!k)block(x+u,z+d/2+depth+.35,4,.42)
  const panel=new T.Shape()
- panel.moveTo(-2,0);panel.lineTo(2,0);panel.lineTo(2,3.7);panel.lineTo(-2,3.7);panel.closePath()
+ // 100912 #82–91. This extruded panel bypasses the axis-aligned
+ // corridor cuts. Keep its base below the raised fourth-floor deck.
+ const belowGallery=k===3&&j===10,top=belowGallery?12.39-y:3.7
+ panel.moveTo(-2,0);panel.lineTo(2,0);panel.lineTo(2,top);panel.lineTo(-2,top);panel.closePath()
  // 140832 150,157: a fourth aperture below the west slope.
- if(k||j===3){
+ if(!belowGallery&&(k||j===3)){
  const cy=k?1.9:2.13
  const hole=new T.Path();hole.absarc(0,cy,.42,0,2*Math.PI,true);panel.holes.push(hole)
  for(let b=-3;b<=3;b++)face(u+b*.1,cy,depth+.14,.022,.86,.025,0x383a37)
@@ -1036,11 +1039,12 @@ function localPoint(u,v){return [libraryX+(u-v)*L,libraryZ+(u+v)*L]}
 // The two fourth-floor corridors cut obliquely through the library corner.
 // The generic axis-aligned subtraction cannot handle these rotated boxes.
 function localBox(u,y,v,w,h,d,color,tilt=0){
- const bottom=y-h/2,top=y+h/2
- if(!tilt&&top>12.45&&bottom<15.24){
-  if(bottom<12.45)libraryPart(u,(bottom+12.45)/2,v,w,12.45-bottom,d,color)
+ // End the diagonal wall inside the slab to avoid a coplanar strip.
+ const bottom=y-h/2,top=y+h/2,cutBase=12.41
+ if(!tilt&&top>cutBase&&bottom<15.24){
+  if(bottom<cutBase)libraryPart(u,(bottom+cutBase)/2,v,w,cutBase-bottom,d,color)
   if(top>15.24)libraryPart(u,(top+15.24)/2,v,w,top-15.24,d,color)
-  const low=Math.max(12.45,bottom),high=Math.min(15.24,top)
+  const low=Math.max(cutBase,bottom),high=Math.min(15.24,top)
   // z=libraryZ+(u+v)*L, x=libraryX+(u-v)*L
   const north=(-27.68-libraryZ)/L-v-d/2
   const south=(-25.45-libraryZ)/L-v+d/2
@@ -1580,7 +1584,7 @@ block(-48.2,20.23,1.46,2.03)
 trackRamp(box)
 import {outside,sharedCuts,sharedStair,sharedMove,sharedY} from './shared-stair.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],sharedCuts)
-eastDeck(box)
+eastDeck(box,scene)
 sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
@@ -1616,6 +1620,7 @@ views.push(['信義樓 · 二樓往樓梯間',-3.02,-27.81,0,-.13,5.33,0,true])
 views.push(['信義樓 · 圓窗往洗手槽',.36,-27.94,-1.89,-.28,5.33,0,true])
 views.push(['信義樓 · 二樓教室門口',7.27,-27.95,0,-.09,5.33,0,true],['信義樓 · 菱格櫃旁看教室',11.11,-30.46,1.04,-.24,5.33,0,true])
 views.push(['四樓 · 教資中心往西看外廊',12.86,-26.61,1.54,-.15,14.1,0,true],['四樓 · 外廊往洗手槽',15.17,-26.59,-1.65,-.14,14.1,0,true])
+views.push(['四樓 · 洗手槽內側',20.17,-26.62,-2.64,-.38,14.1,0,true],['四樓 · 圓孔牆及花架',29.62,-26.62,-2.04,-.18,14.1,0,true],['四樓 · 仁愛樓轉角',45.3,-26.62,-2.01,-.2,14.1,0,true])
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
