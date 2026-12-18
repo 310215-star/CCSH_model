@@ -493,8 +493,8 @@ function slopingRun(x0,x1,y0,y1,z,h,d,color){
 // Keep the ramp outside the round-window wall, with a continuous
 // outer handrail, kick plate and posts supported at the stair treads.
 const rampStart=X(364),rampEnd=X(440)
-const rampBottom=2.68,rampTop=3.57,outerZ=-24.68
-slopingRun(rampStart,rampEnd,rampBottom,rampTop,-25.55,.22,1.82,light)
+const rampBottom=2.68,rampTop=3.57,outerZ=rampZ+.87
+slopingRun(rampStart,rampEnd,rampBottom,rampTop,rampZ,.22,1.82,light)
 for(const [dy,h,col] of [[-.09,.15,0xebe6d7],[.08,.09,0x514f49],[.24,.04,metal],[.48,.043,metal],[.73,.043,metal],[1.13,.058,white]]){
  slopingRun(rampStart,rampEnd,rampBottom+dy,rampTop+dy,outerZ,h,.068,col)
 }
@@ -502,14 +502,14 @@ for(let j=0;j<=20;j++){
  const u=rampStart+(rampEnd-rampStart)*j/20,v=rampBottom+(rampTop-rampBottom)*j/20
  box(u,v+.6,outerZ,.048,1.08,.064,white)
  if(j%5===0){
-  box(u,v/2,-24.98,.255,v,.26,light);block(u,-24.98,.255,.26)
-  box(u,v-.18,-25.55,.31,.18,1.91,stone)
+  box(u,v/2,rampZ+.57,.255,v,.26,light);block(u,rampZ+.57,.255,.26)
+  box(u,v-.18,rampZ,.31,.18,1.91,stone)
  }
 }
 // Clearance under the slope decreases toward Siwei. Include the
 // cross-beams and existing step height before allowing a ground walk.
 function lowGallery(u,v){
- if(u<rampStart-.2||u>rampEnd+.2||v< -26.66||v> -24.43)return false
+ if(u<rampStart-.2||u>rampEnd+.2||Math.abs(v-rampZ)>1.12)return false
  const t=(u-rampStart)/(rampEnd-rampStart)
  const underside=rampBottom+(rampTop-rampBottom)*t-(Math.abs(t*4-Math.round(t*4))<.06?.27:.11)
  return underside-elevation(u,v)<1.93
@@ -1578,7 +1578,7 @@ eastDeck(box)
 sharedStair(box,scene)
 outside.build(box,grade,block)
 import {hallCollision} from './hall-collision.js'
-import {buildTour,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
+import {buildTour,rampZ,railLean,cuts as tourCuts,tourHeight,tourMove} from './dec18-route.js'
 subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
 buildTour(box,scene)
 const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
@@ -1595,7 +1595,7 @@ views.push(
  ['12/18 · 白磚走廊回望坡道',-50.48,19,-1.65,-.19,5.35,0,true],
  ['12/18 · 電梯旁木橋',-50.49,-6.8,-.27,-.12,5.35,0,true],
  ['12/18 · 四維樓二樓外廊',-34,-21.8,-1.57,-.07,5.35,0,true],
- ['12/18 · 信義樓坡道與短階',-25.3,-26,-1.57,-.1,5.35,0,true],
+ ['12/18 · 信義樓坡道與短階',-25.44,-24.4,-1.18,-.32,4.44,0,true],
  ['12/18 · 二樓黃牆與格櫃',12.85,-28.1,0,-.1,5.35,0,true],
  ['12/18 · 教資中心二樓梯廳',20.25,-39.64,-.28,.01,5.35,0,true],
  ['12/18 · 教資中心三樓',13,-39,3.14,-.11,9.05,0,true],

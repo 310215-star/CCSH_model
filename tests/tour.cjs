@@ -5,13 +5,13 @@ const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
  [-57,47.8],[-79.41,47.8],[-79.41,55.06],[-46.1,55.06],[-46.1,39.67],[-49.84,39.67],[-58,39.67],[-58,36.82],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
- [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-25.55],[-21,-25.55],[-25.42,-25.55],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
+ [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-34.28],[10.65,-34.28],[12.85,-34.28],[12.85,-39.42],[6.66,-39.42],[26.5,-39.42],[21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],
  [21.81,-39.42],[21.81,-43.91],[15.55,-43.91],[15.55,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
 const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
-const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-25.55],[4.62,-25.55],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
+const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-24.03],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
 // Facing south (+z), the branch to the left (+x) climbs, the right descends.
 const cabinet=[[-53.36,33.26],grille[3]]
@@ -19,7 +19,7 @@ assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
 routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
 const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
-routes.push([1,siwei],[0,[...siwei].reverse()])
+routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
@@ -77,8 +77,18 @@ routes.push([1,siwei],[0,[...siwei].reverse()])
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
    if(tourMove(1,-24.66,-21.86,-24.6,-21.86)!==false||tourMove(1,-24.83,-22.8,-24.77,-22.8)!==false)errors.push(['gallery edge'])
-   // Probe the fifth vertical. The axis-aligned solid filter excludes rotated handrails.
-   if(!solid(-24.38,3.31,-23-5*1.68/11)||tourMove(1,-24.68,-23.8,-24.63,-23.8)!==false)errors.push(['gallery return rail'])
+   // The frosted return now lies between the steps and the timber ramp.
+   if(!solid(-24.38,3.31,-25.8)||tourMove(1,-24.71,-25.4,-24.66,-25.4)!==false)errors.push(['gallery return rail'])
+   // 04:49–05:10. No walkable surface or wall bridging the slot.
+   if(!solid(-26.32,3.91,-23.86)||!solid(-26.43,4.64,-25.6))errors.push(['fire cabinet wall'])
+   for(let u=-23.8;u<3.6;u+=.38){
+    if(tourHeight(1,u,-25.55)!==undefined||solid(u,3.3,-25.55))errors.push(['ramp void',u])
+    if(tourMove(1,u,-24.55,u,-24.6)!==false||tourMove(1,u,-23.5,u,-23.44)!==false)errors.push(['ramp edge',u])
+   }
+   for(let i=0;i<10;i++){
+    const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.089
+    if(Math.abs(tourHeight(1,u,-27.95)-y)>.001||!solid(u,y-.02,-27.95))errors.push(['Xinyi tread',i])
+   }
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
@@ -185,7 +195,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

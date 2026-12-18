@@ -7,6 +7,7 @@ import {PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderG
 // The deck changes at the last riser, never halfway across the landing.
 const lastRiser=36.82,corner=-56.18,landingY=3.7
 const low=3.7-4*3.7/22
+export const rampZ=-24.03
 const north=2.79,high=3.68,study=[0,3.68,8.065,12.45]
 const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
@@ -116,14 +117,16 @@ flat(1,-37,-24.3,-23,-20.73,north,stone,[-37,-24.64,-22.68,-21.1])
  flight(1,top,z,foot-top,0,1.98,north,bottom,count,stone)
  flat(0,foot,exit,z-.99,z+.99,bottom,stone,[foot,exit,z-.65,z+.65])
 }
-flat(1,-26.5,-24.3,-29.4,-23,north,0xfffdf9,[-26.15,-24.3,-29.05,-22.12])
+// 05:11.12. First two treads project into the lower corridor.
+const shortStart=-25.2,shortRun=2.7,shortCount=10
+flight(1,shortStart,-27.95,shortRun,0,2.47,north,high,shortCount,stone)
+flat(1,-26.5,-24.3,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
 rect(1,-26.09,-24.65,-30.32,-28.68,north)
 rect(1,-24.66,-20.55,-30.32,-29.78,north)
-rect(1,-24.32,3.68,-26.08,-24.99,(x)=>north+.89*(x+24.288)/27.968)
-flight(1,-24.3,-27.95,1.8,0,2.47,north,high,6,stone)
+rect(1,-24.32,3.68,rampZ-.53,rampZ+.56,(x)=>north+.89*(x+24.288)/27.968)
 flat(1,-22.5,14,-29.4,-26.51,high,0xfffdf9,[-22.5,13.58,-28.82,-27.02])
-flat(1,3.68,5.68,-26.51,-24.64,high,wood,[3.68,5.36,-27.6,-25])
+flat(1,3.68,5.68,-26.51,rampZ+.91,high,wood,[3.68,5.36,-27.6,rampZ+.55])
 // 06:14–08:47. Two full storeys between the marked 2F and study exit.
 for(const k of [1,2,3]){
  const h=study[k]
@@ -169,7 +172,10 @@ export function tourMove(k,x,z,u,v){
   }
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
-  if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.65,-24.3,-24.98,-23.36)))return false
+  if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
+  if(k===1&&inside(u,v,3.68,3.95,-26.77,rampZ-.531))return false
+  if(k===1&&inside(u,v,-26.5,-25.99,-24.54,-23.17))return false
+  if(k===1&&inside(u,v,shortStart,-24.3,-29.4,-26.51)&&Math.abs(v+27.95)>.965)return false
   if(k===1&&u< -36.51&&u> -37.43&&v> -21.08&&v< -17.32)return false
   if(k===1&&u>top-.38&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
@@ -262,6 +268,7 @@ export function buildTour(b,scene){
    else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
   }
+  if(x===shortStart)continue
   for(const sign of [-1,1]){
    const u=x+ez*sign*(w/2-.067),v=z-ex*sign*(w/2-.067)
    if(x===siweiStair.top){
@@ -1177,8 +1184,24 @@ export function buildTour(b,scene){
  }
  b(-24.42,north+1.61,-23,.27,3.22,.26,0xc69876)
  slab(-26.54,-24.28,-23.15,-20.7,north+3.38,tile)
- rail(-24.38,-23,-24.38,-24.68,north,north,plum,true)
- rail(-26.44,-23,-26.44,-29.3,north,north,0x653c56)
+ // 04:49–54. Wall on the left when facing north, short stair on the right.
+ wall(-26.54,-26.39,-30.64,-23,north,3.24,white)
+ slab(-26.52,-24.31,-29.4,-23.15,north+3.38,tile)
+ b(-26.32,north+1.14,-23.86,.16,1.07,.83,red)
+ for(const z of [-24.05,-23.67])b(-26.23,north+1.14,z,.024,1.01,.36,0xb62932)
+ b(-26.2,north+1.23,-23.88,.043,.045,.155,metal)
+ for(const z of [-26.81,-29.37]){
+  b(-26.36,north+1.09,z,.082,2.18,.94,0x544776)
+  b(-26.30,north+1.55,z,.052,.7,.59,glass)
+  b(-26.29,north+.96,z+.34,.074,.05,.09,metal)
+ }
+ for(const z of [-24.9,-27.92])b(-25.4,north+3.186,z,.17,.054,1.16,0xfff6db)
+ rail(-25.96,-30.59,-24.31,-30.59,north,north,plum,true)
+ // The frosted return guards the slot between wood and masonry.
+ rail(-24.38,-26.68,-24.38,rampZ-.83,north,north,plum)
+ b(-24.38,north+.4,-25.79,.04,.67,1.73,0xbacfd0)
+ for(const z of [-26.66,-24.89])b(-24.38,north+.56,z,.066,1.12,.061,metal)
+
  // 03:58–04:16. A broad level apron, an L-shaped solid guard,
  // and the brick pier between the stair mouth and covered passage.
  wall(-37,-36.82,-20.73,-17.39,north,.94,stone)
@@ -1200,19 +1223,46 @@ export function buildTour(b,scene){
  // Retain a narrow strip of the lower passage beside the north steps.
  slab(-26.52,-20.18,-30.67,-29.4,north,stone)
  wall(-24.3,-20.18,-30.76,-30.64,north,3.38,white)
- // 05:10. The tiled side of the short stair has its own sloping cap.
- for(const z of [-29.21,-26.69]){
-  for(let i=0;i<6;i++)b(-24.15+i*.3,north+.426+(i+1)*.89/6,z,.3,.85,.13,tile)
-  line(-24.3,north+.97,z,-22.5,high+.97,z,.105,tile)
+ // 05:10–12. Single metal handrail on each tiled incline.
+ const shortTread=shortRun/shortCount
+ for(const sign of [-1,1]){
+  const z=-27.95+sign*1.225,start=shortStart+2*shortTread,end=shortStart+shortRun
+  const y=north+2*(high-north)/shortCount
+  line(start,y+1.02,z,end,high+1.02,z,.05,metal)
+  for(const t of [0,.52,1])b(start+t*(end-start),y+.51+(high-y)*t,z,.046,1.02,.046,metal)
+  const x0=start+shortTread
+  const [m]=b((x0+end)/2,(y+high)/2+.235,z,end-x0,.99,.13,tile)
+  m.elements[1]=high-y
+  line(x0,y+.738,z,end,high+.738,z,.075,tile)
+  for(let i=1;i<=16;i++){
+   const h=north+i*.098
+   const lo=Math.max(0,(h-y-.73)/(high-y)),hi=Math.min(1,(h-y+.26)/(high-y))
+   if(hi>lo)b(x0+(end-x0)*(lo+hi)/2,h,z,(end-x0)*(hi-lo),.007,.134,0x746b5e)
+  }
  }
+ b(-24.58,north+1.63,-29.27,.31,3.26,.28,0xc69876)
+ for(let j=-2;j<=2;j++)b(-24.58+j*.06,north+1.63,-29.27,.006,3.26,.287,0x755548)
  // Parallel north routes, retaining the existing inclined deck.
  for(let i=0;i<153;i++){
   const f=(i+.5)/153
-  b(-24.288+27.968*f,north+.89*f+.008,-25.55,.179,.015,1.74,i%2?wood:0x795948)
+  const x=-24.288+27.968*f,y=north+.89*f
+  b(x,y+.008,rampZ,.179,.015,1.74,i%2?0x51423e:0x5c4c46)
+  for(let j=-3;j<=3;j++)b(x+j*.023,y+.016,rampZ,.004,.002,1.73,0x271f20)
+  b(x,y+.53,rampZ+.87,.021,.91,.028,white)
  }
- rail(-24.26,-26.38,3.63,-26.38,north,high,white,true)
- rail(3.67,-24.69,5.61,-24.69,high)
- rail(5.61,-24.69,5.61,-26.53,high)
+ rail(-24.29,rampZ-.83,3.68,rampZ-.83,north,high,white,true)
+ line(-24.29,north+1.072,rampZ-.79,3.68,high+1.072,rampZ-.79,.049,metal)
+ rail(3.68,rampZ-.83,3.68,-26.51,high,high,white,true)
+ line(-24.29,north+1.075,rampZ+.83,3.68,high+1.075,rampZ+.83,.049,metal)
+ // Exposed gallery edge and pipe visible from the ramp at 04:58.
+ b(-9.42,3.49,-26.51,26.12,.31,.16,tile)
+ for(let j=0;j<13;j++)b(-9.42,3.36+j*.096,-26.421,26.12,.009,.013,0x766e61)
+ b(-9.42,3.04,-26.63,26.12,.11,.11,0xc04d24)
+ for(let i=0;i<7;i++)b(-22.28+4*i,3.19,-26.63,.05,.34,.06,metal)
+ b(-10.16,1.132,-26.63,27.68,.012,.078,0xf3b52a)
+
+ rail(3.67,rampZ+.86,5.61,rampZ+.86,high)
+ rail(5.61,rampZ+.86,5.61,-26.53,high)
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
  wall(-22.5,-5.28,-29.49,-29.38,high,3.2)
  wall(-.53,11.82,-29.49,-29.38,high,3.2)
