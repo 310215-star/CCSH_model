@@ -21,10 +21,12 @@ routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14
 const siwei=[[-40,-21.85],[-35.55,-21.85],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 ;(async()=>{
+ for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,-34.14],[u,-27.94]]])
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ scene.updateMatrixWorld(true)
  window.walkTour=([k,points])=>{
   active=null;deck=k;[x,z]=points[0]
   let count=0,max=0
@@ -89,6 +91,16 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
     const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.089
     if(Math.abs(tourHeight(1,u,-27.95)-y)>.001||!solid(u,y-.02,-27.95))errors.push(['Xinyi tread',i])
    }
+   // 05:13–27. Open court side, guard at waist level and split stair.
+   for(let u=-22.36;u< -5.33;u+=.2){
+    if(!solid(u,4.56,-26.6)||solid(u,5.25,-26.63))errors.push(['Xinyi parapet',u])
+   }
+   const sight=new T.Raycaster(new T.Vector3(-5.6,5.33,-27.94),new T.Vector3(0,0,1),0,2.1)
+   const panels=scene.children.filter(o=>o.geometry?.type==='ExtrudeGeometry')
+   if(sight.intersectObjects(panels,false).length)errors.push(['legacy round wall'])
+   sight.ray.origin.x=-1.24
+   if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
+   if(!solid(-4,6.08,-31.27)||solid(-1.85,6.08,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
@@ -195,7 +207,7 @@ routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
  for(const [i,t] of logs.entries()){
   if(i===7)assert.equal(t.max,0)
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1][i])
+  assert.equal(t.deck,[3,-1,1,1,2,0,1,1,2,0,0,0,1,1,1,1][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }
