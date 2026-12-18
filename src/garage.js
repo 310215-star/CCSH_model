@@ -281,17 +281,27 @@ export function garage(){
  part(7.96,3.59,53.25,.018,.25,.018,trim,tube)
  part(8.05,3.755,53.25,.15,.09,.1,trim)
  part(8.2,3.95,53.25,.023,.31,.12,red)
+ for(let i=0;i<3;i++)part(8.185,3.876+i*.075,53.25,.009,.046,.054,white)
+ bends([[8.05,3.77,53.25],[7.93,3.77,53.25],[7.93,3.54,53.25]],.016,trim)
+ part(8.05,3.57,53.25,.103,.19,.104,0xb82434,tube)
+ part(8.05,3.42,53.356,.094,.134,.009,white)
  // Solid upper band over the first two railing bays.
  part(guardX-.095,5.105,55.59,.21,1.27,4.84,white)
- part(guardX-.095,5.105,49.75,.21,1.27,6.5,white)
+ part(guardX,3.65,57.98,.05,1.1,.05,rail)
+ part(guardX-.095,5.105,49.985,.21,1.27,6.03,white)
  // 140352: red riser on the left edge, turning over the wall to the ceiling.
+ // Valve stubs beneath the horizontal branch on the entry pier.
+ for(const x of [5.48,5.7,5.92]){
+  pipe([x,4.93,53.23],[x,5.02,53.23],.027,red)
+  part(x,4.92,53.23,.043,.038,.043,iron,tube)
+ }
  part(5.11,4.06,53.23,.036,1.92,.036,red,tube)
  part(5.61,5.02,53.23,.036,1,.036,red,tube,Math.PI/2)
  part(6.11,5.29,53.23,.036,.54,.036,red,tube)
  part(6.11,5.56,49.95,.055,.055,6.56,red,wheel)
  for(const [x,y] of [[5.11,5.02],[6.11,5.02],[6.11,5.56]])part(x,y,53.23,.049,.049,.049,red,helmet)
  for(let j=0;j<4;j++)part(guardX,3.29+j*.23,55.59,.026,.026,4.84,rail)
- for(let j=0;j<5;j++)for(const dz of [-.04,.04])part(guardX,3.61,53.26+j*1.16+dz,.042,1.02,.043,rail)
+ for(let j=0;j<5;j++)for(const dz of [-.04,.04])part(guardX,3.65,53.26+j*1.16+dz,.042,1.10,.043,rail)
  part(guardX,4.2,55.59,.059,.06,4.84,rail)
  part(guardX-.21,3.94,55.59,.078,.078,4.84,0xff7425,wheel)
  for(const z of [53.65,55.38,57.11]){
@@ -367,6 +377,15 @@ export function garage(){
    part(x+s*.54,4.46,z+q*.29,.047,.061,.105,0x242626,helmet)
    part(x+q*.57,3.36,z,.26,.26,.15,0x25272a,wheel)
   }
+  if(z>40){
+   for(const q of [-1,1]){
+    part(x-s*.57,3.36,z+q*.082,.138,.138,.018,trim,wheel)
+    part(x-s*.57,3.36,z+q*.096,.07,.07,.016,0x17181a,wheel)
+    p(-.56,.65,q*.23,.43,.095,.052,paint)
+   }
+   p(-.82,.51,0,.21,.08,.29,trim)
+   p(-.48,.29,.206,.58,.106,.116,trim)
+  }
   p(-.919,.61,0,.055,.105,.36,0xa62e29)
   p(-.91,.45,0,.032,.14,.27,0xd6d4cb)
   if(i%3){
@@ -393,9 +412,10 @@ export function garage(){
   const m=(near+far)/2,len=far-near
   part((11+guardX)/2,2.96,m,11-guardX,.28,len,gray)
   part(guardX+.1,2.68,m,.35,.31,len,white)
-  for(let i=0;i<5;i++)part(guardX,3.29+i*.225,m,.026,i===4?.046:.026,len,rail)
+  const stop=near+.27,start=far-(far===entryPier?.26:.27)
+  for(let i=0;i<5;i++)part(guardX,3.29+i*.225,(start+stop)/2,.026,i===4?.046:.026,start-stop,rail)
   for(let j=0;j<=4;j++){
-   const p=near+.16+j*(len-.32)/4
+   const p=stop+.055+j*(start-stop-.11)/4
    for(const d of [-.045,.045])part(guardX,3.64,p+d,.039,1.11,.037,rail)
   }
   const edge=near
@@ -404,21 +424,22 @@ export function garage(){
   part(guardX+.08,5.63,m,.26,.53,len,white)
   part(6.77,5.58,edge,3.3,.59,.46,white)
  }
- part(guardX+.03,4.5,pipePier,.92,2.8,.54,white)
+ part(guardX+.23,4.5,pipePier,1.32,2.8,.54,white)
  const orange=0xf36619
  // 162848 01:48 and 170957 02:30. Two distinct drops in front
  // of the same pier, beyond the last pair of balusters.
- for(const [h,drop] of [[3.91,pipePier+.69],[5.18,pipePier+.43]]){
-  const x=guardX-.21
-  part(x,h,(entryPier+drop)/2,.078,.078,entryPier-drop,orange,wheel)
-  part(x,(h+3.1)/2,drop,.078,h-3.1,.078,orange,tube)
-  part(x,h,drop,.084,.084,.084,orange,helmet)
+ const drop=pipePier+.38
+ for(const [h,endX] of [[3.91,5.04],[5.18,5.25]]){
+  const x=guardX-(h>5?.31:.21)
+  // Bring the high main through the fascia before turning down.
+  bends([[x,h,entryPier],[x,h,drop],[endX,h,drop],[endX,3.1,drop]],.078,orange)
   for(let j=0;j<4;j++){
    const z=pipePier+1.14+j*1.56
    part(x,h,z,.088,.088,.04,trim,wheel)
    if(h<4)part(x,4.15,z,.012,.48,.012,iron,tube)
   }
-  part(x,3.49,drop,.083,.29,.083,white,tube)
+  part(endX,3.68,drop,.083,.18,.083,white,tube)
+  for(const y of [3.18,3.81])part(endX,y,drop,.087,.042,.087,trim,tube)
  }
  part(guardX-.39,5.19,(stallEnd+pipePier)/2,.087,.087,pipePier-stallEnd,orange,wheel)
  part(guardX-.39,5.19,stallEnd,.087,.087,.087,orange,helmet)
@@ -433,8 +454,8 @@ export function garage(){
   part(8.26,3.113,(lo+hi)/2,.062,.014,hi-lo,white)
   for(let i=0;i<=count;i++){
    part(9.56,3.114,lo+i*step,2.6,.016,.045,white)
-   if(i>=count||i===0||i===count-1||lo>pipePier&&i!==2)continue
-   scooter(9.62,lo+(i+.5)*step,1,41+i,lo>pipePier&&i===2?0xd6e428:undefined)
+   if(i>=count||i===0||i===count-1||lo>pipePier&&i!==2&&i!==3)continue
+   scooter(9.62,lo+(i+.5)*step,1,41+i,lo>pipePier?(i===2?0xd6e428:0xe2dfd9):undefined)
   }
  }
  // The transverse fascia is beyond the drain, leaving the car aisle open below.
@@ -570,7 +591,7 @@ export function garage(){
  for(const x of [5.88,8.05])part(x,5.43,13,.075,.084,55,0xd8af4e)
  for(let z=-12.5;z<53;z+=5){
   part(7,5.5,z,1.58,.055,.56,0xf9faf4)
-  const light=new T.PointLight(0xfffdf0,z>37?7:6,6)
+  const light=new T.PointLight(0xfffdf0,z>37?4.6:6,6)
   light.position.set(7,5.32,z);room.add(light)
  }
  // Evaluate the entrance falloff over the surface. The long floor
@@ -592,7 +613,10 @@ export function garage(){
     float marks=sin(uvLane.x*19.+sin(uvLane.y*2.))*sin(uvLane.x*25.-uvLane.y*.8);
     float tracks=1.-smoothstep(.03,.22,abs(abs(uvLane.x-7.)-.72));
     float pavement=1.-smoothstep(.01,.06,abs(garagePoint.y-3.1));
-    diffuseColor.rgb*=mix(1.,1.21+pavement*(1.03+.21*marks-.42*tracks),entry);
+    float scuffs=sin(uvLane.y*4.7+sin(uvLane.x*11.))*sin(uvLane.y*2.5-uvLane.x*6.);
+    diffuseColor.rgb*=mix(1.,1.21+pavement*(.83+.31*marks-.51*tracks+.16*scuffs),entry);
+    float recess=smoothstep(34.,40.,garagePoint.z)*(1.-smoothstep(42.,52.,garagePoint.z));
+    diffuseColor.rgb*=1.-.36*recess*smoothstep(3.,3.1,garagePoint.y);
     // 03:13–03:15. Light concrete beyond the B2 doorway.
     float spill=(1.-smoothstep(2.,7.,abs(garagePoint.z+2.72)))*
       (1.-smoothstep(0.,5.,garagePoint.x))*step(-6.01,garagePoint.x)*

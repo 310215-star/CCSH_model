@@ -43,6 +43,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
  scene.updateMatrixWorld(true)
+ // 162848 01:48–50. Both drops stand on the approach face of
+ // one pier. Inspect the assembled instances after the garage rotation.
+ window.riserOffsets=[]
+ scene.traverse(o=>{
+  if(!o.isInstancedMesh||o.geometry.type!=='CylinderGeometry')return
+  const m=new T.Matrix4()
+  for(let j=0;j<o.count;j++){
+   o.getMatrixAt(j,m)
+   const e=m.premultiply(o.matrixWorld).elements
+   if(Math.abs(e[12]-(coreX-46.88))<.01&&Math.abs(e[13]-e[5]/2-floorY(-1))<.01&&e[5]>.75)
+    window.riserOffsets.push(Math.round((e[14]-coreZ-6)*100))
+  }
+ })
  window.walkTour=([k,points])=>{
   active=null;deck=k;[x,z]=points[0]
   let count=0,max=0
@@ -312,6 +325,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ assert.deepEqual(await p.evaluate(()=>window.riserOffsets.sort()),[504,525])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
