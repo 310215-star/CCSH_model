@@ -93,6 +93,8 @@ for(const [x,y] of beams){
 for(const [x,z] of [[-71,54.52],[-71,56.55],[-66.16,55.6],[-80.41,51]])assert.equal(r.exports.entryFree(0,x,z),false)
 for(const [x,z] of [[-71,55.55],[-79.36,55.55],[-79.36,51],[-79.36,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
 
+for(const [x,z] of [[-80.39,49.44],[-80.26,46.59]])assert.equal(r.exports.entryFree(0,x,z),false)
+for(const z of [49.44,47.8])assert.equal(r.exports.entryFree(0,-79.41,z),true)
 // Ground passage over the garage, including the setback by the planters.
 const passage={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({

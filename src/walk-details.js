@@ -95,11 +95,9 @@ export function streetWalk(b,block){
   for(let k=0;k<3;k++)b(x,.49+Math.sin(j+k)*.052,53.07+k*.354,.35,.35,.39,[0x466043,0x536b48,0x688249][(j+k)%3])
  }
  block(-71.45,53.45,10.34,1.3)
- parapet(-57.39,55.41,17.1,.19,.42)
- for(let i=0;i<46;i++)b(-49.04-i*.37,1.22,55.42,.245,1.6,.39,stone)
- b(-57.39,.18,55.19,17.1,.038,.04,metal)
- b(-57.39,.249,55.19,17.1,.034,.037,metal)
- parapet(-65.89,56.13,.2,1.6,.92)
+ // 170957 01:52–02:01. Rebuild the street screen after the
+ // passage cut. Keep this collider on the outer edge of the new path.
+ block(-57.39,56.63,17.1,.22)
  parapet(-72.2,56.86,12.7,.22,.4)
  // Narrow planted strip, enclosing bars and the drain at the turn.
  b(-54.8,.065,56.58,22.4,.12,1.93,0x61533e)

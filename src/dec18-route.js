@@ -231,11 +231,28 @@ export function buildTour(b,scene){
  b(-81.01,1.09,46.05,.31,2.18,.86,0x354252)
  b(-60.82,-1.94,46.59,.68,1.26,.24,white)
  for(const dx of [-.14,.14])b(-60.82+dx,-1.54,46.72,.098,.09,.035,red)
- for(let i=0;i<5;i++){
-  const x=-65+i*2.68
-  b(x,.55,54.2,.37,1.09,.38,stone)
-  b(x+1.31,.44,54.2,2.27,.87,.24,stone)
+ // 01:52–58. Low edge to the red floor, then a taller planter.
+ b(-55.85,.268,54.23,12.9,.404,.28,stone)
+ b(-55.85,.486,54.23,12.9,.044,.31,0xbcb7ae)
+ b(-63.98,.39,54.22,3.36,.64,.29,stone)
+ b(-63.98,.934,54.12,3.36,.46,.49,stone)
+ b(-63.98,1.167,53.78,3.36,.052,.6,0x645944)
+ for(let j=0;j<14;j++){
+  const x=-65.49+j*.23
+  for(let k=0;k<3;k++)b(x+.055*Math.cos(j+k),1.24+.07*k,53.75+.09*Math.sin(j*k),.17,.164,.183,[0x487040,0x65854a,0x829f49][k])
  }
+ for(let j=0;j<9;j++)b(-61.92+j*1.52,.264,54.085,.012,.4,.302,grey)
+ // Outer fence was removed by the old lane cut. Its repeating fins
+ // and low pipe continue alongside the walk, outside the camera path.
+ b(-57.31,.246,56.61,17.38,.35,.252,stone)
+ for(let i=0;i<48;i++){
+  const x=-65.81+i*.362
+  b(x,1.291,56.64,.287,1.746,.28,stone)
+  if(i%7===0)b(x,1.29,56.58,.294,1.76,.182,stone)
+ }
+ for(const h of [.174,.229])b(-57.32,h,56.43,17.36,.03,.033,metal)
+ for(let j=0;j<12;j++)b(-65.45+j*1.47,.20,56.42,.041,.109,.06,grey)
+ for(let j=0;j<9;j++)b(-65.4+j*1.84,.071,55.46,.012,.005,2,0x79746c)
  for(let j=0;j<16;j++){
   const a=j*Math.PI/32
   b(-49.4+1.96*Math.sin(a),.51,52.34+1.96*Math.cos(a),.24,1,.24,stone)
@@ -289,6 +306,9 @@ export function buildTour(b,scene){
  for(let j=0;j<5;j++)b(-58.8+j*1.05,-3.087,50.21,.05,.013,2.04,white)
  // Side door beside the shutter.
  b(-80.75,1.13,46.05,.07,2.26,.85,0x334356)
+ b(-80.26,1.13,46.59,.94,2.26,.076,0x303c49)
+ b(-80.64,1.81,46.68,.136,.28,.142,0x46484b)
+ b(-80.56,1.86,46.75,.065,.078,.057,0x65c598)
  b(-80.7,1.42,46.05,.02,.14,.36,white)
  for(let i=0;i<12;i++)b(-80.79,2.21+i*.021,47.8,.03,.018,2.51,0xc4c6bf)
  // 170957 00:16–44. Sloping soffits follow the two runs. Keep

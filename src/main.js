@@ -1327,11 +1327,11 @@ for(const [z,d] of parking){
 for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&&Math.abs(i-9)>5)tree(73,i);if(Math.abs(i-5)>6&&i<35)tree(-76,i)}
 import {streetWalk,pavingHeight,westStreetFacade} from './walk-details.js'
 streetWalk(box,block)
-for(let i=-60;i<60;i+=10)if(Math.abs(i)>15)tree(i,i<=-50?56.49:55)
+for(let i=-60;i<60;i+=10)if(Math.abs(i)>15)tree(i,i<=-50?57.86:55)
 const streetSeed=seed
 for(let i=-65;i< -14;i+=10){
- tree(i===-45?-42.7:i,i< -50?56.82:i===-45?58.65:55.3)
- for(let j=0;j<7;j++)if(Math.abs(i+j*.84+46.1)>3)crown(i+j*.84,.64,56.5,.63)
+ tree(i===-45?-42.7:i,i< -50?57.86:i===-45?58.65:55.3)
+ for(let j=0;j<7;j++)if(Math.abs(i+j*.84+46.1)>3)crown(i+j*.84,.64,i< -50?57.55:56.5,.63)
 }
 seed=streetSeed
 import {southwest,westOutlook} from './southwest.js'
