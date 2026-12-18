@@ -26,6 +26,7 @@ const shift=southRunOffset
 // 121318 155–163. The visible strip ends at the cleaning tools.
 // The continuation beyond the grille is not established.
 const recessZ=38.18+shift,stripX=-57.68,panX=-56.53
+const curtainX=-55.28
 export const westCut=[-64.2,-55.8,base-.06,10.72,26.7,39.82+shift]
 // Recess the generic solid wing behind the two perforated faces.
 export const westRecesses=[
@@ -41,6 +42,7 @@ export const westRecesses=[
  [-64.2,-59,base-.32,base,35.52+shift,39.52+shift],
  // 121318 205–214 / 140832 0–6: recessed wash area across the gallery.
  [-55.82,-52.16,3.698,6.99,34.02,36.87],
+ [-55.81,-52.25,base-.045,6.99,36.86,40.08],
  // 121318 96–119. The west parapet looks outside, not into another bay.
  [-78,-64.19,6.89,10.74,31.16,34.54],
  // Clear the old window strip and expose only the portion visible from the hall.
@@ -111,8 +113,14 @@ export function westMove(k,x,z,u,v){
   if(u>pierX&&u<pierX+.74&&Math.abs(v-bottleZ)<.31)return 0
   // The gallery side of the guard widens before the return flight.
   if(u>=-59.75&&u< -58.5&&v>=34.9&&v<35.2+shift)return 1
+  // Open eastern leaf. Keep the landing separate from the stair on the west.
+  if(u>=-57.55&&u< -52.08&&v>36.04&&v<40.3){
+   const dx=u-curtainX
+   if(v<37.72)return dx>.21&&dx<.62?1:0
+   return v<39.04&&dx>-.14&&dx<2.6?1:0
+  }
   if(u>=-57.55&&u< -52.08&&v>=33.5&&v<36.88){
-   if(v>36.04||u> -53.29&&v>34.02)return 0
+   if(u> -53.29&&v>34.02)return 0
    return 1
   }
   const open=passageMove(u,v)
@@ -669,13 +677,13 @@ export function westStair(b,scene,stoneMap=null){
   }
   if(k===1){
    // The mirror and sink face west. The curtained leaves face north.
-   // Closed as in 121318, although the left leaf is open in 140832.
+   // 140600 259–262 and 140832 0–3 show the same leaf open.
    // Only fill the cut in the classroom slab, up to the stair slab edge.
    b(-54.065,h-.105,35.295,3.47,.21,2.55,0x65666a)
    b(-54.72,h+3.31,35.47,4.94,.18,2.84,stone)
    // 121318 211–214. The jamb ends flush with the stair opening.
    // At mid-height its projected width is about half the paired leaves.
-   const cx=-55.28
+   const cx=curtainX
    b(-52.33,h+1.62,35.3,.16,3.24,2.54,stone)
    for(const [left,right] of [[-57.12,cx-.94],[cx+.94,-52.25]]){
     const x=(left+right)/2
@@ -684,18 +692,37 @@ export function westStair(b,scene,stoneMap=null){
    }
    for(let j=1;j<=5;j++)b(-52.414,h+j*.61,35.3,.01,.012,2.54,0x747168)
    b(cx,h+2.81,36.57,1.88,.86,.18,stone)
-   b(cx,h+1.19,36.63,1.88,2.38,.046,0x6c6860)
-   for(const sign of [-1,1]){
-    const x=cx+sign*.465
-    for(const side of [-1,1])b(x+side*.433,h+1.19,36.54,.062,2.36,.092,tile)
-    for(const y of [.076,.974,2.312])b(x,h+y,36.54,.84,.11,.084,tile)
+   for(const open of [false,true]){
+    // Rotate the whole frame, curtains and latch together into the room.
+    const leaf=(u,y,v,w,t,d,c)=>open
+     ? b(cx+.93-v,h+y,36.54+.93-u,d,t,w,c)
+     : b(cx-u,h+y,36.54+v,w,t,d,c)
+    for(const u of [.032,.898])leaf(u,1.19,0,.062,2.36,.092,tile)
+    for(const y of [.076,.974,2.312])leaf(.465,y,0,.84,.11,.084,tile)
     for(let j=0;j<24;j++){
      const wave=Math.sin(j*1.81)+.28*Math.cos(j*.69)
-     b(x+(j-11.5)*.0335,h+1.19,36.562+.018*wave,.034,2.18,.028,wave>.5?0xaab9b4:wave<-.45?0xe6ebe1:0xc3d1ca)
+     leaf(.465+(j-11.5)*.0335,1.19,.022+.018*wave,.034,2.18,.028,wave>.5?0xaab9b4:wave<-.45?0xe6ebe1:0xc3d1ca)
     }
+    if(open)leaf(.11,.97,.08,.12,.06,.1,steel)
    }
+   // Visible desk bay only. Its depth is estimated from the doorway.
+   slab(-54.685,h,38.325,4.87,3.51,0x424649)
+   b(-54.685,h+3.31,38.475,4.87,.18,3.21,stone)
+   b(-52.33,h+1.62,38.325,.16,3.24,3.51,stone)
+   b(-54.685,h+1.62,40,4.87,3.24,.16,0x979589)
+   b(-54.685,h+2.31,39.90,4.66,.84,.034,0xdfeadf)
+   for(let i=0;i<=6;i++)b(-57.01+i*.775,h+2.31,39.87,.044,.86,.05,steel)
+   for(const x of [-56.25,-54.81,-53.37]){
+    b(x,h+.75,39.59,1.41,.055,.64,0x91785d)
+    for(const dx of [-.65,.65])b(x+dx,h+.36,39.59,.052,.72,.56,steel)
+    b(x,h+.89,39.69,.065,.23,.08,grey)
+    b(x,h+1.14,39.69,.59,.35,.064,0x252834)
+   }
+   b(-55.66,h+.64,38.24,.065,1.28,1.26,0x456596)
+   for(const z of [37.61,38.87])b(-55.66,h+.66,z,.083,1.32,.065,steel)
+   b(-56.36,h+.64,38.87,1.33,1.28,.06,0x49587b)
    b(cx-.117,h+.974,36.462,.113,.057,.09,0x8b7752)
-   b(cx+.108,h+1.298,36.454,.023,.24,.045,steel)
+   b(cx-.058,h+1.298,36.454,.023,.24,.045,steel)
    b(cx,h+.012,36.441,1.91,.024,.27,stone)
    b(-54.04,h+2.26,36.443,.46,.163,.065,0x453e37)
    b(-54.04,h+2.26,36.406,.42,.13,.014,tile)

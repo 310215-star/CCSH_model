@@ -557,3 +557,15 @@ assert.ok(!rails.some(r=>Math.abs(r.position.x+53.46)<.001&&r.geometry.parameter
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+53.94)<.05&&z>20&&z<26&&y>4&&y<4.4&&h<.5))
 for(const x of [-57,-55.25])assert.ok(boxes.some(([a,b,c,w,h,d,color])=>
  Math.abs(x-a)<w/2&&Math.abs(29-c)<d/2&&Math.abs(b+h/2-westY(1,x,29))<.001&&color===0xfffdf9))
+
+// 140600 260–262 / 140832 0–3. Enter and return through the open leaf.
+for(const direction of [1,-1])for(let i=0;i<=60;i++){
+ const z=direction===1?35.9+i*.05:38.9-i*.05
+ for(const x of [-55.02,-54.84,-54.68]){
+  assert.equal(westMove(1,x,z-.05*direction,x,z),1)
+  assert.equal(westY(1,x,z),3.7)
+  assert.ok(!boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2+.17&&Math.abs(c-z)<d/2+.17&&b+t/2>3.74&&b-t/2<5.55),[x,z])
+ }
+}
+assert.equal(westMove(1,-54.84,39,-54.84,39.05),0)
+assert.equal(westMove(1,-55.4,38,-55.45,38),0)
