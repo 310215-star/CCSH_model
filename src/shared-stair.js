@@ -2,6 +2,7 @@
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding,counterCuts,counterGallery} from './east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
+import {renaiFloor} from './finishes.js'
 import {floorY} from './stairway.js'
 const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
 import {lowerRenai,northLimit} from './lower-renai.js'
@@ -51,7 +52,7 @@ for(let k=0;k<=4;k++){
   }
  }
  flat(k,43.84,46.04,28.1,29.88,h)
- flat(k,46.04,48.17,limit(k),30.04,high,k===1||k===2?0xbeb5ab:stone)
+ flat(k,46.04,48.17,limit(k),30.04,high,k===1?renaiFloor:k===2?0xbeb5ab:stone)
  const next=floorY(k+1),n=Math.round((next-h)/.166),split=Math.round(n*.55)
  const mid=h+(next-h)*split/n
  flight(k,43.84,28.99,-2.74,0,1.78,h,mid,split)
@@ -80,7 +81,7 @@ export function sharedMove(k,x,z,u,v){
  }
  if(a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
  if(a!==undefined&&Math.abs(a-b)>.205)return false
- if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.23&&v>27.94&&v<30.06||v>29.44&&v<30.06&&u>46.06))return false
+ if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.37&&v>27.54&&v<30.06||v>29.11&&v<30.06&&u>45.79))return false
  if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
@@ -147,7 +148,7 @@ export function sharedStair(b,scene){
   rail(43.84,28.19,46.05,28.19,h,h)
   // Ribbed threshold between the landing and Renai corridor.
   for(let i=0;i<6;i++)b(46.06+i*.036,r+.006,28.99,.017,.012,1.74,ink)
-  if(k===2){
+  if(k===1||k===2){
    // Cross-ribbed strip remains flush with the sill.
    for(let i=0;i<36;i++)b(46.15,r+.007,28.14+i*.048,.197,.01,.009,0x797776)
   }
@@ -159,11 +160,13 @@ export function sharedStair(b,scene){
   const [infill]=b(41.9083,(mid+join)/2-.18,30.01,1.6166,.36,.19,stone)
   infill.elements[1]=join-mid
   b(43.76,y+2.1,31.14,.16,4.2,2.28,stone)
-  if(k===2){
+  if(k===1||k===2){
    // 01:55.25–56.5. Return around the exposed corner at landing level.
    // Both inclined handrails terminate at h+.88.
    b(43.90,h+.88,29.8,.166,.046,.046,iron)
    b(43.96,h+.88,29.84,.046,.046,.08,iron)
+  }
+  if(k===2){
    for(const dy of [.48,1.03,1.58,2.13]){
     b(43.845,h+dy,30.44,.013,.008,.84,0x6f6b65)
     b(43.27,h+dy,29.91,1.095,.008,.013,0x6f6b65)
@@ -189,7 +192,7 @@ export function sharedStair(b,scene){
    b(48.1,r+1.36,29.03,.14,2.72,1.92,tile)
    b(47.11,r+2.8,29.06,2.12,.16,1.94,tile)
   }else if(k){
-   lowerRenai(b,k,r)
+   lowerRenai(b,k,r,scene)
   }else{
    b(47.1,r+2.94,25.53,2.14,.13,9.06,tile)
    b(47.1,r+1.45,21,2.14,2.9,.1,tile)

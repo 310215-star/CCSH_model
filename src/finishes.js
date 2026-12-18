@@ -178,7 +178,7 @@ function terrazzo(){
 }
 // The corridor walls use narrow courses, with the same tile turned
 // vertically at piers. Use world-space UVs instead of extruded grout.
-export const renaiWall=0xeaf0ee,renaiPier=0xedece7
+export const renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=0xedece7
 export function surfaces(){
  const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
  const polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
@@ -190,7 +190,7 @@ export function surfaces(){
  function kind(c,w,h,d,base){
   if(c===renaiWall)return courses
   if(c===renaiPier)return upright
-  if(c===basementRiser||c===basementStone||c===basementStrip)return chips
+  if(c===renaiFloor||c===basementRiser||c===basementStone||c===basementStrip)return chips
   if(stoneColors.has(c))return stone
   if(c===0x585b61)return slate
   if(c===0xb1b6bb||c===0x65578b||c===0x777363)return alloy

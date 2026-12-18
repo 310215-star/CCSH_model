@@ -1,10 +1,10 @@
 // 123342 01:13–18 and 01:50–54. The end beyond the sightline is
 // provisional. Keep the bridge opening specific to the second floor.
-import {CylinderGeometry,SphereGeometry} from 'three'
+import {CylinderGeometry,SphereGeometry,Mesh,MeshPhongMaterial,PlaneGeometry} from 'three'
 import {linkNorth,linkSouth} from './east-link.js'
 import {renaiWall,renaiPier} from './finishes.js'
 export const northLimit=-23.4
-export function lowerRenai(box,k,y){
+export function lowerRenai(box,k,y,scene){
  const tile=0xe3dfd2,base=0x343333,frame=0xbdb299,steel=0xbfc2bc
  const b=(x,h,z,w,t,d,c)=>box(x,y+h,z,w,t,d,c)
  const len=30.04-northLimit,mid=30.04-len/2
@@ -59,7 +59,7 @@ export function lowerRenai(box,k,y){
  }
  function parapet(a,c){
   const z=(a+c)/2,d=c-a
-  if(k===2){
+  if(k===2||a===linkSouth){
    // 01:51–54. Two tubular rails finish beside the louver support.
    const tube=new CylinderGeometry(.028,.028,d,12).rotateX(Math.PI/2)
    const cap=new SphereGeometry(.029,12,8)
@@ -76,23 +76,48 @@ export function lowerRenai(box,k,y){
   for(let j=a+.08;j<c;j+=1.2)b(46.17,.91,j,.043,.48,.043,steel)
  }
  if(k===1){
-  // 01:13–15. The ledge turns toward the display on the return wall.
-  b(47.1,1.44,30,2.1,2.88,.08,tile)
-  b(47.775,.455,29.12,.45,.91,1.65,tile)
-  b(47.75,.94,29.12,.52,.06,1.69,0x594335)
-  b(46.81,.46,29.87,1.44,.92,.18,tile)
-  b(46.81,.94,29.83,1.45,.06,.26,0x594335)
-  b(47.1,1.63,29.94,1.84,1.12,.08,0x805f44)
-  for(const x of [46.2,47.1,48])b(x,1.63,29.815,.04,1.12,.27,0x775238)
-  for(const h of [1.08,1.61,2.17])b(47.1,h,29.815,1.84,.035,.27,0x987552)
+  // 01:13–15. A transverse top crosses the foreground. Keep the
+  // black skirting and tiled wall visible under the curtained window.
+  b(47.1,1.44,30,2.1,2.88,.08,renaiPier)
+  b(47.075,.45,29.69,1.92,.9,.15,tile)
+  b(47.055,.937,29.605,1.95,.074,.405,0x513b2c)
+  b(47.055,.894,29.404,1.95,.019,.02,steel)
+  b(47.956,.455,28.73,.15,.85,1.49,renaiWall)
+  b(47.876,.085,28.73,.035,.17,1.49,base)
+  // The diagonal trim is visible behind the ledge. Its far end is hidden.
+  const [trim]=b(47.85,.21,29.42,.035,.135,.6,base)
+  trim.elements[9]=.34
+  b(47.89,1.44,27.76,.38,2.88,.19,renaiPier)
+  b(47.88,.067,27.76,.4,.134,.2,base)
+  b(47.805,1.39,27.188,.018,1.38,.62,0xbfa16a)
+  b(47.79,1.39,27.188,.016,1.31,.55,0x484341)
+  b(47.775,1.47,27.188,.01,.27,.105,0xe6e2d6)
+  b(47.1,1.72,29.925,1.78,1.15,.064,0x795637)
+  for(const x of [46.21,47.1,47.99])b(x,1.72,29.767,.042,1.15,.315,0x845b38)
+  for(const h of [1.15,1.71,2.29])b(47.1,h,29.767,1.79,.032,.315,0xa57a52)
+  const glass=new Mesh(new PlaneGeometry(1.76,1.1),new MeshPhongMaterial({
+   color:0xcde1e3,transparent:true,opacity:.16,depthWrite:false,shininess:70
+  }))
+  glass.rotation.y=Math.PI
+  glass.position.set(47.1,y+1.72,29.604)
+  scene.add(glass)
+  const cup=new CylinderGeometry(.066,.027,.124,9)
+  const finial=new SphereGeometry(.033,7,5)
   for(let j=0;j<10;j++){
    const x=46.31+j*.175
-   for(const h of [1.1,1.63]){
-    b(x,h+.026,29.78,.126,.05,.097,base)
-    b(x,h+.11,29.78,.036,.132,.04,frame)
-    b(x,h+.21,29.78,.118,.12+(j%3)*.035,.08,[0xb79a57,0xc8bbaa,0x9e3840,0x3b5e74][j%4])
+   for(const h of [1.17,1.73]){
+    const tone=[0xb79a57,0xc8bbaa,0x9e3840,0x3b5e74][j%4]
+    const stem=.09+.038*(j%4)
+    b(x,h+.025,29.75,.116,.05,.105,base)
+    b(x,h+.05+stem/2,29.75,.026,stem,.026,frame)
+    box(x,y+h+.11+stem,29.75,1,1,1,tone,cup)
+    box(x,y+h+.202+stem,29.75,1,1,1,frame,finial)
    }
   }
+  // 01:17. Dark stair rails turn onto the end of the tiled parapet.
+  for(const h of [.56,.74,.92,1.055])b(46.05,h,28.145,.04,.032,.13,0x525051)
+  b(46.05,.86,28.19,.04,.42,.04,0x525051)
+  b(46.12,.865,27.16,.2,.032,1.88,renaiWall)
   parapet(northLimit,linkNorth)
   parapet(linkSouth,28.1)
   b(46.67,2.54,mid,.077,.077,len,0xa7573a)
