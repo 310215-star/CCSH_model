@@ -18,7 +18,7 @@ export function screens(scene,box,left,right,north,south){
    box(x,9.12,z,.09,11.45,.21,0x443754)
    for(const dx of [-.058,.058])box(x+dx,9.12,z+dir*.105,.029,11.45,.047,0xc1c7d0)
    if(i===10)continue
-   for(let j=1;j<10;j++)box(x+j*pitch/10,10.975,z,.011,7.46,.012,0xaaa8b1)
+   for(let j=1;j<10;j++)box(x+j*pitch/10,9.17,z,.011,3.85,.012,0xaaa8b1)
    for(let k=0;k<3;k++){
     const y=3.64+3.7*k
     for(const h of [0,1.85,3.62])box(x+pitch/2,y+h,z+dir*.1,pitch,.046,.165,0x9b9fa9)
@@ -26,16 +26,17 @@ export function screens(scene,box,left,right,north,south){
     const c=[b[0],y+3.62,b[2]],d=[a[0],y+3.62,a[2]]
     const e=[(a[0]+b[0])/2,y+1.85,z+dir*.4]
     box(x,y+.05,z+dir*.22,.085,.13,.47,0x4a4358)
-    if(k===0)continue
+    if(k===0||k===2&&dir<0)continue
     if(dir>0){
      // Rising diagonal edges on the street side, with a clear mesh margin.
      if(i<2){
+      if(k===2)continue
       triangle(a,d,i===0?c:b,0xbec5ca)
       if(k===1)triangle(b,c,i===0?a:d,0x929ca3)
      }else{
-      for(let j=1;j<20;j++)box(x+j*pitch/20,y+1.81,z+dir*.14,.014,3.62,.022,0x9ba0a3)
+      if(k===1)for(let j=1;j<20;j++)box(x+j*pitch/20,y+1.81,z+dir*.14,.014,3.62,.022,0x9ba0a3)
       const cut=(p,t)=>[p[0],Math.min(y+3.62,Math.max(y,t)),p[2]]
-      const low=4.15+.36*(i-2),high=11.54+.61*(i-2)
+      const low=4.15+.36*(i-2),high=k===2?y+.25:11.54+.61*(i-2)
       if(y<high+.61&&y+3.62>low){
        const l=cut(a,low),r=cut(b,low+.36),u=cut(c,high+.61),v=cut(d,high)
        const fold=[e[0],(l[1]+r[1]+u[1]+v[1])/4,z+.18]
@@ -53,7 +54,7 @@ export function screens(scene,box,left,right,north,south){
     }
    }
   }
-  for(let i=34;i<=100;i++)box((left+right)/2,3.5+i*.112,z,right-left,.01,.012,0xaaa8b1)
+  for(let i=34;i<=67;i++)box((left+right)/2,3.5+i*.112,z,right-left,.01,.012,0xaaa8b1)
  }
  // 123342 00:05–13. Fine welded wire in the lower bay. Filtering the
  // wire coverage in screen space prevents thick bars at grazing angles.
@@ -78,9 +79,10 @@ export function screens(scene,box,left,right,north,south){
    }`
  })
  const wire=new T.PlaneGeometry(right-left,3.62)
- for(const z of [north,south]){
+ // #425–450. The fourth-floor wire grid is transparent above the rails.
+ for(const height of [5.45,12.85])for(const z of [north,south]){
   const grid=new T.Mesh(wire,net)
-  grid.position.set((left+right)/2,5.45,z)
+  grid.position.set((left+right)/2,height,z)
   scene.add(grid)
  }
  const geo=new T.BufferGeometry()

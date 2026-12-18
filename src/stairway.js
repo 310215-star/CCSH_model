@@ -158,6 +158,9 @@ function secondLift(b,h,scene){
   b(1.249,height,-.18,.04,.043,.01,0xb8ae99)
  }
  b(1.124,1.069,-.159,.082,.157,.067,0xede3c8)
+ liftSigns(scene,1)
+}
+function liftSigns(scene,k){
  if(!scene||typeof document==='undefined')return
  function plate(x,y,size,background,paint){
   const canvas=document.createElement('canvas')
@@ -166,13 +169,13 @@ function secondLift(b,h,scene){
   c.fillStyle=background;c.fillRect(0,0,128,128);paint(c)
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
   const panel=new T.Mesh(new T.PlaneGeometry(size,size),new T.MeshBasicMaterial({map}))
-  panel.position.set(coreX+x,floorY(1)+y,coreZ+.13)
+  panel.position.set(coreX+x,floorY(k)+y,coreZ+(k===3?.404:.13))
   scene.add(panel)
  }
- plate(.902,1.49,.196,'#bba984',c=>{
-  c.fillStyle='#211d18';c.font='112px sans-serif';c.textAlign='center';c.fillText('2',64,104)
+ plate(k===3?-1.429:.902,1.49,.196,k===3?'#e5dfcf':'#bba984',c=>{
+  c.fillStyle='#211d18';c.font='112px sans-serif';c.textAlign='center';c.fillText(String(k+1),64,104)
  })
- plate(1.245,2.244,.226,'#25457d',c=>{
+ plate(k===3?1.4:1.245,2.244,.226,'#25457d',c=>{
   c.strokeStyle=c.fillStyle='white';c.lineWidth=8;c.lineCap='round'
   c.beginPath();c.arc(45,17,10,0,Math.PI*2);c.fill()
   c.beginPath();c.arc(48,81,32,-.1,Math.PI*1.39);c.stroke()
@@ -201,7 +204,7 @@ export function lift(put,scene){
   }
   for(const side of [-1,1]){
    if(k!==1){
-    b(side*.293,1.12,.006,.58,2.24,.09,k<0?0x3299bd:0x77d1e5)
+    b(side*.293,1.12,.006,.58,2.24,.09,k<0?0x3299bd:k===3?0x45b6d2:0x77d1e5)
     b(side*.294,1.47,-.043,k<0?.235:.18,k<0?.98:.82,.02,0x19393e)
     b(side*.636,1.15,-.005,.08,2.30,.14,0x74797b)
    }
@@ -256,6 +259,11 @@ export function lift(put,scene){
   if(k===1){
    for(const side of [-1,1])b(side*2.72,h-.54,.04,2.01,.2,.35,stone)
    continue
+  }
+  if(k===3){
+   liftSigns(scene,3)
+   b(0,1.123,-.046,.013,2.23,.011,0x277384)
+   b(.945,1.23,-.11,.1,.145,.046,0xe9dfc1)
   }
   b(0,2.28,-.005,1.36,.08,.16,0x74797b)
   b(.83,1.19,-.025,.14,.65,.12,0xb1b6bb)

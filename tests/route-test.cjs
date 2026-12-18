@@ -236,6 +236,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   }
   if(k>=1){
    assert.deepEqual(await p.evaluate(()=>[canWalk(14.55,40.5),canWalk(12,40.5),canWalk(14.55,44.6)]),[k>1,false,false])
+   if(k===3)assert.deepEqual(await p.evaluate(()=>[canWalk(13.81,40.27),canWalk(14.55,40.27),canWalk(15.22,40.27)]),[false,true,false])
    if(k===2)assert.deepEqual(await p.evaluate(()=>[canWalk(14.55,43.8),canWalk(14.55,44.26)]),[true,false])
    if(k>1){
     await walk('s',1.695);await walk('d',20.83)

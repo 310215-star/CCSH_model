@@ -73,7 +73,7 @@ export function secondLanding(b,box,y){
 }
 
 // 00:04 and 00:14 show the folded ends and the perforated sheet below.
-export function bridgeRails(scene,y,west,east,north,south){
+export function bridgeRails(scene,y,west,east,north,south,panelOnly=false){
  const mid=(west+east)/2,length=east-west
  const steel=new MeshStandardMaterial({color:0xbebabb,metalness:.44,roughness:.29})
  const tube=new CylinderGeometry(.022,.022,length-.38,12).rotateZ(Math.PI/2)
@@ -83,7 +83,7 @@ export function bridgeRails(scene,y,west,east,north,south){
   mesh.position.set(x,y+h,z)
   scene.add(mesh)
  }
- for(const [z,side] of [[north,1],[south,-1]]){
+ if(!panelOnly)for(const [z,side] of [[north,1],[south,-1]]){
   const inner=z+side*.085
   for(const h of [.584,.858])add(tube,steel,mid,h,inner)
   add(turn,steel,east-.19,.721,inner)

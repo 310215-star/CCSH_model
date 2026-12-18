@@ -1,3 +1,4 @@
+import {fourthAbutment,fourthSpan} from './fourth-bridge.js'
 import {washFree} from './east-wash.js'
 import {secondLanding,bridgeRails} from './bridge-landing.js'
 import {timeline} from './timeline.js'
@@ -60,6 +61,8 @@ export function noticeBoard(box,block){
 }
 // Local model metres. The strips overlap so a walk can continue through both bridge ends.
 export function galleryFree(x,z,wings,deck){
+ if(deck===3&&x>14.61&&x<15.82&&z>39.59&&z<40.95)return false
+ if(deck===3&&x>13.19&&x<14.41&&z>39.43&&z<41.93)return false
  if(onReturn(deck,x,z,streetEdge))return true
  if(deck===1&&x<bridgeWest&&z>officeEdge-.3)return false
  // Exclude the isolated strips behind the Jiankang Road facade.
@@ -86,6 +89,11 @@ export function galleryFree(x,z,wings,deck){
   return x> -9.12&&x< -8.02&&z>32.63&&z<35.97
  }
  if(z>30.56&&x> -9.12&&x< -7.98&&z<47.6)return true
+ if(deck===3&&x>11.4&&x<13.22&&z<33.46&&z>31.5){
+  if(Math.hypot(x-11.84,z-32.96)<.49||Math.hypot(x-12.11,z-32.61)<.49||
+     Math.hypot(x-12.49,z-32.33)<.49||Math.hypot(x-12.76,z-32.26)<.42)return false
+ }
+ if(deck===3&&x>14.57&&x<15.78&&z>34.03&&z<36.85)return false
  if(deck===3&&x<12.59&&x>bridgeEast&&z>36.16&&z<37.04)return false
  if(deck===1&&x>11.4&&x<12.94&&z>31.71&&z<36.22)return false
  if(x>bridgeEast+.39&&x<14.72&&z>32.5&&z<streetEdge-.36)return true
@@ -118,13 +126,17 @@ export function galleryDetails(box,wings,scene){
  const iron=0x574a6c,stone=0x9c9990,purple=0x9182b3,steel=0xb1b6bb
  for(let k=1;k<=4;k++){
   const y=k*3.7
-  function b(x,h,z,w,t,d,c){box(x,y+h,z,w,t,d,c)}
+  function b(x,h,z,w,t,d,c,g){return box(x,y+h,z,w,t,d,c,g)}
   // Health Road side: lift opens south, the bridge crosses the entrance.
   const edge=k===1?officeEdge:deckEdge(k),westEnd=wings.west.right
   b((westEnd+bridgeWest)/2,-.12,(coreZ+edge)/2,bridgeWest-westEnd,.24,edge-coreZ,stone)
   // Butt the three slabs together instead of coplanar overlapping faces.
   b((westEnd-7.68)/2,-.12,(33.94+coreZ)/2,-7.68-westEnd,.24,coreZ-33.94,stone)
-  b(14.1,-.11,(31.57+streetEdge)/2,5.4,.22,streetEdge-31.57,0x494950)
+  if(k===3){
+   b(14.1,-.14,(31.57+streetEdge)/2,5.4,.22,streetEdge-31.57,stone)
+   b(14.1,-.015,(31.57+streetEdge)/2,5.4,.03,streetEdge-31.57,0x65666a)
+   fourthSpan(b,scene,y,bridgeWest,bridgeEast,courtEdge,streetEdge)
+  }else b(14.1,-.11,(31.57+streetEdge)/2,5.4,.22,streetEdge-31.57,0x494950)
   // 123342 00:01–04. Slate runs to the up flight. A narrow stone
   // perimeter returns at the lift jamb and widens at the bridge threshold.
   if(k===1){
@@ -202,7 +214,7 @@ export function galleryDetails(box,wings,scene){
     if(k===1){
      for(let n=1;n<9;n++)for(const height of [.584,.858])b(postX(n),height,z+inner/2,.035,.035,.109,steel)
     }else for(let n=0;n<=9;n++)b(postX(n),.76,z+inner/2,.045,.05,.17,steel)
-    if(street&&k!==1){
+    if(street&&k===2){
      for(let n=0;n<36;n++)b(mid,.05+n*.019,z+.035,length,.016,.025,0xb9a6c9)
     }
    }
@@ -288,7 +300,10 @@ export function galleryDetails(box,wings,scene){
 
   }
   if(k===2)readingBay(b)
-  if(k===3)eastStudy(b,16.8,wings.east.right)
+  if(k===3){
+   eastStudy(b,16.8,wings.east.right)
+   bridgeRails(scene,y,bridgeWest,bridgeEast,courtEdge,streetEdge,true)
+  }
   if(k<4){
    eastLanding(b,k)
    if(k===1){
@@ -342,14 +357,12 @@ function fourthLobby(b){
  // The lift has recessed doors, with a full-height pier each side.
  for(const sign of [-1,1]){
   const x=-3.56+sign*1.43
-  b(x,1.58,34.96,.49,3.16,.46,wall)
+  b(x,1.58,34.96,.49,3.16,.46,0x9c9990)
   for(let j=1;j<=5;j++)b(x,.51*j,35.195,.49,.014,.014,0x68645e)
  }
  b(-3.56,2.71,34.98,2.42,.72,.45,wall)
  b(-3.56,.018,34.99,2.54,.025,.39,trim)
- b(-4.65,.006,36.98,9.5,.012,4.34,0x393b40)
- for(let i=0;i<34;i++)b(-.18-i*.28,.014,36.98,.009,.004,4.34,0x55575a)
- for(let i=0;i<16;i++)b(-4.65,.014,coreZ+.08+i*.28,9.5,.004,.009,0x55575a)
+ b(-4.65,.006,36.98,9.5,.012,4.34,0x65666a)
  b(.12,.015,bridgeZ,.5,.025,bridgeWidth,trim)
  b(.2,2.81,(coreZ+z)/2,.48,1.08,z-coreZ+.4,wall)
  b(-3.16,3.12,z-.04,6.86,.48,.37,wall)
@@ -406,48 +419,27 @@ function eastLanding(b,k){
  }
  if(k!==1)b(15.57,1.69,38.65,.1,3.38,.095,0x9d3632)
  if(k!==3)return
- // End of the outer rail at the threshold, with planters on the turn.
- b(11.52,.29,36.06,.24,.58,1.34,wall)
- for(let i=0;i<6;i++)b(12.04,.043+i*.082,36.56,.6,.076,.29,0xb7a684)
- for(let i=0;i<3;i++)b(11.97,.49+i*.094,36.53,.24,.092,.21,0xa79478)
- for(let i=0;i<4;i++)b(11.54,.58+.18*i,36.06,.052,.05,1.34,rail)
- for(let i=0;i<3;i++){
-  b(11.87,.22,32.13+i*.45,.39,.44,.36,0x893a31)
-  for(let j=-1;j<=1;j++)b(11.86+.13*j,.57,32.12+i*.45,.17,.31+.08*j,.24,0x557044)
- }
- // Tall planting and the cleaning rack at the turn are separate.
- for(const x of [12.14,12.48]){
-  b(x,.25,32.04,.27,.5,.28,x>12.3?0x8d3430:0x645343)
-  b(x,.89,32.04,.036,1.1,.036,0x665339)
-  for(let i=0;i<9;i++)b(x+.13*Math.sin(i*2),.55+i*.112,32.04+.12*Math.cos(i*2),.21,.12,.19,i%2?0x465d36:0x668354)
- }
- for(const x of [12.86,13.21,13.54]){
-  b(x,.69,32.12,.031,1.32,.03,0x837665)
-  b(x,.076,32.12,.29,.15,.14,0x594d42)
- }
- for(const x of [12.49,13.61])b(x,.57,32.08,.04,1.14,.05,0x888a84)
- b(13.05,1.16,32.08,1.17,.047,.047,0x888a84)
- for(let i=0;i<16;i++)b(bridgeEast+.28*i,.004,35.47,.009,.007,7.23,0x5d5b5a)
- for(let i=0;i<26;i++)b(x,.004,31.94+i*.28,w,.007,.009,0x5d5b5a)
- b(bridgeEast+.18,.01,bridgeZ,.31,.02,bridgeWidth,0xbcb4a7)
- b(15.28,.2,35.86,.52,.4,1.62,0x896045)
+ // The parapet above already runs to the threshold.
+ fourthAbutment(b)
+ b(bridgeEast+.26,.005,bridgeZ,.24,.01,bridgeWidth,0xbcb4a7)
+ b(15.28,.2,36.42,.52,.4,.49,0x896045)
  for(let i=0;i<5;i++){
   const h=[.32,.58,.24,.39,.51][i]
   b(15.32,h/2,36.87+i*.38,.34,h,.34,i===1?0xa96854:0xd4cdbb)
   for(let j=-1;j<=1;j++)b(15.32+j*.09,h+.12,36.87+i*.38+j*.06,.16,.2+.09*j+.024*i,.13,0x51704b)
  }
- for(const z of [34.1,35.12]){
+ for(const z of [34.74,35.76]){
   b(15.28,.32,z,.72,.4,.78,0xb97f58)
   b(15.23,.54,z,.66,.09,.64,0xc4875d)
   for(const dx of [-.26,.26])for(const dz of [-.28,.28])b(15.28+dx,.07,z+dz,.065,.14,.065,0x744e37)
   b(15.55,.76,z,.17,.68,.78,0xb27753)
   for(const dz of [-.37,.37])b(15.25,.61,z+dz,.65,.2,.12,0xad7353)
  }
- b(15.14,.29,34.61,.53,.06,.29,0x8a5133)
- b(15.14,.16,34.61,.06,.32,.06,0x8a5133)
- b(15.14,.4,34.61,.27,.16,.24,0x973b36)
- b(15.41,1.6,32.1,.64,3.2,.69,wall)
- b(16.13,.013,33.32,.48,.021,2.84,0xb9afa1)
+ b(15.14,.29,35.25,.53,.06,.29,0x8a5133)
+ b(15.14,.16,35.25,.06,.32,.06,0x8a5133)
+ b(15.14,.4,35.25,.27,.16,.24,0x973b36)
+
+ b(16.13,.009,33.52,.39,.018,2.18,0xb9afa1)
 }
 
 // 163307 04:11–18. Offset from bridge centre, positive toward Jiankang Rd.
