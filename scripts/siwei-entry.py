@@ -36,13 +36,13 @@ if (d/'before/lip.jpg').exists():
    out.paste(a,(640*i,360*j))
  out.save(d/'stair-review.jpg',quality=96)
 
-survey=sorted(d.glob('survey[0-9][0-9][0-9].jpg'))
+survey=sorted([*d.glob('survey[0-9][0-9][0-9].jpg'),*d.glob('survey[0-9][0-9][0-9].[0-9].jpg')])
 if survey:
  film=next((root/'buildings').glob('*/*100416*mp4'))
  compare=all((d/'before'/view.name).exists() for view in survey)
  out=Image.new('RGB',(1920 if compare else 1280,360*len(survey)))
  for j,view in enumerate(survey):
-  stamp=int(view.stem[6:])
+  stamp=float(view.stem[6:])
   still=view.with_suffix('.png')
   subprocess.run(['ffmpeg','-v','error','-y','-ss',str(328.38 if stamp==328 and (d/'survey338.jpg').exists() else 254.5 if stamp==254 else stamp),'-i',str(film),'-frames:v','1','-vf','scale=640:360',str(still)],check=True)
   out.paste(Image.open(still),(0,360*j))
@@ -58,6 +58,7 @@ if survey:
   if (d/'survey332.jpg').exists():keys=[317,323,326,330]
   if (d/'survey338.jpg').exists():keys=[326,328,330,333]
   if (d/'survey356.jpg').exists():keys=[330,333,352,355]
+  if (d/'survey331.6.jpg').exists():keys=[332.2,332.8,333.2,333.6]
   detail=Image.new('RGB',(1920,360*len(keys)))
   for row,stamp in enumerate(keys):
    i=survey.index(d/f'survey{stamp}.jpg')

@@ -101,6 +101,28 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
   }
   }
  }
+ // 100416 05:32–34. Two low forks frame the moving view through the west bore.
+ // Retain the surveyed bases and the random sequence of the rest of the campus.
+ const beforeForks=seed
+ for(const [x,z,dir] of [[2.5,-20.19,1],[9,-22,-1]]){
+  const base=new T.Vector3(x,3.46,z)
+  if(x===2.5){
+   // Several nearly vertical stems enter the bore together at 05:33.2.
+   for(const dx of [.48,.92,1.36]){
+    const shoulder=new T.Vector3(x+dx*.68,4.26,z+dx*.16)
+    const end=new T.Vector3(x+dx,7.42,z+dx*.43)
+    limb(base,shoulder,.27);limb(shoulder,end,.23)
+    crown(end.x,end.y,end.z,1.28)
+   }
+  }
+  for(const [dx,dz,dy] of [[1.15,.36,6.45],[2.38,.92,5.81],[2.95,-.35,6.54],[1.42,-.46,7.23]]){
+   const joint=new T.Vector3(x+dir*dx*.42,4.94,z+dz*.42)
+   const tip=new T.Vector3(x+dir*dx,dy,z+dz)
+   limb(base,joint,.24);limb(joint,tip,.14)
+   crown(tip.x,tip.y,tip.z,1.37)
+  }
+ }
+ seed=beforeForks
  // Open central axis to the library, with a smaller flowering tree by the pergola.
  root(37.6,-13.85);block(37.6,-13.85,.42,.42)
  limb(new T.Vector3(37.6,0,-13.85),new T.Vector3(37.7,3.6,-13.85),.31)

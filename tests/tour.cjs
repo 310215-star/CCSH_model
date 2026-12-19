@@ -242,7 +242,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
    if(!solid(-8.15,floorY+2.4,-31.27)||solid(-6.00,floorY+2.4,-31.27)||tourMove(1,-7.44,-31,-7.39,-31)!==false)errors.push(['split stair'])
    for(const u of [-3.9,-.74]){
-    if(solid(u,floorY+.6,-29.22)||!solid(u,floorY+.6,-29.83))errors.push(['post-stair doorway',u])
+    for(let z=-29.12;z> -29.81;z-=.02){
+     if([.35,1.4,2.05].some(dy=>solid(u,floorY+dy,z)))errors.push(['door recess',u,z])
+    }
+    if(!solid(u,floorY+.6,-29.83))errors.push(['post-stair doorway',u])
    }
    for(const u of [-3.22,-2,.38]){
     if(!solid(u,floorY+.6,-29.22)||!solid(u,floorY+1.6,-29.285)||tourHeight(1,u,-30)!==undefined)errors.push(['missing bay after stair',u])
@@ -250,7 +253,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // Oblique stone lining must not fill the circular opening.
    sight.ray.origin.set(-.085,floorY+1.48,-27.94)
    const lining=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.697)
-   if(lining.length!==1||sight.intersectObjects([...panels,...lining],false).length)errors.push(['round window bore'])
+   if(lining.length!==1||Math.abs(lining[0].geometry.parameters.height-.414)>.001||
+    !solid(0,floorY+.45,-26.96)||tourMove(1,0,-27.3,0,-27.25)!==1||sight.intersectObjects([...panels,...lining],false).length)errors.push(['round window bore'])
    const turnGrips=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&
     Math.abs(o.geometry.parameters.height-1.95)<.001&&Math.abs(o.position.x-5.515)<.001)
    for(const h of [.628,1.078])if(turnGrips.filter(o=>Math.abs(o.position.y-floorY-h)<.001).length!==1)errors.push(['turn grip',h])
@@ -261,7 +265,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 05:33–51. Trough is hollow with a protected lip and a passage opposite the cooler.
    if(!solid(2.46,floorY+0.62,-27.04)||solid(2.46,floorY+0.8,-27.04)||!solid(2.46,floorY+0.8,-27.36))errors.push(['trough'])
    if(!solid(1.56,floorY+0.87,-28.85)||solid(8.69,floorY+0.87,-28.85))errors.push(['cooler placement'])
-   for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.17,.05]]){
+   for(const [u,v,dv] of [[1.56,-28.17,-.04],[2.6,-27.7,.05],[0,-27.25,.05]]){
     if(tourMove(1,u,v,u,v+dv)!==false)errors.push(['fixture boundary',u,v])
    }
    for(const u of [5.73]){

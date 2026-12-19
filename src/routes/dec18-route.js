@@ -51,9 +51,15 @@ const downSetback=1.08
 const eastPiers=Array.from({length:4},(_,i)=>galleryEnd+(i+1)*(44.04-galleryEnd)/4-.22)
 // 05:30. The tiled pier and the west return of the round window face each other.
 const borePier=-1.46
+// The outside face follows the ramp. Increase the reveal toward the gallery only.
+const boreOuter=-26.53,boreDepth=.41,boreInner=boreOuter-boreDepth
+const boreTile=boreInner-.046
+const doorWest=splitX+2.69,secondWest=borePier+.23,entryWidth=.98
 const galleryPiers=[borePier,2.13,6.44,11.55,14.18,18.3,22.42,26.32]
 export const cuts=[
  ...northCuts,
+ // Remove the legacy facade all the way to the rear of each recessed threshold.
+ ...[doorWest,secondWest].map(x=>[x,x+entryWidth,high,high+2.24,-29.82,-29.38]),
  [14.09,galleryEnd,high-.16,high+3.25,-29.51,-24.62],
  [splitX-2.36,splitX+0.05,1.65,high+2.68,-34.65-downSetback,-34.64],
  ...wellCuts,
@@ -354,7 +360,7 @@ export function tourMove(k,x,z,u,v){
   if(k>1&&inside(u,v,13.01,14.12,-36.98,-35.6))return false
   if(k===1&&studyBlocked(u,v))return false
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
-  if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
+  if(k===1&&inside(u,v,-1.82,1.56,boreTile-.25,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
   if(k===1&&v< -28.55&&v> -29.37&&[splitX+2.48,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
@@ -2036,7 +2042,7 @@ export function buildTour(b,scene){
  // 05:28.38. A recessed doorway interrupts the sill just beyond the stair pier.
  // Another doorway appears at the left edge when looking back at 05:52–54.
  function recessedEntry(doorWest){
-  const doorEast=doorWest+.98
+  const doorEast=doorWest+entryWidth
   wall(doorWest,doorEast,-29.49,-29.38,high+2.24,.96)
   slab(doorWest,doorEast,-29.82,-29.4,high,stone)
   wall(doorWest,doorEast,-29.85,-29.81,high,2.24,0x47443e)
@@ -2044,14 +2050,14 @@ export function buildTour(b,scene){
    b(edge,high+1.12,-29.46,.048,2.24,.71,trim)
    b(edge,high+1.12,-29.102,.052,2.24,.019,metal)
   }
-  b(doorWest+.49,high+2.24,-29.46,.98,.052,.71,trim)
-  b(doorWest+.49,high+.007,-29.18,.98,.014,.072,trim)
+  b(doorWest+entryWidth/2,high+2.24,-29.46,entryWidth,.052,.71,trim)
+  b(doorWest+entryWidth/2,high+.007,-29.18,entryWidth,.014,.072,trim)
   b(doorEast+.048,high+1.12,-29.25,.096,2.24,.258,tile)
   for(let j=1;j<10;j++)b(doorEast+.048,high+j*.224,-29.117,.096,.006,.01,grout)
   return doorEast
  }
- const doorWest=splitX+2.69,doorEast=recessedEntry(doorWest)
- const secondWest=borePier+.23,secondEast=recessedEntry(secondWest)
+ const doorEast=recessedEntry(doorWest)
+ const secondEast=recessedEntry(secondWest)
  wall(splitX+2.39,doorWest,-29.49,-29.38,high,3.2)
  wall(doorEast,secondWest,-29.49,-29.38,high,3.2)
  wall(secondEast,6.77,-29.49,-29.38,high,3.2)
@@ -2288,23 +2294,39 @@ export function buildTour(b,scene){
  const panel=new Shape()
  panel.moveTo(-1.4,0);panel.lineTo(1.4,0);panel.lineTo(1.4,3.22);panel.lineTo(-1.4,3.22);panel.closePath()
  const o=new Path();o.absarc(0,1.48,.7,0,Math.PI*2,true);panel.holes.push(o)
- const round=new Mesh(new ExtrudeGeometry(panel,{depth:.26,bevelEnabled:false,curveSegments:32}),new MeshStandardMaterial({color:white}))
- round.position.set(-.085,high,-26.79);scene.add(round)
- // Pale stone lining visible obliquely at 05:32.
- const lining=new Mesh(new CylinderGeometry(.697,.697,.264,128,1,true),
-  new MeshStandardMaterial({color:0xb8b3aa,side:DoubleSide,roughness:.83}))
- lining.rotation.x=Math.PI/2
- lining.position.set(-.085,high+1.48,-26.66)
- scene.add(lining)
- // Return jambs, lower tiled courses and the next open bay.
- for(const x of [borePier,1.31]){
-  b(x,high+1.525,-26.72,.23,3.05,.36,tile)
-  for(let j=1;j<=11;j++)b(x,high+j*.078,-26.72,.24,.007,.37,grout)
-  for(const side of [-1,1])b(x+side*.116,high+.428,-26.72,.01,.855,.37,grout)
+ const round=new Mesh(new ExtrudeGeometry(panel,{depth:boreDepth,bevelEnabled:false,curveSegments:32}),new MeshStandardMaterial({color:white}))
+ round.position.set(-.085,high,boreInner);scene.add(round)
+ // 05:32–33. Polished aggregate continues through the opening.
+ const grain=document.createElement('canvas')
+ grain.width=grain.height=128
+ const grainContext=grain.getContext('2d')
+ const chips=grainContext.createImageData(128,128)
+ let state=321
+ for(let i=0;i<chips.data.length;i+=4){
+  state=state*16807%2147483647
+  const shade=162+state%83
+  chips.data.set([shade,shade,shade+3,255],i)
  }
- b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
- for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)
- for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,-26.84,.006,.78,.01,grout)
+ grainContext.putImageData(chips,0,0)
+ const aggregate=new CanvasTexture(grain)
+ aggregate.colorSpace=SRGBColorSpace
+ aggregate.wrapS=RepeatWrapping
+ aggregate.repeat.x=2*Math.PI*.697/boreDepth
+ const lining=new Mesh(new CylinderGeometry(.697,.697,boreDepth+.004,128,1,true),
+  new MeshStandardMaterial({map:aggregate,side:DoubleSide,roughness:.72}))
+ lining.rotation.x=Math.PI/2
+ lining.position.set(-.085,high+1.48,boreInner+boreDepth/2)
+ scene.add(lining)
+ // Tiled returns wrap both ends of the wall. Keep the end faces clear between joints.
+ const jambDepth=boreOuter-boreTile+.025,jambZ=boreTile+jambDepth/2
+ for(const x of [borePier,1.31]){
+  b(x,high+1.525,jambZ,.23,3.05,jambDepth,tile)
+  for(let j=1;j<=11;j++)b(x,high+j*.078,jambZ,.236,.006,jambDepth+.007,grout)
+  for(const side of [-1,1])b(x+side*.116,high+.428,boreTile+.227,.007,.855,.006,grout)
+ }
+ b(-.085,high+.389,boreTile+.023,2.71,.778,.046,tile)
+ for(let i=1;i<10;i++)b(-.085,high+i*.078,boreTile-.003,2.72,.006,.009,grout)
+ for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,boreTile-.004,.006,.78,.01,grout)
  for(const x of galleryPiers){
   b(x,high+1.521,-29.09,.444,3.042,.563,tile)
   b(x,high+.062,-29.09,.46,.124,.575,trim)
