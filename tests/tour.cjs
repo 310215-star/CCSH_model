@@ -219,6 +219,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(tourMove(1,-25.26,-29.2,-25.22,-29.2)!==false||tourMove(1,-25.4,-37.12,-25.4,-37.16)!==false||
     tourMove(1,-24.93,-34,-24.89,-34)!==false)errors.push(['lower aisle guard'])
    const floorY=4.29
+   for(const [base,rise] of [[4.29,3.775],[8.065,4.385]])for(const [x,f] of [[12.91,.2],[6.65,.8]]){
+    const y=base+rise*f+1.978
+    if(solid(x,y,-45.11)||!solid(x,y-.72,-45.11)||!solid(x,y+.72,-45.11))errors.push(['landing window',x,y])
+   }
    for(const [u,v] of [[-22.5,-27.95],[3.68,-25.32],[4.62,-27.95],[7.27,-29.42],[10.8,-37.8],[12.91,-41.2]]){
     if(!(Math.abs(tourHeight(1,u,v)-floorY)<.001))errors.push(['Xinyi floor',u,v])
    }

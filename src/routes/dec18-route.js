@@ -2543,19 +2543,32 @@ export function buildTour(b,scene){
  wall(5.54,5.68,-45.04,-41.2,study[1],15.3-study[1],white)
  wall(13.88,14.0,-45.04,-41.2,study[1],15.3-study[1],white)
  wall(7.62,11.94,-42.78,-41.29,study[1],15.3-study[1],white)
- wall(5.54,11.94,-45.19,-45.04,study[1],15.3-study[1],white)
- wall(11.94,14,-45.19,-45.04,study[1],study[3]-study[1],white)
+ // Keep the central stair wall intact. Cut each landing window at its own rise.
+ wall(7.62,11.94,-45.19,-45.04,study[1],15.3-study[1],white)
+ for(const [left,right,x,index,top] of [[5.54,7.62,6.65,1,15.3],[11.94,14,12.91,0,study[3]]]){
+  const jamb=(a,b,lo,hi)=>wall(a,b,-45.19,-45.04,lo,hi-lo,white)
+  jamb(left,x-.903,study[1],top)
+  jamb(x+.903,right,study[1],top)
+  let bottom=study[1]
+  for(const k of [1,2]){
+   const h=landings(k)[index]
+   jamb(x-.903,x+.903,bottom,h+1.36)
+   bottom=h+2.595
+  }
+  jamb(x-.903,x+.903,bottom,top)
+ }
  for(let k=1;k<=2;k++){
   const [first,second]=landings(k)
   for(const [x,h] of [[12.91,first],[6.65,second]]){
-   const light=new Mesh(new PlaneGeometry(1.829,1.21),new MeshBasicMaterial({color:0xfffaed}))
-   light.position.set(x,h+1.978,-45.012)
+   const light=new Mesh(new PlaneGeometry(1.806,1.235),new MeshBasicMaterial({color:0xfffcf6,transparent:true,opacity:.62,depthWrite:false,side:2}))
+   light.position.set(x,h+1.978,-45.075)
    scene.add(light)
    // 07:46–48. The upper light reads as two broad panes.
    const half=k===1?7:1
    for(let i=-half;i<=half;i++)b(x+i*.903/half,h+1.978,-44.977,i%half?.022:.047,1.23,.048,metal)
    for(const dy of [1.36,2.595])b(x,h+dy,-44.983,1.86,.044,.095,metal)
-   b(x,h+1.32,-44.949,1.89,.046,.178,white)
+   b(x,h+1.337,-45.042,1.89,.046,.296,white)
+   for(const side of [-1,1])b(x+side*.903,h+1.978,-45.073,.047,1.235,.155,metal)
   }
   for(const h of [.65,.91]){
    line(12.031,first+h,-42.7,12.031,first+h,-42.871,.04,metal)
