@@ -3,8 +3,8 @@
 const tile=.35, wall=-53.35, pier=.52
 const west=wall-pier/2, east=-49.28
 // Street threshold, B1 landing and stair wall are independent survey anchors.
-// Trial landing inside the existing garage envelope. Preserve the stair pier.
-const portal=-81, drain=-60.5, mirror=portal+3.28
+// Trial run from 162848 01:34–42 and 100416 00:10–17. Keep the stair pier independent.
+const portal=-81, drain=-68.5, mirror=portal+3.28
 const planterEnd=west-8*tile, end=-62.25
 const edge=43.37+20*tile+.5
 // 100416 00:17–21: tangent points on the two straight plinths.

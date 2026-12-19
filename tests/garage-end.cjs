@@ -15,11 +15,11 @@ for(let u=10;u<14;u+=.1){
 }
 for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
 // Approach the east face of the hydrant and pass the opposite cycle recess.
-assert.equal(garageFree(-1,-49.84,11.65),false)
-assert.equal(garageFree(-1,-49.84,13),true)
-assert.equal(garageFree(-1,-49.42,11.65),true)
-assert.equal(garageFree(-1,-49.42,14.35),false)
-assert.equal(garageFree(-1,-50.75,13.76),false)
+assert.equal(garageFree(-1,-59.84,11.65),false)
+assert.equal(garageFree(-1,-59.84,13),true)
+assert.equal(garageFree(-1,-59.42,11.65),true)
+assert.equal(garageFree(-1,-59.42,14.35),false)
+assert.equal(garageFree(-1,-60.75,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
 for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
 for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
@@ -31,7 +31,7 @@ for(const u of [-43,-49]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
  assert.equal(garageFree(-1,u,11.16),false)
 }
-for(const u of [-50.5,-46.5,-40]){
+for(const u of [-60.5,-53.5,-40]){
  assert.equal(garageFree(-1,u,11.6),false)
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
@@ -64,7 +64,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-34.74)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-19.0)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-11.0)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -105,8 +105,8 @@ const beams=boxes.filter(([, ,z,w,h,d])=>z===40.8&&w===.28&&h===.29&&d===5.96)
 assert.ok(beams.length>=6)
 for(const [x,y] of beams){
  const {ramps,rampY}=r.exports
- assert.ok(Math.abs(y+.145-(x<ramps[0].end?3.12:-.285))<1e-6)
- assert.ok(y-.203-rampY(ramps[1],x)>2.2)
+ assert.ok(Math.abs(y+.145-(rampY(ramps[1],x-.14)>-2.86?3.12:-.285))<1e-6)
+ assert.ok(y-.203-rampY(ramps[1],x-.14)>2.2)
 }
 // Pedestrian return beside the ramp. The portal override must not
 // allow walking through the two parallel parapets or their end caps.
@@ -238,3 +238,12 @@ for(const x of [-57.94,-53.61,-49.28]){
 assert.equal(r.exports.entryFree(0,-80.29,53.45),false)
 assert.equal(r.exports.entryFree(0,-79.80,53.10),true)
 assert.equal(boxes.filter(([,y,z,w,h])=>z>52.7&&z<54&&y===1.27&&w===.122&&h===1.7).length,8)
+
+// B1 threshold and the low B2 ceiling cannot share a cut plane.
+const roofStart=r.exports.carRoofStart
+assert.ok(roofStart>bikeRamp.end&&roofStart<r.exports.carOpening.west)
+assert.ok(-.285-r.exports.rampY(carRamp,roofStart)>2.5)
+for(let x=bikeRamp.end+.2;x<-54.1;x+=.05){
+ assert.equal(garageFree(-1,x+3.56,13),true)
+ assert.equal(garageFree(-1,x+3.56,14.5),false)
+}

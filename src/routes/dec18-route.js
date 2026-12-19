@@ -589,14 +589,15 @@ export function buildTour(b,scene){
  const fenceMid=fenceStart+fenceLen/2
  b(fenceMid,.246,53.99,fenceLen,.35,.252,stone)
  // Long solid panels alternate with see-through fins in the return shot.
- const fencePitch=2.54
- for(let i=0;i*fencePitch<fenceLen-4.6;i++){
+ const fencePitch=2.54,gateSillStart=-52.8
+ for(let i=0;fenceStart+i*fencePitch<gateSillStart;i++){
   const start=fenceStart+i*fencePitch
+  const width=Math.min(fencePitch,gateSillStart-start)
   if(i%2===0){
-   b(start+fencePitch/2,1.285,54.02,fencePitch,1.73,.28,stone)
+   b(start+width/2,1.285,54.02,width,1.73,.28,stone)
   }else{
-   for(let j=1;j<9;j++)b(start+j*fencePitch/9,1.27,54.02,.145,1.7,.24,stone)
-   for(const h of [.78,1.18,1.58])b(start+fencePitch/2,h,53.90,fencePitch,.014,.015,metal)
+   for(let j=1;j<9;j++)b(start+j*width/9,1.27,54.02,.145,1.7,.24,stone)
+   for(const h of [.78,1.18,1.58])b(start+width/2,h,53.90,width,.014,.015,metal)
   }
  }
  for(const h of [.174,.229])b(fenceMid,h,53.81,fenceLen,.03,.033,metal)

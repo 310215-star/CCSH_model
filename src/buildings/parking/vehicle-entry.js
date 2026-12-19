@@ -22,6 +22,9 @@ export function rampY(r,x){
  }
  return -r.drop*Math.max(0,Math.min(1,(x-r.start)/(r.end-r.start)))
 }
+// The upper car ramp needs an independent opening until the slab soffit
+// clears the lane. The B1 landing extends alongside that opening.
+export const carRoofStart=ramps[1].start+16
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
@@ -168,7 +171,8 @@ export function entranceGeometry(scene,b,block){
    for(let x=a+3.85;x< -41.16;x+=2.65){
     // The beam grid continues over the flat aisle beyond the drain.
     // The covered approach meets the garage soffit at the B1 landing.
-    const underside=x<ramps[0].end?3.12:-.285
+    // The B1 drain is not the headroom datum for the car lane.
+    const underside=rampY(r,x-.14)>-2.86?3.12:-.285
     const h=underside-.145
     const trim=x>=west&&x<=east?carOpening.south-edge:0
     b(x,h,z+trim/2,.28,.29,5.96-trim,grey)
@@ -179,7 +183,8 @@ export function entranceGeometry(scene,b,block){
    daylight.position.set(a+10,rampY(r,a+10)+2.24,z)
    scene.add(daylight)
    // Close the underground ceiling beyond the entrance building.
-   b((portalX-61.56)/2,3.23,z,-61.56-portalX,.22,6.02,grey)
+   const ceilingEnd=carRoofStart
+   b((portalX+ceilingEnd)/2,3.23,z,ceilingEnd-portalX,.22,6.02,grey)
    continue
   }
   // 162848 01:29–01:36. A deep horizontal reveal with a perforated
@@ -205,7 +210,17 @@ export function entranceGeometry(scene,b,block){
   for(let j=0;j<3;j++)span(web-2.3,screenEnd+.19,1.26+j*.043,.04,.035,.041,steel)
   b(web+.012,2.24,north-.085,.47,2.05,.24,grey)
   span(web-.18,screenEnd,.33,.18,.88,.36)
-  span(screenEnd,e,1.95,.295,2.82,.33)
+  // 170957 02:14–17. Leave the last bay above the drain open.
+  const arcadeStart=screenEnd+.32
+  span(screenEnd,e-2.48,1.95,.295,2.82,.33)
+  span(e-2.48,e,.76,.295,.44,.33)
+  b((arcadeStart+e)/2,3.55,z,e-arcadeStart,.3,3.66,grey)
+  b(arcadeStart,3.19,z,.52,.47,3.66,grey)
+  // The ladder tray is visible through the upper bay, above the low lintel.
+  for(const offset of [-.16,.16])b((arcadeStart+e)/2,2.85,z+offset,e-arcadeStart,.085,.045,steel)
+  for(let u=arcadeStart;u<e;u+=.24)b(u,2.82,z,.029,.036,.33,steel)
+  for(let u=arcadeStart+.42;u<e;u+=1.8)
+   for(const offset of [-.16,.16])b(u,3.12,z+offset,.018,.56,.018,steel)
   // The rear of the slot is set back from the face of the coping.
   // Build the retaining wall in the same plane as the slot backing.
   span(a,screenEnd,-1.49,.39,3.32,.16)
@@ -227,7 +242,10 @@ export function entranceGeometry(scene,b,block){
   // Vertical reveal at the foot of the first opening.
   wall(web-.18,screenEnd,north-.15,.3,floor,()=>.66)
   wall(screenEnd,e,north-.079,.158,floor,x=>rampY(r,x)+.84)
-  wall(screenEnd,e,north-.14,.28,x=>rampY(r,x)+1.42,()=>.64)
+  // The shallower top of the opening starts at the wall seam. Keep
+  // the web positive even where the upper run is close to grade.
+  const lintel=x=>Math.min(.59,rampY(r,x)+1.42)
+  wall(screenEnd,e,north-.14,.28,lintel,()=>.64)
   wall(screenEnd,e,north-.33,.08,floor,()=>.64)
   // Reveal and jambs cast a shadow above the red main.
   for(const x of [screenEnd+.08,e-.12])
@@ -255,8 +273,8 @@ export function entranceGeometry(scene,b,block){
   b(e+.12,.461,z,.17,.046,2.95,steel)
   block(e-.05,z,.46,2.94)
   // The south edge shares the west bay pier, not a second arcade.
-  const columns=[westBay.outer,westBay.end]
-  for(const x of [e]){
+  const columns=[arcadeStart,e]
+  for(const x of columns){
    b(x,1.72,pier,.55,3.44,.56,grey)
    block(x,pier,.55,.56)
    b(x,3.14,z,.54,.43,3.68,grey)
@@ -279,8 +297,9 @@ export function entranceGeometry(scene,b,block){
   const panel=new T.Mesh(new T.PlaneGeometry(.43,1.15),new T.MeshBasicMaterial({map:texture}))
   panel.position.set(e-.283,1.34,pier);panel.rotation.y=-Math.PI/2;scene.add(panel)
   const warning=panel.clone()
-  warning.rotation.y=0
-  warning.position.set(screenEnd+1.65,1.37,north-.117)
+  warning.rotation.y=-Math.PI/2
+  b(arcadeStart,1.97,north-.22,.48,2.85,.63,grey)
+  warning.position.set(arcadeStart-.25,1.94,north-.22)
   scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
   const coping=x=>.31-1.66*(x-a)/len
@@ -288,7 +307,13 @@ export function entranceGeometry(scene,b,block){
   wall(a,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
   wall(a,e,z+w+.56,.76,x=>coping(x)-.48,coping)
   wall(a,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
-  for(const x of columns)b(x,coping(x)/2,49.42,westBay.pier,-coping(x),westBay.pier,grey)
+  // The right jamb is aligned with the left jamb across the drain.
+  for(const x of columns){
+   b(x,(3.44+coping(x))/2,49.42,westBay.pier,3.44-coping(x),westBay.pier,grey)
+   block(x,49.42,westBay.pier,westBay.pier)
+   for(let j=1;j<=5;j++)b(x,j*.565,49.42,westBay.pier+.006,.012,westBay.pier+.006,steel)
+  }
+  b((e+westBay.end)/2,3.55,47.66,westBay.end-e,.30,3.96,grey)
   const clump=new T.IcosahedronGeometry(1,0)
   for(let i=0;i*.302<len-.48;i++){
    const x=a+.31+i*.302

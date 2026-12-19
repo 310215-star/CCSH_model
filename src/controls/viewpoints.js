@@ -1,3 +1,4 @@
+import {westBay} from '../environment/west-bay.js'
 import {southRunOffset} from '../buildings/zhongxiao/west-stair.js'
 import {coreX,coreZ} from '../routes/stairway.js'
 import {bridgeZ} from '../buildings/zhongxiao/gallery.js'
@@ -106,8 +107,8 @@ export function buildViews({gate,wings,westShift}){
   ['03:33 · B2 東向車道',4.6,6,-1.69,.12,0,2],
   ['01:27 · 沿圍牆往永福路',-60,52.98,Math.PI/2,-.12],
   ['01:35 · B1 機車坡道入口',-79.8,47.8,-Math.PI/2,-.22],
-  ['01:40 · B1 橫向排水溝',-60-coreX,13,-Math.PI/2,-.28,0,1],
-  ['01:43 · B1 左看汽車道',-54.1,13,-.89,-.37,0,1],
+  ['01:40 · B1 橫向排水溝',westBay.drain-1.56-coreX,13,-Math.PI/2,-.53,0,1],
+  ['01:43 · B1 左看汽車道',westBay.drain+1.02-coreX,13,-.89,-.37,0,1],
   ['永福路 · 車輛出入口',-89,45,-1.32,.085],
   ['汽車坡道 · 往 B2',-83,42.22,-Math.PI/2,-.17],
   ['B2 · 上坡回永福路',-38,7.42,Math.PI/2,.09,0,2],

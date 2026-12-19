@@ -1,4 +1,4 @@
-import {carOpening,ramps} from './vehicle-entry.js'
+import {carOpening,ramps,carRoofStart} from './vehicle-entry.js'
 import {aggregate} from '../../materials/finishes.js'
 import * as T from 'three'
 
@@ -9,7 +9,8 @@ const westParkingPiers=[5,12,19,26,33,40]
 const westBays=westParkingPiers.slice(1).map((hi,i)=>[westParkingPiers[i],hi])
 const parkingGrid=[-20,-15,-10,-5,0,...westParkingPiers,45,50]
 // 162848 01:42–46: about four metres of level floor before the fire riser.
-const entryPier=50.5,pipePier=46.5,stallEnd=40,guardX=4.82
+const drainStation=-3.56-ramps[0].end
+const entryPier=drainStation-4.44,pipePier=entryPier-7,stallEnd=40,guardX=4.82
 export function garage(){
  const room=new T.Group(), cube=new T.BoxGeometry(), tube=new T.CylinderGeometry(1,1,1,16)
  const helmet=new T.SphereGeometry(1,12,8)
@@ -28,7 +29,7 @@ export function garage(){
  // 02:57–03:00 the lobby spans the car lane. Turning left from
  // the lift aligns the view with the ramp, not the stair axis.
  const trim=0x494952,ochre=0xd0a135,iron=0x424744,scarlet=0x912529
- const west=58,east=-36,len=west-east,mid=(west+east)/2
+ const west=drainStation+1.06,east=-36,len=west-east,mid=(west+east)/2
  // Cut the B2 stair apron out of the slab instead of stacking two floors.
  for(const [lo,hi] of [[east,-3.73],[-1.71,west]])part(1,-.12,(lo+hi)/2,20,.24,hi-lo,gray)
  part(2.5,-.12,-2.72,17,.24,2.02,gray)
@@ -37,8 +38,10 @@ export function garage(){
  const l=-3.56-carOpening.east,h=-3.56-carOpening.west
  const n=carOpening.north-40.8,s=carOpening.south-40.8
  // Narrow ramp stays open to daylight as far as its transverse drain.
- const drain=-3.56-ramps[0].end
- for(const [a,b] of [[east,l],[h,drain]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ const drain=drainStation
+ const carRoof=-3.56-carRoofStart
+ for(const [a,b] of [[east,l],[h,carRoof]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ for(const [a,b] of [[-6,-3.1],[3.1,11]])part((a+b)/2,6.03,(carRoof+drain)/2,b-a,.23,drain-carRoof,gray)
  for(const [a,b] of [[-6,-3.1],[3.1,5.55],[8.45,11]])part((a+b)/2,6.03,(west+drain)/2,b-a,.23,west-drain,gray)
  for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,6.03,(l+h)/2,b-a,.23,h-l,gray)
  for(const [a,b] of [[east,-3.82],[3.82,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
@@ -422,14 +425,16 @@ export function garage(){
  for(const [x,y] of [[5.11,5.02],[6.11,5.02],[6.11,5.56]])part(x,y,entryPier+.23,.049,.049,.049,red,helmet)
  // First bay starts at the new grate. Guard and pipe stop at the end pier.
  for(let j=0;j<5;j++)part(guardX,3.29+j*.23,bayMid,.032,.036,bayLength,rail)
- for(const z of [entryPier+.08,bayMid-1,bayMid,bayMid+1,drain-.08]){
+ const intervals=Math.ceil((bayLength-.16)/1.45)
+ for(let i=0;i<=intervals;i++){
+  const z=entryPier+.08+(bayLength-.16)*i/intervals
   part(guardX,3.65,z,.042,1.10,.043,rail)
   part(guardX-.21,4.17,z,.012,.46,.012,iron,tube)
   part(guardX-.21,3.94,z,.088,.088,.034,iron,wheel)
  }
  part(guardX-.21,3.94,bayMid,.078,.078,bayLength,0xff7425,wheel)
  part(guardX,3.1,bayMid,.15,.07,bayLength,white)
- for(const z of [49,bayMid-1,bayMid+1])part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
+ for(let z=49;z<drain-.6;z+=3.1)part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
  const opening=new T.PointLight(0xe9f5ed,3,9)
  opening.position.set(6.94,5.34,bayMid);room.add(opening)
  for(const [lo,hi] of westBays){
@@ -676,7 +681,7 @@ export function garage(){
   part(guardX+.1,2.68,m,.35,.31,len,white)
   const stop=near+.27,start=far-(far===entryPier?.26:.27)
   for(let i=0;i<5;i++)part(guardX,3.29+i*.225,(start+stop)/2,.026,i===4?.046:.026,start-stop,rail)
-  const sections=far===entryPier?5:4
+  const sections=Math.ceil((start-stop)/1.15)
   for(let j=0;j<=sections;j++){
    const p=stop+.055+j*(start-stop-.11)/sections
    for(const d of [-.045,.045]){
@@ -717,7 +722,7 @@ export function garage(){
  part(5.59,3.722,stallEnd-.37,.102,.056,.102,red,helmet)
  bends([[5.59,3.79,39.63],[5.59,3.79,39.49],[5.59,3.47,39.49]],.016,trim)
  // Transverse bay lines end at the piers instead of passing through them.
- for(const [lo,hi,count] of [[stallEnd+.28,pipePier-.28,6],[pipePier+.28,entryPier-.28,4]]){
+ for(const [lo,hi,count] of [[stallEnd+.28,pipePier-.28,12],[pipePier+.28,entryPier-.28,6]]){
   const step=(hi-lo)/count
   part(8.26,3.113,(lo+hi)/2,.062,.014,hi-lo,white)
   for(let i=0;i<=count;i++){
@@ -739,7 +744,7 @@ export function garage(){
   }
  }
  // The high branch across the opening has narrow suspension straps.
- for(let j=0;j<4;j++){
+ for(let j=0;40.66+1.64*j<pipePier;j++){
   const u=40.66+1.64*j
   part(guardX-.39,5.19,u,.094,.094,.038,trim,wheel)
   part(guardX-.39,5.54,u,.012,.7,.012,iron,tube)
@@ -1020,10 +1025,10 @@ export function garageFree(deck,u,south){
  if(deck===-1&&u>23.1&&(south>13.51||u>24.16&&south<11.88))return false
  if(deck===-1&&u>15.64&&u<18.28&&south>9.49&&south<=11.84)return true
  if(deck===-1&&u>4.42&&u<5.58&&south<=12.04)return false
- if(deck===-1&&u< -entryPier-.58&&u> -57.55)return south>guardX+6.36&&south<14.19
+ if(deck===-1&&u< -entryPier-.58&&u>ramps[0].end+3.56-.45)return south>guardX+6.36&&south<14.19
  if(deck===-1&&u< -4.4&&westParkingPiers.some(z=>Math.abs(u+z)<.58)&&south>=13.83)return false
  if(deck===-1)return Math.abs(u)<3.39&&south>0&&south<13.65||
-   u> -58.3&&u< -endGuard-.38&&south>(u< -51?12.44:11.84)&&south<14.26
+   u>ramps[0].end+3.56-1.36&&u< -endGuard-.38&&south>(u< -51?12.44:11.84)&&south<14.26
  // B2. Clear the lift returns but preserve entry along the stair axis.
  if(Math.abs(u)<2.06&&south<.72)return false
  if(u< -1.76&&south<2.78)return false
