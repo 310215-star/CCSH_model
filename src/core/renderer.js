@@ -25,7 +25,7 @@ export function buildCampusScene(scene,batches,finish,westShift,renderer,roofs,X
    if(mesh.isInstancedMesh&&mesh.count>=64&&mesh.instanceColor)layers.push(register(mesh))
   }
  })
- const {draw,capture}=makeDraw(renderer,scene,regions,layers)
- capture(()=>finish.capture(renderer,scene,windows,westShift))
+ finish.capture(renderer,scene,windows,westShift)
+ const draw=makeDraw(renderer,scene,regions,layers)
  return {regions,layers,draw}
 }

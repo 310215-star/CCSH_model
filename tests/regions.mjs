@@ -22,7 +22,7 @@ for(let i=0;i<100;i++){
 const original=group.instanceMatrix
 const registered=index.register(group)
 let drawn
-const {draw}=makeDraw({render(scene,camera){camera.updateMatrixWorld();scene.onBeforeRender();drawn=group.count}},new Scene(),index.regions,[registered])
+const draw=makeDraw({render(scene,camera){camera.updateMatrixWorld();scene.onBeforeRender();drawn=group.count}},new Scene(),index.regions,[registered])
 for(const camera of [new PerspectiveCamera(70,1,.1,500),new OrthographicCamera(-2,2,2,-2,.1,500)]){
  draw(camera)
  assert.equal(drawn,40)
@@ -41,31 +41,26 @@ assert.equal(lod(eye).index.count,18)
 assert.equal(lod(new OrthographicCamera()),group.geometry)
 
 // A tiny pan should keep the same GPU attributes. Crossing to the other
-// cluster, changing projection, or capturing reflections must invalidate them.
+// cluster, or changing projection must invalidate them.
 const scene=new Scene(),versions=[]
-const renderer={shadowMap:{needsUpdate:false,autoUpdate:false},render(scene,camera){
+const renderer={render(scene,camera){
  camera.updateMatrixWorld()
  scene.onBeforeRender(this,scene,camera)
  versions.push([group.count,group.instanceMatrix.version])
 }}
 const cached=makeDraw(renderer,scene,index.regions,[registered])
 const cam=new PerspectiveCamera(70,1,.1,500)
-cached.draw(cam)
+cached(cam)
 cam.rotation.y=.005
-cached.draw(cam)
+cached(cam)
 assert.deepEqual(versions[0],versions[1])
 cam.position.x=100
-cached.draw(cam)
+cached(cam)
 assert.equal(versions[2][0],60)
 assert.ok(versions[2][1]>versions[1][1])
-renderer.shadowMap.needsUpdate=true
-cached.capture(()=>{
- renderer.render(scene,cam)
- renderer.shadowMap.needsUpdate=false
- renderer.render(scene,cam)
-})
-assert.equal(versions[3][0],100)
-assert.equal(versions[4][0],60)
+cam.position.x=0
+cam.fov=20
+cam.updateProjectionMatrix()
+cached(cam)
+assert.equal(versions[3][0],40)
 assert.equal(group.instanceMatrix,original)
-cached.draw(cam)
-assert.ok(versions[5][1]>versions[4][1])

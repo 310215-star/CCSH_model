@@ -28,7 +28,7 @@ function visibilityLayer({mesh,cells,bounds}){
  return {
   prepare(planes,camera,reuse){
    if(!mesh.visible){prepared=-1;return}
-   if(detail&&camera)mesh.geometry=detail(camera)
+   if(detail)mesh.geometry=detail(camera)
    if(reuse&&prepared>=0){
     mesh.count=prepared
     if(prepared&&prepared<count){
@@ -86,9 +86,9 @@ export function makeDraw(renderer,scene,regions,layers){
   }
   return true
  }
- function prepare(camera,reflection){
+ function prepare(camera){
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-  const eligible=!reflection&&camera.isPerspectiveCamera
+  const eligible=camera.isPerspectiveCamera
   const reuse=eligible&&cached&&contained()
   if(!reuse){
    if(eligible){
@@ -102,13 +102,13 @@ export function makeDraw(renderer,scene,regions,layers){
    for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
   }
   cached=eligible
-  for(const layer of active)layer.prepare(frustum.planes,reflection?null:camera,reuse)
+  for(const layer of active)layer.prepare(frustum.planes,camera,reuse)
  }
  function draw(camera){
   const before=scene.onBeforeRender
   scene.onBeforeRender=function(...args){
    before.apply(this,args)
-   prepare(camera,false)
+   prepare(camera)
   }
   try{
    renderer.render(scene,camera)
@@ -118,22 +118,5 @@ export function makeDraw(renderer,scene,regions,layers){
    for(const layer of active)layer.restore()
   }
  }
-
- // CubeCamera renders six children in succession. The first render builds
- // static shadows and must include casters outside the camera frustum.
- function capture(renderProbes){
-  cached=false
-  const before=scene.onBeforeRender
-  const restore=()=>{for(const layer of active)layer.restore()}
-  scene.onBeforeRender=function(r,world,camera,...args){
-   restore()
-   before.call(this,r,world,camera,...args)
-   if(!r.shadowMap.needsUpdate&&!r.shadowMap.autoUpdate)prepare(camera,true)
-  }
-  try{renderProbes()}finally{
-   scene.onBeforeRender=before
-   restore()
-  }
- }
- return {draw,capture}
+ return draw
 }
