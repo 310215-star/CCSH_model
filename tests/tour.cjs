@@ -24,7 +24,7 @@ const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
 ;(async()=>{
- for(const u of [-3.99,-1.85])routes.push([1,[[u,-27.94],[u,u===-3.99?-35.22:-34.14],[u,-27.94]]])
+ for(const u of [-8.14,-6.00])routes.push([1,[[u,-27.94],[u,u===-8.14?-35.22:-34.14],[u,-27.94]]])
  const turn=[[0,-27.92],[3.96,-27.92],[4.62,-26.85],[4.62,-25.32],[1.2,-25.206]]
  routes.push([1,[...turn,...turn.slice(0,-1).reverse(),[10,-27.92],[1.56,-27.92]]])
  const yellowTurn=[[4.62,-27.95],[25.99,-27.95],[12.85,-27.95],[12.85,-34.12],[12.85,-27.95],[4.62,-27.95]]
@@ -223,14 +223,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!(Math.abs(tourHeight(1,u,v)-floorY)<.001))errors.push(['Xinyi floor',u,v])
    }
    for(const sign of [-1,1])for(let j=0;j<11;j++){
-    const x=-2.92+sign*1.07,z=(sign<0?-31.683:-30.603)-j*.306,y=floorY+sign*(j+1)*.161
+    const x=-7.07+sign*1.07,z=(sign<0?-31.683:-30.603)-j*.306,y=floorY+sign*(j+1)*.161
     if(!solid(x,y-.05,z)||Math.abs(tourHeight(1,x,z)-y)>.001)errors.push(['split tread',sign,j])
     for(let h=.15;h<=2.01;h+=.05)if(solid(x,y+h,z))errors.push(['split stair ceiling',sign,j,h])
    }
    for(let z=-30.49;z> -31.52;z-=.08){
-    if(tourHeight(1,-3.99,z)!==floorY||!solid(-3.99,floorY-.05,z)||!(tourHeight(1,-1.85,z)>floorY))errors.push(['staggered entry',z])
+    if(tourHeight(1,-8.14,z)!==floorY||!solid(-8.14,floorY-.05,z)||!(tourHeight(1,-6.00,z)>floorY))errors.push(['staggered entry',z])
    }
-   if(!solid(-2.994,floorY+.46,-30.855)||solid(-4,4.72,-34.46)||!solid(-4,4.72,-35.565))errors.push(['landing rail or rear window'])
+   if(!solid(-7.144,floorY+.46,-30.855)||solid(-8.15,4.72,-34.46)||!solid(-8.15,4.72,-35.565))errors.push(['landing rail or rear window'])
    // 05:13–27. Open court side, guard at waist level and split stair.
    for(let u=-22.36;u< -5.33;u+=.2){
     if(!solid(u,floorY+0.88,-26.6)||solid(u,floorY+1.57,-26.63))errors.push(['Xinyi parapet',u])
@@ -240,7 +240,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(sight.intersectObjects(panels,false).length)errors.push(['legacy round wall'])
    sight.ray.origin.x=-1.24
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
-   if(!solid(-4,floorY+2.4,-31.27)||solid(-1.85,floorY+2.4,-31.27)||tourMove(1,-3.29,-31,-3.24,-31)!==false)errors.push(['split stair'])
+   if(!solid(-8.15,floorY+2.4,-31.27)||solid(-6.00,floorY+2.4,-31.27)||tourMove(1,-7.44,-31,-7.39,-31)!==false)errors.push(['split stair'])
+   if(solid(-3.9,floorY+.6,-29.22)||!solid(-3.9,floorY+.6,-29.83))errors.push(['post-stair doorway'])
+   for(const u of [-3.22,-2,-1.1]){
+    if(!solid(u,floorY+.6,-29.22)||!solid(u,floorY+1.6,-29.285)||tourHeight(1,u,-30)!==undefined)errors.push(['missing bay after stair',u])
+   }
    // Oblique stone lining must not fill the circular opening.
    sight.ray.origin.set(-.085,floorY+1.48,-27.94)
    const lining=scene.children.filter(o=>o.geometry?.type==='CylinderGeometry'&&o.geometry.parameters.radiusTop===.697)

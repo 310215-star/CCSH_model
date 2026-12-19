@@ -44,7 +44,7 @@ if survey:
  for j,view in enumerate(survey):
   stamp=int(view.stem[6:])
   still=view.with_suffix('.png')
-  subprocess.run(['ffmpeg','-v','error','-y','-ss',str(254.5 if stamp==254 else stamp),'-i',str(film),'-frames:v','1','-vf','scale=640:360',str(still)],check=True)
+  subprocess.run(['ffmpeg','-v','error','-y','-ss',str(328.38 if stamp==328 and (d/'survey338.jpg').exists() else 254.5 if stamp==254 else stamp),'-i',str(film),'-frames:v','1','-vf','scale=640:360',str(still)],check=True)
   out.paste(Image.open(still),(0,360*j))
   if compare:out.paste(Image.open(d/'before'/view.name),(640,360*j))
   out.paste(Image.open(view),(1280 if compare else 640,360*j))
@@ -56,6 +56,7 @@ if survey:
   if (d/'survey298.jpg').exists():keys=[290,293,295,298]
   if (d/'survey317.jpg').exists():keys=[310,311,312,313]
   if (d/'survey332.jpg').exists():keys=[317,323,326,330]
+  if (d/'survey338.jpg').exists():keys=[326,328,330,333]
   detail=Image.new('RGB',(1920,360*len(keys)))
   for row,stamp in enumerate(keys):
    i=survey.index(d/f'survey{stamp}.jpg')

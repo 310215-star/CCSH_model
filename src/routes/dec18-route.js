@@ -43,6 +43,8 @@ const handrail=0x555452
 const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
  metal=0xb1b6bb,wood=0x72503c,red=0x9f3533,glass=0x445463,grey=0x696355
 // 05:25.7. The left flight starts past a level guard, behind the first riser on the right.
+// 05:28–34. One glazed bay separates the stair jamb and the pier by the bore.
+const splitX=-7.07
 const downSetback=1.08
 // 06:10–14. Through gallery continues beyond the yellow turn.
 
@@ -51,7 +53,7 @@ const galleryPiers=[2.13,6.44,11.55,14.18,18.3,22.42,26.32]
 export const cuts=[
  ...northCuts,
  [14.09,galleryEnd,high-.16,high+3.25,-29.51,-24.62],
- [-5.28,-2.87,1.65,high+2.68,-34.65-downSetback,-34.64],
+ [splitX-2.36,splitX+0.05,1.65,high+2.68,-34.65-downSetback,-34.64],
  ...wellCuts,
  [carOpening.west,carOpening.east,-.75,.31,carOpening.north,carOpening.south],
  [-66,-43.56,.065,3.04,51.83,53.89],
@@ -105,7 +107,7 @@ export const cuts=[
  [-26.52,-23.91,2.76,5.94,-37.65,-30.75],
  [-26.52,-20.17,2.76,6.95,-30.76,-29.39],
  [-24.31,14.1,2.76,high+3.26,-29.45,-26.5],
- [-5.28,-.53,1.65,high+4.08,-34.65,-29.39],
+ [splitX-2.36,splitX+2.39,1.65,high+4.08,-34.65,-29.39],
 
  [3.65,5.78,3.55,high+3.26,-27,-24.33],
  [6.75,14.21,3.48,high+3.33,-38,-29.4],
@@ -217,9 +219,9 @@ flat(1,northRamp.end,5.68,-26.51,northRamp.endZ+.91,high,0x423a35,[northRamp.end
 // The video stops at the stair entrance. Stop navigation at the visible landings.
 const cooler=1.56
 const flightRise=11*.161
-rect(1,-4.68,-1.04,-30.17,-28.8,high)
+rect(1,splitX-1.76,splitX+1.88,-30.17,-28.8,high)
 for(const sign of [-1,1]){
- const x=-2.92+sign*1.07
+ const x=splitX+sign*1.07
  const setback=sign<0?downSetback:0
  rect(1,x-.71,x+.71,-34.16-setback,-30.17,(_,v)=>{
   const n=Math.min(11,Math.max(0,1+Math.floor((-30.45-setback-v)/.306)))
@@ -299,7 +301,7 @@ export function tourMove(k,x,z,u,v){
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
   if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)||inside(u,v,-25.08,-24.3,-26.83,-24.75)))return false
-  if(k===1&&u>=-22.5&&u< -5.28&&v< -28.52&&v> -29.38&&Math.abs((u+22.22)/4.15-Math.round((u+22.22)/4.15))<.117)return false
+  if(k===1&&u>=-22.5&&u<splitX-2.36&&v< -28.52&&v> -29.38&&Math.abs((u+22.22)/4.15-Math.round((u+22.22)/4.15))<.117)return false
   if(k===1&&inside(u,v,3.68,3.95,-26.77,northRamp.endZ-.531))return false
   // The two outer piers project past the rail into the gallery.
   if(k===1&&v> -21.245&&v< -20.6&&(Math.abs(u+30.76)<.45||Math.abs(u+26.72)<.45))return false
@@ -352,7 +354,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
-  if(k===1&&v< -28.55&&v> -29.37&&[-.44,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
+  if(k===1&&v< -28.55&&v> -29.37&&[splitX+2.48,-.44,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
@@ -2028,8 +2030,25 @@ export function buildTour(b,scene){
  b(-10.16,1.132,-26.63,27.68,.012,.078,0xf3b52a)
 
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
- wall(-22.5,-5.28,-29.49,-29.38,high,3.2)
- wall(-.53,6.77,-29.49,-29.38,high,3.2)
+ wall(-22.5,splitX-2.36,-29.49,-29.38,high,3.2)
+ // 05:28.38. A recessed doorway interrupts the sill just beyond the stair pier.
+ const doorWest=splitX+2.69,doorEast=doorWest+.98
+ wall(splitX+2.39,doorWest,-29.49,-29.38,high,3.2)
+ wall(doorEast,6.77,-29.49,-29.38,high,3.2)
+ wall(doorWest,doorEast,-29.49,-29.38,high+2.24,.96)
+ slab(doorWest,doorEast,-29.82,-29.4,high,stone)
+ wall(doorWest,doorEast,-29.85,-29.81,high,2.24,0x47443e)
+ for(const edge of [doorWest+.024,doorEast-.024]){
+  b(edge,high+1.12,-29.46,.048,2.24,.71,trim)
+  b(edge,high+1.12,-29.102,.052,2.24,.019,metal)
+ }
+ b(doorWest+.49,high+2.24,-29.46,.98,.052,.71,trim)
+ b(doorWest+.49,high+.007,-29.18,.98,.014,.072,trim)
+ b(doorEast+.048,high+1.12,-29.25,.096,2.24,.258,tile)
+ for(let j=1;j<10;j++)b(doorEast+.048,high+j*.224,-29.117,.096,.006,.01,grout)
+ const sillEnd=-.67,afterStairWindow=doorEast+.096
+ b((afterStairWindow+sillEnd)/2,high+.002,-29.015,sillEnd-afterStairWindow,.004,.151,stone)
+ b((afterStairWindow+sillEnd)/2,high+.003,-28.935,sillEnd-afterStairWindow,.006,.012,trim)
  wall(7.75,11.82,-29.49,-29.38,high,1.034)
  wall(7.75,11.82,-29.49,-29.38,high+2.65,.55)
  slab(-26.52,galleryEnd,-29.48,-26.49,high+3.25,white)
@@ -2040,7 +2059,7 @@ export function buildTour(b,scene){
  for(let i=1;i<90;i++)b(-22.5+i*.233,high+.464,-26.677,.006,.93,.012,grout)
  for(const h of [1.04,1.222])b(-11.99,high+h,-26.59,21.02,.039,.039,metal)
  for(let j=0;j<=17;j++)b(-22.46+1.23*j,high+1.081,-26.59,.038,.27,.038,metal)
- for(let j=0;j<5;j++){
+ for(let j=0;j<4;j++){
   const x=-22.22+j*4.15
   b(x,high+1.525,-29.078,.49,3.05,.59,tile)
   b(x,high+.066,-29.078,.51,.132,.61,trim)
@@ -2048,7 +2067,7 @@ export function buildTour(b,scene){
   for(let i=-2;i<=2;i++)b(x+i*.081,high+1.575,-28.778,.006,2.88,.009,grout)
   for(const s of [-1,1])for(let i=1;i<=6;i++)b(x+s*.247,high+1.575,-29.38+i*.086,.007,2.88,.006,grout)
   b(x,high+2.945,-27.97,.39,.28,2.9,white)
-  if(j===4)break
+  if(j===3)break
   const mid=x+2.075
   b(mid,high+2.98,-28,.2,.21,2.95,white)
   b(mid,high+.497,-29.25,3.66,.994,.25,tile)
@@ -2062,7 +2081,7 @@ export function buildTour(b,scene){
  }
  galleryServices(b,high,-22.5,galleryEnd,-28.52,2.4,3.17)
  wall(1.31,3.68,-26.67,-26.51,high,.92)
- for(const x of [-2.25,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
+ for(const x of [splitX+.67,-.44,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
  // Continue the tiled room side opposite the open parapet.
  wall(14.11,galleryEnd,-29.49,-29.38,high,3.2)
  // Close the narrow service recess at its last visible bay.
@@ -2150,28 +2169,28 @@ export function buildTour(b,scene){
  }
  for(let i=5;i<9;i++)b(-20.8+4*i,high+3.034,-27.93,1.38,.055,.2,0xfffae9)
  // Tile-faced return on the east jamb, before the next window.
- b(-.44,high+1.52,-29.108,.41,3.04,.53,tile)
- b(-.44,high+.065,-29.108,.425,.13,.55,trim)
- for(let i=1;i<=12;i++)b(-.44,high+i*.235,-29.108,.417,.006,.542,grout)
- for(let i=-2;i<=2;i++)b(-.44+i*.078,high+1.574,-28.837,.006,2.88,.007,grout)
- for(let i=1;i<=6;i++)b(-.648,high+1.574,-29.37+i*.079,.008,2.88,.006,grout)
+ b(splitX+2.48,high+1.52,-29.108,.41,3.04,.53,tile)
+ b(splitX+2.48,high+.065,-29.108,.425,.13,.55,trim)
+ for(let i=1;i<=12;i++)b(splitX+2.48,high+i*.235,-29.108,.417,.006,.542,grout)
+ for(let i=-2;i<=2;i++)b(splitX+2.48+i*.078,high+1.574,-28.837,.006,2.88,.007,grout)
+ for(let i=1;i<=6;i++)b(splitX+2.272,high+1.574,-29.37+i*.079,.008,2.88,.006,grout)
  // 05:24–27. Looking north, left descends under a low soffit, right rises.
- slab(-5.28,-.53,-30.45,-29.4,high,stone)
- for(const x of [-5.26,-.58])wall(x-.05,x+.05,-34.65,-29.4,1.65,high+4.07-1.65,white)
+ slab(splitX-2.36,splitX+2.39,-30.45,-29.4,high,stone)
+ for(const x of [splitX-2.34,splitX+2.34])wall(x-.05,x+.05,-34.65,-29.4,1.65,high+4.07-1.65,white)
  const dropEdge=-30.45-downSetback,lowerRear=-34.52-downSetback
- slab(-5.21,-2.92,dropEdge,-30.45,high,stone)
+ slab(splitX-2.29,splitX,dropEdge,-30.45,high,stone)
  // Deep reveal under the transverse beam, with the window above the lower landing.
- slab(-5.23,-2.92,lowerRear-.13,-30.49,high+2.67,white,.26)
- b(-4.08,high+2.425,dropEdge+.26,2.29,.28,.37,white)
- slab(-5.21,-2.97,lowerRear,dropEdge-.72,high+2.34,0xb9b9b6,.21)
- wall(-5.31,-5.21,lowerRear-.13,-34.65,1.65,high+2.67-1.65,white)
- wall(-5.21,-2.97,lowerRear-.13,lowerRear,1.65,high+2.67-1.65,0x89898a)
- wall(-2.97,-2.87,lowerRear-.13,-34.52,1.65,high+2.67-1.65,0x969699)
- slab(-2.92,-.53,-34.65,-29.48,high+4.07,white)
- wall(-2.97,-.63,-34.65,-34.52,1.65,high+4.07-1.65,white)
- wall(-2.97,-2.87,-34.56,-33.81,1.65,high+4.07-1.65,white)
+ slab(splitX-2.31,splitX,lowerRear-.13,-30.49,high+2.67,white,.26)
+ b(splitX-1.16,high+2.425,dropEdge+.26,2.29,.28,.37,white)
+ slab(splitX-2.29,splitX-0.05,lowerRear,dropEdge-.72,high+2.34,0xb9b9b6,.21)
+ wall(splitX-2.39,splitX-2.29,lowerRear-.13,-34.65,1.65,high+2.67-1.65,white)
+ wall(splitX-2.29,splitX-0.05,lowerRear-.13,lowerRear,1.65,high+2.67-1.65,0x89898a)
+ wall(splitX-0.05,splitX+0.05,lowerRear-.13,-34.52,1.65,high+2.67-1.65,0x969699)
+ slab(splitX,splitX+2.39,-34.65,-29.48,high+4.07,white)
+ wall(splitX-0.05,splitX+2.29,-34.65,-34.52,1.65,high+4.07-1.65,white)
+ wall(splitX-0.05,splitX+0.05,-34.56,-33.81,1.65,high+4.07-1.65,white)
  for(const sign of [-1,1]){
-  const x=-2.92+sign*1.07,inner=-2.92+sign*.074,outer=-2.92+sign*2.16
+  const x=splitX+sign*1.07,inner=splitX+sign*.074,outer=splitX+sign*2.16
   const end=high+sign*flightRise,offset=sign<0?downSetback:0
   const first=-30.45-offset,last=first-3.366,rear=-34.52-offset
   slab(x-1.07,x+1.07,rear-.05,last,end,stone)
@@ -2196,24 +2215,24 @@ export function buildTour(b,scene){
   const posts=sign<0?10:2
   for(let j=0;j<posts;j++)b(inner,high+.46,-30.18+(first+30.18)*j/posts,.026,.92,.026,metal)
  }
- wall(-2.966,-2.874,-33.82,-30.449,high-1.9,1.9,0xadaaaa)
- for(let j=0;j<11;j++)b(-2.92,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,0xbdbab4)
- grip(-2.994,high+.92,-30.18,-2.846,high+.92,-30.18)
+ wall(splitX-0.046,splitX+0.046,-33.82,-30.449,high-1.9,1.9,0xadaaaa)
+ for(let j=0;j<11;j++)b(splitX,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,0xbdbab4)
+ grip(splitX-0.074,high+.92,-30.18,splitX+0.074,high+.92,-30.18)
  for(const parts of brackets.values())scene.add(new Mesh(mergeGeometries(parts),gripFinish))
- b(-1.64,high+flightRise+1.055,-34.46,1.22,2.11,.077,0x827e73)
- b(-1.64,high+flightRise+1.478,-34.41,1.08,1.125,.04,0x333d3e)
- b(-2.11,high+flightRise+.95,-34.369,.072,.071,.067,metal)
+ b(splitX+1.28,high+flightRise+1.055,-34.46,1.22,2.11,.077,0x827e73)
+ b(splitX+1.28,high+flightRise+1.478,-34.41,1.08,1.125,.04,0x333d3e)
+ b(splitX+0.81,high+flightRise+.95,-34.369,.072,.071,.067,metal)
  // The dark balustrade below the window is distinct from the glazing.
  const sill=high+.19
- b(-4.04,sill+.765,lowerRear+.035,1.89,1.53,.065,0x485765)
- for(let j=0;j<=4;j++)b(-4.98+j*.47,sill+.765,lowerRear+.085,.034,1.53,.045,0x25272c)
- for(const dy of [0,.81,1.53])b(-4.04,sill+dy,lowerRear+.088,1.91,.053,.051,0x23262a)
- b(-4.04,sill-.043,lowerRear+.132,2.02,.086,.264,0x636560)
- b(-4.04,sill-.55,lowerRear+.081,1.96,.89,.104,0x3d4348)
- for(const h of [.18,.965])b(-4.04,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
- for(const x of [-5.04,-3.04])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
+ b(splitX-1.12,sill+.765,lowerRear+.035,1.89,1.53,.065,0x485765)
+ for(let j=0;j<=4;j++)b(splitX-2.06+j*.47,sill+.765,lowerRear+.085,.034,1.53,.045,0x25272c)
+ for(const dy of [0,.81,1.53])b(splitX-1.12,sill+dy,lowerRear+.088,1.91,.053,.051,0x23262a)
+ b(splitX-1.12,sill-.043,lowerRear+.132,2.02,.086,.264,0x636560)
+ b(splitX-1.12,sill-.55,lowerRear+.081,1.96,.89,.104,0x3d4348)
+ for(const h of [.18,.965])b(splitX-1.12,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
+ for(const x of [splitX-2.12,splitX-0.12])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
  // The descending shaft receives less light beyond the beam.
- for(const [x,near,side] of [[-5.205,-29.405,1],[-2.975,-33.82,-1]]){
+ for(const [x,near,side] of [[splitX-2.285,-29.405,1],[splitX-0.055,-33.82,-1]]){
   const face=new PlaneGeometry(near-lowerRear,3.98,8,1),colors=[]
   for(let j=0;j<face.attributes.position.count;j++){
    const z=(near+lowerRear)/2-side*face.attributes.position.getX(j)
@@ -2227,30 +2246,30 @@ export function buildTour(b,scene){
   scene.add(reveal)
  }
  // 05:25.5–26. Two conduits bend around the wall rail above the extinguishers.
- b(-5.095,high+1.95,-29.9,.23,.88,.63,white)
+ b(splitX-2.175,high+1.95,-29.9,.23,.88,.63,white)
  for(const z of [-29.81,-30.02]){
-  line(-5.09,high+1.51,z,-5.09,high+1.31,z,.058,metal)
-  line(-5.09,high+1.31,z,-5.09,high+1.09,z-.13,.058,metal)
-  b(-5.09,high+.545,z-.13,.058,1.09,.058,metal)
+  line(splitX-2.17,high+1.51,z,splitX-2.17,high+1.31,z,.058,metal)
+  line(splitX-2.17,high+1.31,z,splitX-2.17,high+1.09,z-.13,.058,metal)
+  b(splitX-2.17,high+.545,z-.13,.058,1.09,.058,metal)
  }
  for(const z of [-29.75,-30.08]){
-  can(-4.956,.32,z,.094,.094,.62,red)
-  can(-4.956,.66,z,.036,.094,.06,red)
-  b(-4.956,high+.72,z,.064,.09,.14,trim)
-  b(-4.86,high+.31,z,.013,.27,.079,white)
+  can(splitX-2.036,.32,z,.094,.094,.62,red)
+  can(splitX-2.036,.66,z,.036,.094,.06,red)
+  b(splitX-2.036,high+.72,z,.064,.09,.14,trim)
+  b(splitX-1.94,high+.31,z,.013,.27,.079,white)
  }
  for(const z of [-30.82,-31.57]){
-  b(-5.187,high+2.02,z,.049,.41,.34,metal)
-  b(-5.159,high+2.02,z,.012,.348,.28,z===-30.82?0x68807b:0x393a3b)
+  b(splitX-2.267,high+2.02,z,.049,.41,.34,metal)
+  b(splitX-2.239,high+2.02,z,.012,.348,.28,z===-30.82?0x68807b:0x393a3b)
  }
- b(-.735,high+1.41,-29.71,.057,.06,.53,metal)
- for(const x of [-5.15,-.69])b(x,high+.061,-29.93,.11,.122,1.02,trim)
- b(-5.15,high+.061,dropEdge+downSetback/2,.11,.122,downSetback,trim)
- b(-.71,high+1.41,-29.98,.16,.52,.25,0xd0bb84)
+ b(splitX+2.185,high+1.41,-29.71,.057,.06,.53,metal)
+ for(const x of [splitX-2.23,splitX+2.23])b(x,high+.061,-29.93,.11,.122,1.02,trim)
+ b(splitX-2.23,high+.061,dropEdge+downSetback/2,.11,.122,downSetback,trim)
+ b(splitX+2.21,high+1.41,-29.98,.16,.52,.25,0xd0bb84)
  for(const y of [1.295,1.58]){
   const button=new Mesh(new CylinderGeometry(.061,.061,.059,18),new MeshStandardMaterial({color:red}))
   button.rotation.z=Math.PI/2
-  button.position.set(-.808,high+y,-29.98)
+  button.position.set(splitX+2.112,high+y,-29.98)
   scene.add(button)
  }
  const panel=new Shape()
@@ -2273,7 +2292,7 @@ export function buildTour(b,scene){
  b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
  for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)
  for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,-26.84,.006,.78,.01,grout)
- for(const x of galleryPiers){
+ for(const x of [-.44,...galleryPiers]){
   b(x,high+1.521,-29.09,.444,3.042,.563,tile)
   b(x,high+.062,-29.09,.46,.124,.575,trim)
   for(let j=1;j<13;j++)b(x,high+j*.23,-29.09,.45,.006,.575,grout)
@@ -2287,7 +2306,7 @@ export function buildTour(b,scene){
   b(center-.329,high+1.053,-29.19,.036,.184,.064,metal)
  }
  // Stop each sill at the adjacent door reveal.
- for(const [a,d] of [[-.21,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
+ for(const [a,d] of [[afterStairWindow,sillEnd],[-.21,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
   const x=(a+d)/2,w=d-a
   b(x,high+1.83,-29.285,w,1.64,.055,glass)
   b(x,high+1.023,-29.176,w,.052,.234,0xb4b0a2)
