@@ -8,11 +8,11 @@ import {eastFacade,galleryCeiling} from '../buildings/zhongxiao/zhongxiao.js'
 import {westStreetFacade} from '../environment/walk-details.js'
 
 export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,scene,light,metal,red,glass,originX,solar}){
- for(const [name,l,t,b,e,n] of roofs){
+ for(const [name,westPx,t,b,e,n,l=westPx] of roofs){
   const south=name.startsWith('忠孝樓')
   const wing=south?(name.endsWith("東棟")?wings.east:wings.west):null
   // East lower classroom starts beyond the open bay beside the steps.
-  const left=wing===wings.east?16.8:X(l)
+  const left=wing===wings.east?16.8:X(westPx)
   const x=(left+X(b))/2,w=X(b)-left,d=wing?wing.body:(e-t)*scale,z=wing?wing.north+wing.walk+d/2:Z((t+e)/2),H=l===365?xinyiRoof:n*3.7
   if(wing===wings.west){
    block(x-1.9,z,w-3.8,d)
@@ -120,11 +120,13 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   if(north&&k>0)continue
   const wall=south||lab?0xb8b4aa:west?0xe1d7bb:north?0xd3ccb5:0xdad7c9
   const depth=south?wing.walk:west?1.32:east&&k===3?2.4:east?1.12:1.7
-  const bays=Math.round(len/(west?4.3:north?5.6:4.9)),span=len/bays
+  // Retain the index of each verified room from the bridge end.
+  const first=wing===wings.west?1:0
+  const bays=first+Math.round(len/(west?4.3:north?5.6:4.9)),span=len/(bays-first)
   face(0,1.85,.035,len,3.69,.07,wall)
   face(0,3.52,depth/2,len,.32,depth+.25,wall)
-  for(let j=0;j<bays;j++){
-  const u=(j+.5)*span-len/2
+  for(let j=first;j<bays;j++){
+  const u=(j-first+.5)*span-len/2
   if(west&&(j<9||(k===2&&j<=10))){
    yanxiangCourt(face,u,span,k,j)
    continue
@@ -346,7 +348,7 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
     box(cx,v,cz+sign*sz/2,sx,height,thick,col)
    }
   }
-  const roofLeft=wing===wings.east?originX+left/scale:l
+  const roofLeft=wing===wings.east?originX+left/scale:westPx
   slab(roofLeft-1,t-1,b+1,e+1,.1,.3,deck)
   rim(roofLeft,t,b,e,frontWing?.52:l===365?.43:.73)
   // Roof access volumes are schematic. Heights are not survey measurements.
@@ -359,14 +361,14 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
    for(let j=0;j<5;j++)box(u,H+1.68+j*.08,v+.06,.91,.044,.08,0x9ea49b)
   }
   if(l===387)head(453,66,466,82,2.1)
-  if(l===235)head(239,310,263,336,2.65)
-  if(l===234)head(239,155,260,170,2.55)
+  if(l===235)head(250,310,279,335,2.65)
+  if(l===234)head(249,154,272,170,2.55)
   if(l===242){
    slab(341,66,364,149,.32,.13,0x67998b)
    slab(344,80,354,91,.64,.55,0xd3d8c4)
    slab(344,98,354,108,.64,.55,0xd3d8c4)
   }
-  if(l===234)slab(236,290,282,302,.37,.22,0x78988a)
+  if(l===234)slab(249,290,295,302,.37,.22,0x78988a)
   if(l===365){
    head(388,96,399,122,1.45)
    head(526,97,536,127,2.35)
@@ -411,11 +413,11 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   }
   const arrays={
    387:[[421,65,449,82,2,1],[488,65,536,84,3,1]],
-   235:[[270,314,388,336,3,1]],463:[[477,320,526,338,1,2]],
-   234:[[237,176,279,286,1,5]],242:[[246,76,337,124,4,3]],
-   365:[[414,99,525,130,2,2]],560:[[564,83,619,126,4,1]],
-   562:[[568,184,594,264,2,6]],601:[[603,157,643,197,1,1]],
-   547:[[604,284,635,299,2,1],[619,306,636,360,1,2]]
+   235:[[282,313,390,335,3,1]],463:[[466,316,530,338,1,2]],
+   234:[[248,173,294,289,1,5]],242:[[247,77,339,88,4,1],[247,93,339,104,4,1],[247,109,339,128,4,1]],
+   365:[[410,98,520,110,2,1],[410,116,520,130,2,1]],560:[[564,83,619,134,4,1]],
+   562:[[568,183,595,264,2,6]],601:[[603,157,643,197,1,1]],
+   547:[[604,284,635,299,2,1],[619,305,636,362,1,2]]
   }
   for(const [a,c,f,g,nx,nz] of arrays[l]||[]){
    const lift=frontWing?1.55:l===234?.98:.5

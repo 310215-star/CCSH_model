@@ -267,7 +267,7 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  southwest(box,block)
  westOutlook(box)
  // Wide shade canopy and aerial roots on the southwest pedestrian corner.
- for(const [u,v] of [[-71.65,58.65],[-81.9,50],[-81.85,38.6]]){
+ for(const [u,v] of [[-71.65,58.65],[-82,53.4],[-81.85,35.15]]){
   root(u,v);block(u,v,.68,.68)
   const foot=new T.Vector3(u,0,v),fork=new T.Vector3(u-.12,3.4,v)
   limb(foot,fork,.95)

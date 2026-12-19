@@ -4,22 +4,22 @@ const {chromium}=require('playwright-core')
 const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
- [-57,47.8],[-79.41,47.8],[-79.41,52.44],[-46.1,52.44],[-46.1,39.67],[-49.84,39.67],[-58,39.67],[-58,36.82],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
+ [-57,47.8],[-79.8,47.8],[-79.8,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-36.98],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
  [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-27.95],[5,-27.95],[18.1,-27.95]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
-const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
+const grille=[[-52.49,44.57],[-58,44.57],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-25.32],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
 routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
-const sideBay=[[-53,39.67],[-52,39.67],[-52,43.95],[-51,44.69],[-51,49.75],[-51,43.13],[-46.1,43.13],[-46.1,39.67],[-50,39.67],[-50,43.95],[-50,39.67],[-48.12,39.67]]
+const sideBay=[[-53,44.57],[-51,44.57],[-51,49.75],[-51,49.86],[-46.1,49.86],[-51,49.86],[-51,44.57],[-46.1,44.57],[-46.1,39.67],[-46.1,44.57],[-50,44.57],[-48.12,44.57]]
 routes.push([0,sideBay],[0,[...sideBay].reverse()])
 // Facing south (+z), the branch to the left (+x) climbs, the right descends.
 const cabinet=[[-53.36,33.26],grille[3]]
 assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
 routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
-routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,39.67],[-53,39.67]]])
+routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
@@ -93,7 +93,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   window.stalls.push(ray.intersectObjects(parkingMeshes,false)[0]?.distance)
  }
  for(const off of [-2,0,2]){
-  const origin=new T.Vector3(coreX-45.99,floorY(-2)+.1,coreZ+6+off)
+  const origin=new T.Vector3(ramps[1].end+.51,floorY(-2)+.1,coreZ+6+off)
   const hit=new T.Raycaster(origin,new T.Vector3(0,1,0),0,3).intersectObjects(beamMeshes,false)[0]
   window.exitBeam.push(hit?.distance+.1)
  }
@@ -125,10 +125,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     for(const h of [.27,1.12,1.76])if(hit(-28.85,h,-19.66+sign*.59))errors.push(['Siwei passage',sign,h])
    }
    // The gate is on the far side of the low path, not across the apron.
-   if(!hit(-48.2,.82,54.64)||hit(-48.095,.82,54.64)||
+   if(!hit(-48.2,.82,54.22)||hit(-48.095,.82,54.22)||
       !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||
       hit(-52.425,1.36,54.02)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
-   if(!hit(-53.12,.845,42.7)||!hit(-52.27,1.1,38.76))errors.push(['red bay furniture'])
+   if(!hit(-53.12,.845,47.6)||!hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
    // 162848 01:10.45 and 170957 01:00. Two piers, one open sill.
    if(!hit(-49.28,1.64,45.67)||!hit(-49.28,1.64,49.1)||
       !hit(-49.28,.86,47.4))errors.push(['planter support'])
@@ -138,7 +138,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){
-    const z=36.965+col*.25
+    const z=41.865+col*.25
     for(let row=0;row<(col<7?10:7);row++){
      const y=4.115+row*.25
      if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.125))errors.push(['grille bar',col,row])
@@ -152,19 +152,19 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 170957 00:28.5 resolves the high transom above the solid return.
    for(let i=0;i<10;i++)for(let j=0;j<3;j++){
     const x=-59.044+i*.232,y=4.395+j*.24
-    if(hit(x,y,40.56)||!hit(x-.116,y,40.56)||!hit(x,y-.12,40.56))errors.push(['south grille',i,j])
-    if(!hit(x,4.12,40.56))errors.push(['missing wall below grille',i])
+    if(hit(x,y,45.46)||!hit(x-.116,y,45.46)||!hit(x,y-.12,45.46))errors.push(['south grille',i,j])
+    if(!hit(x,4.12,45.46))errors.push(['missing wall below grille',i])
    }
-   if(hit(-58.25,5.56,38.65))errors.push(['old divider at stair turn'])
-   for(const z of [37.36,37.61,37.86]){
-    const y=2.18-(z-37.36)*.5
+   if(hit(-58.25,5.56,43.55))errors.push(['old divider at stair turn'])
+   for(const z of [42.26,42.51,42.76]){
+    const y=2.18-(z-42.26)*.5
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }
    // Open steelwork over the car ramp, including the shared corner.
-   if(!hit(-56.877,3.08,38.807))errors.push(['missing corner upright'])
+   if(!hit(-56.877,3.08,43.707))errors.push(['missing corner upright'])
    const rods=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-    Math.abs(m[12]+55.075)<.001&&Math.abs(m[14]-38.807)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+3.45)<.001)
+    Math.abs(m[12]+55.075)<.001&&Math.abs(m[14]-43.707)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+3.45)<.001)
    rods.sort((a,b)=>a[13]-b[13])
    if(rods.length!==3||Math.abs(rods[0][10])>.02||Math.abs(rods[1][10])>.02||Math.abs(rods[2][10])<.03)errors.push(['well guard profile',rods.length])
    for(const h of [-5,-4,-3]){
@@ -564,7 +564,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,du,dv] of [[-60.14,36,-.05,0],[-59.81,35.74,0,-.05],[-59.81,36.16,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
-   for(const [u,v] of [[-55.1,38.55],[-54.96,38.55],[-54.23,39.33]]){
+   for(const [u,v] of [[-55.1,40.54],[-54.96,40.54],[-54.23,39.33],[-54.23,41.55],[-54.23,44.23]]){
     if(!solid(u,4.61,v))errors.push(['missing guard',u,v])
     for(let d=0;d<.41;d+=.025)if(solid(u,5.13,v+d))errors.push(['blocked view',u,v+d])
    }
@@ -600,6 +600,12 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(Math.abs(ty-tourHeight(1,m[12],tz))>.0001)errors.push(['wood slope',tz,ty])
    }
   }
+  // Sample the actual sheared slabs at the walker, including the two
+  // grades either side of the planter.
+  const apronSlopes=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+   (Math.abs(m[12]+51.175)<.001&&Math.abs(m[14]-45.625)<.001&&m[9])||
+   (Math.abs(m[12]+46.305)<.001&&Math.abs(m[14]-50.945)<.001&&m[0]>5.38&&m[9]<0))
+  if(k===0&&apronSlopes.length!==2)errors.push(['missing apron slope'])
   const slabs=solids.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
@@ -617,7 +623,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]-y)<.0001)
     const onTimber=deck===1&&timber.some(m=>Math.abs(x-m[12])<=m[0]/2&&Math.abs(z-m[14])<=m[10]/2+.0001&&
      Math.abs(m[13]+m[5]/2+(z-m[14])*m[9]/m[10]-y)<.0001)
-    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onRamp&&!onNorth&&!onTimber&&!slabs.some(m=>
+    const onApron=deck===0&&apronSlopes.some(m=>Math.abs(x-m[12])<=m[0]/2+.001&&Math.abs(z-m[14])<=m[10]/2+.001&&
+     Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]+(z-m[14])*m[9]/m[10]-y)<.035)
+    if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onApron&&!onRamp&&!onNorth&&!onTimber&&!slabs.some(m=>
      Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }

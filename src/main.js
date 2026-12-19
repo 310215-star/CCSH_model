@@ -174,10 +174,10 @@ function frame(now){
   routeHint.textContent=(deck===0?'西棟一樓 · 往西上二樓':z< -41.19?'教資中心 · 往上走請循扶手轉彎':floor+' · '+(z>12?'木坡道與白磚走廊':x< -42?'西側連廊與木橋':x<6?'四維樓與信義樓外廊':'教資中心'))+' · 高差推估'
  }
  // The toilet landing belongs to the grille stair, not the timber ramp.
- if(deck===0&&x>=-59.19&&x<=-49.2&&z>=36.82&&z<=40.61&&tourHeight(deck,x,z)!==undefined){
+ if(deck===0&&x>=-59.19&&x<=-49.2&&z>=41.72&&z<=45.51&&tourHeight(deck,x,z)!==undefined){
   routeHint.hidden=topView
   routeHint.textContent='西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
- }else if((deck===1||deck===2)&&x>=westShift-64.2&&x<=-51.64&&z>=(deck===1?35.9:38.62)&&z<=42.62){
+ }else if((deck===1||deck===2)&&x>=westShift-64.2&&x<=-51.64&&z>=(deck===1?35.9:43.52)&&z<=47.52){
   routeHint.textContent=deck===1&&x>westShift-59?'方格牆梯 · 二樓平台｜從木櫃面向健康路，左上三樓、右下一樓':'西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
  }
  if(deck<0&&active===null){

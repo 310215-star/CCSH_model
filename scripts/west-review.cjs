@@ -1,0 +1,118 @@
+const {chromium}=require('playwright-core'),fs=require('fs')
+const folder=process.env.REVIEW_DIR || 'references/west297/'
+fs.mkdirSync(folder,{recursive:true})
+const down=[[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],[-55.35,39.64,'fork',1.57,-.12],[-58,39.64,'corridor',3.14,-.1],[-57.58,41.04,'approach',-3.04,-.30],[-58,43.55,'turn',-2.1,-.4],[-58,44.57],[-55.32,44.57],[-55.45,44.28,'well',-.06,-.81],[-55.32,44.57],[-53.78,44.57,'170957-50',-1.74,-.37],[-51.5,44.57],[-51.64,48.27,'170957-59',-2.19,-.27],[-51.5,48.41,'gate',-2.63,-.18],[-51.5,44.57],[-46.1,44.57],[-46.1,52.44,'side290',.94,.01],[-47.82,52.44],[-47.82,53.89,'gate290',.91,-.09],[-47.82,52.44],[-47.62,51.41,'162848-71',.44,-.15],[-46.1,51.41],[-46.1,50.7,'162848-72',.06,-.05]]
+const up=[[-46.1,52.44],[-46.1,49.86],[-48.65,49.86,'100416-38',-.54,-.08],[-49.65,49.86],[-50,49.75,'100416-40',.54,-.14],[-50.65,47.41,'100416-42',.26,-.23],[-51.5,44.57],[-58,44.57,'grille',.5,.05],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,43.21,'upper',3.14,-.16],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
+const lane=[[-46.1,52.44],[-49.3,52.44,'lane',1.21,.27],[-50.18,52.15,'red',.84,-.22],[-55.6,52.74,'mid',1.64,-.10],[-61.1,52.61,'end',1.59,-.13],[-76.6,52.44,'mirror',1.48,-.14],[-78.55,52.44,'turnDoor',.8,-.17],[-79.8,52.44,'back',-1.57,-.12],[-79.8,50.8,'door',.67,-.23],[-79.8,47.8,'mouth',-1.47,-.23],[-78.7,47.8,'start',-1.57,-.3],[-64,47.8,'descent',-1.57,-.41],[-62.06,47.8,'drain',-1.57,-.53],[-55.48,47.8,'rail',-.88,-.4],[-53,47.8,'over',-.73,-.48],[-51,47.8,'endRail',-.65,-.59],[-48.55,47.8],[-48.55,46.3,'downcar',-.44,-.58],[-48.55,47.8],[-55.4,47.8,'reverse',1.57,-.09],[-79.8,47.8],[-79.8,52.44],[-46.1,52.44]]
+const car=[[-82,42],[-71,42,'drive',-1.57,-.09],[-66,42],[-62,42,'car',-1.57,-.27],[-55.45,42,'half',-1.57,-.32],[-42,42,'flat',-1.57,0],[-40,42,'bikeDeck',-2.66,.55],[-46,42,'out',1.57,.16],[-67,42],[-82,42]]
+// Use the same projection and eye height for every frame, including the well.
+function sample(keys,prefix){
+ const shots=[]
+ for(let t=keys[0][0];t<keys.at(-1)[0];t+=.5){
+  const j=keys.findIndex(k=>k[0]>t),a=keys[j-1],b=keys[j],f=(t-a[0])/(b[0]-a[0])
+  const [u,v,yaw,pitch]=a.slice(1).map((v,n)=>v+(b[n+1]-v)*f)
+  shots.push([u,v,prefix+String(shots.length).padStart(3,'0'),yaw,pitch])
+ }
+ return shots
+}
+const stairKeys=[[25, -55.35, 39.64, 1.57, -0.22], [26, -56.72, 39.64, 1.95, -0.41], [27, -57.68, 40.1, 2.6, -0.52], [29, -57.58, 41.04, 3.24, -0.3], [30, -57.69, 41.9, 3.15, -0.55], [32, -57.7, 43.64, 3.15, -0.48], [33, -57.7, 44.21, 3.55, -0.48], [34, -57.65, 44.5, 4.23, -0.51], [36, -57.08, 44.55, 4.76, -0.53], [38, -56.25, 44.57, 4.78, -0.44], [39, -55.56, 44.52, 5.12, -0.47], [40, -55.45, 44.39, 6.07, -0.7], [41, -55.45, 44.32, 6.22, -0.79], [42.5, -55.45, 44.28, 6.223, -0.81], [43.5, -55.45, 44.28, 6.26, -0.83], [44, -55.4, 44.33, 5.7, -0.59], [45, -55.15, 44.41, 4.76, -0.61], [48, -54.11, 44.5, 4.69, -0.61], [50, -53.78, 44.57, 4.54, -0.37], [51, -53.33, 44.57, 4.58, -0.16], [53, -52.74, 44.62, 4.37, -0.6], [54, -52.48, 44.77, 4.13, -0.79], [55, -52.26, 45.11, 3.56, -0.51], [57, -51.88, 46.44, 3.65, -0.19], [59, -51.64, 48.27, 4.09, -0.27], [60, -51.64, 48.34, 4.12, -0.28]]
+const bikeKeys=[[94, -64.778, 48.25, -0.86, -0.65], [95, -64.778, 47.8, -1.34, -0.33], [96, -64.298, 47.8, -1.48, -0.25], [99, -61.207, 47.8, -1.55, -0.32], [101, -58.701, 47.8, -1.56, -0.46], [101.55, -58.077, 47.8, -1.54, -0.58], [102, -57.406, 47.8, -1.38, -0.39], [103, -56.16, 47.8, -0.82, -0.49], [104, -55.13, 47.8, -1.47, -0.15], [105, -53.97, 47.8, -1.58, -0.18], [107, -51.61, 47.8, -1.87, -0.3], [108, -50.47, 47.8, -0.94, -0.44], [109, -49.49, 47.8, -0.56, -0.54], [110, -48.28, 47.8, -1.42, -0.22]]
+// Survey the same sightlines in both directions, without zoom or camera offsets.
+const streetKeys=[
+ [108,-47.82,53.89,.94,-.3],[109,-48.33,52.7,1.27,-.28],[111,-49.05,52.15,1.62,-.32],
+ [112,-49.38,52.15,1.33,-.26],[114,-50.18,52.15,.84,-.22],[116,-52.18,52.16,1.12,-.14],
+ [117,-53.52,52.25,1.28,-.13],[120,-58.28,52.4,1.49,-.17],[122,-61.6,52.4,1.38,-.21],
+ [124,-64.3,52.4,.66,-.3],[125,-64.79,51.8,.35,-.29],[128,-64.79,48.25,-.76,-.3]]
+const gateKeys=[
+ [70.5,-47.82,53.89,.91,-.09],[71,-47.62,52.96,.44,-.15],[72,-46.1,51.41,.06,-.05],
+ [73,-46.1,51.41,.59,.84],[74,-46.1,51.41,1.05,.72],[75,-46.1,51.41,1.13,.29],
+ [76,-46.42,51.7,1.42,-.42],[77,-47.3,52.44,1.53,-.93],[78,-48.6,52.44,1.39,-.23],
+ [80,-51.27,52.44,1.47,-.06],[82,-54.1,52.44,1.39,.54],[83,-55.44,52.44,1.34,.62],
+ [84,-56.8,52.44,1.47,.02],[87,-61.25,52.44,1.48,-.13],[89,-64.2,52.44,1.21,-.22],
+ [90,-64.7,52.44,.2,-.21]]
+const reverseKeys=[
+ [21,-64.1,52.44,-1.52,-.18],[23,-61.4,52.44,-1.57,-.21],[26,-57.5,52.44,-1.55,-.18],
+ [29,-53.5,52.44,-1.33,-.13],[31,-50.7,52.44,-1.61,-.22],[33,-48.1,52.44,-1.96,-.19],
+ [35,-46.3,52.44,-1.62,-.11],[36,-46.1,51.8,-.71,-.12],[37,-46.1,50.78,.14,-.15],
+ [37.5,-47.8,49.86,.36,-.25],[38,-48.65,49.86,.58,-.39],[39,-49.65,49.86,.84,-.78],[40,-50,49.75,.54,-.14],
+ [41,-50.4,48.65,.47,-.18],[43,-50.65,47.41,.26,-.23]]
+// Reproject only the walk coordinates between fixed landmarks.
+// Times mark corresponding features, not measured walking speeds.
+for(const keys of [streetKeys,gateKeys,reverseKeys,bikeKeys]){
+ const anchor=keys===bikeKeys?-56.81:-53.35
+ for(const key of keys){
+  const u=key[1]
+  if(u<anchor){
+   const f=Math.min(1,(anchor-u)/(anchor+64.79))
+   key[1]-=15.01*f+(keys===bikeKeys?3.69*(1-f):0)
+  }else if(keys===bikeKeys&&u< -54.06)key[1]-=3.69*(-54.06-u)/2.75
+ }
+}
+const fromGate=[1,...down.slice(0,down.findIndex(p=>p[2]==='gate290')).map(([x,z])=>[x,z])]
+const frames=process.argv.includes('--street')?[
+ [...fromGate,...sample(streetKeys,'west')],
+ [...fromGate,...sample(gateKeys,'gate')],
+ [0,[-79.8,47.8],[-79.8,52.44],...sample(reverseKeys,'east')]
+]:process.argv.includes('--film')?[
+ [1,[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],...sample(stairKeys,'s')],
+ [1,...down.map(([u,v])=>[u,v]),[-46.1,52.44],[-79.8,52.44],[-79.8,48.25],...sample(bikeKeys,'b')]
+]:[[0,[-90,45,'street',-1.57,.15]],[1,...down,...lane.slice(1),...up.slice(1)],[0,...car]]
+;(async()=>{
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ const p=await browser.newPage({viewport:{width:640,height:360}})
+ p.on("pageerror",e=>console.error(e.message));const root=process.cwd()+'/src';const src=fs.readFileSync(root+'/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ window.piers=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>Math.abs(m[12]+58)<=Math.abs(m[0])/2&&m[14]+m[10]/2>36.85&&m[14]-m[10]/2<41.72&&m[13]+m[5]/2>3.75&&m[13]-m[5]/2<5.5).map(m=>[12,13,14,0,5,10].map(i=>m[i].toFixed(3)).join(' '))
+ import {relief} from './core/oblique.js'
+ window.roofCheck=(tilt=false)=>{
+ const top=new T.OrthographicCamera(X(0),X(850),-Z(0),-Z(700),.1,400)
+ top.position.set(0,150,0);top.up.set(0,0,-1);top.lookAt(0,0,0)
+ r.setPixelRatio(1);r.setSize(850,700,false)
+ if(tilt){
+  // Apply world shear before the top view, leaving y=0 fixed.
+  top.updateMatrixWorld()
+  const shear=new T.Matrix4()
+  shear.elements[4]=-scale*relief.east/relief.referenceHeight
+  shear.elements[6]=-scale*relief.south/relief.referenceHeight
+  top.projectionMatrix.multiply(top.matrixWorldInverse).multiply(shear).multiply(top.matrixWorld)
+  top.projectionMatrixInverse.copy(top.projectionMatrix).invert()
+ }
+ drawCampus(top)
+ return r.domElement.toDataURL('image/jpeg',.96).split(',')[1]
+ }
+ window.walkStats={steps:0,maxRise:0}
+ window.step=([k,u,v,t,a,d])=>{
+ if(k!=null){deck=k;active=null;x=u;z=v}
+ const startX=x,startZ=z,n=Math.ceil(Math.hypot(x-u,z-v)/.05)
+ for(let i=1;i<=n;i++){
+ const X=startX+(u-startX)*i/n,Z=startZ+(v-startZ)*i/n
+ const prev=walkHeight()
+ move(X,Z)
+ if(Math.abs(prev-walkHeight())>.19)throw Error("jump "+[x,z,prev,walkHeight()]);window.walkStats.steps++
+ window.walkStats.maxRise=Math.max(window.walkStats.maxRise,Math.abs(prev-walkHeight()))
+ if(Math.hypot(x-X,z-Z)>.001)throw Error('blocked '+[deck,x,z,u,v])
+ }
+ window.level=[deck,walkHeight()];if(t==null)return
+ cam.zoom=1;cam.fov=60;cam.updateProjectionMatrix();cam.position.set(x,walkHeight()+1.65,z);cam.rotation.set(d,a,0,'YXZ')
+ drawCampus(cam);r.shadowMap.autoUpdate=false
+ return r.domElement.toDataURL('image/jpeg',.93).split(',')[1]
+ }`
+ const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:root},bundle:true,write:false}).outputFiles[0].text
+ await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
+ await p.goto('file://'+process.cwd()+'/index.html')
+
+ if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
+ for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
+ const data=await p.evaluate(arg=>window.step(arg),[i?null:k,...pt])
+ const level=await p.evaluate(()=>window.level)
+ console.log(pt[0],pt[1],level)
+ if(['rail','over','downcar','reverse'].includes(pt[2])&&(level[0]!==-1||level[1]!==-3.1))throw Error('B1 must be level after drain')
+ if(pt[2]==='flat'&&(level[0]!==-2||level[1]!==-6.2))throw Error('B2 landing')
+ if(pt[2]==='well'&&level[0]!==0)throw Error('wrong stair flight')
+ if(data)fs.writeFileSync(folder+pt[2]+'.jpg',Buffer.from(data,'base64'))
+ }
+ console.log(await p.evaluate(()=>window.walkStats))
+ if(!process.argv.includes('--film')&&!process.argv.includes('--street'))fs.writeFileSync(folder+'oblique.jpg',Buffer.from(await p.evaluate(()=>window.roofCheck(true)),'base64'))
+ fs.writeFileSync(folder+'roof.jpg',Buffer.from(await p.evaluate(()=>window.roofCheck()),'base64'))
+}finally{await browser.close()}
+})()

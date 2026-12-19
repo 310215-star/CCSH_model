@@ -4,15 +4,18 @@ import {TorusGeometry} from 'three'
 export const linkX=-46.1,half=2.46
 export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
 export const recessCut=[linkX-half-1.57,linkX-half+.04,.004,3.19,41.26,46.31]
+// 100416 00:35–40. One shared apron across the passage, level beside the pier.
+export const apronTop=50.05,apronFoot=51.84
+export const sideGrade=z=>.07+.346*Math.min(1,Math.max(0,(apronFoot-z)/(apronFoot-apronTop)))
 export function linkHeight(x,z){
  const inBay=z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half
  if((!inBay&&Math.abs(x-linkX)>half)||z<31.46||z>50.77)return null
- if(z>46.78)return .07+.32*(50.77-z)/3.99
+ if(z>46.78)return z<49.4?.39+.026*(z-46.78)/2.62:sideGrade(z)
  return .36*Math.min(1,(z-31.46)/8.21)+.03*Math.min(1,Math.max(0,(z-39.67)/5.13))
 }
 export function linkFree(x,z){
  if(z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half+.48)
-  return z>41.64&&z<45.39&&x>linkX-half-1.19
+  return z>43.65&&z<45.1&&x>linkX-half-1.19
  if(z<30||z>50.77||Math.abs(x-linkX)>half+.14)return null
  return Math.abs(x-linkX)<half-.48
 }
@@ -33,7 +36,7 @@ export function westLink(b,grade){
   b(-48.78,2.63,mid,1.12,.19,bay,trim)
  }
  b(-48.13,2.8,21,.22,.22,19.6,0x645a51)
- const step=(50.77-31.46)/110
+ const step=(49.4-31.46)/110
  for(let j=0;j<110;j++){
   const z=31.46+(j+.5)*step,h=linkHeight(linkX,z)
   b(linkX,h-.034,z,2*half,.068,step+.0002,z<33?0xb97e69:trim)
@@ -42,22 +45,20 @@ export function westLink(b,grade){
   const x=linkX+sign*(half-.082)
   if(sign>0)b(x,1.65,35.83,.164,3.24,10.26,stone)
   else{
-   b(x,1.65,35.98,.164,3.24,10.56,stone)
-   // The sill and its two plants are built on the stair side of this bay.
-   b(x-.77,1.65,41.26,1.57,3.24,.16,stone)
-   b(x-.77,3.31,43.78,1.57,.24,5.04,trim)
-   for(let i=0;i<26;i++){
-    const mid=41.26+(i+.5)*5.05/26
-    b(x-.77,linkHeight(x-.77,mid)-.17,mid,1.57,.34,5.05/26+.0002,trim)
-   }
+   // Continue the passage wall on the outer face of the planter.
+   b(-49.09,1.65,37.035,.18,3.24,12.67,stone)
+   b(-48.78,3.31,43.78,.44,.24,5.04,trim)
+   b(-48.78,.15,41.26,.44,.38,10,trim)
    // Close the gap to the shared planter at the outer post.
-   b(-48.78,.164,47.78,.44,.32,3.04,stone)
+   const [edge]=b(-48.78,.403-.095,48.09,.44,.19,2.62,trim)
+   edge.elements[9]=.026
+   b(-48.78,.295,46.52,.44,.19,.52,trim)
   }
   if(sign>0){
    b(x,.59,45.445,.164,1.15,8.97,stone)
    b(x,1.19,45.445,.22,.065,8.97,trim)
   }
-  for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(x,1.74,z,.39,3.48,.55,stone)
+  for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(sign<0?-49.195:x,1.74,z,.39,3.48,.55,stone)
  }
  for(const z of [31,35.98,40.96,46.03]){
   b(linkX,3.11,z,4.92,.4,.55,stone)

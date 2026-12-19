@@ -1,7 +1,8 @@
+import {streetBay} from '../environment/west-bay.js'
 import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
 import {subtractBoxes,openings,eastDeck} from '../routes/east-route.js'
-import {entranceGeometry} from '../buildings/parking/vehicle-entry.js'
+import {entranceGeometry,ramps,portalX} from '../buildings/parking/vehicle-entry.js'
 import {linkCut,recessCut,arcadeCut,trackRamp,westLink} from '../routes/west-link.js'
 import {eastWash,washCut,doorCut} from '../buildings/zhongxiao/east-wash.js'
 import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
@@ -11,10 +12,10 @@ import {buildTour,cuts as tourCuts} from '../routes/dec18-route.js'
 export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage}){
  const portalCuts=[
   [-82,-59.8,-.38,3.1,37.8,43.8],
-  [-82,-61.56,-.38,3.12,46.24,49.15],
-  [-78.5,-61.56,-1.92,.55,49.15,50.12],
-  [-80.78,-61.56,-3.11,3.37,45.78,46.47],
-  [-80.6,-78.6,-.01,2.9,49.1,53.98],
+  [-82,ramps[0].end,-.38,3.12,46.24,49.15],
+  [-78.5,ramps[0].end,-1.92,.55,49.15,50.12],
+  [-80.78,ramps[0].end,-3.11,3.37,45.78,46.47],
+  [portalX,portalX+2.58,-.01,2.9,49.1,53.98],
   [-80.6,-66,.01,2.9,51.63,54.03]
  ]
  openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],portalCuts)
@@ -32,6 +33,7 @@ export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage
  sharedStair(box,scene)
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
+ streetBay(box,block)
  buildTour(box,scene)
  xinyiFront(box,scene,block)
  const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)

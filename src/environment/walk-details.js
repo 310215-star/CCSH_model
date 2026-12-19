@@ -1,3 +1,4 @@
+import {westBay} from './west-bay.js'
 import * as T from 'three'
 import {readingWash} from '../buildings/zhongxiao/west-service.js'
 // Locations based on 20261217_162848, 163307, 164050. Coordinates are
@@ -24,26 +25,27 @@ export {pavingHeight}
 export function streetWalk(b,block){
  const edge=0xbdbab0
  // Clip the paving at the separate raised platform.
- for(let i=0;i<121;i++){
-  const dx=i<40?19/40:39/81,x=i<40?-68+(i+.5)*dx:-49+(i-39.5)*dx,h=pavingHeight(x)
+ for(let i=40;i<121;i++){
+  const dx=39/81,x=-49+(i-39.5)*dx,h=pavingHeight(x)
   // West paving starts at the stair apron. The lower entrance
   // strip next to the guard room keeps its own street alignment.
-  const north=i<40?44.8:47.42
-  if(i>=31&&i<40)continue
-  if(i>=40&&x<walkEnd)continue
+  const north=47.42
+  if(x<walkEnd)continue
   b(x,h/2-.002,north+2.88,dx,h-.004,5.76,0xc47c5c)
 
   for(let j=0;j<24;j++)b(x-dx/2+j%2*dx/2,h,north+.12+j*.24,.009,.005,.233,0xc5987e)
-  if(i<40?i%3===0:(i-78)%3===0){
-   const length=Math.min(3,(i<40?31:121)-i)*dx
+  if((i-78)%3===0){
+   const length=Math.min(3,121-i)*dx
    for(let j=0;j<=24;j++)b(x+(length-dx)/2,h+.001,north+j*.24,length,.004,.009,0xbd8569)
   }
  }
+ // End the bay at its structural wall. The bike ramp occupies the west end.
+ const screenX=westBay.outer
+ b((screenX+westBay.wall)/2,.207,47.49,westBay.wall-screenX,.414,5.38,stone)
  // Continuous tile module between the stair and the exposed kerb.
- b(-51.1375,.151,48.505,4.275,.302,4.11,stone)
- b(-51.1375,.357,48.505,4.275,.11,4.11,0xc5987e)
- for(let i=0;i<12;i++)for(let j=0;j<11;j++)
-  b(-53.1+i*.35,.414,46.62+j*.335,.341,.008,.325,[0xa96150,0xab6452,0xb06a56][(i+j*2)%3])
+ b(-51.1375,.151,48.315,4.275,.302,3.73,stone)
+ b(-51.1375,.357,48.315,4.275,.11,3.73,stone)
+ // Finish tiles are generated once in dec18-route, up to the grey border.
  bicyclePaving(b)
  b(-20.35,.064,53.5,20.7,.075,.64,stone)
  b(-22.06,.06,55.59,24.12,.1,2.37,0x61533e)
@@ -56,8 +58,6 @@ export function streetWalk(b,block){
  for(let i=6;i<40;i++)for(let j=0;j<3;j++)b(-49.5+i+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
  // A break in the kerb allows the camera to leave the red pavers.
  b(-54.8,.034,51.71,22.4,.072,2.3,edge)
- b(-72.45,.033,52.88,12.9,.072,2.22,edge)
- b(-79.63,.033,51.35,1.45,.072,5.26,edge)
  function parapet(x,z,w,d,h){
   b(x,h/2,z,w,h,d,edge)
   b(x,h+.025,z,w+.036,.05,d+.036,0xb6b2a6)
@@ -66,54 +66,15 @@ export function streetWalk(b,block){
  // 162848 01:15–01:28. The raised return and the lower path have
  // separate edges. Leave the first part open before the planter begins.
  b(-48.77,.05,48.54,.46,.06,4.43,edge)
- b(-57.5,.211,50.38,17,.422,.4,stone)
+ b((westBay.wall-49)/2,.208,(50.18+westBay.edge)/2,-49-westBay.wall,.416,westBay.edge-50.18,stone)
  b(-49.1,.211,48.17,.22,.422,4.2,stone)
- block(-57.5,50.46,17,.18)
+ block((westBay.wall-49)/2,westBay.edge-.09,-49-westBay.wall,.18)
  block(-49.1,48.17,.2,4.2)
- parapet(-57.1,50.425,6.2,.22,1.08)
- b(-57.1,.56,49.93,6.2,.3,.77,0x574c3f)
- for(let j=0;j<17;j++){
-  const x=-60+j*.36
-  b(x,.91+j%3*.045,49.96,.39,.54,.68,j%2?0x54733c:0x456335)
-  for(let k=0;k<3;k++)b(x+.11*Math.sin(j+k),1.19+.12*Math.cos(j*k),50.11+.18*Math.cos(j+k),.14,.17,.13,k===1&&j%3===0?0xb3698a:0x72924d)
- }
- block(-57.1,49.93,6.2,.77)
- // Deep lintel, piers and shaded platform beside the side entrance.
- b(-55.4,3.53,46.94,13,.32,4.8,stone)
- b(-55.4,3.23,49.1,13,.51,.48,0x857f76)
- for(const x of [-49.28,-55.25,-61.42]){
-  b(x,1.75,49.1,.51,3.5,.51,stone)
-  b(x,3.16,46.45,.51,.46,5.4,stone)
-  for(let i=1;i<6;i++)b(x,.54*i,49.1,.516,.013,.516,0x79756f)
-  block(x,49.1,.51,.51)
- }
- for(const x of [-52.15,-58.25]){
-  b(x,3.31,46.83,1.22,.085,.23,ivory)
-  for(const dz of [0,.16])b(x,3.1,48.59+dz,5.96,.085,.085,metal)
- }
- for(const x of [-53.22,-52.66]){
-  for(const h of [.52,1.09])b(x,h,48.15,.54,.065,.45,0x718689)
-  for(const d of [-.23,.23])b(x+d,.8,48.15,.049,.57,.45,0x536669)
-  block(x,48.15,.54,.45)
- }
-
- plant(b,-54.41,49.2,.416)
- parapet(-66.38,51.01,.24,1.2,.96)
- parapet(-71.44,51.59,10.36,.22,.31)
- b(-71.45,.26,50.83,10.34,.26,1.3,0x584839)
- const shrub=new T.IcosahedronGeometry(1,0)
- for(let j=0;j<36;j++){
-  const x=-76.44+j*.286
-  for(let k=0;k<5;k++){
-   const phase=j*5+k
-   b(x+.055*Math.sin(phase),.47+Math.sin(phase*3.8)*.055,50.36+k*.232,.24,.151,.224,[0x466043,0x536b48,0x688249][phase%3],shrub)
-  }
- }
- block(-71.45,50.83,10.34,1.3)
+ // Hedge and mirror now meet the stair planter directly.
  // 170957 01:52–02:01. Rebuild the street screen after the
  // passage cut. Keep this collider on the outer edge of the new path.
  block(-57.39,54.01,17.1,.22)
- parapet(-72.2,54.24,12.7,.22,.4)
+
  // Narrow planted strip, enclosing bars and the drain at the turn.
  b(-54.8,.065,53.96,22.4,.12,1.93,0x61533e)
  for(let i=0;i<22;i++)b(-65.4+i*.68,.38,53.53,.74,.62,.86,0x54694a)

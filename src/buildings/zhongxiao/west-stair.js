@@ -1,6 +1,6 @@
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
-import {InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,Color,Float32BufferAttribute,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
+import {InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
 
 // Facing west at the cabinet wall: white-tiled stair on the right (north),
 // perforated stair on the left (south). Plan distances and risers estimated.
@@ -21,7 +21,7 @@ const extension=1.75
 export const inTableBay=(x,z)=>x>=-56.65&&x< -53.9&&z>=26.85&&z<31.06
 // 121318 125–179, 211–214: preserve the door plane and move both
 // flights together. Estimated from the two views, not a surveyed setback.
-export const southRunOffset=3.1
+export const southRunOffset=3.1+4.9
 const shift=southRunOffset
 // 121318 155–163. The visible strip ends at the cleaning tools.
 // The continuation beyond the grille is not established.
@@ -254,36 +254,7 @@ export function westStair(b,scene,stoneMap=null){
    for(let i=0;i<=count;i++)piece(length*(i/count-.5),7.21,.093,7.02)
    for(let i=0;i<=25;i++)piece(0,base+i*.279,length,.09)
   }
-  // Daylight proxy behind the perforations until the outside setback is surveyed.
-  // 121318 144–161, 214: lower openings look into shade, upper ones
-  // receive sky light. Interpolate over height, not a lit square per hole.
-  const back=new BoxGeometry(alongZ?.02:length,6.86,alongZ?length:.02,alongZ?1:32,alongZ?8:24,1)
-  const colors=[],point=back.attributes.position
-  for(let i=0;i<point.count;i++){
-   const v=(point.getY(i)+3.43)/6.86
-   const warm=alongZ?new Color(0x86836d):new Color(0x91a385)
-   const tint=warm.lerp(new Color(0xfffdf0),Math.min(1,Math.max(0,(v-.28)*2.5)))
-   if(!alongZ){
-    // 121318 155–161. Light paving below a broken strip of greenery.
-    const u=point.getX(i)
-    const leaves=.5+.25*Math.cos(4*u+23*v)+.25*Math.sin(8*u-31*v)
-    const band=Math.max(0,1-Math.abs(v-.36)/.17)
-    tint.set(0xfffcef).lerp(new Color(0x849950),band*leaves)
-    tint.multiplyScalar(.79+.21*Math.cos(1.9*u+12*v)**2)
-   }
-   colors.push(tint.r,tint.g,tint.b)
-  }
-  back.setAttribute('color',new Float32BufferAttribute(colors,3))
-  const glow=new Mesh(back,new MeshBasicMaterial({vertexColors:true,toneMapped:false}))
-  glow.position.set(x-(alongZ?.45:0),7.16,z+(alongZ?0:.41))
-  // Leave the east return clear above the first-floor flight.
-  if(!alongZ){
-   // Keep the light backing behind the grille, out of the shared lobby.
-   // The inside edge of the 2F landing is at local x = -59.
-   glow.scale.x=(length/2+1)/length
-   glow.position.x-=(length/2-1)/2
-  }
-  scene.add(glow)
+
  }
  whitePassage(b,lowerLevel,scene)
  for(const k of [1,2]){
@@ -1178,6 +1149,13 @@ export function westStair(b,scene,stoneMap=null){
    for(let j=0;j<=3;j++)b(edge-n*run*j/3,landing+upperRise*j/3+.46,z+.068,.043,.92,.043,steel)
    screen(-64.09,z,4,true)
    screen(-60,39.6+shift,8.2,false)
+   // 162848 01:13.5. A concrete jamb returns from the tall perforated
+   // stair screen to the recessed gallery. Leave the balcony open.
+   const face=39.6+shift,back=face-1.20
+   b(-55.635,7.2,(face+back)/2,.39,7,face-back+.12,stone)
+   for(const y of [3.88,7.19,10.49])
+    b(-60, y,face+.04,8.2,.36,.20,stone)
+   for(const x of [-64.02,-59.94])b(x,7.2,face+.04,.28,7,.20,stone)
    // 121318 125–137: narrow lit strip, equipment beside the turn.
    b(-57.49,top+1.65,37.77+shift/2,.14,3.3,3.48+shift,stone)
    // Close the gap behind the extinguisher at the change of wall line.

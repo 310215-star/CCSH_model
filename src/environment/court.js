@@ -1,3 +1,4 @@
+import {westBay} from "./west-bay.js"
 import {siwei,siweiHeight} from '../buildings/west/siwei.js'
 import * as T from 'three'
 import {coreX,coreZ,wellHalf,wellDepth} from '../routes/stairway.js'
@@ -252,6 +253,8 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   if(passage!==null)return passage
   const entryY=siweiHeight(x,z)
   if(entryY)return entryY
+  // The mirror return meets a level threshold, outside the raised brick apron.
+  if(x>=westBay.portal&&x<westBay.portal+2.5&&z>=46.46&&z<54)return .07*Math.max(0,Math.min(1,(z-48.8)/.7))
   const base=grade(x,z)
   if(x>=-68&&x<=-10&&z>=(x<=-49?44.8:x>=-43.64&&x< -30.7?44.76:47.42)&&z<=(x<=-49?50.56:x>=-43.64&&x< -30.7?54.38:53.18))return pavingHeight(x)
   if(x<=-43.6&&x>=-66&&z>50.56&&z<=52.86||x< -66&&x>=-79&&z>=51.77&&z<=53.99||x< -78.9&&x>=-80.35&&z>=48.72&&z<=53.98)return .07

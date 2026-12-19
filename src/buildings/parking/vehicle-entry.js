@@ -1,14 +1,19 @@
+import {westBay} from '../../environment/west-bay.js'
 import * as T from 'three'
 
 // World metres. 162848 01:27–01:46 shows the narrow ramp, drain and
 // railing. 03:20 and 140322 constrain the car lane, not its gradient.
+// 162848 01:34–42, 100416 00:10–17. Set out both runs from the
+// inner portal. The level street approach is provisional, not part of either run.
+export const portalX=westBay.portal
+const lip=portalX+1.5
 export const ramps=[
- {level:-1,z:47.8,half:1.35,start:-78.5,end:-61.56,drop:3.1},
- {level:-2,z:40.8,half:3,start:-79,end:-50.06,drop:6.2,lowerRun:7,lowerGrade:.15}
+ {level:-1,z:47.8,half:1.35,start:lip,end:westBay.drain,drop:3.1},
+ {level:-2,z:40.8,half:3,start:lip,end:-44.76,drop:6.2,lowerRun:6.5,lowerGrade:.15}
 ]
 // Shared opening below the west stair. Only the exposed shoulder is
 // wider here. Keep the existing through lane and its driving limits.
-export const carOpening={west:-56.8,east:-53.48,north:36.03,south:38.74}
+export const carOpening={west:-56.8,east:-53.48,north:36.03,south:43.64}
 export function rampY(r,x){
  if(r.lowerRun){
   const split=r.end-r.lowerRun,rise=r.lowerRun*r.lowerGrade
@@ -21,32 +26,27 @@ export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
 export function entryFree(level,x,z){
- // Test the open leaves before the wide vehicle approach overrides the walls.
- if(level===0&&(Math.abs(x+80.39)<.36&&Math.abs(z-49.44)<.74||
-   Math.abs(x+80.26)<.78&&Math.abs(z-46.59)<.35))return false
+ // Return from the low walkway around the blue mirror.
+ if(level===0){
+  if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
+  if(x>=portalX+.64&&x<lip&&z>47.45&&z<53.53)return true
+  if(x>=lip&&x< -59.8&&z>49.1&&z<51.93)return false
+  if(x>=lip&&x< -59.8&&z>=51.93&&z<53.53)return true
+  if(x>portalX-.4&&x< -48.6&&z>=53.53&&z<54.6)return false
+  if(Math.abs(x-portalX)<.46&&Math.abs(z-40.8)<.38)return false
+ }
  for(const r of ramps){
   if(level===r.level&&x<r.end+.15){
    return x>=r.start-.16&&Math.abs(z-r.z)<r.half-.24
   }
   if(level!==0)continue
   if(x> -84.9&&x<r.start&&Math.abs(z-r.z)<r.half-.24){
-   return !(r.level===-2&&Math.abs(x+81)<.48&&Math.abs(z-r.z)<.37)
+   return true
   }
   if(x>=r.start&&x<r.end&&Math.abs(z-r.z)<r.half+.2)return false
  }
  // Keep the lower planter and its piers out of the raised walkway.
  if(level===0&&x>=ramps[0].start-.3&&x<=ramps[0].end+.3&&z>49.11&&z<50.43)return false
- // Test new parapets before overriding the original corner building footprint.
- if(level===0){
-  if(x> -78.69&&x< -76.26&&z>49.48&&z<51.93)return false
-  if(x> -76.96&&x< -65.92&&Math.abs(z-51.59)<.45)return false
-  if(x> -78.89&&x< -65.51&&Math.abs(z-54.24)<.45)return false
-  if(Math.abs(x+65.89)<.44&&z>52.76&&z<54.65)return false
-  if(z>49.48&&z<53.93&&x< -80.16&&x> -80.96)return false
- }
- // The filmed approach follows the wall, turns north and doubles back.
- if(level===0&&x> -80.56&&x< -78.83&&z>47.4&&z<54.02)return true
- if(level===0&&x> -80.56&&x< -66&&z>51.78&&z<54.02)return true
  return null
 }
 export function entranceGeometry(scene,b,block){
@@ -97,7 +97,7 @@ export function entranceGeometry(scene,b,block){
     s.fragmentShader='varying vec3 rampPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
      vec2 p=rampPoint.xz;
      float spill=smoothstep(-56.85,-55.85,p.x)*(1.-smoothstep(-54.26,-53.37,p.x))
-       *smoothstep(36.03,36.83,p.y)*(1.-smoothstep(38.43,40.1,p.y));
+       *smoothstep(36.03,36.83,p.y)*(1.-smoothstep(43.33,44.1,p.y));
      outgoingLight+=spill*(diffuseColor.rgb*.46+vec3(.023,.021,.018));
      #include <opaque_fragment>`)
    }
@@ -151,8 +151,8 @@ export function entranceGeometry(scene,b,block){
    if(car)b(mid,1.52,side,len,3.08,.18,grey)
   }
   // Threshold drain across each lane.
-  b(e-.1,-drop+.026,z,.24,.036,2*w,0x373839)
-  for(let i=-w+.06;i<w;i+=.047)b(e-.1,-drop+.05,z+i,.24,.017,.014,steel)
+  b(e+.12,-drop-.018,z,.24,.036,2*w,0x373839)
+  for(let i=-w+.06;i<w;i+=.047)b(e+.12,-drop-.005,z+i,.24,.017,.014,steel)
   if(car){
    // 01:43: dark transverse strips end immediately before the drain.
    // The visible bands cover approximately 35% of the pitch.
@@ -163,7 +163,7 @@ export function entranceGeometry(scene,b,block){
    }
    for(let x=a+.5;x<ramps[0].end-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
    for(const s of [-1,1])slope(r,a,ramps[0].end,z+s*2.64,.08,.017,.012,ivory)
-   for(let x=a+3;x< -44.56;x+=5){
+   for(let x=a+3.85;x< -41.16;x+=2.65){
     // The beam grid continues over the flat aisle beyond the drain.
     // The covered approach meets the garage soffit at the B1 landing.
     const underside=x<ramps[0].end?3.12:-.285
@@ -177,12 +177,12 @@ export function entranceGeometry(scene,b,block){
    daylight.position.set(a+10,rampY(r,a+10)+2.24,z)
    scene.add(daylight)
    // Close the underground ceiling beyond the entrance building.
-   b(-70,3.23,z,20,.22,6.02,grey)
+   b((portalX-61.56)/2,3.23,z,-61.56-portalX,.22,6.02,grey)
    continue
   }
   // 162848 01:29–01:36. A deep horizontal reveal with a perforated
   // back ends at a solid web. Only the second reveal contains a pipe.
-  const north=z-w,gate=-80.78,web=a+4.58,screenEnd=web+.19
+  const north=z-w,gate=portalX,web=a+2.13,screenEnd=web+.19
   const span=(l,h,y,depth,height,thickness,color=grey)=>
    b((l+h)/2,y,north-depth,h-l,height,thickness,color)
   function holes(l,h,bottom,top,depth){
@@ -230,8 +230,8 @@ export function entranceGeometry(scene,b,block){
   // Reveal and jambs cast a shadow above the red main.
   for(const x of [screenEnd+.08,e-.12])
    b(x,rampY(r,x)+1.13,north-.14,.15,.62,.28,grey)
-  for(let j=0;j<5;j++){
-   const u=screenEnd+.78+2.22*j
+  for(let j=0;screenEnd+.42+.88*j<pipeEnd;j++){
+   const u=screenEnd+.42+.88*j
    b(u,rampY(r,u)+1.02,north-.192,.046,.166,.16,steel)
   }
   const pipe=new T.CylinderGeometry(.068,.068,1,12)
@@ -252,23 +252,14 @@ export function entranceGeometry(scene,b,block){
   b(e-.05,.17,z,.46,.56,2.94,grey)
   b(e+.12,.461,z,.17,.046,2.95,steel)
   block(e-.05,z,.46,2.94)
-  const columns=[screenEnd+.15,e-.18]
-  for(const x of columns){
-   b(x,1.68,z+w+.27,.52,3.36,.52,grey)
-   for(let j=1;j<6;j++)b(x,j*.565,z+w+.27,.526,.012,.526,steel)
-   block(x,z+w+.27,.52,.52)
-  }
-  for(const x of [e,e+5.8,e+11.6]){
+  // The south edge shares the west bay pier, not a second arcade.
+  const columns=[westBay.outer,westBay.end]
+  for(const x of [e]){
    b(x,1.72,pier,.55,3.44,.56,grey)
    block(x,pier,.55,.56)
    b(x,3.14,z,.54,.43,3.68,grey)
    for(let j=1;j<6;j++)b(x,j*.565,pier,.556,.012,.566,steel)
   }
-  b(e+5.8,3.44,z,12.14,.22,3.81,grey)
-  b(e+5.8,3.19,z+w+.22,12.14,.34,.47,grey)
-  for(const dz of [-.29,.29])b(e+5.8,2.87,z+dz,12,.077,.045,steel)
-  for(let i=0;i<47;i++)b(e+i*.255,2.85,z,.035,.048,.6,steel)
-  for(let i=0;i<4;i++)b(e+5.8,2.94,z-.19+i*.12,12,.058,.073,0x494641)
   for(let i=0;i<3;i++)b(e-3.45,.618+i*.052,north+.017,6.3,.04,.04,steel)
   b(e-.37,1.98,north-.038,.043,2.81,.043,steel)
   const notice=document.createElement('canvas')
@@ -295,9 +286,9 @@ export function entranceGeometry(scene,b,block){
   wall(a,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
   wall(a,e,z+w+.56,.76,x=>coping(x)-.48,coping)
   wall(a,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
-  for(const x of columns)b(x,coping(x)/2,z+w+.27,.52,.6-coping(x),.52,grey)
+  for(const x of columns)b(x,coping(x)/2,49.42,westBay.pier,-coping(x),westBay.pier,grey)
   const clump=new T.IcosahedronGeometry(1,0)
-  for(let i=0;i<54;i++){
+  for(let i=0;i*.302<len-.48;i++){
    const x=a+.31+i*.302
    if(columns.some(p=>Math.abs(p-x)<.52))continue
    b(x,coping(x)+.24,z+w+.56,.36,.48,.52,0x475f35)
@@ -315,8 +306,8 @@ export function entranceGeometry(scene,b,block){
   }
   b(e-.32,-.394,z,.019,.37,.216,0xd4cbb9)
   // Crossbars and outer frame of the threshold drain.
-  for(const dx of [-.214,-.10,.014])b(e+dx,-drop+.059,z,.017,.012,2*w,steel)
-  for(const dz of [-.68,0,.68])b(e-.10,-drop+.059,z+dz,.24,.012,.019,steel)
+  for(const dx of [.006,.12,.234])b(e+dx,-drop-.001,z,.017,.012,2*w,steel)
+  for(const dz of [-.68,0,.68])b(e+.12,-drop-.001,z+dz,.24,.012,.019,steel)
   for(const s of [-1,1])b(e-.322,-.39,z+s*1.356,.026,.39,.043,ivory)
   b(e-.34,-.39,z,.026,.24,.33,ivory)
 
@@ -331,17 +322,17 @@ export function entranceGeometry(scene,b,block){
  }
  // Shutters are raised for exploration. Retain fascia, jambs, upper bars.
  for(const z of [37.62,40.8,43.98,46.24,49.35]){
-  b(-81,1.59,z,.45,3.22,z===40.8?.23:.32,grey)
-  block(-81,z,.45,.26)
+  b(portalX,1.59,z,.45,3.22,z===40.8?.23:.32,grey)
+  block(portalX,z,.45,.26)
  }
  for(const [z,w] of [[39.22,2.93],[42.38,2.93],[47.8,2.72]]){
-  b(-81,2.69,z,.37,.48,w,0xb7b9b5)
-  b(-81.22,2.85,z,.07,.21,.36,0x332e34)
-  b(-81.27,2.85,z,.036,.09,.07,0xdd4947)
-  for(let j=0;j<4;j++)b(-81.22,2.45+j*.057,z,.04,.013,w,steel)
+  b(portalX,2.69,z,.37,.48,w,0xb7b9b5)
+  b(portalX-.22,2.85,z,.07,.21,.36,0x332e34)
+  b(portalX-.27,2.85,z,.036,.09,.07,0xdd4947)
+  for(let j=0;j<4;j++)b(portalX-.22,2.45+j*.057,z,.04,.013,w,steel)
  }
- b(-81,1.5,45.12,.41,3,2.04,grey)
- b(-81.23,1.64,45.16,.05,.65,1.16,ivory)
+ b(portalX,1.5,45.12,.41,3,2.04,grey)
+ b(portalX-.23,1.64,45.16,.05,.65,1.16,ivory)
  const sign=document.createElement('canvas');sign.width=512;sign.height=288
  const ctx=sign.getContext('2d')
  ctx.fillStyle='#eeeae5';ctx.fillRect(0,0,512,288)
@@ -350,52 +341,48 @@ export function entranceGeometry(scene,b,block){
  ctx.font='41px sans-serif';ctx.fillText('家齊高中',394,267)
  const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace
  const board=new T.Mesh(new T.PlaneGeometry(1.16,.65),new T.MeshBasicMaterial({map:tex}))
- board.position.set(-81.265,1.64,45.16);board.rotation.y=-Math.PI/2;scene.add(board)
- b(-81.25,1.02,45.15,.08,.33,.16,steel)
- b(-81.27,2.27,46.19,.1,.2,.14,0xbe3933)
+ board.position.set(portalX-.265,1.64,45.16);board.rotation.y=-Math.PI/2;scene.add(board)
+ b(portalX-.25,1.02,45.15,.08,.33,.16,steel)
+ b(portalX-.27,2.27,46.19,.1,.2,.14,0xbe3933)
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
- b(-72.43,.039,52.89,12.86,.062,2.21,grey)
- b(-79.57,.039,51.6,1.92,.062,4.79,grey)
- b(-79.48,.073,49.56,1.94,.015,.31,0x443f38)
- for(let j=0;j<44;j++)b(-80.41+j*.043,.088,49.56,.018,.019,.3,steel)
- for(let i=0;i<33;i++)b(-80.43+i*.445,1.14,54.32,.22,1.54,.23,grey)
- b(-79.55,.215,54.24,2.16,.43,.24,grey)
- b(-80.62,.225,52.78,.23,.45,2.86,grey)
- b(-80.62,1.04,51.68,.24,2.08,2.9,grey)
- b(-80.62,2.38,49.78,.24,.254,1.45,grey)
- for(let j=0;j<5;j++)b(-79.58,.072,50.02+j*.81,1.89,.004,.009,0x827e77)
- for(let i=0;i<3;i++)b(-80.62,1.14,52.99+i*.44,.24,1.54,.226,grey)
- for(const y of [.18,.257]){
-  b(-80.47,y,52.68,.034,.034,2.62,steel)
-  b(-73.28,y,53.99,14.4,.034,.034,steel)
- }
- block(-77.48,50.71,1.74,1.76)
- // Slotted corner fence follows the bend toward the open side gate.
- b(-77.48,.18,50.71,1.74,.36,1.76,grey)
+ // 170957 02:03. The mirror is on the inside of the two right turns.
+ b((portalX+1.44),.035,51.72,2.42,.07,4.44,grey)
+ const [threshold]=b((portalX+1.44),0,49.15,2.42,.07,.7,grey)
+ threshold.elements[9]=.07
+ b((portalX+1.44),.073,49.56,1.94,.015,.31,0x443f38)
+ for(let j=0;j<44;j++)b((portalX+0.51)+j*.043,.088,49.56,.018,.019,.3,steel)
+ b((portalX+0.33),1.04,51.31,.24,2.08,2.16,grey)
+ b((portalX+0.33),2.38,49.78,.24,.254,1.45,grey)
+ b((portalX+0.96),.215,54.03,1.5,.43,.24,grey)
+ for(let i=0;i<4;i++)b((portalX+0.37)+i*.36,1.25,54,.25,1.69,.24,grey)
+ for(let i=0;i<5;i++)b(portalX+.33,1.04,52.46+i*.34,.24,2.08,.16,grey)
+ for(const y of [.18,.257])b((portalX+0.49),y,52.68,.034,.034,2.62,steel)
+ block((portalX+3.38),50.71,1.62,1.76)
+ b((portalX+3.38),.18,50.71,1.62,.36,1.76,grey)
  // Raised mirror base, with a grating on the paving below the turn.
  const round=new T.CylinderGeometry(1,1,1,24)
  for(let i=0;i<10;i++){
-  const x=-76.79+.24*Math.sin(i*2.4),z=51.26-i*.15
+  const x=(portalX+4.11)+.24*Math.sin(i*2.4),z=51.26-i*.15
   b(x,.53,z,.34,.34,.34,0x3c653c)
   for(let j=0;j<6;j++)b(x+.17*Math.sin(j*2.4),.704+.11*Math.sin(i+j),z+.17*Math.cos(j*2.4),.149,.171,.163,j%2?0x537948:0x69804a)
  }
- b(-78.28,.081,51.67,.42,.025,.288,steel)
- for(let j=0;j<10;j++)b(-78.46+j*.04,.097,51.67,.017,.008,.281,grey)
- b(-77.62,.404,50.7,.56,.105,.56,0x90acbc,round)
- b(-77.62,1.69,50.7,.087,2.51,.087,0x93a9b0,round)
- b(-77.62,.74,50.7,.092,.64,.092,0x80a6bf,round)
+ b((portalX+2.62),.081,51.67,.42,.025,.288,steel)
+ for(let j=0;j<10;j++)b((portalX+2.44)+j*.04,.097,51.67,.017,.008,.281,grey)
+ b((portalX+3.28),.404,50.7,.56,.105,.56,0x90acbc,round)
+ b((portalX+3.28),1.69,50.7,.087,2.51,.087,0x93a9b0,round)
+ b((portalX+3.28),.74,50.7,.092,.64,.092,0x80a6bf,round)
  const disk=round.clone().rotateZ(Math.PI/2)
- b(-77.62,2.96,50.7,.14,.5,.5,grey,disk)
- b(-77.54,2.96,50.7,.022,.445,.445,0x91a3a5,disk)
+ b((portalX+3.28),2.96,50.7,.14,.5,.5,grey,disk)
+ b((portalX+3.36),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
  // 170957 02:12–18. Looking downhill the screen is on the left.
  // The mirror stands beside the open hedge, without a second screen.
  // The dark leaf faces the planter. The open shutter remains passable.
- b(-80.425,1.17,50.75,.09,2.2,1.03,0x303c49)
- b(-80.369,1.51,50.7,.028,.158,.34,ivory)
- b(-80.36,1.14,51.34,.075,2.18,.072,steel)
- b(-80.36,1.85,51.34,.12,.21,.19,0x635c54)
- b(-80.4,1.15,51.52,.26,2.3,.22,grey)
- b(-80.35,.385,51.46,.07,.45,.067,steel)
- b(-80.35,.21,51.69,.07,.056,.48,steel)
+ b((portalX+0.475),1.17,50.75,.09,2.2,1.03,0x303c49)
+ b((portalX+0.531),1.51,50.7,.028,.158,.34,ivory)
+ b((portalX+0.54),1.14,51.34,.075,2.18,.072,steel)
+ b((portalX+0.54),1.85,51.34,.12,.21,.19,0x635c54)
+ b((portalX+0.5),1.15,51.52,.26,2.3,.22,grey)
+ b((portalX+0.55),.385,51.46,.07,.45,.067,steel)
+ b((portalX+0.55),.21,51.69,.07,.056,.48,steel)
 }
