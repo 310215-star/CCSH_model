@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
-const folder=process.env.REVIEW_DIR || 'references/west306/'
+const folder=process.env.REVIEW_DIR || 'references/west307/'
 fs.mkdirSync(folder,{recursive:true})
 const down=[[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],[-55.35,39.64,'fork',1.57,-.12],[-58,39.64,'corridor',3.14,-.1],[-57.58,41.04,'approach',-3.04,-.30],[-58,43.55,'turn',-2.1,-.4],[-58,44.57],[-55.32,44.57],[-55.45,44.28,'well',-.06,-.81],[-55.32,44.57],[-53.78,44.57,'170957-50',-1.74,-.37],[-51.5,44.57],[-51.64,48.27,'170957-59',-2.19,-.27],[-51.5,48.41,'gate',-2.63,-.18],[-51.5,44.57],[-46.1,44.57],[-46.1,52.44,'side290',.94,.01],[-47.82,52.44],[-47.82,53.89,'gate290',.91,-.09],[-47.82,52.44],[-47.62,51.41,'162848-71',.44,-.15],[-46.1,51.41],[-46.1,50.7,'162848-72',.06,-.05]]
 const up=[[-46.1,52.44],[-46.1,49.86],[-48.65,49.86,'100416-38',-.54,-.08],[-49.65,49.86],[-50,49.75,'100416-40',.54,-.14],[-50.65,47.41,'100416-42',.26,-.23],[-51.5,44.57],[-58,44.57,'grille',.5,.05],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,43.21,'upper',3.14,-.16],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
@@ -72,7 +72,9 @@ for(const keys of [bikeKeys,secondDescent,climbKeys,lane]){
   if(x> -79.5&&x< -48.55)key[i]+=6.25*Math.min(1,(x+79.5)/11,(-48.55-x)/8)
  }
 }
-const frames=process.argv.includes('--garage')?[
+const courtSweep=[[-.456,-.168],[-.246,-.176],[-.09,-.196],[-.018,-.24],[-.02,-.274],[-.06,-.3]]
+ .map(([yaw,pitch],i)=>[-41.25,31.79,'court'+(149+i),yaw,pitch])
+const frames=process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[

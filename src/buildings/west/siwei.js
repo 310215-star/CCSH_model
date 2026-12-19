@@ -140,5 +140,9 @@ export function siwei(box,block,scene,grade){
  }
  const slope=.32
  mesh(new T.BoxGeometry(19.4,.18,6.8),-1,12.47,-27.6,0xb6bb90).rotation.x=slope
- for(let i=0;i<10;i++)mesh(new T.BoxGeometry(1.78,.09,2.85),-9.28+i*1.84,13.02,-28.79,0x4f5672).rotation.x=slope
+ // 140832 #151. Exposed strips separate the three southern groups.
+ for(let i=0;i<9;i++){
+  const group=Math.floor(i/3)
+  mesh(new T.BoxGeometry(1.92,.09,2.85),-1+(group-1)*6.4+(i%3-1)*1.96,13.02,-28.79,0x4f5672).rotation.x=slope
+ }
 }

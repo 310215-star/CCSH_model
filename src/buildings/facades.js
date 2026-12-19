@@ -1,4 +1,4 @@
-import {yanxiangRoof} from '../core/oblique.js'
+import {yanxiangRoof,siweiPanels} from '../core/oblique.js'
 import {xinyiRoof} from './north/xinyi-front.js'
 import {eastSecondBay} from '../buildings/zhongxiao/zhongxiao.js'
 import {yanxiangCourt} from '../buildings/west/yanxiang.js'
@@ -366,7 +366,7 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   const yan=name==='雁翔樓'?yanxiangRoof(H,[roofLeft,t,b,e]):null
   if(yan)head(...yan.head,2.55)
   if(l===242){
-   slab(341,66,364,149,.32,.13,0x67998b)
+   slab(343,66,364,149,.32,.13,0x67998b)
    slab(344,80,354,91,.64,.55,0xd3d8c4)
    slab(344,98,354,108,.64,.55,0xd3d8c4)
   }
@@ -416,7 +416,7 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   const arrays={
    387:[[421,65,449,82,2,1],[488,65,536,84,3,1]],
    235:[[282,313,390,335,3,1]],463:[[466,316,530,338,1,2]],
-   242:[[247,77,339,88,4,1],[247,93,339,104,4,1],[247,109,339,128,4,1]],
+   242:siweiPanels(H),
    365:[[410,98,520,110,2,1],[410,116,520,130,2,1]],560:[[564,83,619,134,4,1]],
    562:[[568,183,595,264,2,6]],601:[[603,157,643,197,1,1]],
    547:[[604,284,635,299,2,1],[619,305,636,362,1,2]]

@@ -29,3 +29,11 @@ export function yanxiangRoof(height,bounds){
  }
  return {panels:fit([236,175,279,289],1.285),head:fit([236,153,259,169],2.98)}
 }
+
+// Four banks separated by three visible roof strips on each row.
+export function siweiPanels(height){
+ const [dx,dy]=correction(height+.805)
+ const banks=[[247,275],[277,296],[298,315],[317,334.5]]
+ return [[76,86],[88,102],[106,123]].flatMap(([c,g])=>
+  banks.map(([a,f])=>[a+dx,c+dy,f+dx,g+dy,1,1]))
+}
