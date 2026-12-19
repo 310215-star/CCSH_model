@@ -27,7 +27,10 @@ export function yanxiangRoof(height,bounds){
   return [Math.max(l+1,a+dx),Math.max(t+1,c+dy),
           Math.min(r-1,f+dx),Math.min(b-1,g+dy)]
  }
- return {panels:fit([236,175,279,289],1.285),head:fit([236,153,259,169],2.98)}
+ // Dark green roof and its shadow continue to row 289, beyond the modules.
+ const panels=fit([236,175,279,279],1.285)
+ const cuts=[175,200,221,241,261,279].map(y=>panels[1]+(y-175)*(panels[3]-panels[1])/104)
+ return {panels,cuts,head:fit([236,153,259,169],2.98)}
 }
 
 // Four banks separated by three visible roof strips on each row.

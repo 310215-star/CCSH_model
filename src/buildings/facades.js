@@ -428,14 +428,18 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
     for(const sign of [-1,1]){
      const u=mid+sign*(f-a)*scale/nx*.38
      box(u,H+lift+.02,Z((g+c)/2),.13,.16,(g-c)*scale-.55,metal)
-     for(let j=0;j<=nz;j++)box(u,H+.125+lift/2,Z(c+(g-c)*j/nz)-.42*(2*j/nz-1),.12,lift-.25,.12,metal)
+     for(let j=0;j<=nz;j++)box(u,H+.125+lift/2,Z(yan?yan.cuts[j]:c+(g-c)*j/nz)-.42*(2*j/nz-1),.12,lift-.25,.12,metal)
     }
    }
-   const sx=(f-a)*scale/nx,sz=(g-c)*scale/nz
-   const cols=Math.ceil(sx/1.7),rows=Math.ceil(sz/2.2)
-   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
-    for(let m=0;m<cols;m++)for(let q=0;q<rows;q++)
-     box(X(a)+(i+(m+.5)/cols)*sx,H+lift+.19,Z(c)+(j+(q+.5)/rows)*sz,(sx-.48)/cols-.035,.23,(sz-.48)/rows-.035,solar)
+   const sx=(f-a)*scale/nx,cols=Math.ceil(sx/1.7)
+   for(let j=0;j<nz;j++){
+    const start=yan?yan.cuts[j]:c+j*(g-c)/nz
+    const sz=yan?(yan.cuts[j+1]-start)*scale:(g-c)*scale/nz
+    const rows=Math.ceil(sz/2.2)
+    for(let i=0;i<nx;i++)
+     for(let m=0;m<cols;m++)for(let q=0;q<rows;q++)
+      box(X(a)+(i+(m+.5)/cols)*sx,H+lift+.19,Z(start)+(q+.5)/rows*sz,(sx-.48)/cols-.035,.23,(sz-.48)/rows-.035,solar)
+   }
   }
 
 
