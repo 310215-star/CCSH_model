@@ -1,3 +1,4 @@
+import {bikeShutter} from "./buildings/parking/shutter.js"
 import {yanxiangCourt} from './buildings/west/yanxiang.js'
 import {westMove,westY,westStair,southRunOffset} from './buildings/zhongxiao/west-stair.js'
 import {siwei} from './buildings/west/siwei.js'
@@ -68,6 +69,7 @@ picker.onchange=()=>{
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
+const shutter=bikeShutter(scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
 const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
@@ -102,7 +104,7 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
  return cam.zoom
 })
 const nav=input.view
-const walker=navigation({westShift,hitsHall,wings,lowGallery,walls,elevation})
+const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)
@@ -118,7 +120,8 @@ function frame(now){
  const f=nav.forward+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=nav.right+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
- const state=[deck,active,x,z,yaw,pitch,lookout,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
+ shutter.update(deck,x,z,topView||lookout)
+ const state=[shutter.closed,deck,active,x,z,yaw,pitch,lookout,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  if(!topView){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075))

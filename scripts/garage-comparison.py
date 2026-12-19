@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess as sp
 import io
 from PIL import Image, ImageDraw
-d=Path('references/west299')
+d=Path('references/west300')
 for prefix,num,start in [('b','162848',94),('climb','100416',6),('descent','170957',131)]:
  n=len(list(d.glob(prefix+'[0-9][0-9][0-9].jpg')))
  if not n:raise FileNotFoundError("Run node scripts/west-review.cjs --garage first")

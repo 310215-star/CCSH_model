@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
-const folder=process.env.REVIEW_DIR || 'references/west299/'
+const folder=process.env.REVIEW_DIR || 'references/west300/'
 fs.mkdirSync(folder,{recursive:true})
 const down=[[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],[-55.35,39.64,'fork',1.57,-.12],[-58,39.64,'corridor',3.14,-.1],[-57.58,41.04,'approach',-3.04,-.30],[-58,43.55,'turn',-2.1,-.4],[-58,44.57],[-55.32,44.57],[-55.45,44.28,'well',-.06,-.81],[-55.32,44.57],[-53.78,44.57,'170957-50',-1.74,-.37],[-51.5,44.57],[-51.64,48.27,'170957-59',-2.19,-.27],[-51.5,48.41,'gate',-2.63,-.18],[-51.5,44.57],[-46.1,44.57],[-46.1,52.44,'side290',.94,.01],[-47.82,52.44],[-47.82,53.89,'gate290',.91,-.09],[-47.82,52.44],[-47.62,51.41,'162848-71',.44,-.15],[-46.1,51.41],[-46.1,50.7,'162848-72',.06,-.05]]
 const up=[[-46.1,52.44],[-46.1,49.86],[-48.65,49.86,'100416-38',-.54,-.08],[-49.65,49.86],[-50,49.75,'100416-40',.54,-.14],[-50.65,47.41,'100416-42',.26,-.23],[-51.5,44.57],[-58,44.57,'grille',.5,.05],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,43.21,'upper',3.14,-.16],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
@@ -97,6 +97,20 @@ try{
  drawCampus(top)
  return r.domElement.toDataURL('image/jpeg',.96).split(',')[1]
  }
+ window.checkGate=()=>{
+ if(shutter.closed){shutter.toggle();return}
+ for(const side of [-1,1]){
+  const from=-81+side,to=-81-side
+  window.step([0,from,47.8])
+  shutter.update(deck,x,z,false)
+  shutter.toggle()
+  if(!shutter.closed||walker.resolve(0,null,from,47.8,to,47.8))throw Error('closed gate')
+  shutter.toggle()
+  window.step([null,to,47.8])
+ }
+ shutter.update(deck,x,z,false)
+ shutter.toggle()
+ }
  window.walkStats={steps:0,maxRise:0}
  window.step=([k,u,v,t,a,d])=>{
  if(k!=null){deck=k;active=null;x=u;z=v}
@@ -119,7 +133,9 @@ try{
  await p.goto('file://'+process.cwd()+'/index.html')
 
  if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
+ if(process.argv.includes('--garage'))await p.evaluate(()=>window.checkGate())
  for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
+ if(!i&&j===2&&process.argv.includes('--garage'))await p.evaluate(()=>window.checkGate())
  const data=await p.evaluate(arg=>window.step(arg),[i?null:k,...pt])
  const level=await p.evaluate(()=>window.level)
  console.log(pt[0],pt[1],level)

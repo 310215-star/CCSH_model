@@ -227,7 +227,7 @@ export function entranceGeometry(scene,b,block){
   // Deep reveal under the long coping, with a return at the first post.
   const pipeEnd=e-1.14
   // A continuous four-sided section avoids visible steps at grazing angles.
-  function wall(l,h,centerZ,thick,lower,upper){
+  function wall(l,h,centerZ,thick,lower,upper,color=grey){
    const shape=new T.BoxGeometry()
    const pos=shape.attributes.position
    for(let i=0;i<pos.count;i++){
@@ -235,35 +235,35 @@ export function entranceGeometry(scene,b,block){
     pos.setY(i,pos.getY(i)<0?lower(x):upper(x))
    }
    shape.computeVertexNormals()
-   b((l+h)/2,0,centerZ,h-l,1,thick,grey,shape)
+   b((l+h)/2,0,centerZ,h-l,1,thick,color,shape)
   }
   const floor=x=>rampY(r,x)-.16
   wall(a,screenEnd,north-.12,.24,floor,()=>.335)
   // Vertical reveal at the foot of the first opening.
   wall(web-.18,screenEnd,north-.15,.3,floor,()=>.66)
-  wall(screenEnd,e,north-.079,.158,floor,x=>rampY(r,x)+.84)
+  wall(screenEnd,e,north-.21,.42,floor,x=>rampY(r,x)+.935)
   // The shallower top of the opening starts at the wall seam. Keep
   // the web positive even where the upper run is close to grade.
-  const lintel=x=>Math.min(.59,rampY(r,x)+1.42)
-  wall(screenEnd,e,north-.14,.28,lintel,()=>.64)
-  wall(screenEnd,e,north-.33,.08,floor,()=>.64)
+  const lintel=x=>Math.min(.59,rampY(r,x)+1.33)
+  wall(screenEnd,e,north-.21,.42,lintel,()=>.64)
+  wall(screenEnd,e,north-.46,.08,floor,()=>.64,0x47413e)
   // Reveal and jambs cast a shadow above the red main.
   for(const x of [screenEnd+.08,e-.12])
    b(x,rampY(r,x)+1.13,north-.14,.15,.62,.28,grey)
   for(let j=0;screenEnd+.42+.88*j<pipeEnd;j++){
    const u=screenEnd+.42+.88*j
-   b(u,rampY(r,u)+1.02,north-.192,.046,.166,.16,steel)
+   b(u,rampY(r,u)+1.02,north-.368,.046,.166,.12,steel)
   }
   const pipe=new T.CylinderGeometry(.068,.068,1,12)
-  const joint=new T.Vector3(pipeEnd,rampY(r,pipeEnd)+1.02,north-.19)
+  const joint=new T.Vector3(pipeEnd,rampY(r,pipeEnd)+1.02,north-.33)
   function tube(p,q){
    const v=q.clone().sub(p),c=p.clone().lerp(q,.5)
    const m=b(c.x,c.y,c.z,1,v.length(),1,0xb73928,pipe)[0]
    m.makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())).scale(new T.Vector3(1,p.distanceTo(q),1)).setPosition(c)
   }
-  tube(new T.Vector3(screenEnd,rampY(r,screenEnd)+1.02,north-.19),joint)
-  tube(joint,joint.clone().setZ(north-.39))
-  b(pipeEnd,joint.y,north-.28,.186,.186,.046,steel,new T.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2))
+  tube(new T.Vector3(screenEnd,rampY(r,screenEnd)+1.02,north-.33),joint)
+  tube(joint,joint.clone().setZ(north-.5))
+  b(pipeEnd,joint.y,north-.408,.186,.186,.046,steel,new T.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2))
   b(e-.6,rampY(r,e-.6)+1.24,north-.27,.18,.15,.09,ivory)
   b(gate+.11,.77,north+.05,.24,1.54,.12,steel)
   // 01:36.35: the portal has a low upstand, with an open arcade behind.
@@ -347,7 +347,7 @@ export function entranceGeometry(scene,b,block){
   b(e+1,-.14,z,2,.26,2.75,grey)
   b(e+1,-1.56,z+1.36,2,3,.18,0xbec5b8)
  }
- // Shutters are raised for exploration. Retain fascia, jambs, upper bars.
+ // The B1 curtain moves independently. Retain fascia, jambs, upper bars.
  for(const z of [37.62,40.8,43.98,46.24,49.35]){
   b(portalX,1.59,z,.45,3.22,z===40.8?.23:.32,grey)
   block(portalX,z,.45,.26)
