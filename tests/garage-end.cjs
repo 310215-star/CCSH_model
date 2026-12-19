@@ -15,11 +15,11 @@ for(let u=10;u<14;u+=.1){
 }
 for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
 // Approach the east face of the hydrant and pass the opposite cycle recess.
-assert.equal(garageFree(-1,-59.84,11.65),false)
-assert.equal(garageFree(-1,-59.84,13),true)
-assert.equal(garageFree(-1,-59.42,11.65),true)
-assert.equal(garageFree(-1,-59.42,14.35),false)
-assert.equal(garageFree(-1,-60.75,13.76),false)
+assert.equal(garageFree(-1,-53.59,11.65),false)
+assert.equal(garageFree(-1,-53.59,13),true)
+assert.equal(garageFree(-1,-53.17,11.65),true)
+assert.equal(garageFree(-1,-53.17,14.35),false)
+assert.equal(garageFree(-1,-54.50,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
 for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
 for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
@@ -31,7 +31,7 @@ for(const u of [-43,-49]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
  assert.equal(garageFree(-1,u,11.16),false)
 }
-for(const u of [-60.5,-53.5,-40]){
+for(const u of [-54.25,-47.25,-40]){
  assert.equal(garageFree(-1,u,11.6),false)
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
@@ -70,7 +70,7 @@ const southPosts=boxes.filter(([x,y,z,w,h,d])=>
 assert.equal(southPosts.length,2)
 const [approach,threshold]=southPosts.map(b=>b[0]).sort((a,b)=>a-b)
 assert.equal(threshold,bike.end)
-assert.ok(approach> -73.2&&approach< -70,'post must pass between 02:18 and 02:20')
+assert.ok(approach>bike.start+.57*(bike.end-bike.start)&&approach<bike.start+.86*(bike.end-bike.start),'post must pass between 02:18 and 02:20')
 for(const post of southPosts)assert.ok(post[2]-post[5]/2>=bike.z+bike.half)
 // First opening has no pipe. Its successor contains a sloping run and an elbow.
 assert.equal(pipes.length,2)
@@ -88,11 +88,14 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-34.74)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-11.0)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-17.25)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
 }
+// A view over the first B1 rail must look down onto the striped car lane.
+for(let x=bikeRamp.end;x<=bikeRamp.end+4.44;x+=.05)
+ assert.ok(r.exports.rampY(carRamp,x)<-bikeRamp.drop)
 const share=(-55.45-carRamp.start)/(carRamp.end-carRamp.start)
 assert.ok(share>.68&&share<.71)
 assert.ok(Math.abs(carRamp.lowerGrade-.15)<.01)

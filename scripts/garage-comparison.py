@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess as sp
 import io
 from PIL import Image, ImageDraw
-d=Path('references/west303')
+d=Path('references/west304')
 for prefix,num,start in [('b','162848',94),('climb','100416',6),('descent','170957',131)]:
  n=len(list(d.glob(prefix+'[0-9][0-9][0-9].jpg')))
  if not n:raise FileNotFoundError("Run node scripts/west-review.cjs --garage first")
@@ -14,3 +14,14 @@ for i,(file,t,label) in enumerate([('descent',5,'170957  02:16'),('b',8.5,'16284
  a=Image.open(io.BytesIO(sp.check_output(['ffmpeg','-loglevel','error','-ss',str(t),'-i',str(d/(file+'.mp4')),'-frames:v','1','-f','image2pipe','-vcodec','mjpeg','-'])))
  out.paste(a,(0,i*396));ImageDraw.Draw(out).text((15,i*396+366),label+' '*78+'3D    60 deg    1x',font_size=18)
 out.save(d/'comparison.jpg',quality=94)
+
+# Keep the earlier world coordinates visible next to the landmark-based walk.
+audit=Image.new('RGB',(1920,4*396),'#162521')
+for i,n in enumerate([8,14,17,28]):
+ pair=Image.open(io.BytesIO(sp.check_output(['ffmpeg','-loglevel','error','-ss',str(n/2),'-i',str(d/'b.mp4'),'-frames:v','1','-f','image2pipe','-vcodec','mjpeg','-'])))
+ audit.paste(pair.crop((0,0,640,360)),(0,i*396))
+ audit.paste(Image.open(d/f'fixed{n:03}.jpg'),(640,i*396))
+ audit.paste(pair.crop((640,0,1280,360)),(1280,i*396))
+ for col,title in enumerate([f'162848   {94+n/2:.1f} s','Original X/Z   60 deg   1x','Grate-based route   60 deg   1x']):
+  ImageDraw.Draw(audit).text((col*640+15,i*396+366),title,font_size=18)
+audit.save(d/'positions.jpg',quality=94)

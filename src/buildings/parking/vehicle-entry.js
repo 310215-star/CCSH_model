@@ -43,7 +43,7 @@ export function rampY(r,x){
 }
 // The upper car ramp needs an independent opening until the slab soffit
 // clears the lane. The B1 landing extends alongside that opening.
-export const carRoofStart=ramps[1].start+16
+export const carRoofStart=Math.max(ramps[1].start+16,ramps[0].end+.3)
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
@@ -207,7 +207,7 @@ export function entranceGeometry(scene,b,block){
   }
   // 162848 01:29–01:36. A deep horizontal reveal with a perforated
   // back ends at a solid web. Only the second reveal contains a pipe.
-  const north=z-w,gate=portalX,web=a+2.13,screenEnd=web+.19
+  const north=z-w,gate=portalX,web=a+3.34,screenEnd=web+.19
   const span=(l,h,y,depth,height,thickness,color=grey)=>
    b((l+h)/2,y,north-depth,h-l,height,thickness,color)
   function holes(l,h,bottom,top,depth){
@@ -336,7 +336,7 @@ export function entranceGeometry(scene,b,block){
    block(x,49.42,westBay.pier,westBay.pier)
    for(let j=-2;j<=5;j++)if(j*.565>coping(x))b(x,j*.565,49.42,westBay.pier+.006,.012,westBay.pier+.006,steel)
   }
-  b((e+westBay.end)/2,3.55,47.66,westBay.end-e,.30,3.96,grey)
+  // Street canopy starts directly above the drain.
   const clump=new T.IcosahedronGeometry(1,1)
   for(let i=0;a+.23+i*.22<e-.44;i++){
    const x=a+.23+i*.22

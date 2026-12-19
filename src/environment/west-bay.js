@@ -4,9 +4,9 @@ const tile=.35, wall=-53.35, pier=.52
 const west=wall-pier/2, east=-49.28
 // Street threshold, B1 landing and stair wall are independent survey anchors.
 // Trial run from 162848 01:34–42 and 100416 00:10–17. Keep the stair pier independent.
-const portal=-81, drain=-68.5, mirror=portal+3.28
-const rampPier=drain-3.5
-const planterEnd=west-8*tile, end=-62.25
+const portal=-81, drain=-62.25, mirror=portal+3.28
+const rampPier=drain-5.5
+const planterEnd=west-8*tile, end=drain
 const edge=43.37+20*tile+.5
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
@@ -16,7 +16,8 @@ export function streetBay(b,block){
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
  const next=westBay.outer
  const postZ=x=>x<=next?49.42:49.1
- for(const x of [east,west,next,end]){
+ // The ramp module supplies the shared end column down to the coping.
+ for(const x of [east,west,next]){
   const z=postZ(x)
   b(x,1.85,z,pier,3.7,pier,concrete)
   // The high landing turns through this bay. Stop the transverse beam at its cheek.
