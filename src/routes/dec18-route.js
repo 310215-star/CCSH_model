@@ -2341,7 +2341,7 @@ export function buildTour(b,scene){
   b(center-.329,high+1.053,-29.19,.036,.184,.064,metal)
  }
  // Stop each sill at the adjacent door reveal.
- for(const [a,d] of [[afterStairWindow,sillEnd],[coolerWindow,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
+ for(const [a,d] of [[afterStairWindow,sillEnd],[coolerWindow,1.9],[2.36,5.25],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
   const x=(a+d)/2,w=d-a
   b(x,high+1.83,-29.285,w,1.64,.055,glass)
   b(x,high+1.023,-29.176,w,.052,.234,0xb4b0a2)

@@ -284,7 +284,7 @@ export function surfaces(){
   if(c===0x585b61)return slate
   if(c===0x55565a)return liftFloor
   if(c===0xb1b6bb||c===0x65578b||c===0x777363)return alloy
-  if(glassColors.has(c)&&h>.45)return pane
+  if(glassColors.has(c)&&(h>.45||c===0x445463&&h===.276))return pane
   if((c===0x918c85||c===0x65666a)&&(h<.1||h===.21&&d>2))return polished
   if(floorColors.has(c))return paving
   if(tiles.has(c)&&h>.25&&Math.max(w,d)>.28)return tile
@@ -294,16 +294,31 @@ export function surfaces(){
  const glass=new T.MeshStandardMaterial({roughness:.18,metalness:.23})
  const target=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const probe=new T.CubeCamera(.35,540,target)
+ // One static view of the trees across the study, shared by all its panes.
+ const studyTarget=new T.WebGLRenderTarget(512,256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+ const studyCamera=new T.PerspectiveCamera(100,2,.08,150)
+ studyCamera.position.set(9.1,northLevels[1]+1.75,-29.02)
+ studyCamera.rotation.y=Math.PI
+ studyCamera.updateMatrixWorld()
+ const studyProjection=new T.Matrix4().multiplyMatrices(studyCamera.projectionMatrix,studyCamera.matrixWorldInverse)
  glass.onBeforeCompile=s=>{
+  s.uniforms.studyView={value:studyTarget.texture}
+  s.uniforms.studyProjection={value:studyProjection}
   s.uniforms.court={value:target.texture}
   s.vertexShader='varying vec3 pointWS;\n'+s.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\npointWS=(instanceMatrix*vec4(position,1.)).xyz;')
-  s.fragmentShader='varying vec3 pointWS;uniform samplerCube court;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.fragmentShader='varying vec3 pointWS;uniform samplerCube court;uniform sampler2D studyView;uniform mat4 studyProjection;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
   vec3 eye=normalize(cameraPosition-pointWS);
   vec3 n=transformDirectionByInverseViewMatrix(normal,viewMatrix);
   vec3 ray=reflect(-eye,n);
   vec3 env=textureLod(court,ray,1.1).rgb;
   float f=pow(1.-clamp(dot(eye,n),0.,1.),3.);
   outgoingLight=outgoingLight*.61+env*vec3(.61,.79,.92)*(.32+.55*f);
+  if(pointWS.x>6.78 && pointWS.x<11.34 && pointWS.y>5.32 && pointWS.y<7.4 && abs(pointWS.z+29.30)<.2 && ray.z>.02){
+   vec4 q=studyProjection*vec4(pointWS+ray*((-22.-pointWS.z)/ray.z),1.);
+   vec2 uv=.5+.5*q.xy/q.w;
+   float fade=1.-smoothstep(.43,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
+   outgoingLight=mix(outgoingLight,outgoingLight*.18+texture2D(studyView,uv).rgb*(.42+.36*f),fade);
+  }
   // Frosted 2F classroom glazing opposite the open west gallery.
   if(pointWS.x< -10.3 && pointWS.x> -47.9 && abs(pointWS.z-34.31)<.05 && abs(pointWS.y-5.62)<.8)
    outgoingLight=mix(outgoingLight,vec3(.39,.45,.45),.45);
@@ -460,7 +475,12 @@ export function surfaces(){
   if(floor)floor.visible=false
   const passage=scene.children.find(m=>m.geometry===sideFloor)
   if(passage)passage.visible=false
-  probe.update(r,scene);windows.visible=true
+  probe.update(r,scene)
+  const previousTarget=r.getRenderTarget()
+  r.setRenderTarget(studyTarget)
+  r.render(scene,studyCamera)
+  r.setRenderTarget(previousTarget)
+  windows.visible=true
   const galleryMesh=scene.children.find(m=>m.geometry===galleryFloor)
   if(galleryMesh){
    const railMesh=scene.children.find(m=>m.geometry===galleryTube)

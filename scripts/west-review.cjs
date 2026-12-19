@@ -129,7 +129,20 @@ const apertureSurvey=[1,[-3.76,-27.95,'survey330',-1.57,-.21],
   return [-2.91+i*.208,-27.95,'survey'+t.toFixed(1),-1.75-Math.sin(i*Math.PI/11)*.23,-.13-.035*Math.max(0,i-6)]
  }),[.55,-27.95,'survey335',-1.57,-.32],[4.56,-27.95],[4.56,-25.32],[-.08,-25.15,'surveyOutside',.05,.04],
  [4.56,-25.32],[4.56,-27.95],[-3.76,-27.95]]
-const frames=process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+const studyEntrySurvey=[1,[2.25,-27.95],[3.2,-27.95,'survey356',-1.48,-.14],
+ [4.65,-27.95,'survey358',-1.57,-.12],[5.82,-27.95,'survey360',-1.46,-.09],
+ [6.63,-27.95,'survey362',-1.25,-.09],[7.03,-27.95,'survey363',-.47,-.26],
+ [7.21,-27.95,'survey364',-.06,-.05],[7.26,-27.95,'survey365',-.04,.41],
+ [7.48,-27.95,'survey366',-.64,.26],[8.11,-27.95,'survey367',-1.21,.09],
+ [9.19,-27.95,'survey368',-1.19,-.21],[10.59,-27.95,'survey369',-1.46,-.23],
+ [11.67,-27.95,'survey370',-1.56,-.09],[12.91,-27.95],
+ [12.91,-29.45,'survey374',0,.28],[12.91,-30.55,'survey376',.22,-.43],
+ [12.22,-30.55,'survey377',.97,-.32],[11.1,-30.55,'survey378',1.15,-.28],
+ [10.3,-30.55,'survey379',1.26,-.14],[9.62,-30.55,'survey380',1.62,-.14],
+ [9.09,-30.55,'survey381',1.05,-.15],[8.47,-30.55,'survey382',.49,-.15],
+
+ [7.27,-30.55,'inside',3.14,.1],[7.27,-27.95],[2.25,-27.95]]
+const frames=process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[

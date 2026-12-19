@@ -284,6 +284,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!solid(14.18,floorY+1.43,-28.785)||!solid(13.99,floorY+1.7,-31.2)||
     tourMove(1,17,-27.03,17,-26.99)!==false||tourMove(1,26.11,-27.95,26.15,-27.95)!==1)errors.push(['yellow corner'])
    // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
+   const studyGlass=batches.get(finish.pane).map(([m])=>m.elements).filter(m=>m[12]>6.78&&m[12]<11.34&&m[13]>floorY+1&&m[13]<floorY+3.1&&Math.abs(m[14]+29.3)<.2)
+   if(!studyGlass.some(m=>Math.abs(m[12]-7.265)<.01&&m[13]>floorY+2.6)||
+      studyGlass.filter(m=>Math.abs(m[6])>.05).length!==1)errors.push(['study transom and vent'])
+   if(!solid(7.13,floorY+.75,-32.38)||!solid(7.366,floorY+.67,-32.33)||
+      !solid(6.903,floorY+2.66,-30.05))errors.push(['fan chair and cabinet'])
    if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
    if(tourMove(1,11.1,-30.48,11.15,-30.48)!==1||tourMove(1,11.1,-38.43,11.15,-38.43)!==1)errors.push(['shelf passage'])
    for(const z of [-31.1,-34,-36.83,-37.51]){
