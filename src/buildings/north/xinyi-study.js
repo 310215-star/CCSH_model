@@ -1,18 +1,40 @@
 // 100416, 06:04–06:32. Only the second floor has been traced here.
-import {Matrix4,Mesh,PlaneGeometry,CanvasTexture,MeshStandardMaterial,SRGBColorSpace,TorusGeometry,DoubleSide} from 'three'
+import {Matrix4,Mesh,PlaneGeometry,CanvasTexture,MeshStandardMaterial,SRGBColorSpace,TorusGeometry} from 'three'
 const wood=0xc49b77,edge=0xe3bd94,steel=0x989996,ivory=0xe4e1d7,dark=0x353433
 const shelf={x:11.60,from:-37.65,to:-30.94,height:2.684}
-const colors=[0xeec851,0xe9e7db,0xd87539,0x94b0c6]
+const colors=[0xeec851,0xe9e7db,0xd87539,0x94b0c6,0x37383b]
+// 06:17–30. Coordinates are chair centres. The direction points toward the backrest.
+const cross={x:9.05,z:-33.21,w:2.40,d:1.08}
+const stem={x:cross.x,z:cross.z-cross.d/2-1.36,w:1.12,d:2.72}
+const tables=[cross,stem]
+const chairs=[
+ [7.57,-32.33,-1,0,1],
+ [8.45,-32.41,0,1,1],[9.65,-32.41,0,1,1],
+ [10.45,-32.95,1,0,2],[10.44,-33.52,1,0,0],
+ [7.67,-33.31,-1,0,0],
+ [8.26,-34.09,-1,0,2],[8.26,-34.99,-1,0,4],[8.26,-35.93,-1,0,2],
+ [9.87,-34.08,1,0,3],[9.87,-35.03,1,0,0],[9.87,-35.94,1,0,0],
+ [8.76,-36.71,0,-1,0],[9.41,-36.71,0,-1,0]
+]
+// 06:29.5–31.5. The grey leaves are seen edge-on beside the frosted panel.
+const dividerXs=[7.08,7.77,8.46,9.15]
+const dividerNear=-37.31,dividerFar=-38.07
 export function studyBlocked(x,z){
+ if(z>dividerFar-.25&&z<dividerNear+.25&&x<9.53){
+  for(const edge of dividerXs)if(Math.abs(x-edge)<.29)return true
+ }
  if(x<6.75||x>14.13||z< -38.16||z> -29.04)return false
  if(z> -29.75&&x<12.1&&(x<7.064||x>7.47))return true
  if(z< -37.48&&x<12.14&&(x<10.26||x>11.14))return true
  if(x>11.12&&x<12.09&&z>shelf.from-.26&&z<shelf.to+.26)return true
  if(x>7.95&&x<11.15&&z> -30.22)return true
  if((x<7.17&&z< -30.45)||(x<7.76&&z< -31.04))return true
- if(x<7.97&&z< -31.82&&z> -32.83)return true
- if(x>7.69&&x<10.83&&z< -31.13&&z> -33.47)return true
- if(x>7.97&&x<10.57&&z< -32.32&&z> -36.25)return true
+ for(const table of tables){
+  if(Math.abs(x-table.x)<table.w/2+.25&&Math.abs(z-table.z)<table.d/2+.25)return true
+ }
+ for(const seat of chairs){
+  if(Math.abs(x-seat[0])<.47&&Math.abs(z-seat[1])<.47)return true
+ }
  return x>13.03&&z< -35.6&&z> -36.98
 }
 
@@ -126,32 +148,39 @@ export function xinyiStudy(b,scene,y){
  box(7.115,.754,-32.384,.45,.044,.86,0xc7c2ae)
  for(const dz of [-.36,.36])for(const x of [6.951,7.281])box(x,.367,-32.384+dz,.025,.734,.025,dark)
  // T-shaped work surface and seats, leaving the east aisle clear.
- for(const [x,z,w,d] of [[9.26,-32.29,2.56,1.02],[9.26,-34.4,1.09,3.2]]){
-  box(x,.751,z,w,.061,d,0xd4c9aa)
-  for(const side of [-1,1])for(const end of [-1,1])box(x+side*(w/2-.12),.363,z+end*(d/2-.12),.05,.726,.05,ivory)
-  for(const f of [-.25,.25]){
-   const a=x+(w>d?w*f:0),v=z+(w>d?0:d*f)
-   box(a,.786,v,.289,.011,.101,ivory)
-   box(a,.792,v,.232,.003,.024,steel)
+ for(const {x,z,w,d} of tables){
+  box(x,.751,z,w,.044,d,0xcac5af)
+  for(const side of [-1,1])for(const end of [-1,1]){
+   box(x+side*(w/2-.107),.365,z+end*(d/2-.107),.047,.73,.047,ivory)
   }
- }
- function chair(x,z,dx,dz,n){
-  const color=colors[n%4]
-  box(x,.444,z,.418,.044,.42,color)
   for(const side of [-1,1]){
-   box(x+dx*.193+dz*side*.18,.523,z+dz*.193+dx*side*.18,.023,.224,.023,steel)
-   box(x+dx*side*.17,.023,z+dz*side*.17,dx?.023:.36,.023,dz?.023:.36,steel)
+   box(x+side*(w/2-.107),.705,z,.037,.048,d-.192,ivory)
+   box(x,.705,z+side*(d/2-.107),w-.192,.048,.037,ivory)
   }
-  box(x+dx*.204,.666,z+dz*.204,dx?.044:.42,.284,dz?.044:.42,color)
-  for(const i of [-1,1])for(const j of [-1,1])box(x+i*.17,.221,z+j*.17,.023,.442,.023,steel)
+  // Separate leaves, two recessed utility panels on each arm.
+  const across=w>d
+  box(x,.774,z,across?.006:w,.002,across?d:.006,0x887e6b)
+  for(const f of [-.25,.25]){
+   const a=x+(across?w*f:0),v=z+(across?0:d*f)
+   box(a,.776,v,across?.30:.115,.006,across?.115:.30,ivory)
+   box(a,.78,v,across?.245:.022,.003,across?.022:.245,steel)
+   for(const k of [-1,1])box(a+(across?.124*k:0),.782,v+(across?0:.124*k),.017,.006,.017,dark)
+  }
  }
- // Two white backs at the window, coloured end seats and fan-side chair.
- for(const x of [8.59,9.92])chair(x,-31.52,0,1,1)
- chair(10.53,-32.29,1,0,2)
- chair(7.57,-32.33,-1,0,1)
- for(let j=0;j<3;j++){
-  chair(8.455,-33.38-j*.987,-1,0,[0,2,0][j])
-  chair(10.065,-33.38-j*.987,1,0,[0,3,0][j])
+ for(const [cx,cz,dx,dz,n] of chairs){
+  const color=colors[n]
+  // Local u spans the seat. v runs from the front toward the back.
+  function part(u,h,v,w,t,d,c){
+   return box(cx+dx*v-dz*u,h,cz+dz*v+dx*u,dx?d:w,t,dx?w:d,c)
+  }
+  part(0,.444,0,.418,.044,.42,color)
+  for(const side of [-1,1]){
+   part(.18*side,.523,.193,.023,.224,.023,steel)
+   part(.17*side,.023,0,.023,.023,.36,steel)
+   for(const end of [-1,1])part(.17*side,.221,end*.17,.023,.442,.023,steel)
+  }
+  part(0,.68,.204,.282,.265,.036,color)
+  for(const side of [-1,1])part(side*.174,.665,.192,.067,.235,.035,color)
  }
  // Clip the two families of diagonals to a common rectangular frame.
  const {from,to,height,x}=shelf,pitch=height/4,span=(to-from)/pitch
@@ -186,17 +215,24 @@ export function xinyiStudy(b,scene,y){
  }
  // 06:30–32. Frosted sidelight at the left of the clear opening,
  // the end of the diamond shelf and its jamb at the right.
- const glazing=new MeshStandardMaterial({color:0x586b72,roughness:.28,transparent:true,opacity:.62,depthWrite:false,side:DoubleSide})
- for(const u of [6.96,8.24,9.53,10.028,11.39])box(u,1.48,-37.78,.059,2.96,.126,steel)
- for(const a of [7.6,8.885]){
-  const pane=new Mesh(new PlaneGeometry(1.235,2.801),glazing)
-  pane.position.set(a,y+1.47,-37.78)
-  scene.add(pane)
-  for(const h of [.055,2.902])box(a,h,-37.78,1.25,.067,.106,steel)
+ // No continuous glazing behind these strips. The lobby remains visible through the gaps.
+ const centerZ=(dividerNear+dividerFar)/2,depth=dividerNear-dividerFar
+ for(const u of dividerXs){
+  box(u,.344,centerZ,.051,.62,depth,0xa6a5a0)
+  box(u,1.375,centerZ,.052,1.442,depth,0x555755)
+  box(u,2.516,centerZ,.051,.84,depth,0xbebeb9)
+  for(const z of [dividerNear,dividerFar])box(u,1.483,z,.062,2.906,.026,ivory)
+  for(const h of [.04,2.91])box(u,h,centerZ,.061,.035,depth,steel)
  }
- box(9.779,1.471,-37.78,.448,2.866,.043,0xb9bebb)
+ for(const z of [dividerNear+.009,dividerFar-.009])box(8.16,.006,z,2.73,.012,.039,steel)
+ // The pale frame has broad translucent horizontal bands, not full-width metal bars.
  for(const u of [9.53,10.028])box(u,1.47,-37.78,.048,2.94,.15,ivory)
- for(const h of [.055,.98,1.53,2.03,2.46,2.91])box(9.779,h,-37.78,.475,.051,.062,ivory)
+ for(const h of [.055,2.91])box(9.779,h,-37.78,.475,.065,.145,ivory)
+ for(const [bottom,top,c] of [[.0875,1.10,0xabb2ad],[1.10,1.16,0xd0d4ce],[1.16,1.69,0xc3c6be],
+   [1.69,1.76,0xe0ded2],[1.76,2.20,0xc4c6be],[2.20,2.27,0xdadbd4],[2.27,2.878,0xb3b9b9]]){
+  box(9.779,(bottom+top)/2,-37.78,.451,top-bottom,.043,c)
+ }
+ box(11.39,1.48,-37.78,.059,2.96,.126,steel)
  box(11.621,1.47,-37.748,.43,2.94,.17,0x95979a)
  box(10.707,.004,-37.78,1.302,.008,.12,steel)
  box(9.34,3.029,-37.78,5.03,.278,.14,ivory)

@@ -289,14 +289,29 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       studyGlass.filter(m=>Math.abs(m[6])>.05).length!==1)errors.push(['study transom and vent'])
    if(!solid(7.13,floorY+.75,-32.38)||!solid(7.366,floorY+.67,-32.33)||
       !solid(6.903,floorY+2.66,-30.05))errors.push(['fan chair and cabinet'])
-   if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
+   if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.05,floorY+.75,-33.21)||solid(9.26,floorY+.75,-32.29))errors.push(['study openings and table'])
    if(tourMove(1,11.1,-30.48,11.15,-30.48)!==1||tourMove(1,11.1,-38.43,11.15,-38.43)!==1)errors.push(['shelf passage'])
    for(const z of [-31.1,-34,-36.83,-37.51]){
     if(tourMove(1,11.1,z,11.15,z)!==false||!solid(11.6,floorY+1.27,z))errors.push(['shelf side',z])
    }
    if(!solid(9.779,floorY+1.27,-37.78)||!solid(11.62,floorY+1.27,-37.78)||solid(10.71,floorY+1.27,-37.78))errors.push(['sidelight or rear exit'])
    if(tourMove(1,7.99,-32.33,7.95,-32.33)!==false)errors.push(['fan chair'])
-   if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.86,-32,10.81,-32)!==false)errors.push(['study furniture'])
+   if(tourMove(1,11.1,-34,11.15,-34)!==false||tourMove(1,10.94,-32.95,10.9,-32.95)!==false)errors.push(['study furniture'])
+   // 06:18–30. The window aisle is clear. Test both ends of the T and the shelf bypass.
+   for(const u of [8.45,9.65]){
+    if(!solid(u,floorY+.444,-32.41)||tourMove(1,u,-31.92,u,-31.96)!==false||
+       tourMove(1,u,-31.48,u,-31.52)!==1)errors.push(['window chair',u])
+   }
+   for(const u of [8.76,9.41]){
+    if(!solid(u,floorY+.444,-36.71)||tourMove(1,u,-37.2,u,-37.16)!==false)errors.push(['end seat',u])
+   }
+   for(let z=-31;z>=-37.7;z-=.1){
+    if(tourMove(1,10.96,z,10.96,z-.05)!==1)errors.push(['shelf aisle',z])
+   }
+   for(const u of [7.08,7.77,8.46,9.15]){
+    if(!solid(u,floorY+1.4,-37.36)||!solid(u,floorY+1.4,-38.02)||
+       solid(u+.31,floorY+1.4,-37.78)||tourMove(1,u,-38.35,u,-38.30)!==false)errors.push(['study divider',u])
+   }
    // 04:02–07. Wider blank wall on the west, gold panels and soffit.
    for(const u of [-37.94,-34.63]){
     if(!solid(u,4.01,-24.18)||solid(u,4.01,-24.035))errors.push(['portal reveal',u])
