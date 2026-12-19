@@ -4,20 +4,21 @@ import subprocess
 root=Path('references')
 import os
 d=Path(os.getenv('REVIEW_DIR',root/'west308'))
-clip=next((root/'buildings').glob('*/*140832*mp4'))
-subprocess.run(['ffmpeg','-v','error','-y','-i',str(clip),'-vf',"select='between(n,149,154)',scale=640:360",'-fps_mode','passthrough','-start_number','149',str(d/'raw%d.png')],check=True)
-for name,rows in [('approach',['far','front','near','east']),('sequence',range(149,155))]:
- cols=2 if name=='approach' else 3
- out=Image.new('RGB',(640*cols,360*len(rows)))
- for j,key in enumerate(rows):
-  filename=f'{key}.jpg' if cols==2 else f'court{key}.jpg'
-  pics=[d/'before'/filename,d/filename]
-  if cols==3:pics.insert(0,d/f'raw{key}.png')
-  for i,path in enumerate(pics):
-   a=Image.open(path)
-   assert a.size==(640,360)
-   out.paste(a,(640*i,360*j))
- out.save(d/(name+'.jpg'),quality=96)
+if (d/'far.jpg').exists():
+ clip=next((root/'buildings').glob('*/*140832*mp4'))
+ subprocess.run(['ffmpeg','-v','error','-y','-i',str(clip),'-vf',"select='between(n,149,154)',scale=640:360",'-fps_mode','passthrough','-start_number','149',str(d/'raw%d.png')],check=True)
+ for name,rows in [('approach',['far','front','near','east']),('sequence',range(149,155))]:
+  cols=2 if name=='approach' else 3
+  out=Image.new('RGB',(640*cols,360*len(rows)))
+  for j,key in enumerate(rows):
+   filename=f'{key}.jpg' if cols==2 else f'court{key}.jpg'
+   pics=[d/'before'/filename,d/filename]
+   if cols==3:pics.insert(0,d/f'raw{key}.png')
+   for i,path in enumerate(pics):
+    a=Image.open(path)
+    assert a.size==(640,360)
+    out.paste(a,(640*i,360*j))
+  out.save(d/(name+'.jpg'),quality=96)
 
 # Keep the same simulated viewpoints across both builds.
 if (d/'before/lip.jpg').exists():
@@ -49,7 +50,7 @@ if survey:
   out.paste(Image.open(view),(1280 if compare else 640,360*j))
  out.save(d/'gallery-review.jpg',quality=96)
  if compare:
-  keys=[254,275,276,277]
+  keys=[277,278,282,283] if (d/'survey283.jpg').exists() else [254,275,276,277]
   detail=Image.new('RGB',(1920,360*len(keys)))
   for row,stamp in enumerate(keys):
    i=survey.index(d/f'survey{stamp}.jpg')

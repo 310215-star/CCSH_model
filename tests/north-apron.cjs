@@ -46,6 +46,14 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
      if(lowGallery(u,v+dz)!==(clearance<1.93))throw Error('beam clearance '+[i,dz])
     }
    }
+   // 04:42. Drain lids at the bottom of the steps stay flush.
+   x=-21.94;z=-21.51
+   for(let i=1;i<=245;i++){
+    const u=-21.94+i*12.24/245
+    move(u,-21.51)
+    if(Math.abs(x-u)>.001||Math.abs(z+21.51)>.001||Math.abs(elevation(x,z)-grade(x,z))>.01)throw Error('drain strip '+u)
+    count++
+   }
    // The temporary sheet occupies the track-side strip, not the brick walk.
    for(let i=0;i<9;i++)if(free(-21.6+.87*i,-15.57))throw Error('cover '+i)
    for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-23.03,-25.01]){

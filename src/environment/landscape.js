@@ -9,8 +9,11 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  const plantingBeds=new T.CylinderGeometry(.69,.72,.065,24)
  const edging=new T.TorusGeometry(.71,.047,6,28).rotateX(Math.PI/2)
  function root(x,z,base=0){
-  box(x,base+.023,z,1,1,1,0x584739,plantingBeds)
-  box(x,base+.062,z,1,1,1,0x978e7e,edging)
+  // 04:42. Two trunks rise directly from rectangular soil beds.
+  if(!(z===-20.19&&(x===-20||x===-12))){
+   box(x,base+.023,z,1,1,1,0x584739,plantingBeds)
+   box(x,base+.062,z,1,1,1,0x978e7e,edging)
+  }
   for(let i=0;i<5;i++){
    const a=1.257*i+x
    limb(new T.Vector3(x+.54*Math.sin(a),base+.05,z+.54*Math.cos(a)),new T.Vector3(x,base+.45,z),.2)

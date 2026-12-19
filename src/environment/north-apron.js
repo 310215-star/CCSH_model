@@ -44,7 +44,8 @@ export function northApron(scene,grade,box,block,limb,crown){
  // Two flush drain lids and paired lifting slots. Follow the existing
  // slope so there is no step in the route or floating metal edge.
  function insert(x,z,w,d,h,color){
-  const [m]=box(x,grade(x,z)+h-.009,z,w,.018,d,color)
+  const thickness=Math.max(.018,h+.004)
+  const [m]=box(x,grade(x,z)+h-thickness/2,z,w,thickness,d,color)
   m.elements[9]=grade(x,z+d/2)-grade(x,z-d/2)
  }
  for(const z of [-18.81,-19.62]){
@@ -52,6 +53,18 @@ export function northApron(scene,grade,box,block,limb,crown){
   insert(x,z,.39,.81,.008,0x585550)
   insert(x,z,.365,.786,.011,0x848078)
   for(const dz of [-.29,.19,.29])insert(x,z+dz,.155,.027,.015,0x332e27)
+ }
+ // 04:41–44. Shallow borders end at the transverse brick paths.
+ for(const [l,r] of [[-21.94,-17.68],[-15.58,-9.7]]){
+  g.fillStyle='#ae9571';g.fillRect(l,-21.31,r-l,2.84)
+  for(const x of [l+.035,r-.035])insert(x,-19.89,.07,2.84,.04,0x80745e)
+ }
+ g.fillStyle='#989080';g.fillRect(-21.94,-22,12.24,.69)
+ for(let i=0;i<8;i++){
+  const x=-21.18+i*1.53
+  insert(x,-21.51,.69,.33,.007,0x6c6963)
+  insert(x,-21.51,.665,.31,.01,0xa39a8a)
+  for(const dx of [-.245,.16,.245])insert(x+dx,-21.51,.021,.14,.014,0x47433e)
  }
  let n=651
  const random=()=>((n=n*16807%2147483647)/2147483647)
@@ -157,32 +170,70 @@ export function northApron(scene,grade,box,block,limb,crown){
   const end=new T.Vector3(tx+Math.sin(j*2.4)*1.66,5.84+Math.sin(j*1.17)*1.95,tz+Math.cos(j*2.4)*1.62)
   limb(fork,end,.184);crown(end.x,end.y,end.z,1.8,-45.39)
  }
- // 04:38. Low wrinkled covering with freestanding perimeter signs.
- const sheet=new T.PlaneGeometry(7.32,2.06,64,22).rotateX(-Math.PI/2)
+ // 04:37.5–39. The cover has uneven edges and folds converging on
+ // individual weights. Keep the margins clear of the brick walk.
+ const weights=[
+  [-14.94,-15.56,.35,.21,.34],[-15.64,-15.01,.43,.34,-.15],
+  [-16.95,-15.77,.55,.32,.24],[-17.97,-15.04,.32,.13,-.18],
+  [-18.82,-16.07,.29,.15,.35],[-19.63,-15.23,.38,.34,-.7],
+  [-20.28,-15.98,.52,.12,-.32],[-20.95,-15.19,.54,.23,.43,0x9f6a54]
+ ]
+ const sheet=new T.PlaneGeometry(7.32,2.06,72,24).rotateX(-Math.PI/2)
  const points=sheet.attributes.position
+ const clothHeight=(x,z)=>{
+  let h=.038+.023*Math.abs(Math.sin(4*x+7*z))
+  for(const [u,v] of weights){
+   const dx=x-u,dz=z-v,r=Math.hypot(dx,dz)
+   if(r<1)h+=(1-r)*(.038*Math.sin(9*Math.atan2(dz,dx)+r*3)-.018)
+  }
+  return grade(x,z)+Math.max(.014,h)
+ }
  for(let i=0;i<points.count;i++){
-  const x=points.getX(i)-18.07,z=points.getZ(i)-15.57
-  const fold=.026*Math.abs(Math.sin(4*x+7*z))+.018*random()
-  points.setXYZ(i,x,grade(x,z)+.018+fold,z)
+  const x=points.getX(i)-18.07+.034*Math.sin(8*points.getZ(i))
+  const z=points.getZ(i)-15.57+.047*Math.sin(7*x)
+  points.setXYZ(i,x,clothHeight(x,z)+.014*random(),z)
  }
  sheet.computeVertexNormals()
- const cover=new T.Mesh(sheet,new T.MeshStandardMaterial({color:0x8498ae,roughness:.72,flatShading:true}))
+ const cover=new T.Mesh(sheet,new T.MeshStandardMaterial({color:0xadb8c9,roughness:.54,flatShading:true}))
  cover.castShadow=cover.receiveShadow=true;scene.add(cover)
  block(-18.07,-15.57,7.32,2.06)
- for(const [x,z] of [[-19.6,-15.3],[-18.12,-15.89],[-16.23,-15.42]]){
-  box(x,grade(x,z)+.091,z,.42,.086,.32,0x504c49)
+ for(const [x,z,w,d,angle,color=0x41494b] of weights){
+  const y=clothHeight(x,z)+.02
+  const [m]=box(x,y,z,w,.075,d,color)
+  m.makeRotationY(angle).scale(new T.Vector3(w,.075,d)).setPosition(x,y,z)
+  const slope=grade(x,z+1)-grade(x,z)
+  m.elements[1]=slope*m.elements[2];m.elements[9]=slope*m.elements[10]
  }
- for(const [x,z,turn] of [[-21.85,-15.58,true],[-20.4,-16.69],[-17.88,-16.69],[-15.55,-16.69],[-21,-14.43],[-17.43,-14.43],[-14.3,-15.31,true]]){
-  const y=grade(x,z)
+ // The outer faces carry the lettering. Share one texture and draw call.
+ const boards=[[-21.85,-15.58,true],[-20.4,-16.69],[-17.88,-16.69],[-15.55,-16.69],[-21,-14.43],[-17.43,-14.43],[-14.3,-15.31,true]]
+ const sign=document.createElement('canvas')
+ sign.width=384;sign.height=168
+ const ink=sign.getContext('2d')
+ ink.fillStyle='#e3b46e';ink.fillRect(0,0,384,168)
+ ink.strokeStyle=ink.fillStyle='#883e21';ink.lineWidth=4;ink.strokeRect(6,6,372,156)
+ ink.font='bold 74px sans-serif';ink.textAlign='center'
+ ink.fillText('請勿靠近',192,106,354)
+ const print=new T.CanvasTexture(sign);print.colorSpace=T.SRGBColorSpace
+ const faces=new T.InstancedMesh(new T.PlaneGeometry(.76,.348),new T.MeshStandardMaterial({map:print}),boards.length*2)
+ const foot=new T.TorusGeometry(.174,.014,6,22)
+ const sideFoot=foot.clone().rotateY(Math.PI/2)
+ const brass=0x986b2d
+ boards.forEach(([x,z,turn],i)=>{
+  const y=grade(x,z),side=turn?Math.sign(x+18.07):Math.sign(z+15.57)
   const part=(u,h,v,w,t,d,c)=>box(x+(turn?v:u),y+h,z+(turn?u:v),turn?d:w,t,turn?w:d,c)
   for(const u of [-.391,.391]){
-   part(u,.356,0,.032,.85,.032,0x6c6454)
-   part(u,.019,0,.04,.04,.48,0x514e45)
+   const a=x+(turn?0:u),v=z+(turn?u:0)
+   box(a,grade(a,v)+.188,v,1,1,1,brass,turn?foot:sideFoot)
+   const base=grade(a,v)-y+.35
+   part(u,(base+.86)/2,0,.024,.86-base,.024,brass)
   }
-  part(0,.58,0,.804,.38,.027,0xd49a48)
-  part(0,.8,0,.825,.026,.035,0x9e6f36)
-  block(x,z,turn?.46:.8,turn?.8:.46)
- }
+  for(const h of [.355,.86])part(0,h,0,.804,.024,.024,brass)
+  part(0,.59,0,.78,.364,.022,0xd4a465)
+  for(const normal of [side,-side])faces.setMatrixAt(normal===side?i:i+boards.length,new T.Matrix4().makeRotationY(turn?normal*Math.PI/2:normal>0?0:Math.PI)
+   .setPosition(x+(turn?normal*.013:0),y+.59,z+(turn?0:normal*.013)))
+  block(x,z,turn?.38:.8,turn?.8:.38)
+ })
+ faces.receiveShadow=true;scene.add(faces)
  // 04:35. The smaller shrub is beyond the seats near the running track.
  for(const [x,v,h,r] of [[-24.91,-14.69,1.83,.84]]){
   const y=grade(x,v)
