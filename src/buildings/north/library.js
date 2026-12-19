@@ -152,21 +152,27 @@ export function buildLibrary({finish,cube,box,walls,glass,white,metal,cream,scen
   for(const side of [-1,1])box(42.12,.21,z+side*1.1,.41,.42,.24,metal)
   block(42.12,z,.57,2.84)
  }
- const apronBeds=[1,2,3,4].map(i=>rampStart+(rampEnd-rampStart)*i/4)
- apronBeds.push(-23.39,6)
- for(const x of apronBeds){
-  // Lower and upper boxes follow the flight. They divide the stair
-  // and protect the change of run at the last bed.
-  for(const [z,h] of [[-23.03,1.015],[-25.01,1.56]]){
-   box(x,h/2,z,1.29,h,1.98,0x928f87)
-   box(x,h+.038,z,1.32,.076,2.0,0xbdbab0)
-   box(x,h+.082,z,1.155,.018,1.81,0x493c2b)
+ // 100416 04:41.5–45. Three uninterrupted lower nosings visible
+ // below the first planted tier. Keep the end divider at the change
+ // of tread depth. Use the same edges for soil, shrubs and collision.
+ const apronBeds=[]
+ const piers=[1,2,3,4].map(i=>rampStart+(rampEnd-rampStart)*i/4)
+ for(const x of [...piers,-23.39,6]){
+  // Leave the 0.34 m collision radius clear of the third tread centre.
+  const rear=x===6?-26:-26.27,front=x===6?-22.04:rear+6*.47-.14
+  const split=x===6?-24.02:rear+3*.47
+  for(const [a,b,h] of [[split,front,1.015],[rear,split,1.56]]){
+   const z=(a+b)/2,d=b-a
+   apronBeds.push({x,z,h,d})
+   box(x,h/2,z,1.29,h,d,0x928f87)
+   box(x,h+.038,z,1.32,.076,d,0xbdbab0)
+   box(x,h+.082,z,1.155,.018,d-.16,0x493c2b)
    for(const side of [-1,1]){
-    box(x+side*.62,h+.11,z,.079,.1,1.96,0xbdbab0)
-    box(x,h+.11,z+side*.94,1.17,.1,.075,0xbdbab0)
+    box(x+side*.62,h+.11,z,.079,.1,d,0xbdbab0)
+    box(x,h+.11,z+side*(d-.075)/2,1.17,.1,.075,0xbdbab0)
    }
   }
-  block(x,-24.02,1.32,3.98)
+  block(x,(rear+front)/2,1.32,front-rear)
  }
  for(const x of [16,29]){
   box(x,.55,-24.8,2.5,1.1,1.25,light)

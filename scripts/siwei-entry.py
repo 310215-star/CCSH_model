@@ -51,8 +51,16 @@ if survey:
  out.save(d/'gallery-review.jpg',quality=96)
  if compare:
   keys=[277,278,282,283] if (d/'survey283.jpg').exists() else [254,275,276,277]
+  if (d/'survey285.jpg').exists():keys=[280,282,285,288]
   detail=Image.new('RGB',(1920,360*len(keys)))
   for row,stamp in enumerate(keys):
    i=survey.index(d/f'survey{stamp}.jpg')
    detail.paste(out.crop((0,i*360,1920,(i+1)*360)),(0,row*360))
   detail.save(d/'apron-review.jpg',quality=96)
+
+if (d/'before/pier315.jpg').exists():
+ out=Image.new('RGB',(1280,1440))
+ for row,name in enumerate(['edge315','pier315','lower315','top315']):
+  for col,folder in enumerate([d/'before',d]):
+   out.paste(Image.open(folder/(name+'.jpg')),(640*col,360*row))
+ out.save(d/'steps-review.jpg',quality=96)

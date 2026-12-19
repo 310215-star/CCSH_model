@@ -56,8 +56,19 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
    }
    // The temporary sheet occupies the track-side strip, not the brick walk.
    for(let i=0;i<9;i++)if(free(-21.6+.87*i,-15.57))throw Error('cover '+i)
-   for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-23.03,-25.01]){
+   for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-24.12,-25.52]){
     if(free(u,v))throw Error('missing planter '+[u,v])
+   }
+   if(free(-6.5,-20.24)||!free(-6.5,-19.45))throw Error('bench clearance')
+   // Cross each clear lower tread under the planter fronts in both directions.
+   for(let j=0;j<3;j++){
+    x=-21.9;z=-22.04-(j+.5)*.47
+    for(const dir of [1,-1])for(let i=1;i<=528;i++){
+     const u=-21.9+(dir===1?i:528-i)*.05
+     move(u,z)
+     if(Math.abs(x-u)>.001||Math.abs(elevation(x,z)-(j+1)*.125)>.001)throw Error('cross tread '+[j,x,u])
+     count++
+    }
    }
    for(const u of [-15.8,-8,-1,1.85]){
     x=u;z=-21.94

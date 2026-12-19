@@ -29,6 +29,18 @@ export function northApron(scene,grade,box,block,limb,crown){
   g.fillStyle='#96715d'
   for(let i=0;i<19;i++)g.fillRect(x,-22+i*.184,2.1,.015)
  }
+ // 04:42–45. Backless slatted bench between the trees, parallel
+ // to the steps. Both supports follow the grade below the level seat.
+ const bx=-6.5,bz=-20.24,seat=grade(bx,bz)+.43
+ for(const dz of [-.135,0,.135])box(bx,seat,bz+dz,1.86,.048,.118,0x8a553c)
+ for(const dx of [-.68,.68]){
+  box(bx+dx,seat-.049,bz,.074,.05,.402,0x3d4744)
+  for(const dz of [-.124,.124]){
+   const base=grade(bx+dx,bz+dz)-.018
+   box(bx+dx,(base+seat-.074)/2,bz+dz,.067,seat-.074-base,.061,0x3d4744)
+  }
+ }
+ block(bx,bz,1.86,.39)
  // 04:34–37. Concrete ends before the stools. The brick strip
  // continues past it between the bare soil and the covered pit.
  const west=-23.58,width=1.64
