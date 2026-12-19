@@ -104,7 +104,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   for(let j=0;j<o.count;j++){
    o.getMatrixAt(j,m)
    const e=m.premultiply(o.matrixWorld).elements
-   if(Math.abs(e[12]-(coreX-53.88))<.01&&Math.abs(e[13]-e[5]/2-floorY(-1))<.01&&e[5]>.75)
+   if(Math.abs(e[12]-(ramps[0].end+4.44+7-.38))<.01&&Math.abs(e[13]-e[5]/2-floorY(-1))<.01&&e[5]>.75)
     window.riserOffsets.push(Math.round((e[14]-coreZ-6)*100))
   }
  })

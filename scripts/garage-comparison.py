@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess as sp
 import io
 from PIL import Image, ImageDraw
-d=Path('references/west304')
+d=Path('references/west305')
 for prefix,num,start in [('b','162848',94),('climb','100416',6),('descent','170957',131)]:
  n=len(list(d.glob(prefix+'[0-9][0-9][0-9].jpg')))
  if not n:raise FileNotFoundError("Run node scripts/west-review.cjs --garage first")
@@ -25,3 +25,14 @@ for i,n in enumerate([8,14,17,28]):
  for col,title in enumerate([f'162848   {94+n/2:.1f} s','Original X/Z   60 deg   1x','Grate-based route   60 deg   1x']):
   ImageDraw.Draw(audit).text((col*640+15,i*396+366),title,font_size=18)
 audit.save(d/'positions.jpg',quality=94)
+
+# Extract discrete source frames without an fps filter shifting the sample time.
+source=next(Path('references/buildings').glob('*/*162848.mp4'))
+rows=[(95.5,3),(96.5,5),(97.5,7),(98.5,9),(99.5,11),(100.5,13),(102.5,17),(108.5,29)]
+strip=Image.new('RGB',(1280,len(rows)*392),'#162521')
+for i,(t,n) in enumerate(rows):
+ frame=sp.check_output(['ffmpeg','-loglevel','error','-ss',str(t),'-i',str(source),'-frames:v','1','-vf','scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2','-f','image2pipe','-vcodec','png','-'])
+ strip.paste(Image.open(io.BytesIO(frame)),(0,i*392))
+ strip.paste(Image.open(d/f'b{n:03}.jpg'),(640,i*392))
+ ImageDraw.Draw(strip).text((12,i*392+364),f'162848   {t} s'+' '*78+'3D    60 deg    1x',font_size=17)
+strip.save(d/'doorway.jpg',quality=94)

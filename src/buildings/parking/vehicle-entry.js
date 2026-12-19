@@ -28,7 +28,7 @@ function thresholdDrain(b,x,y,z){
 }
 export const ramps=[
  {level:-1,z:47.8,half:1.35,start:lip,end:westBay.drain,drop:3.1},
- {level:-2,z:40.8,half:3,start:lip,end:-44.76,drop:6.2,lowerRun:6.5,lowerGrade:.15}
+ {level:-2,z:40.8,half:3,start:lip,end:-50.10,drop:6.2,lowerRun:3.2,lowerGrade:.15}
 ]
 // Shared opening below the west stair. Only the exposed shoulder is
 // wider here. Keep the existing through lane and its driving limits.

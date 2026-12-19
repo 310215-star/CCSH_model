@@ -87,7 +87,7 @@ const carRamp=r.exports.ramps[1]
 const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.parameters.height===.16)
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
-assert.ok(Math.abs(carRamp.end-carRamp.start-34.74)<1e-6)
+assert.ok(Math.abs(carRamp.end-carRamp.start-29.40)<1e-6)
 assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-17.25)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
@@ -97,7 +97,7 @@ for(const ramp of [bikeRamp,carRamp]){
 for(let x=bikeRamp.end;x<=bikeRamp.end+4.44;x+=.05)
  assert.ok(r.exports.rampY(carRamp,x)<-bikeRamp.drop)
 const share=(-55.45-carRamp.start)/(carRamp.end-carRamp.start)
-assert.ok(share>.68&&share<.71)
+assert.ok(share>.80&&share<.83)
 assert.ok(Math.abs(carRamp.lowerGrade-.15)<.01)
 for(const m of slabs){
  m.updateMatrix()
@@ -116,6 +116,17 @@ for(const u of [-56.66,-56,-53.2,-44.76]){
 }
 assert.ok(filled(carRamp.start+0.54,-1.45))
 assert.ok(r.exports.rampY(carRamp,-53.2)>-6.2)
+// Both nose-in spaces must face the flat aisle without a retaining wall.
+for(const center of [-48.84,-46.24]){
+ for(const dx of [-.86,0,.86]){
+  const u=center+dx
+  assert.ok(u>carRamp.end+.24)
+  assert.equal(r.exports.rampY(carRamp,u),-6.2)
+  assert.ok(garageFree(-2,u+3.56,6))
+  assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x-u)<w/2&&
+   Math.abs(z-37.71)<d/2&&Math.abs(y+5.35)<h/2))
+ }
+}
 assert.equal(r.exports.rampY(carRamp,-44.76),-6.2)
 for(const box of boxes){
  const pos=box[7]?.attributes?.position
