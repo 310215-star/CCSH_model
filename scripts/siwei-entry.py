@@ -2,7 +2,8 @@ from pathlib import Path
 from PIL import Image
 import subprocess
 root=Path('references')
-d=root/'west308'
+import os
+d=Path(os.getenv('REVIEW_DIR',root/'west308'))
 clip=next((root/'buildings').glob('*/*140832*mp4'))
 subprocess.run(['ffmpeg','-v','error','-y','-i',str(clip),'-vf',"select='between(n,149,154)',scale=640:360",'-fps_mode','passthrough','-start_number','149',str(d/'raw%d.png')],check=True)
 for name,rows in [('approach',['far','front','near','east']),('sequence',range(149,155))]:

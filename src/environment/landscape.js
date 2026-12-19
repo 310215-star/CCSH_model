@@ -35,11 +35,11 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
    foliage.push([mat,new T.Color([0x618057,0x91ad66,0x447252,0x799856][j%4]).multiplyScalar(.9+up*.28)])
   }
  }
- function tree(x,z,minX=-Infinity){
+ function tree(x,z,minX=-Infinity,base=0){
   const tall=4.7+rand()*2.6
-  block(x,z,.5,.5);root(x,z)
+  block(x,z,.5,.5);root(x,z,base)
   const fork=new T.Vector3(x+.26,tall*.48,z-.14)
-  limb(new T.Vector3(x,0,z),fork,.56)
+  limb(new T.Vector3(x,base,z),fork,.56)
   for(let i=0;i<10;i++){
    const a=i*2.4,dist=i<7?1.6+rand()*.82:rand()*1.12
    const end=new T.Vector3(x+dist*Math.cos(a),tall+rand()*1.4-dist*.57,z+dist*Math.sin(a))
@@ -105,7 +105,7 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  // Round crowns flanking the Siwei entrance, 140832 frames 149–155.
  for(const [x,z,h] of [[-42.77,-14.91,8.6],[-31,-16.21,7.4]]){
   const bridgeEdge=x===-42.77?-45.55:-Infinity
-  tree(x,z,bridgeEdge)
+  tree(x,z,bridgeEdge,x===-31?grade(x,z)+.43:0)
   for(let i=0;i<7;i++){
    const a=i*2.4,tip=new T.Vector3(x+1.52*Math.sin(a),h+Math.sin(3*a),z+1.47*Math.cos(a))
    limb(new T.Vector3(x,3,z),tip,.21)

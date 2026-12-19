@@ -48,6 +48,8 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
      if(Math.abs(y-(j+1)*.125)>.001)throw Error('tread '+[u,j,y])
     }
    }
+   for(let i=0;i<=40;i++)if(!free(-32.68,-13-i*.1))throw Error('Siwei planter gap '+i)
+   if(free(-29,-16.86)||!free(-28.1,-16.86))throw Error('Siwei planter arc')
    if(free(-31,-20.42)||free(-31,-17.03)||free(-43.83,-15.68))throw Error('tree collision '+[free(-31,-20.42),free(-31,-17.03),free(-43.83,-15.68)])
    for(const mesh of scene.children){
     if(mesh.geometry?.type==='CylinderGeometry'&&Math.abs(mesh.position.x+31)<.1&&mesh.scale.z>1){

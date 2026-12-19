@@ -70,23 +70,30 @@ export function northApron(scene,grade,box,block,limb,crown){
    crown(end.x,end.y,end.z,1.87)
   }
  }
- // 140832 150–155. Curved planter in front of the descending stair.
- // Its top is level but the wall extends to the grade under each segment.
- // 100416 04:14. The planting bed flanks the stairs, clear of the treads.
- const cx=-31,cz=-17.03
- for(let i=0;i<24;i++){
-  const t=(i+.5)*Math.PI/24,x=cx+2.48*Math.cos(t),v=cz+1.58*Math.sin(t)
-  const h=.37-grade(x,v)
-  const [m]=box(x,.37-h/2,v,.39,h,.21,0x89857b)
-  m.makeRotationY(Math.atan2(-1.58*Math.cos(t),-2.48*Math.sin(t)))
-   .scale(new T.Vector3(.39,h,.21)).setPosition(x,.37-h/2,v)
-  block(x,v,.32,.26)
+ // 140832 frames 150–151 and 100416 04:14. East-facing curve.
+ const cx=-32.04,cz=-16.86,rx=3.34,rz=1.54
+ function bed(inset,height,color){
+  const outline=new T.Shape()
+  outline.absellipse(cx+inset,-cz,rx-2*inset,rz-inset,-Math.PI/2,Math.PI/2)
+  outline.closePath()
+  const geo=new T.ExtrudeGeometry(outline,{depth:height+.06,bevelEnabled:false,curveSegments:24})
+  geo.rotateX(-Math.PI/2)
+  const p=geo.attributes.position
+  for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+grade(p.getX(i),p.getZ(i))-.06)
+  geo.computeVertexNormals()
+  const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({color}))
+  mesh.receiveShadow=true;mesh.castShadow=true;scene.add(mesh)
  }
- const soil=new T.Mesh(new T.CylinderGeometry(1,1,.78,40),new T.MeshStandardMaterial({color:0x554d37}))
- soil.scale.set(2.39,1,1.48);soil.position.set(cx,-.14,cz)
- soil.receiveShadow=true;scene.add(soil)
- for(let i=0;i<8;i++)crown(cx+1.55*Math.sin(i*2.4),.39,cz+.85*Math.cos(i*2.4),.56)
- block(cx,cz,4,2.43)
+ bed(0,.42,0x99968c)
+ bed(.16,.43,0x554d37)
+ for(let i=0;i<16;i++){
+  const dz=rz*((i+.5)/8-1),w=rx*Math.sqrt(1-(dz/rz)**2)
+  block(cx+w/2,cz+dz,w,rz/8)
+ }
+ for(let i=0;i<8;i++){
+  const x=-30.84+.73*Math.sin(i*2.4),z=-16.4+.66*Math.cos(i*2.4)
+  crown(x,grade(x,z)+.53,z,.43)
+ }
  // 04:35–37. Broad uneven tabletop and five separate stones.
  // Keep the tops flat and extend the bases into the sloping grade.
  function rock(x,z,rx,rz,base,top,angle,scale){
