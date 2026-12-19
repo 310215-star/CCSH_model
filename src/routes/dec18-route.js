@@ -2154,6 +2154,7 @@ export function buildTour(b,scene){
  b(-.44,high+.065,-29.108,.425,.13,.55,trim)
  for(let i=1;i<=12;i++)b(-.44,high+i*.235,-29.108,.417,.006,.542,grout)
  for(let i=-2;i<=2;i++)b(-.44+i*.078,high+1.574,-28.837,.006,2.88,.007,grout)
+ for(let i=1;i<=6;i++)b(-.648,high+1.574,-29.37+i*.079,.008,2.88,.006,grout)
  // 05:24–27. Looking north, left descends under a low soffit, right rises.
  slab(-5.28,-.53,-30.45,-29.4,high,stone)
  for(const x of [-5.26,-.58])wall(x-.05,x+.05,-34.65,-29.4,1.65,high+4.07-1.65,white)
@@ -2178,6 +2179,7 @@ export function buildTour(b,scene){
    const y=high+sign*.161*(j+1),z=first-.153-j*.306
    b(x,y-.095,z,2.14,.19,.307,sign<0?0x777574:stone)
    b(x,y+.003,z+sign*.136,2.1,.006,.033,0xe2e2dd)
+   b(x,y-.015,z+sign*.154,2.1,.031,.006,0xbfc5c8)
    b(outer,y+.064,z,.081,.158,.307,trim)
    for(const dz of [-.076,.076]){
     const top=high+.92+sign*flightRise*(first-z-dz)/3.366
@@ -2211,11 +2213,11 @@ export function buildTour(b,scene){
  for(const h of [.18,.965])b(-4.04,sill-h,lowerRear+.15,2,.043,.044,0x23272a)
  for(const x of [-5.04,-3.04])b(x,sill+.765,lowerRear+.11,.11,1.74,.205,0x62666a)
  // The descending shaft receives less light beyond the beam.
- for(const [x,near,side] of [[-5.205,dropEdge,1],[-2.975,-33.82,-1]]){
+ for(const [x,near,side] of [[-5.205,-29.405,1],[-2.975,-33.82,-1]]){
   const face=new PlaneGeometry(near-lowerRear,3.98,8,1),colors=[]
   for(let j=0;j<face.attributes.position.count;j++){
    const z=(near+lowerRear)/2-side*face.attributes.position.getX(j)
-   const light=.09+.71*((z-lowerRear)/(dropEdge-lowerRear))**2
+   const light=.045+.756*Math.min(1,(z-lowerRear)/(dropEdge-lowerRear))**3
    colors.push(light,light,light*1.04)
   }
   face.setAttribute('color',new Float32BufferAttribute(colors,3))
@@ -2224,15 +2226,22 @@ export function buildTour(b,scene){
   reveal.position.set(x,high+.14,(near+lowerRear)/2)
   scene.add(reveal)
  }
+ // 05:25.5–26. Two conduits bend around the wall rail above the extinguishers.
+ b(-5.095,high+1.95,-29.9,.23,.88,.63,white)
+ for(const z of [-29.81,-30.02]){
+  line(-5.09,high+1.51,z,-5.09,high+1.31,z,.058,metal)
+  line(-5.09,high+1.31,z,-5.09,high+1.09,z-.13,.058,metal)
+  b(-5.09,high+.545,z-.13,.058,1.09,.058,metal)
+ }
  for(const z of [-29.75,-30.08]){
-  can(-5.045,.32,z,.094,.094,.62,red)
-  can(-5.045,.66,z,.036,.094,.06,red)
-  b(-5.045,high+.72,z,.064,.09,.14,trim)
-  b(-4.95,high+.31,z,.013,.27,.079,white)
+  can(-4.956,.32,z,.094,.094,.62,red)
+  can(-4.956,.66,z,.036,.094,.06,red)
+  b(-4.956,high+.72,z,.064,.09,.14,trim)
+  b(-4.86,high+.31,z,.013,.27,.079,white)
  }
  for(const z of [-30.82,-31.57]){
-  b(-5.187,high+1.69,z,.049,.41,.34,metal)
-  b(-5.159,high+1.69,z,.012,.348,.28,z===-30.82?0x68807b:0x393a3b)
+  b(-5.187,high+2.02,z,.049,.41,.34,metal)
+  b(-5.159,high+2.02,z,.012,.348,.28,z===-30.82?0x68807b:0x393a3b)
  }
  b(-.735,high+1.41,-29.71,.057,.06,.53,metal)
  for(const x of [-5.15,-.69])b(x,high+.061,-29.93,.11,.122,1.02,trim)

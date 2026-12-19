@@ -103,7 +103,11 @@ const shortSides=[-28.72,-27.18].map(v=>{
 })
 const stairSurvey=[0,[-22.9,-21.51,'edge315',-1.57,-.17],[-19.1,-21.51,'pier315',-.67,-.18],
  [-15.8,-21.51],[-15.8,-24.5,'lower315',1.96,-.33],[-15.8,-26.33,'top315',2.48,-.4],[-15.8,-21.51]]
-const frames=process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+const xinyiSurvey=[1,[-23.46,-27.95,'survey314',-1.57,-.1],[-19,-27.95,'survey317',-1.57,-.05],
+ [-14,-27.95,'survey319',-1.57,-.07],[-10,-27.95,'survey321',-1.57,-.07],[-6,-27.95,'survey323',-1.57,-.09],
+ [-4.8,-27.95,'survey324',-.69,-.39],[-3.56,-27.95,'survey325',-.19,-.35],[-2.99,-27.44,'survey326',0,-.18],
+ [-2.87,-27.52,'survey327',0,.02],[-2.68,-27.86,'survey328',-.48,-.37],[-2.17,-27.95,'survey330',-1.57,-.23],[-.63,-27.95,'survey332',-1.57,-.06],[-23.46,-27.95]]
+const frames=process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[
