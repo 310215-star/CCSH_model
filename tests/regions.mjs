@@ -22,7 +22,7 @@ for(let i=0;i<100;i++){
 const original=group.instanceMatrix
 const registered=index.register(group)
 let drawn
-const draw=makeDraw({render(scene,camera){camera.updateMatrixWorld();scene.onBeforeRender();drawn=group.count}},new Scene(),index.regions,[registered])
+const {draw}=makeDraw({render(scene,camera){camera.updateMatrixWorld();scene.onBeforeRender();drawn=group.count}},new Scene(),index.regions,[registered])
 for(const camera of [new PerspectiveCamera(70,1,.1,500),new OrthographicCamera(-2,2,2,-2,.1,500)]){
  draw(camera)
  assert.equal(drawn,40)

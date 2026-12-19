@@ -292,5 +292,5 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
  }
  block(wallMid,29.94,wallW,2.60)
  for(let j=0;j<8;j++)box(stairLeft-1.18-j*2.08,-.6,28.62,1.34,.2,.045,0x573755)
- return {elevation,fieldX,fieldZ,straightWest,radius,trackBand,straightEast,stadium,courtCenters,fieldW,sideHalf,shortGap,pz,courtHalf,terrace,grade,drop,fieldD,track,laneCount,laneWidth,outerMargin,sx0,sx1,tangent,px}
+ return {apron,goals,elevation,fieldX,fieldZ,straightWest,radius,trackBand,straightEast,stadium,courtCenters,fieldW,sideHalf,shortGap,pz,courtHalf,terrace,grade,drop,fieldD,track,laneCount,laneWidth,outerMargin,sx0,sx1,tangent,px}
 }

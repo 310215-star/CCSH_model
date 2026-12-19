@@ -18,12 +18,14 @@ export function buildCampusScene(scene,batches,finish,westShift,renderer,roofs,X
   layers.push(register(mesh))
  }
  scene.updateMatrixWorld(true)
+ // Only the independent cameras move after construction.
+ scene.matrixWorldAutoUpdate=false
  scene.traverse(object=>{
   if(object.userData.staticGarage)for(const mesh of object.children){
    if(mesh.isInstancedMesh&&mesh.count>=64&&mesh.instanceColor)layers.push(register(mesh))
   }
  })
- // Reflections and static shadows always see the complete campus.
- finish.capture(renderer,scene,windows,westShift)
- return {regions,layers,draw:makeDraw(renderer,scene,regions,layers)}
+ const {draw,capture}=makeDraw(renderer,scene,regions,layers)
+ capture(()=>finish.capture(renderer,scene,windows,westShift))
+ return {regions,layers,draw}
 }

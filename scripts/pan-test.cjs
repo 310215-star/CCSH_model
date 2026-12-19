@@ -11,6 +11,13 @@ async function run(){
    await p.route('**/campus.js',q=>q.fulfill({body,contentType:'application/javascript'}))
    await p.addInitScript(()=>window.addEventListener('pointerdown',e=>window.pointer=e.pointerId,true))
    await p.goto('file://'+path.resolve('index.html'),{timeout:120000})
+   // The app registers its first RAF before navigation completes.
+   const firstFrameMs=await p.evaluate(async()=>{
+    await new Promise(requestAnimationFrame)
+    const gl=document.querySelector('canvas:not(#map)').getContext('webgl2')
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+    return Math.round(performance.now())
+   })
    await p.mouse.move(viewport.width/2,viewport.height/2)
    await p.mouse.down()
    const measurement=await p.evaluate(async()=>{
@@ -26,7 +33,7 @@ async function run(){
     return {fps:+(60000/(times[60]-times[0])).toFixed(2),p95ms:+intervals[56].toFixed(2)}
    })
    await p.mouse.up()
-   results.push({version,mobile,...measurement})
+   results.push({version,mobile,firstFrameMs,...measurement})
    console.log(results.at(-1))
    await p.close()
   }

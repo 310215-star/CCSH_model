@@ -27,7 +27,7 @@ function visibilityLayer({mesh,cells,bounds}){
  return {
   prepare(planes,camera){
    if(!mesh.visible)return
-   if(detail)mesh.geometry=detail(camera)
+   if(detail&&camera)mesh.geometry=detail(camera)
    visible.fill(0)
    for(const {region,indices} of cells){
     if(!region.visible)continue
@@ -64,13 +64,16 @@ function visibilityLayer({mesh,cells,bounds}){
 export function makeDraw(renderer,scene,regions,layers){
  const frustum=new Frustum(),vp=new Matrix4()
  const active=layers.filter(({mesh})=>mesh.count>=64).map(visibilityLayer)
- return camera=>{
+ function prepare(camera,reflection){
+  frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
+  for(const layer of active)layer.prepare(frustum.planes,reflection?null:camera)
+ }
+ function draw(camera){
   const before=scene.onBeforeRender
   scene.onBeforeRender=function(...args){
    before.apply(this,args)
-   frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-   for(const region of regions.values())region.visible=frustum.intersectsBox(region.box)
-   for(const layer of active)layer.prepare(frustum.planes,camera)
+   prepare(camera,false)
   }
   try{
    renderer.render(scene,camera)
@@ -80,4 +83,21 @@ export function makeDraw(renderer,scene,regions,layers){
    for(const layer of active)layer.restore()
   }
  }
+
+ // CubeCamera renders six children in succession. The first render builds
+ // static shadows and must include casters outside the camera frustum.
+ function capture(renderProbes){
+  const before=scene.onBeforeRender
+  const restore=()=>{for(const layer of active)layer.restore()}
+  scene.onBeforeRender=function(r,world,camera,...args){
+   restore()
+   before.call(this,r,world,camera,...args)
+   if(!r.shadowMap.needsUpdate&&!r.shadowMap.autoUpdate)prepare(camera,true)
+  }
+  try{renderProbes()}finally{
+   scene.onBeforeRender=before
+   restore()
+  }
+ }
+ return {draw,capture}
 }
