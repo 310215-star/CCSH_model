@@ -54,9 +54,21 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
      if(mesh.position.z-mesh.scale.z< -18.73)throw Error('planter crosses stair')
     }
    }
-   for(const [v,y] of [[-22.12,.14],[-22.4,.28],[-22.8,.42]]){
-    if(!free(-38.55,v)||Math.abs(elevation(-38.55,v)-y)>.001)throw Error('Siwei '+v)
+   // Three concentric treads under the 2F landing, then the sheltered return.
+   x=-36.275;z=-15.9
+   for(const [v,y] of [[-16.28,-.64],[-16.55,-.50],[-16.91,-.36],[-17.39,-.36],[-19.695,-.18]]){
+    if(!free(x,v)||Math.abs(elevation(x,v)-y)>.001)throw Error('Siwei '+v)
    }
+   for(const target of [-21.45,-15.9]){
+    const start=z
+    for(let i=1;i<=160;i++){
+     const v=start+(target-start)*i/160,last=elevation(x,z)
+     move(x,v)
+     if(Math.abs(z-v)>.001||Math.abs(elevation(x,z)-last)>.15)throw Error('portal step '+[z,v])
+     count++
+    }
+   }
+   if(free(x,-22.16)||free(x-2.08,-19)||free(x+2.08,-19))throw Error('portal walls')
    return count
   }`,resolveDir:process.cwd()+'/src'},bundle:true,write:false}).outputFiles[0].text
   await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))

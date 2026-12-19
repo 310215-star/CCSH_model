@@ -74,7 +74,8 @@ for(const keys of [bikeKeys,secondDescent,climbKeys,lane]){
 }
 const courtSweep=[[-.456,-.168],[-.246,-.176],[-.09,-.196],[-.018,-.24],[-.02,-.274],[-.06,-.3]]
  .map(([yaw,pitch],i)=>[-41.25,31.79,'court'+(149+i),yaw,pitch])
-const frames=process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+const siweiApproach=[0,[-36.25,0,'far',0,.15],[-36.25,-11,'front',0,.21],[-36.25,-15,'near',0,.09],[-36.25,-17.35,'topStep',0,-.12],[-36.25,-21.42,'inside',Math.PI,-.09],[-36.25,-11],[-30,-11,'east',.64,.12]]
+const frames=process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[

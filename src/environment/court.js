@@ -252,7 +252,7 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   const passage=linkHeight(x,z)
   if(passage!==null)return passage
   const entryY=siweiHeight(x,z)
-  if(entryY)return entryY
+  if(entryY!==null)return entryY
   // The mirror return meets a level threshold, outside the raised brick apron.
   if(x>=westBay.portal&&x<westBay.portal+2.5&&z>=46.46&&z<54)return .07*Math.max(0,Math.min(1,(z-48.8)/.7))
   const base=grade(x,z)

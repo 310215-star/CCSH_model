@@ -1,15 +1,16 @@
 import * as T from 'three'
 // 140832, frames 149–155. Coordinates and plaque artwork are estimates.
-const cx=-38.55,lip=-23.6
-const radii=i=>[3.95-i*.29,1.55-i*.29]
+const cx=-38.55,entry=-36.275,lip=-17.39,base=-.78,run=4.61
+const radii=i=>[3.04-i*.29,1.24-i*.29]
 export const siweiCut=[cx-10.4,cx+11.1,-.02,11.19,-27.8,-21.86]
 export function siweiHeight(x,z){
- if(z< -27.65||z>lip+1.55||Math.abs(x-cx)>4)return 0
+ if(z<lip-run||z>lip+1.24)return null
+ if(z<lip)return Math.abs(x-entry)<=2.25?(base+.42)*(1-(lip-z)/run):null
  for(let i=2;i>=0;i--){
   const [a,b]=radii(i)
-  if(((x-cx)/a)**2+(Math.max(0,z-lip)/b)**2<=1)return (i+1)*.14
+  if(((x-entry)/a)**2+((z-lip)/b)**2<=1)return base+(i+1)*.14
  }
- return 0
+ return null
 }
 export function siwei(box,block,scene,grade){
  const stone=0xb5b1a7,cream=0xe3e1d7,steel=0x454650
@@ -29,25 +30,39 @@ export function siwei(box,block,scene,grade){
  }
  // Stop before the textured north apron.
  b(1,.002,-23.45,21.9,.02,2.9,0xaaa59c)
- // The recessed entrance is framed by two piers and a landing.
+ // 140832 #151 and 100416 04:02. The stair landing carries the
+ // lettering. Ground-level portal and mural share its centre line.
  b(0,5.53,-27.72,21.45,11.1,.15,0x686560)
- // Recess depth is provisional. Keep the shaded return behind the piers.
- b(0,1.76,-27.61,5.94,3.5,.12,0x373b3b)
+ const shift=entry-cx
+ const floor=new T.BoxGeometry(4.5,.14,run)
+ const pos=floor.attributes.position
+ for(let i=0;i<pos.count;i++)
+  pos.setY(i,pos.getY(i)-.07+(base+.42)*(.5+pos.getZ(i)/run))
+ floor.computeVertexNormals()
+ mesh(floor,shift,0,lip-run/2,stone)
  for(const dir of [-1,1]){
-  b(dir*2.55,1.8,-27.1,.72,2.84,1.02,0x747674)
-  b(dir*2.15,1.8,-26.56,.09,2.84,.1,steel)
-  b(dir*2.88,.54,-25.19,.12,.24,3.17,steel)
+  const x=entry+dir*2.08
+  box(x,1.03,lip-run/2,.34,3.18,run,stone)
+  block(x,lip-run/2,.34,run)
+  // Close the return behind the curved steps where the apron falls away.
+  box(entry+dir*2.34,-.505,lip-.07,.6,.31,.14,stone)
+  block(entry+dir*2.34,lip-.07,.6,.14)
  }
- b(0,3.05,-26.6,4.35,.34,.23,0x646767)
- b(0,2.78,-27.46,4.24,.08,.15,steel)
- b(0,.46,-26.51,4.36,.08,.22,steel)
- b(0,.21,-25.625,6.74,.42,4.05,stone)
+ box(entry,1.28,-22.16,4.5,2.67,.27,0x292b2d)
+ block(entry,-22.16,4.5,.27)
+ box(entry,2.49,lip-.14,4.51,.34,.28,stone)
+ const sign=panel(3.98,.76,3.25,lip+.02,c=>{
+  c.font='bold 296px "PingFang TC",sans-serif'
+  c.fillStyle='#513c26';c.textAlign='center';c.textBaseline='middle'
+  for(const [i,ch] of [...'四維樓'].entries())c.fillText(ch,128+i*256,261,130)
+ })
+ sign.position.x=entry
  for(let i=0;i<3;i++){
   const [a,d]=radii(i),s=new T.Shape()
   s.moveTo(-a,0);s.absellipse(0,0,a,d,Math.PI,2*Math.PI,false);s.closePath()
-  const step=mesh(new T.ExtrudeGeometry(s,{depth:.14,bevelEnabled:false}),0,.14*i,lip,0x575858)
+  const step=mesh(new T.ExtrudeGeometry(s,{depth:.14,bevelEnabled:false}),shift,base+.14*i,lip,0x575858)
   step.rotation.x=-Math.PI/2
-  const surface=mesh(new T.ShapeGeometry(s),0,.14*(i+1)+.002,lip,stone)
+  const surface=mesh(new T.ShapeGeometry(s),shift,base+.14*(i+1)+.002,lip,stone)
   surface.rotation.x=-Math.PI/2
   if(i===2){
    const edge=new T.Shape()
@@ -55,18 +70,10 @@ export function siwei(box,block,scene,grade){
    edge.absellipse(0,0,a,d,Math.PI,2*Math.PI,false)
    edge.absellipse(0,0,a-.09,d-.09,2*Math.PI,Math.PI,true)
    edge.closePath()
-   mesh(new T.ShapeGeometry(edge),0,.426,lip,0xe6bb62).rotation.x=-Math.PI/2
+   mesh(new T.ShapeGeometry(edge),shift,base+.426,lip,0xe6bb62).rotation.x=-Math.PI/2
   }
  }
- for(const dir of [-1,1]){
-  b(dir*3.13,2.32,-25.6,.4,4.64,4.13,stone)
-  block(cx+dir*3.13,-25.6,.4,4.13)
-  b(dir*3.18,7.94,-24.42,.37,6.5,.48,0xc59882)
- }
- b(0,4.04,-25.6,6.65,1.48,4.16,stone)
- b(0,5.89,-25.17,6.17,2.26,.16,cream)
- b(0,5.39,-25.06,2.06,1.21,.12,0x515052)
- for(const x of [-1,0,1])b(x,5.39,-24.96,.05,1.22,.04,stone)
+ // The upper doorway, apron and stair already come from dec18-route.
  b(0,8.65,-24.67,6.17,4.6,.42,steel)
  // 04:03. The painted panel is on the outside of the upper portal.
  const mural=panel(4.66,4.26,8.31,-20.57,c=>{
