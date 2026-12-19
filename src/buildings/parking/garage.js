@@ -433,13 +433,32 @@ export function garage(){
  const intervals=Math.ceil((bayLength-.16)/1.45)
  for(let i=0;i<=intervals;i++){
   const z=entryPier+.08+(bayLength-.16)*i/intervals
-  part(guardX,3.65,z,.042,1.10,.043,rail)
+  // 162848 01:42.53. Paired uprights under one continuous handrail.
+  for(const offset of [-.046,.046]){
+   part(guardX,3.67,z+offset,.036,1.08,.034,rail)
+   part(guardX,3.143,z+offset,.093,.025,.08,trim)
+  }
   part(guardX-.21,4.17,z,.012,.46,.012,iron,tube)
   part(guardX-.21,3.94,z,.088,.088,.034,iron,wheel)
  }
  part(guardX-.21,3.94,bayMid,.078,.078,bayLength,0xff7425,wheel)
  part(guardX,3.1,bayMid,.15,.07,bayLength,white)
- for(let z=49;z<drain-.6;z+=3.1)part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
+ for(let z=49;z<entryPier-1;z+=3.1)part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
+ // 100416 00:05–09. Looking west, the light is left of the two conduits.
+ for(const x of [6.75,7.01]){
+  part(x,5.735,bayMid,.018,.018,bayLength,0xa49a75,wheel)
+  for(let i=0;i<4;i++){
+   const z=entryPier+.42+i*1.16
+   part(x,5.735,z,.027,.027,.064,trim,wheel)
+   part(x,5.825,z,.014,.18,.014,trim)
+  }
+ }
+ for(const z of [entryPier+.95,drain-.93]){
+  part(7.39,5.79,z,.16,.21,1.22,trim)
+  part(7.39,5.68,z,.135,.045,1.19,white)
+  part(7.39,5.64,z,.044,.032,1.14,0xfffbe8)
+  for(const sign of [-1,1])part(7.39,5.64,z+sign*.58,.08,.07,.038,trim)
+ }
  const opening=new T.PointLight(0xe9f5ed,3,9)
  opening.position.set(6.94,5.34,bayMid);room.add(opening)
  for(const [lo,hi] of westBays){
@@ -950,6 +969,10 @@ export function garage(){
     float pavement=1.-smoothstep(.01,.06,abs(garagePoint.y-3.1));
     float scuffs=texture2D(map,uvLane.yx*vec2(.81,.97)).g-.68;
     diffuseColor.rgb*=mix(1.,1.21+pavement*(1.19+1.21*marks-.33*tracks+.68*scuffs),entry);
+    // Mid-aisle tyre wear, interrupted by transverse scuffs near the drain.
+    float throat=entry*pavement*smoothstep(50.,58.,uvLane.y);
+    float worn=1.-smoothstep(.10,.64,abs(uvLane.x-7.03+.06*sin(2.*uvLane.y)));
+    diffuseColor.rgb*=1.-throat*(.14+worn*clamp(.34-1.25*scuffs-.7*marks,.05,.6));
     float bayWear=smoothstep(-25.,-20.,uvLane.y)*(1.-smoothstep(29.,34.,uvLane.y))*smoothstep(3.,4.,uvLane.x);
     diffuseColor.rgb*=1.+bayWear*pavement*(.78+1.34*marks+.84*scuffs-.31*tracks);
     float recess=smoothstep(34.,40.,garagePoint.z)*(1.-smoothstep(42.,52.,garagePoint.z));

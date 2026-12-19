@@ -366,7 +366,7 @@ export function entranceGeometry(scene,b,block){
   const lamp=new T.PointLight(0xfff3da,16,8,2)
   lamp.position.set(e+1.5,-.95,z)
   scene.add(lamp)
-  b(e+1.4,-.32,z,.22,.08,1.65,0xfffae5)
+  // Longitudinal fluorescent fixtures are mounted on the garage side.
   // Slab and portal past the low lintel.
   b(e+1,-.14,z,2,.26,2.75,grey)
   b(e+1,-1.56,z+1.36,2,3,.18,0xbec5b8)
