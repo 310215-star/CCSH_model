@@ -1,4 +1,4 @@
-import {westBay} from '../environment/west-bay.js'
+import {westBay,cornerArc} from '../environment/west-bay.js'
 import {sideGrade,apronTop,apronFoot} from './west-link.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {xinyiDeck} from './east-route.js'
@@ -584,14 +584,20 @@ export function buildTour(b,scene){
  }
  // Outer fence was removed by the old lane cut. Its repeating fins
  // and low pipe continue alongside the walk, outside the camera path.
- const fenceStart=westBay.portal+1.62
+ const fenceStart=cornerArc.x
  const fenceLen=-48.62-fenceStart
  const fenceMid=fenceStart+fenceLen/2
  b(fenceMid,.246,53.99,fenceLen,.35,.252,stone)
- for(let i=0;i*.362<fenceLen-4.6;i++){
-  const x=fenceStart+.18+i*.362
-  b(x,1.291,54.02,.287,1.746,.28,stone)
-  if(i%7===0)b(x,1.29,53.96,.294,1.76,.182,stone)
+ // Long solid panels alternate with see-through fins in the return shot.
+ const fencePitch=2.54
+ for(let i=0;i*fencePitch<fenceLen-4.6;i++){
+  const start=fenceStart+i*fencePitch
+  if(i%2===0){
+   b(start+fencePitch/2,1.285,54.02,fencePitch,1.73,.28,stone)
+  }else{
+   for(let j=1;j<9;j++)b(start+j*fencePitch/9,1.27,54.02,.145,1.7,.24,stone)
+   for(const h of [.78,1.18,1.58])b(start+fencePitch/2,h,53.90,fencePitch,.014,.015,metal)
+  }
  }
  for(const h of [.174,.229])b(fenceMid,h,53.81,fenceLen,.03,.033,metal)
  for(let j=0;j*1.47<fenceLen;j++)b(fenceStart+.55+j*1.47,.20,53.8,.041,.109,.06,grey)

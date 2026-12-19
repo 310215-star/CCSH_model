@@ -233,3 +233,8 @@ for(const x of [-57.94,-53.61,-49.28]){
   Math.abs(u-x)<.35&&Math.abs(v-49.1)<.4&&w>.4&&d>.4&&h>3)
  assert.equal(posts.length,1,'one shared arcade pier at '+x)
 }
+
+// Rounded return at the inside of the street corner.
+assert.equal(r.exports.entryFree(0,-80.29,53.45),false)
+assert.equal(r.exports.entryFree(0,-79.80,53.10),true)
+assert.equal(boxes.filter(([,y,z,w,h])=>z>52.7&&z<54&&y===1.27&&w===.122&&h===1.7).length,8)

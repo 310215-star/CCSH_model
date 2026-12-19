@@ -1,4 +1,4 @@
-import {westBay} from '../../environment/west-bay.js'
+import {westBay,cornerArc} from '../../environment/west-bay.js'
 import * as T from 'three'
 
 // World metres. 162848 01:27–01:46 shows the narrow ramp, drain and
@@ -28,6 +28,8 @@ export function rampAt(x,z){
 export function entryFree(level,x,z){
  // Return from the low walkway around the blue mirror.
  if(level===0){
+  if(x>portalX-.4&&x<cornerArc.x&&z>cornerArc.z&&z<54.6&&
+    Math.hypot(x-cornerArc.x,z-cornerArc.z)>cornerArc.r-.46)return false
   if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
   if(x>=portalX+.64&&x<lip&&z>47.45&&z<53.53)return true
   if(x>=lip&&x< -59.8&&z>49.1&&z<51.93)return false
@@ -354,10 +356,26 @@ export function entranceGeometry(scene,b,block){
  for(let j=0;j<44;j++)b((portalX+0.51)+j*.043,.088,49.56,.018,.019,.3,steel)
  b((portalX+0.33),1.04,51.31,.24,2.08,2.16,grey)
  b((portalX+0.33),2.38,49.78,.24,.254,1.45,grey)
- b((portalX+0.96),.215,54.03,1.5,.43,.24,grey)
- for(let i=0;i<4;i++)b((portalX+0.37)+i*.36,1.25,54,.25,1.69,.24,grey)
- for(let i=0;i<5;i++)b(portalX+.33,1.04,52.46+i*.34,.24,2.08,.16,grey)
- for(const y of [.18,.257])b((portalX+0.49),y,52.68,.034,.034,2.62,steel)
+ // 162848 01:24–30 and reverse 100416 00:17–21. A curved
+ // slotted return, with horizontal wires and a conduit along the foot.
+ const {x:cx,z:cz,r:radius}=cornerArc
+ function arcPanel(a,r,width,y,height,depth,color){
+  const x=cx-r*Math.cos(a),z=cz+r*Math.sin(a)
+  const [m]=b(x,y,z,width,height,depth,color)
+  m.makeRotationY(a-Math.PI/2).scale(new T.Vector3(width,height,depth)).setPosition(x,y,z)
+ }
+ const step=Math.PI/32
+ for(let i=0;i<16;i++){
+  const a=(i+.5)*step
+  arcPanel(a,radius,.14,.246,.35,.252,grey)
+  if(i%2===0)arcPanel(a,radius,.122,1.27,1.70,.21,grey)
+  for(const y of [.174,.229])arcPanel(a,radius-.18,.12,y,.03,.033,steel)
+  for(const y of [.78,1.18,1.58])arcPanel(a,radius-.111,.123,y,.014,.015,steel)
+ }
+ b(cx-radius,.246,52.54,.252,.35,.32,grey)
+ b(cx-radius,1.27,52.49,.21,1.7,.14,grey)
+ for(const y of [.174,.229])b(cx-radius+.18,y,52.03,.033,.03,1.34,steel)
+ for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,52.54,.015,.014,.32,steel)
  block((portalX+3.38),50.71,1.62,1.76)
  b((portalX+3.38),.18,50.71,1.62,.36,1.76,grey)
  // Raised mirror base, with a grating on the paving below the turn.
@@ -369,7 +387,15 @@ export function entranceGeometry(scene,b,block){
  }
  b((portalX+2.62),.081,51.67,.42,.025,.288,steel)
  for(let j=0;j<10;j++)b((portalX+2.44)+j*.04,.097,51.67,.017,.008,.281,grey)
- b((portalX+3.28),.404,50.7,.56,.105,.56,0x90acbc,round)
+ // Low, elongated painted anchor pad and the bolted steel shoe.
+ b(portalX+3.28,.401,50.7,.51,.094,.77,0x91afca,round)
+ b(portalX+3.28,.481,50.7,.17,.07,.17,0x536478,round)
+ for(const dx of [-.1,.1])for(const dz of [-.1,.1])
+  b(portalX+3.28+dx,.528,50.7+dz,.023,.045,.023,steel,round)
+ for(let i=0;i<4;i++){
+  const [m]=b(portalX+3.28,.61,50.7,.032,.25,.245,0x7f99aa)
+  m.makeRotationY(i*Math.PI/4).scale(new T.Vector3(.032,.25,.245)).setPosition(portalX+3.28,.61,50.7)
+ }
  b((portalX+3.28),1.69,50.7,.087,2.51,.087,0x93a9b0,round)
  b((portalX+3.28),.74,50.7,.092,.64,.092,0x80a6bf,round)
  const disk=round.clone().rotateZ(Math.PI/2)

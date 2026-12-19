@@ -7,6 +7,8 @@ const west=wall-pier/2, east=-49.28
 const portal=-81, drain=-60.5, mirror=portal+3.28
 const planterEnd=west-8*tile, end=-62.25
 const edge=43.37+20*tile+.5
+// 100416 00:17–21: tangent points on the two straight plinths.
+export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
 export const westBay={drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 export function streetBay(b,block){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
