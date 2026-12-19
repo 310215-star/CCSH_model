@@ -38,11 +38,20 @@ if (d/'before/lip.jpg').exists():
 survey=sorted(d.glob('survey[0-9][0-9][0-9].jpg'))
 if survey:
  film=next((root/'buildings').glob('*/*100416*mp4'))
- out=Image.new('RGB',(1280,360*len(survey)))
+ compare=all((d/'before'/view.name).exists() for view in survey)
+ out=Image.new('RGB',(1920 if compare else 1280,360*len(survey)))
  for j,view in enumerate(survey):
   stamp=int(view.stem[6:])
   still=view.with_suffix('.png')
   subprocess.run(['ffmpeg','-v','error','-y','-ss',str(254.5 if stamp==254 else stamp),'-i',str(film),'-frames:v','1','-vf','scale=640:360',str(still)],check=True)
   out.paste(Image.open(still),(0,360*j))
-  out.paste(Image.open(view),(640,360*j))
+  if compare:out.paste(Image.open(d/'before'/view.name),(640,360*j))
+  out.paste(Image.open(view),(1280 if compare else 640,360*j))
  out.save(d/'gallery-review.jpg',quality=96)
+ if compare:
+  keys=[254,275,276,277]
+  detail=Image.new('RGB',(1920,360*len(keys)))
+  for row,stamp in enumerate(keys):
+   i=survey.index(d/f'survey{stamp}.jpg')
+   detail.paste(out.crop((0,i*360,1920,(i+1)*360)),(0,row*360))
+  detail.save(d/'apron-review.jpg',quality=96)

@@ -7,9 +7,26 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
   const js=require('esbuild').buildSync({stdin:{contents:fs.readFileSync('src/main.js','utf8')+`
   window.checkApron=()=>{
    active=null;deck=0;x=-32;z=-14.6
-   if(free(-25.47,-17.93)||!free(-23.42,-17.93))throw Error('stone table and brick path')
+   for(const [u,v] of [[-25.86,-16.53],[-24.98,-16.67],[-25.27,-15.84],[-26.68,-16.49],[-25.82,-17.39],[-26,-15.19]]){
+    if(free(u,v))throw Error('stone seating and tree '+[u,v])
+   }
+   for(const [u,v] of [[-25.47,-18.5],[-24.13,-18.81],[-24.13,-19.62],[-23.42,-17.93]]){
+    if(!free(u,v)||Math.abs(elevation(u,v)-grade(u,v))>.01)throw Error('paved approach '+[u,v])
+   }
    if(free(-.085,-26.43)||free(30.8,-26.43)||!free(-5.95,-26.43))throw Error('Xinyi round wall collision')
    let count=0
+   // Follow the grey paving across both drain covers, then walk south
+   // past the stools and return on the brick path.
+   x=-26.83;z=-19.62
+   for(const [u,v] of [[-24.13,-19.62],[-24.13,-18.81],[-22.76,-18.81],[-22.76,-14.35],[-22.76,-19.62],[-26.83,-19.62]]){
+    const px=x,pz=z,n=Math.ceil(Math.hypot(u-px,v-pz)/.05)
+    for(let j=1;j<=n;j++){
+     const a=px+(u-px)*j/n,b=pz+(v-pz)*j/n
+     move(a,b)
+     if(Math.hypot(x-a,z-b)>.001||Math.abs(elevation(x,z)-grade(x,z))>.01)throw Error('table bypass '+[a,b,x,z])
+     count++
+    }
+   }
    for(const v of [-18.05,-17.4]){
     for(let i=0;i<=160;i++){
      x=-23+i*.1;z=v

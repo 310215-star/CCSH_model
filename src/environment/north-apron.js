@@ -1,5 +1,9 @@
 import * as T from 'three'
 
+const seats={x:-25.86,z:-16.53}
+const treeX=seats.x-.14,treeZ=-15.19
+const treeFork=sign=>new T.Vector3(treeX+sign*.48,2.73,treeZ+.09+sign*.19)
+
 // 140832 149–153,174 and 121318 5–10. Map onto the existing sloping
 // triangles so the finish and the walking grade share the same surface.
 export function northApron(scene,grade,box,block,limb,crown){
@@ -25,13 +29,29 @@ export function northApron(scene,grade,box,block,limb,crown){
   g.fillStyle='#96715d'
   for(let i=0;i<19;i++)g.fillRect(x,-22+i*.184,2.1,.015)
  }
- // 04:34–37. Brick approach on the east side of the stone table.
- g.fillStyle='#ad8971';g.fillRect(-24.1,-21.95,2.16,7.85)
+ // 04:34–37. Concrete ends before the stools. The brick strip
+ // continues past it between the bare soil and the covered pit.
+ const west=-23.58,width=1.64
+ g.fillStyle='#999486';g.fillRect(-28.85,-22,west+28.85,3.68)
+ g.fillStyle='#b29a78';g.fillRect(-28.66,-18.32,west+28.66,4.22)
+ g.fillStyle='#ad8971';g.fillRect(west,-22,width,7.9)
  g.fillStyle='#765740'
  for(let j=0;j<49;j++){
-  const z=-21.94+j*.16
-  g.fillRect(-24.1,z,2.16,.018)
-  for(let i=0;i<7;i++)g.fillRect(-24.1+i*.31+j%2*.155,z,.021,.16)
+  const z=-22+j*.16
+  g.fillRect(west,z,width,.018)
+  for(let i=0;i<5;i++)g.fillRect(west+(i+j%2*.5)*width/5,z,.021,.16)
+ }
+ // Two flush drain lids and paired lifting slots. Follow the existing
+ // slope so there is no step in the route or floating metal edge.
+ function insert(x,z,w,d,h,color){
+  const [m]=box(x,grade(x,z)+h-.009,z,w,.018,d,color)
+  m.elements[9]=grade(x,z+d/2)-grade(x,z-d/2)
+ }
+ for(const z of [-18.81,-19.62]){
+  const x=west-.55
+  insert(x,z,.39,.81,.008,0x585550)
+  insert(x,z,.365,.786,.011,0x848078)
+  for(const dz of [-.29,.19,.29])insert(x,z+dz,.155,.027,.015,0x332e27)
  }
  let n=651
  const random=()=>((n=n*16807%2147483647)/2147483647)
@@ -94,7 +114,7 @@ export function northApron(scene,grade,box,block,limb,crown){
   const x=-30.84+.73*Math.sin(i*2.4),z=-16.4+.66*Math.cos(i*2.4)
   crown(x,grade(x,z)+.53,z,.43)
  }
- // 04:35–37. Broad uneven tabletop and five separate stones.
+ // 04:35–37. Broad uneven tabletop and four visible stools.
  // Keep the tops flat and extend the bases into the sloping grade.
  function rock(x,z,rx,rz,base,top,angle,scale){
   const points=[]
@@ -110,20 +130,20 @@ export function northApron(scene,grade,box,block,limb,crown){
   mesh.rotation.y=angle
   mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
  }
- const sx=-25.47,sz=-17.93
+ const {x:sx,z:sz}=seats
  rock(sx,sz,.24,.23,-.06,.64,0,0x51635d)
- rock(sx,sz,.61,.425,.61,.75,-.72,0x779288)
+ rock(sx,sz,.61,.425,.61,.75,.72,0x779288)
  block(sx,sz,1,.78)
- for(const [dx,dz] of [[.87,-.14],[.57,.67],[-.72,.53],[-.86,-.31],[.04,-.86]]){
+ for(const [dx,dz] of [[.88,-.14],[.59,.69],[-.82,.04],[.04,-.86]]){
   rock(sx+dx,sz+dz,.203,.187,-.05,.385,dx*2,0x849488)
   block(sx+dx,sz+dz,.4,.41)
  }
- const trunk=new T.Vector3(sx,1.04,-16.21)
- limb(new T.Vector3(sx,grade(sx,-16.21),-16.21),trunk,.34)
- block(sx,-16.21,.45,.46)
+ const trunk=new T.Vector3(treeX,grade(treeX,treeZ)+.44,treeZ)
+ limb(new T.Vector3(treeX,grade(treeX,treeZ),treeZ),trunk,.34)
+ block(treeX,treeZ,.45,.46)
  for(const sign of [-1,1]){
-  const tip=new T.Vector3(sx+sign*.95,5.76,-15.92)
-  const fork=new T.Vector3(sx+sign*.48,2.73,-16.12+sign*.19)
+  const tip=new T.Vector3(treeX+sign*.95,5.76,treeZ+.29)
+  const fork=treeFork(sign)
   limb(trunk,fork,.236);limb(fork,tip,.176)
   crown(tip.x,tip.y,tip.z,1.73)
  }
@@ -164,7 +184,7 @@ export function northApron(scene,grade,box,block,limb,crown){
   block(x,z,turn?.46:.8,turn?.8:.46)
  }
  // 04:35. The smaller shrub is beyond the seats near the running track.
- for(const [x,v,h,r] of [[-24.42,-15.58,1.47,.67]]){
+ for(const [x,v,h,r] of [[-24.91,-14.69,1.83,.84]]){
   const y=grade(x,v)
   block(x,v,.34,.34)
   for(const s of [-1,1]){
@@ -179,7 +199,7 @@ export function northApron(scene,grade,box,block,limb,crown){
 // while the paving and stone table remain visible below them.
 export function apronBranches(limb,crown){
  for(const sign of [-1,1]){
-  const fork=new T.Vector3(-25.47+sign*.48,2.73,-16.12+sign*.19)
+  const fork=treeFork(sign)
   for(let i=0;i<5;i++){
    const mid=new T.Vector3(fork.x+sign*(.21+.17*i),3.13+.33*i,fork.z+.54*Math.sin(i*2.4))
    const tip=new T.Vector3(mid.x+sign*(i%2?.19:.54),mid.y+.38,mid.z+.6*Math.cos(i*2.4))
