@@ -24,13 +24,13 @@ async function run(){
     const canvas=document.querySelector('canvas:not(#map)')
     if(!canvas.hasPointerCapture(window.pointer))throw Error('Pointer did not reach the canvas')
     const times=[]
-    for(let i=0;i<81;i++){
+    for(let i=0;i<201;i++){
      const time=await new Promise(requestAnimationFrame)
      if(i>=20)times.push(time)
      canvas.dispatchEvent(new PointerEvent('pointermove',{pointerId:window.pointer,clientX:innerWidth/2+Math.sin(i*.08)*120,clientY:innerHeight/2,buttons:1}))
     }
     const intervals=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)
-    return {fps:+(60000/(times[60]-times[0])).toFixed(2),p95ms:+intervals[56].toFixed(2)}
+    return {frames:intervals.length,over20ms:intervals.filter(dt=>dt>20).length,fps:+(180000/(times[180]-times[0])).toFixed(2),p95ms:+intervals[170].toFixed(2)}
    })
    await p.mouse.up()
    results.push({version,mobile,firstFrameMs,...measurement})
