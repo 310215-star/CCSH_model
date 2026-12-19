@@ -26,8 +26,8 @@ for(const k of levels){
  assert.ok(Math.abs(y-floorY(k+1))<1e-6)
  assert.equal(stairStep(k,k,0,2.5),false)
 }
-assert.equal(eastFree(20.8,-26.2),false)
-assert.equal(eastFree(20.8,-26.58),true)
+assert.equal(eastFree(20.8,-27.26),false)
+assert.equal(eastFree(20.8,-27.64),true)
 assert.equal(eastFree(47.65,-5.6),false)
 assert.equal(eastFree(47.12,-5.6),true)
 console.log('Six stair routes, two approach slabs and two corridor obstacles OK')
@@ -40,7 +40,7 @@ for(let i=0;i<=410;i++){
  assert.equal(eastRise(x,-33.15),upperRise)
 }
 // 08:21–26 and 100912. Both closed ends, lattice and bench.
-for(let j=0;j<=50;j++){
+for(let j=0;j<=34;j++){
  const z=-32.84+j*.1
  for(const x of [11.61,11.9,12.14])assert.equal(eastFree(x,z),false)
  assert.ok(eastFree(12.38,z))
@@ -51,8 +51,8 @@ assert.equal(eastFree(11.9,-31),false)
 assert.equal(eastFree(9,-29.2),false)
 assert.equal(eastFree(12.88,-25.46),false)
 for(const x of [24.4,27.2,33.6,41.67]){
- assert.equal(eastFree(x,-26.06),false)
- assert.equal(eastFree(x,-26.58),true)
+ assert.equal(eastFree(x,-27.12),false)
+ assert.equal(eastFree(x,-27.64),true)
 }
 for(const z of [-5.6,15.99]){
  assert.equal(eastFree(46.49,z),false)
@@ -75,8 +75,8 @@ const {galleryLean,renaiGallery}=read('src/buildings/renai/renai-gallery.js')
  assert.ok(trough.z+trough.d/2<cabinet.z-cabinet.d/2)
  assert.ok(parts.some(b=>b.x===47.61&&b.y===.34&&b.z>trough.z&&b.z<cabinet.z))
 }
-assert.equal(galleryLean(3,46.41,26.7,2.1,-1.03),.44)
-for(const args of [[2,46.41,26.7,2.1,-1],[3,46.41,26.7,2.1,0],[3,46.41,25.84,2.1,-1],[3,46.41,26.7,-2,-1],[3,47.12,26.7,2.1,-1]])
+for(const k of [2,3])assert.equal(galleryLean(k,46.41,26.7,2.1,-1.03),.44)
+for(const args of [[1,46.41,26.7,2.1,-1],[3,46.41,26.7,2.1,0],[3,46.41,25.84,2.1,-1],[3,46.41,26.7,-2,-1],[3,47.12,26.7,2.1,-1]])
  assert.equal(galleryLean(...args),0)
 // #253–284. Pass the chair and table, then move across after the sink.
 for(const z of [14.2,15.99,17.31,18.15,20.87,24.43,25.27]){
@@ -90,11 +90,11 @@ for(const z of [-19.42,-16.82]){
  assert.equal(eastFree(46.52,z),true)
  assert.equal(eastFree(46.93,z),true)
 }
-assert.equal(eastFree(30,-27.96),true)
-assert.equal(eastFree(30,-28.26),false)
-assert.equal(eastFree(33.6,-27.86),false)
-for(let x=-7.44;x<4;x+=.08)assert.equal(eastFree(x,-26.61),true)
-assert.equal(eastFree(-7.62,-26.61),false)
+assert.equal(eastFree(30,-29.68),true)
+assert.equal(eastFree(30,-29.98),false)
+assert.equal(eastFree(33.6,-29.58),false)
+for(let x=-23.48;x<4;x+=.08)assert.equal(eastFree(x,-27.95),true)
+assert.equal(eastFree(-23.62,-27.95),false)
 for(let j=0;j<550;j++)assert.equal(eastFree(47.12,-26+j*.1),true)
 
 // 100912 #114–162. Former rack is now in the diagonal landing.

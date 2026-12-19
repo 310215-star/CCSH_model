@@ -1,33 +1,45 @@
 // 100912 #114–123 and the reverse pan at #155–162. Coordinates in
 // metres are estimates. Both runs meet a diagonal open metal guard.
+import {fieldEdge,roomEdge,xinyiFloor} from '../north/study-gallery.js'
 import {Shape,ExtrudeGeometry,Matrix4,CylinderGeometry} from 'three'
 import {renaiWall,renaiPier} from '../../materials/finishes.js'
 // #118–122, #157–161: the white return post is encountered before
-// the extinguisher pier. Estimate five paving modules on each axis.
-const z0=-25.45,x1=46.04,span=2
+// the extinguisher pier. Extend the same diagonal back to the straight Xinyi parapet.
+export const cornerZ=fieldEdge,cornerX=46.04
+const z0=cornerZ,x1=cornerX,span=-23.45-z0
 export const cornerStart=x1-span,cornerEnd=z0+span
 const edge=cornerStart-z0,door=73.72
 export function cornerFree(x,z){
- if(x<cornerStart-.4||x>48.2||z< -27.68||z>cornerEnd+.4)return null
+ if(x<cornerStart-.4||x>48.2||z<roomEdge||z>cornerEnd+.4)return null
  // Round the clearance around the post corners so the diagonal
  // approach does not run into the corner of an inflated rectangle.
  if(Math.hypot(Math.max(0,Math.abs(x-x1-.142)-.069),Math.max(0,Math.abs(z-cornerEnd)-.101))<.30)return false
  if(x-z>door-.43)return false
+ if(x>=43.64&&z<=z0-.32)return z>roomEdge+.59
  if(x>cornerStart-.32&&x<46.45&&z>z0-.32&&z<cornerEnd+.32)return x-z>edge+.47
  return null
 }
 const pipe=new CylinderGeometry(.5,.5,1,12)
 const rail=pipe.clone().rotateZ(Math.PI/2)
-export function renaiCorner(b){
- const tile=0xd8d2c2,steel=0xb1b6bb,white=0xe8e9e1
+export const cornerRoomX=48.17
+// Keep the straight deck, the return and the bevel on the same datum.
+export function renaiCorner(b,west,soffit){
+ function deck(a,c,n,s){
+  const x=(a+c)/2,z=(n+s)/2
+  b(x,-.11,z,c-a,.22,s-n,xinyiFloor)
+  b(x,2.87,z,c-a,.15,s-n,soffit)
+ }
+ deck(west,cornerRoomX,roomEdge,z0)
+ deck(x1,cornerRoomX,z0,cornerEnd)
+ const steel=0xb1b6bb,white=0xe8e9e1
  const triangle=new Shape()
  triangle.moveTo(0,0);triangle.lineTo(span,0);triangle.lineTo(span,span);triangle.closePath()
  const slab=new ExtrudeGeometry(triangle,{depth:1,bevelEnabled:false}).rotateX(Math.PI/2).translate(0,.5,0)
  // Use the same world-aligned floor material across all three pieces.
  const paving=slab.clone()
  paving.userData.useBoxFinish=true
- b(cornerStart,-.11,z0,1,.22,1,0x928e85,paving)
- b(cornerStart,2.905,z0,1,.22,1,tile,slab)
+ b(cornerStart,-.11,z0,1,.22,1,xinyiFloor,paving)
+ b(cornerStart,2.87,z0,1,.15,1,soffit,slab)
  // A local frame parallel to the bevel. Keep the same basis for
  // guard rails, pickets and the recessed opposite doorway.
  const basis=new Matrix4().makeRotationY(-Math.PI/4)
@@ -41,7 +53,9 @@ export function renaiCorner(b){
   along(cx,h,cz,len,.055,.055,steel,rail)
   along(cx-.016,h+.016,cz+.016,len,.006,.006,white,rail)
  }
- const divisions=24
+ // Join the inset straight rails to the bevel post at both heights.
+ for(const h of [.961,1.16])b(cornerStart,h,z0-.03,.055,.055,.11,steel)
+ const divisions=32
  for(let i=0;i<=divisions;i++){
   const u=i*span/divisions,post=i%8===0
   b(cornerStart+u,post?.58:.3775,z0+u,post?.046:.023,post?1.16:.755,post?.046:.023,steel,pipe)
@@ -60,6 +74,17 @@ export function renaiCorner(b){
   along(x+(u-v)*Math.SQRT1_2,h,z+(u+v)*Math.SQRT1_2,w,t,d,c)
  }
  const frame=0xe3e6e3,shadow=0x23292e
+ // 100912 03.33–03.83: tiled jamb, then the angled glazing.
+ // Extend the bevel to the classroom line without a transverse window.
+ const start=(roomEdge-z)*Math.SQRT2
+ const join=-2.92
+ face((start+join)/2,1.4,0,join-start,2.8,.18,renaiPier)
+ face((start+join)/2,.06,.099,join-start,.12,.025,0x353535)
+ b(44.16,1.4,roomEdge+.10,.32,2.8,.21,renaiPier)
+ const mid=(join-1.53)/2,width=-1.53-join
+ face(mid,1.375,.054,width,2.75,.046,0x34464a)
+ for(const u of [join,mid,-1.53])face(u,1.37,.087,.052,2.74,.068,frame)
+ for(const h of [.055,.91,2.235,2.72])face(mid,h,.09,width,.065,.07,frame)
  face(-.44,1.14,-.48,.88,2.28,.06,shadow)
  face(-.44,.015,-.22,.88,.03,.52,0x686863)
  for(const u of [-.88,0])face(u,1.14,-.21,.055,2.28,.48,0x737a7a)

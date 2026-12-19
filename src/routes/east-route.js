@@ -1,9 +1,9 @@
 import {renaiCorner,cornerStart,cornerEnd,cornerFree} from '../buildings/renai/renai-corner.js'
-import {renaiFloor,basementStone} from '../materials/finishes.js'
+import {renaiFloor} from '../materials/finishes.js'
 import {renaiGallery,renaiObstacle} from '../buildings/renai/renai-gallery.js'
 import {studyBay,studyCut,studyFree,passageEnd} from '../buildings/north/north-study.js'
 import {Matrix4} from 'three'
-import {galleryRail,westGalleryEnd} from '../buildings/north/study-gallery.js'
+import {xinyiFloor,westGalleryEnd,roomEdge,fieldEdge} from '../buildings/north/study-gallery.js'
 import {galleryFixtures,galleryRecess} from '../buildings/north/gallery-fixtures.js'
 // The route order is observed. Widths, exact junctions and step count are estimates.
 // Rectangles are [west,east,north,south]. Positive Z points toward Jiankang Rd.
@@ -23,13 +23,15 @@ const plan=[
 const northSink=20.8
 const holders=[24.4,27.2,33.6,41.67]
 export function eastFree(x,z){
- if(x>28.36&&x<33.14&&z> -28.06&&z<=-27.36)return true
- if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -27.14&&z< -25.9)return true
- if(x<12.22&&x>11.74&&z>=passageEnd&&z<-27.45)return false
- if(z>-26.2&&z<-25.4&&holders.some(a=>Math.abs(x-a)<1.02))return false
- if(Math.abs(x-northSink)<1.32&&z>-26.44&&z<-25.4)return false
- if(z> -26.04&&z< -25.4&&x>28.58&&x<33.02)return false
- if(z< -27.06&&z> -27.68&&x>20&&x<46&&Math.abs(x-16-5.9*Math.round((x-16)/5.9))<.46)return false
+ if(x>28.36&&x<33.14&&z> -29.78&&z<=-29.08)return true
+ if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -28.82&&z< -27.02)return true
+ if(x<12.22&&x>11.74&&z>=passageEnd&&z<-29.17)return false
+ if(x<cornerStart-.32&&z>-27.02&&z<-25.39)return false
+ if(z>-27.26&&z<-25.4&&holders.some(a=>Math.abs(x-a)<1.02))return false
+ if(Math.abs(x-northSink)<1.32&&z>-27.50&&z<-25.4)return false
+ if(z> -27.10&&z< -25.4&&x>28.58&&x<33.02)return false
+ if(z< -28.78&&z> -29.4&&x>20&&x<44.04&&Math.abs(x-16-5.9*Math.round((x-16)/5.9))<.46)return false
+ if(x>12.06&&x<43.64&&z>roomEdge+.32&&z<fieldEdge-.32)return true
  if(renaiObstacle(x,z))return false
  const bend=cornerFree(x,z)
  if(bend!==null)return bend
@@ -39,7 +41,7 @@ export function eastFree(x,z){
  return plan.slice(0,3).some(([a,b,c,d])=>x>a+.32&&x<b-.32&&z>c+.32&&z<d-.32)
 }
 export function eastRise(x,z){
- if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -27.14&&z< -25.9)return upperRise
+ if(studyFree(x,z)||x>westGalleryEnd+.4&&x<12.22&&z> -28.82&&z< -27.02)return upperRise
  if(x<11.74||z>=foot)return 0
  if(z<=28.1||x>=46.04)return upperRise
  if(x<43.84)return 0
@@ -52,7 +54,7 @@ export function openings(batches,shapes,extra=[]){
  const cuts=plan.map(([a,b,c,d],i)=>[a,b,11.08,i===4?14.18:15.24,c,d])
  cuts.push([cornerStart,46.04,12.41,15.24,-25.45,cornerEnd],studyCut,[48.16,48.35,12.45,15.24,-25.45,28.1],...extra)
  cuts.push([43.9,46.05,13.17,14.92,-24.9,28.1],[48.16,53.2,11.08,14.18,32.28,34.56],[41.2,43.84,12.28,16.6,28.1,29.88],[46.04,48.17,12.42,15.18,30.04,32.28])
- cuts.push([39.81,45.29,12.45,15.1,-27.95,-27.68],[27.8,33.7,12.23,15.24,-28.58,-27.68])
+ cuts.push([11.74,48.17,12.23,15.24,roomEdge,-27.68],[39.81,45.29,12.45,15.1,-27.95,-27.68],[27.8,33.7,12.23,15.24,-30.30,-27.68])
  subtractBoxes(batches,shapes,cuts)
 }
 
@@ -89,27 +91,10 @@ export function subtractBoxes(batches,shapes,cuts){
  }
 }
 export function eastDeck(box,scene){
- const tile=0xd8d2c2
- function path(a,b,c,d,y,finish=0x928e85){
-  box((a+b)/2,y-.11,(c+d)/2,b-a,.22,d-c,finish)
-  box((a+b)/2,y+2.87,(c+d)/2,b-a,.15,d-c,tile)
- }
- path(11.74,14.02,-52,-27.68,upper)
- path(11.74,19.82,-27.68,-25.45,upper)
- box(30.88,upper-.11,-26.565,22.12,.22,2.23,basementStone)
- box(30.88,upper+2.87,-26.565,22.12,.15,2.23,tile)
- path(41.94,48.17,-27.68,-25.45,upper)
- path(46.04,48.17,-25.45,cornerEnd,upper)
- path(46.04,48.17,cornerEnd,28.1,upper,renaiFloor)
-
+ xinyiDeck(box,scene,upper,-52)
+ box(47.105,upper-.11,(cornerEnd+28.1)/2,2.13,.22,28.1-cornerEnd,renaiFloor)
+ box(47.105,upper+2.87,(cornerEnd+28.1)/2,2.13,.15,28.1-cornerEnd,0xd8d2c2)
  studyBay(box,upper,scene)
- northGallery(box)
-
- const at=(x,y,z,w,h,d,c,g)=>box(x,upper+y,z,w,h,d,c,g)
- for(const [l,r] of [[21.78,28.9],[32.7,cornerStart]])galleryRail(at,upper,scene,l,r)
- galleryFixtures(at,northSink,holders)
- galleryRecess(at,basementStone)
- renaiCorner(at)
  renaiGallery(box,upper)
  for(let z=-50;z<-34.5;z+=3.45){
   box(12.88,upper+2.41,z,1.18,.06,.2,0xf5f4e7)
@@ -117,18 +102,33 @@ export function eastDeck(box,scene){
  }
 }
 
-function northGallery(box){
- const b=(x,y,z,w,h,d,c)=>box(x,upper+y,z,w,h,d,c)
+export function xinyiDeck(box,scene,level,start){
+ const tile=0xd8d2c2
+ function path(a,b,c,d,y,finish=xinyiFloor){
+  box((a+b)/2,y-.11,(c+d)/2,b-a,.22,d-c,finish)
+  box((a+b)/2,y+2.87,(c+d)/2,b-a,.15,d-c,tile)
+ }
+ if(start<roomEdge)path(11.74,14.02,start,roomEdge,level)
+ northGallery(box,level)
+ const at=(x,y,z,w,h,d,c,g)=>box(x,level+y,z,w,h,d,c,g)
+ galleryFixtures((x,y,z,...args)=>at(x,y,z-1.06,...args),northSink,holders)
+ galleryRecess((x,y,z,...args)=>at(x,y,z-1.72,...args),xinyiFloor)
+ renaiCorner(at,11.74,tile)
+}
+
+function northGallery(box,level){
+ const b=(x,y,z,w,h,d,c)=>box(x,level+y,z-(z< -26.9?1.72:1.06),w,h,d,c)
  const tile=0xe3ddcc,stone=0x99968c,trim=0x454949
  // 08:40–43 and 100912 00:01.5. The outer support behind the
  // sink reaches the canopy, set back from the two taps.
  b(21.51,1.975,-25.59,.264,1.446,.246,0xb3aa99)
- b(21.51,2.627,-26.56,.3,.316,2.222,tile)
+ box(21.51,level+2.627,fieldEdge-.21,.3,.34,.42,tile)
+ box((21.69+44.04)/2,level+2.52,roomEdge+.05,44.04-21.69,.58,.16,tile)
+ box((19.82+cornerStart)/2,level+2.61,fieldEdge-.05,cornerStart-19.82,.4,.18,tile)
  // Transverse beams, tiled piers and a silver rail above the low wall.
- for(let x=21.9;x<46;x+=5.9){
-  b(x,2.63,-26.56,.34,.35,2.24,tile)
-  b(x,2.52,-27.63,5.9,.58,.16,tile)
-  b(x,2.61,-25.5,5.9,.4,.18,tile)
+ for(let x=21.9;x<44;x+=5.9){
+  box(x,level+2.67,(roomEdge+fieldEdge)/2,.34,.26,fieldEdge-roomEdge,tile)
+
   b(x,1.35,-27.53,.42,2.7,.26,tile)
   b(x,.075,-27.53,.44,.15,.29,trim)
   for(let j=1;j<14;j++)b(x,.193*j,-27.391,.42,.007,.013,stone)
@@ -137,6 +137,7 @@ function northGallery(box){
    for(let j=1;j<4;j++)b(x+d*.213,1.37,-27.66+.065*j,.008,2.51,.007,stone)
    for(let j=1;j<14;j++)b(x+d*.213,.193*j,-27.53,.008,.007,.26,stone)
   }
-  b(x+2.9,2.76,-26.55,1.25,.08,.18,0xfffae2)
+  const next=Math.min(x+5.9,44.04)
+  box((x+next)/2,level+2.76,-27.98,1.25,.08,.18,0xfffae2)
  }
 }

@@ -9,10 +9,13 @@ export const passageEnd=shelfStart-.28
 export function studyFree(x,z){
  // Opening between threshold and the near shelf jamb.
  if(z>-33.9&&z<passageEnd&&x>7.18&&x<12.22)return true
- return x>7.18&&x<10.44&&z>=passageEnd&&z<-30.21
+ return x>7.18&&x<10.44&&z>=passageEnd&&z<-31.11
 }
 export function studyBay(box,y,scene){
- const b=(x,h,z,w,t,d,c,g)=>box(x,h+y,z,w,t,d,c,g)
+ // Keep the lobby threshold fixed and fit the study furniture into the shorter bay.
+ const scale=4.9/6.62
+ const fit=z=>-34.3+(z+34.3)*scale
+ const b=(x,h,z,w,t,d,c,g)=>z< -34.3?box(x,h+y,z,w,t,d,c,g):box(x,h+y,fit(z),w,t,d*scale,c,g)
  const wood=0x815c3e,white=0xeae5d8,tile=0xd1caaf,steel=0xa5aaa8,dark=0x393c3e
  b(9.27,-.11,-30.99,4.94,.22,6.62,0xbdb7a4)
  b(9.27,2.87,-30.99,4.94,.15,6.62,white)
@@ -56,11 +59,11 @@ export function studyBay(box,y,scene){
  // draws a full-depth board and a narrow light strip on its exposed edge.
  function board(...nodes){
   for(let i=1;i<nodes.length;i++){
-   const [a,h]=nodes[i-1],[d,k]=nodes[i],len=Math.hypot(d-a,k-h)
-   const z=stop-(a+d)/2,H=(h+k)/2
+   const [a,h]=nodes[i-1],[d,k]=nodes[i],len=Math.hypot((d-a)*scale,k-h)
+   const z=fit(stop-(a+d)/2),H=(h+k)/2
    for(const [x,w,t,c] of [[axis,depth,.026,brown],[face+.006,.012,.026,edge]]){
     const [m]=box(x,y+H,z,w,t,len,c)
-    m.makeRotationX(Math.atan2(k-h,d-a)).scale({x:w,y:t,z:len}).setPosition(x,y+H,z)
+    m.makeRotationX(Math.atan2(k-h,(d-a)*scale)).scale({x:w,y:t,z:len}).setPosition(x,y+H,z)
    }
   }
  }
@@ -87,7 +90,8 @@ export function studyBay(box,y,scene){
   shape.closePath()
   const back=new Mesh(new ShapeGeometry(shape),ochre)
   back.rotation.y=Math.PI/2
-  back.position.set(axis-depth/2+.022,y,stop)
+  back.scale.x=scale
+  back.position.set(axis-depth/2+.022,y,fit(stop))
   back.castShadow=back.receiveShadow=true
   scene.add(back)
  }
@@ -106,7 +110,7 @@ export function studyBay(box,y,scene){
  print.colorSpace=SRGBColorSpace
  const poster=new Mesh(new PlaneGeometry(.55,.825),new MeshStandardMaterial({map:print}))
  poster.rotation.y=-Math.PI/2
- poster.position.set(13.933,y+1.45,-29.38)
+ poster.position.set(13.933,y+1.45,fit(-29.38))
  scene.add(poster)
  b(13.941,1.45,-29.38,.008,.866,.59,0xb6b5aa)
  b(13.936,.82,-28.79,.018,.098,.078,dark)

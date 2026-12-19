@@ -190,6 +190,9 @@ function frame(now){
  }
  if(deck===2&&active===null&&x>office.end&&z>office.wall)
   routeHint.textContent=x>office.screenBack-2?'3F　方孔牆側 · 接點待確認，請原路折返':'3F　健康路側 · 格柵後通行範圍為推估'
+ if((deck===1||deck===2)&&x>11.73&&x<48.18&&z>=-29.4&&z< -23.39)
+  routeHint.textContent=floor+'　仁愛樓 ↔ 信義樓 ↔ 教資中心 · 平接，尺寸推估'
+ if(deck===2&&x>46.03&&x<48.18&&z>=-23.39&&z<30)routeHint.textContent="3F　仁愛樓 · 北往信義樓，南往忠孝樓"
  if(deck===3&&active===null&&z<30)routeHint.textContent=z>25?'4F　東南轉角 · 高差推估':x>45?'4F　仁愛樓 · 操場在西側':z< -30?'4F　教資中心往南 · 接點推估':'4F　北側連廊往東'
  if(deck===3&&active===null){
   map.beginPath()

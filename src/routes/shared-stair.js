@@ -3,11 +3,12 @@ import {band,fourthTurn} from '../buildings/zhongxiao/fourth-turn.js'
 // on 2F/3F are visual estimates, 4F retains the prior 8 + sill survey.
 import {officeCut,officeLanding,counterCuts,counterGallery} from '../buildings/zhongxiao/east-office.js'
 import {DataTexture,Mesh,MeshBasicMaterial,PlaneGeometry,SRGBColorSpace,PointLight,TorusGeometry} from 'three'
-import {renaiObstacle} from '../buildings/renai/renai-gallery.js'
+import {renaiObstacle,renaiGallery} from '../buildings/renai/renai-gallery.js'
 import {renaiFloor,sideTile} from '../materials/finishes.js'
 import {floorY} from './stairway.js'
-const rises=[.42,.68,1.19,1.35], counts=[0,4,7,8]
-import {lowerRenai,northLimit} from '../buildings/renai/lower-renai.js'
+import {northLimit,northLevels} from './north-link.js'
+const rises=[.42,...[1,2,3].map(k=>northLevels[k]-floorY(k))], counts=[0,4,7,8]
+import {secondRenai} from '../buildings/renai/lower-renai.js'
 import {outsideLink,linkOpening} from './east-link.js'
 export const outside=outsideLink(floorY(1),floorY(1)+rises[1])
 const limit=k=>k===3?28.1:k===0?21:northLimit
@@ -110,6 +111,9 @@ export function sharedY(k,x,z){
 export function sharedMove(k,x,z,u,v){
  if(k===1){const cross=outside.move(x,z,u,v);if(cross!==null)return cross}
  if(k<0||Math.max(x,u)<38.9||Math.min(z,v)>34.7)return null
+ // Hand off at exactly the same plane in either direction.
+ const northDoor=(k===1||k===2)&&u>=46.42&&u<=47.77&&Math.min(z,v)<northLimit&&Math.max(z,v)>=northLimit
+ if(northDoor&&v<northLimit)return null
  const a=sharedY(k,x,z)
  let j=k
  if(u>39.3&&u<41.1){
@@ -122,11 +126,11 @@ export function sharedMove(k,x,z,u,v){
   if(inside(u,v,39,48.16,28.1,34.56)||k!==3&&inside(u,v,46.04,48.17,21,28.1))return false
   return null
  }
- if(a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
+ if(!northDoor&&a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
  if(a!==undefined&&Math.abs(a-b)>.205)return false
  if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.37&&v>27.54&&v<30.06||v>29.11&&v<30.06&&u>45.79))return false
- if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k!==3&&v<limit(k)+.35))return false
- if(k===3&&v>=28.1&&v<=30.04&&renaiObstacle(u,v))return false
+ if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k===0&&v<limit(k)+.35))return false
+ if((k===2||k===3)&&v>=northLimit&&v<=30.04&&renaiObstacle(u,v))return false
  if(k===3&&Math.abs(u-41.16)<.38&&v>33.83)return false
  if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
@@ -139,7 +143,12 @@ export function sharedMove(k,x,z,u,v){
  }else if(k!==2&&u>47.84)return false
  return j
 }
-export const sharedCuts=[[37.42,39,11.14,12.49,31.87,32.17],...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.17,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideEnd,7.18,14.48,32.28,34.56]]
+// Match the fourth-floor window recesses and the open sightline above the rail.
+const third=northLevels[2]
+export const sharedCuts=[
+ [43.9,46.05,third+.72,third+2.47,northLimit,28.1],
+ [48.16,48.35,third,third+2.79,northLimit,28.1],
+ [37.42,39,11.14,12.49,31.87,32.17],...counterCuts,officeCut,[38.35,39,7.41,10.55,34.07,34.56],linkOpening,[45.95,48.18,4.09,11.64,northLimit,21],[39,48.2,.21,17.7,28.1,34.56],[46.04,48.17,.21,12.42,21,28.1],[48.2,sideEnd,7.18,14.48,32.28,34.56]]
 export function sharedStair(b,scene){
  for(const args of pieces)b(...args)
  // Tie the individual treads together with a continuous sloping slab.
@@ -265,7 +274,12 @@ export function sharedStair(b,scene){
    }
    b(43.84,y+1.47,32.13,.32,2.94,.3,stone)
   }
-  if(k===3){
+  if(k===2||k===3){
+   if(k===2){
+    // The shared stair already supplies this floor up to the northern turn.
+    b(47.105,r+2.87,(northLimit+28.1)/2,2.13,.15,28.1-northLimit,tile)
+    renaiGallery(b,r)
+   }
    // 164050 00:59–01:02. Metal coping below the classroom windows.
    b(47.12,r+.51,29.97,2.12,1.02,.12,0xe2dfd6)
    b(47.12,r+1.042,29.97,2.17,.044,.165,iron)
@@ -279,7 +293,7 @@ export function sharedStair(b,scene){
    b(47.99,r+2.04,30.76,.048,.044,1.48,iron)
    b(47.11,r-.08,30.76,2.12,.16,1.54,stone)
   }else if(k){
-   lowerRenai(b,k,r,scene)
+   secondRenai(b,r,scene)
   }else{
    b(47.1,r+2.94,25.53,2.14,.13,9.06,tile)
    b(47.1,r+1.45,21,2.14,2.9,.1,tile)

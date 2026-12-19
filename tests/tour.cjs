@@ -7,7 +7,7 @@ const route=[
  [-57,47.8],[-79.41,47.8],[-79.41,52.44],[-46.1,52.44],[-46.1,39.67],[-49.84,39.67],[-58,39.67],[-58,36.82],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-36.98],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
- [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-26.83],[5,-26.83],[18.1,-26.83]]
+ [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-27.95],[5,-27.95],[18.1,-27.95]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
 const grille=[[-52.49,39.67],[-58,39.67],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,41.62],[-58.3,41.62],[-58.3,39.62],[-53.36,39.62]]
@@ -34,8 +34,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   const path=[[2,-39.83],[6.65,-39.83],[6.65,-30.25],[6.65,-36.82],[10.6,-36.82],[10.6,-33.52],[12.86,-33.52],[12.86,-39.83],[20,-39.83]]
   routes.push([level,[...path,...path.slice(0,-1).reverse()]])
  }
- routes.push([3,[[12.86,-29],[12.86,-26.61],[4.05,-26.61],[-7.43,-26.61],[19.18,-26.61],[12.86,-26.61],[12.86,-29]]])
- routes.push([3,[[17,-26.62],[29,-26.62],[29,-27.96],[32.7,-27.96],[32.7,-26.62],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[17,-26.62]]])
+ routes.push([3,[[12.86,-29],[12.86,-27.95],[4.05,-27.95],[-7.43,-27.95],[19.18,-27.95],[12.86,-27.95],[12.86,-29]]])
+ routes.push([3,[[17,-27.95],[28,-27.95],[29,-27.95],[29,-29.68],[32.7,-29.68],[32.7,-27.95],[42,-27.95],[43.62,-26.62],[47.12,-23.12],[47.12,-2.8],[47.12,-23.12],[43.62,-26.62],[42,-27.95],[28,-27.95],[17,-27.95]]])
  const bikeRoute=[[-27,50.57],[-36,50.57],[-37.7,53.05],[-39.04,53.43],[-46.1,53.43]]
  routes.push([0,bikeRoute],[0,[...bikeRoute].reverse()])
  routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
@@ -256,7 +256,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(u,floorY+1.49,-29.02)||tourMove(1,u,-28.54,u,-28.58)!==false)errors.push(['window pier',u])
    }
    if(!solid(14.18,floorY+1.43,-28.785)||!solid(13.99,floorY+1.7,-31.2)||
-    tourMove(1,17,-27.03,17,-26.99)!==false||tourMove(1,26.11,-27.95,26.15,-27.95)!==false)errors.push(['yellow corner'])
+    tourMove(1,17,-27.03,17,-26.99)!==false||tourMove(1,26.11,-27.95,26.15,-27.95)!==1)errors.push(['yellow corner'])
    // 06:04–32. Entrance, table, two ends of the shelving and rear threshold.
    if(solid(7.27,floorY+1.32,-29.42)||solid(10.8,floorY+1.32,-37.8)||!solid(9.26,floorY+0.75,-32.29))errors.push(['study openings and table'])
    if(tourMove(1,11.1,-30.48,11.15,-30.48)!==1||tourMove(1,11.1,-38.43,11.15,-38.43)!==1)errors.push(['shelf passage'])
@@ -409,51 +409,90 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // The old freestanding stair front was an extrusion, invisible to
    // the axis-aligned box tests. Probe both directions and the new aperture.
    const crosses=(origin,direction,length)=>new T.Raycaster(new T.Vector3(...origin),new T.Vector3(...direction),0,length).intersectObjects(panels,false).length>0
-   for(const z of [-26.86,-26.64,-26.38])for(const y of [12.55,13.24,14.08,14.45]){
+   for(const z of [-27.92,-27.7,-27.44])for(const y of [12.55,13.24,14.08,14.45]){
     if(crosses([28,y,z],[1,0,0],10)||crosses([38,y,z],[-1,0,0],10))errors.push(['old wall in gallery',y,z])
    }
    for(const [dx,dy] of [[0,0],[.48,0],[0,-.48],[.42,.42],[-.61,0],[0,-.66]]){
-    if(crosses([30.8+dx,14.13+dy,-26.6],[0,0,1],1.38)!==(Math.hypot(dx,dy)>.54))errors.push(['round opening',dx,dy])
+    if(crosses([30.8+dx,14.13+dy,-27.66],[0,0,1],1.38)!==(Math.hypot(dx,dy)>.54))errors.push(['round opening',dx,dy])
    }
-   if(!solid(20.8,13.02,-25.92)||solid(20.8,13.29,-25.92))errors.push(['basin depth'])
+   if(!solid(20.8,13.02,-26.98)||solid(20.8,13.29,-26.98))errors.push(['basin depth'])
+   // 140832 #174. Openings line up vertically on the field side.
+   for(const [x,z,ys] of [[-.085,-26.51,[2.345,5.77,9.625,14.01]],[30.8,-26.51,[2.345,5.85,9.745,14.13]]]){
+    for(const y of ys){
+     if(crosses([x,y,z-.62],[0,0,1],.94)||!crosses([x+.85,y,z-.62],[0,0,1],.94))errors.push(['Xinyi circular window',x,y])
+    }
+   }
    // 100912 #118–160. Check the actual rendered surfaces. The old library
    // wall was rotated, so it escaped the axis-aligned collider checks.
    const cornerRay=(x,y,z,dx,dy,dz,far)=>new T.Raycaster(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz).normalize(),0,far).intersectObjects(scene.children,false)
-   for(let j=1;j<=5;j++){
-    const u=44.04+.31*j,v=-25.45+.31*j
-    const hits=cornerRay(u+.4,12.78,v,0,-1,0,.45)
-    if(!hits.length||Math.abs(hits[0].point.y-12.45)>.01)errors.push(['diagonal slab',u,v])
-   }
-   if(cornerRay(45.5,14.1,-24.6,-1,-.35,.5,4).length)errors.push(['blocked field view'])
-   for(const h of [.755,.945,1.16]){
-    if(!cornerRay(45.5,12.45+h,-24.6,-1,0,1,.65).length)errors.push(['missing corner rail',h])
+   for(const level of [4.29,8.065,12.45]){
+    for(let j=1;j<=5;j++){
+     const u=44.04+.31*j,v=-25.45+.31*j
+     const hits=cornerRay(u+.4,level+.33,v,0,-1,0,.45)
+     if(!hits.length||Math.abs(hits[0].point.y-level)>.01)errors.push(['diagonal slab',level,u,v])
+    }
+    if(cornerRay(45.5,level+1.65,-24.6,-1,-.35,.5,4).length)errors.push(['blocked field view',level])
+    for(const h of [.755,.945,1.16]){
+     if(!cornerRay(45.5,level+h,-24.6,-1,0,1,.65).length)errors.push(['missing corner rail',level,h])
+    }
+    // Include non-instanced extrusions, especially the old circular stair panel.
+    if(cornerRay(43.5,level+1.65,-27.14,-1,0,0,12).length)errors.push(['stair panel across gallery',level])
+    // Inspect ceiling coverage and the two service runs on both sides of each join.
+    for(const u of [-17,8,11.73,11.75,19.81,19.83,26.53,26.55,31,40]){
+     const low=level<5&&u<26.54
+     if(!solid(u,level+(low?3.2:2.87),-26.94))errors.push(['Xinyi soffit',level,u])
+     for(const dz of [0,.115])if(!solid(u,level+(level<5?2.4:2.487),(level<5?-28.52:-28.925)+dz))errors.push(['Xinyi pipes',level,u])
+    }
+    for(const h of [.42,1.65,2.12]){
+     const hit=cornerRay(43.4,level+h,-27.95,1,0,0,3)[0]
+     if(!hit||hit.distance<2.05||hit.distance>2.55)errors.push(['diagonal door approach',level,h,hit?.distance])
+    }
+    for(const h of [.961,1.16]){
+     if(!solid(42.98,level+h,-26.54))errors.push(['Xinyi handrail elbow',level,h])
+    }
+    for(const dz of [0,.115]){
+     if(!solid(44.018,level+2.65,(level<5?-28.52:-28.925)+dz))errors.push(['Xinyi pipe end',level,dz])
+    }
+    // From the sink to the round opening the coping and both rails stay straight.
+    for(const u of [23,26.54,27.1,28.67,35,40]){
+     for(const h of [-.32,.44,.76])if(!solid(u,level+h,-26.57)||solid(u,level+h,-25.51))errors.push(['Xinyi edge',level,h,u])
+    }
+    for(const h of [.961,1.16]){
+     if(!cornerRay(27.12,level+h,-26.9,0,0,1,.4).length)errors.push(['Xinyi rail',level,h])
+    }
+    for(const u of [-18,-10,16,23]){
+     if(!solid(u,level+.48,-26.59)||solid(u,level+.48,-26.36)||!solid(u,level-.06,-29.25))errors.push(['Xinyi alignment',u,level])
+    }
+    if(level>8&&cornerRay(31,level+1.65,-27.95,-1,0,0,54).length)errors.push(["Xinyi gallery",level])
+    if(cornerRay(28,level+1.65,-27.95,1,0,0,15).length)errors.push(['library wall across gallery',level])
    }
    if(!solid(46.18,14,-23.45)||solid(46.18,14,-21.95))errors.push(['corner post setback'])
-   for(const rack of [-19.42,-16.82]){
-    if(!cornerRay(45.45,12.98,rack+.15,1,0,0,.4).length||cornerRay(46.63,12.98,rack+.15,-1,0,0,.44).length)errors.push(['rack side',rack])
-   }
-   if(!cornerRay(46.55,14.41,-19.1,-1,0,0,.8).length||cornerRay(46.55,14.07,-19.1,-1,0,0,.8).length)errors.push(['north screen or sightline'])
    const gapRay=cornerRay(46.38,13.85,-26.61,1,0,-1,1.1)
    if(!gapRay.length||gapRay[0].distance<.74)errors.push(['sliding door recess',gapRay[0]?.distance])
-   // #311. No floating slat remnants between the corridor and stairs.
-   if(cornerRay(46.44,14.124,27.87,-1,0,0,.88).length)errors.push(['orphan louver'])
-   if(!solid(47.79,13.3,18.15)||solid(47.79,13.3,22.65))errors.push(['south cabinet and clear recess'])
-   if(!solid(46.37,13.03,15.99)||solid(46.37,13.03,22.65))errors.push(['south trough'])
-   if(!solid(47.79,13.3,-8.65)||!solid(47.74,13.45,-14.67))errors.push(['renai fittings'])
+   for(const level of [8.065,12.45]){
+    for(const rack of [-19.42,-16.82]){
+     if(!cornerRay(45.45,level+.53,rack+.15,1,0,0,.4).length||cornerRay(46.63,level+.53,rack+.15,-1,0,0,.44).length)errors.push(['rack side',level,rack])
+    }
+    if(!cornerRay(46.55,level+1.96,-19.1,-1,0,0,.8).length||cornerRay(46.55,level+1.62,-19.1,-1,0,0,.8).length)errors.push(['north screen or sightline',level])
+    if(cornerRay(46.44,level+1.674,27.87,-1,0,0,.88).length)errors.push(['orphan louver',level])
+    if(!solid(47.79,level+.85,18.15)||solid(47.79,level+.85,22.65))errors.push(['south cabinet and clear recess',level])
+    if(!solid(46.37,level+.58,15.99)||solid(46.37,level+.58,22.65))errors.push(['south trough',level])
+    if(!solid(47.79,level+.85,-8.65)||!solid(47.74,level+1,-14.67))errors.push(['renai fittings',level])
+   }
    // The ends are solid, while the central cells use angled boards.
-   for(const z of [-32.57,-28.02]){
+   for(const z of [-33.02,-29.65]){
     if(!solid(11.66,13.89,z)||!solid(11.943,13.89,z))errors.push(['shelf end',z])
    }
-   if(!solid(10.99,12.91,-32.65)||solid(10.99,12.91,-33.15))errors.push(['short bench'])
+   if(!solid(10.99,12.91,-33.08)||solid(10.99,12.91,-33.45))errors.push(['short bench'])
    const trims=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-    Math.abs(m[12]-11.94)<.001&&m[14]>-32.22&&m[14]<-28.36&&Math.abs(m[9])>.01)
+    Math.abs(m[12]-11.94)<.001&&m[14]>-32.77&&m[14]<-29.90&&Math.abs(m[9])>.01)
    if(trims.length<20||new Set(trims.map(m=>Math.round(m[9]/m[10]*10))).size<8)errors.push(['irregular shelf',trims.length])
    for(let z=-33.5;z<-27.7;z+=.09)if(solid(12.47,13.98,z)||!solid(12.47,12.41,z))errors.push(['exit lane',z])
    // 08:28–43. End supports, projecting sill and cables must survive
    // the campus cuts without sealing either side of the through aisle.
-   if(!solid(3.94,14.31,-25.67)||!solid(4.123,13.31,-26.1)||!solid(21.51,14.45,-25.59))errors.push(['outer supports'])
-   if(!solid(14.68+.331,13.87,-27.456)||!solid(9.3,14.937,-27.205))errors.push(['sash and cable'])
-   if(tourMove(3,4.11,-26.48,4.11,-26.44)!==false)errors.push(['west return collision'])
+   if(!solid(3.94,14.31,-26.73)||!solid(4.123,13.31,-27.16)||!solid(21.51,14.45,-26.65))errors.push(['outer supports'])
+   if(!solid(14.68+.331,13.87,-29.176)||!solid(9.3,14.937,-28.925))errors.push(['sash and cable'])
+   if(tourMove(3,4.11,-27.54,4.11,-27.5)!==false)errors.push(['west return collision'])
    for(const centre of [0,9,18]){
     const heights=foliage.map(([m])=>m.elements).filter(a=>Math.abs(a[12]-centre)<4&&a[14]<-17&&a[14]>-25&&a[13]>7)
      .map(a=>a[13]+Math.hypot(a[1],a[5])/2)
@@ -462,15 +501,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    // 08:27–08:46. Test the whole length, including the two previous seams.
    for(let u=28.4;u<33.14;u+=.15){
-    if(!solid(u,12.4,-27.96)||solid(u,13.8,-27.96)||!solid(u,13.8,-28.49))errors.push(['recess',u])
+    if(!solid(u,12.4,-29.68)||solid(u,13.8,-29.68)||!solid(u,13.8,-30.21))errors.push(['recess',u])
    }
-   if(!solid(-7.83,13.9,-26.61))errors.push(["west boundary"])
-   for(let u=-7.44;u<19.8;u+=.13){
-    if(!solid(u,12.95,-25.51)||!solid(u,12.41,-26.61))errors.push(['gallery gap',u])
-    if(solid(u,13.9,-26.61))errors.push(['gallery obstruction',u])
+   for(const y of [8.065,12.45]){
+    if(!solid(-23.84,y+.45,-27.95)||solid(-23.84,y+1.45,-27.95))errors.push(["west boundary",y])
+    if(solid(-7.83,y+1.45,-27.95))errors.push(["old west wall",y])
+   }
+   for(let u=-23.48;u<19.8;u+=.13){
+    if(!solid(u,12.95,-26.57)||!solid(u,12.41,-27.95))errors.push(['gallery gap',u])
+    if(solid(u,13.9,-27.95))errors.push(['gallery obstruction',u])
    }
    for(const u of [-4.79,-1.94,.91,6.22,6.72,9.66,11.72,14.11,16.66,19.54]){
-    if(tourMove(3,u,-27,u,-27.05)!==false)errors.push(['gallery pier',u])
+    if(tourMove(3,u,-28.72,u,-28.77)!==false)errors.push(['gallery pier',u])
    }
    for(const [m] of foliage){
     const a=m.elements

@@ -1,3 +1,4 @@
+import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
 import {subtractBoxes,openings,eastDeck} from '../routes/east-route.js'
 import {entranceGeometry} from '../buildings/parking/vehicle-entry.js'
@@ -32,6 +33,7 @@ export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
  buildTour(box,scene)
+ xinyiFront(box,scene,block)
  const hitsHall=hallCollision(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],floorY)
  for(let i=foliage.length-1;i>=0;i--){
   const m=foliage[i][0].elements

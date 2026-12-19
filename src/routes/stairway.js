@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {basementStone,basementStrip} from '../materials/finishes.js'
 import * as T from 'three'
 // The deck numbers are internal: -1 B1, 0 ground, 1 second floor, etc.
@@ -41,13 +42,14 @@ function flights(put,scene){
 
  const steel=new T.MeshStandardMaterial({color:0xbcc3c5,metalness:.32,roughness:.31})
  const brushed=steel.clone();brushed.color.setHex(0x74716e)
- let railMaterial=steel
+ // Batch by flight to preserve independent floor culling and every tube segment.
+ const tubes=[]
  function tube(points,r=.032){
   const path=new T.CatmullRomCurve3(points.map(([u,h,d])=>new T.Vector3(coreX+u,h,coreZ-d)))
-  scene.add(new T.Mesh(new T.TubeGeometry(path,points.length*6,r,8,false),railMaterial))
+  tubes.push(new T.TubeGeometry(path,points.length*6,r,8,false))
  }
  for(const k of levels){
-  railMaterial=k<=0?brushed:steel
+  const railMaterial=k<=0?brushed:steel
   const stone=k<=0?basementStone:0x9c9990,edge=k<0?0x928981:0x78766e
   const {lower,upper,mid,rise}=profiles.get(k),b=2*cross/mid
   const rear=(run+back)/2
@@ -172,6 +174,11 @@ function flights(put,scene){
     else tube([[u,y-.1,outer?back+.05:run-.04],[u,y-.1,z],[u,y,z]],.02)
    }
   }
+  const flight=new T.Mesh(mergeGeometries(tubes),railMaterial)
+  // Retain the source centerlines for continuity checks, not the old meshes.
+  flight.userData.railPaths=tubes.map(t=>t.parameters.path)
+  scene.add(flight)
+  tubes.length=0
  }
 }
 

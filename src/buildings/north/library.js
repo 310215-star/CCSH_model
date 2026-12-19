@@ -1,3 +1,4 @@
+import {northLevels} from '../../routes/north-link.js'
 import * as T from 'three'
 
 export function buildLibrary({finish,cube,box,walls,glass,white,metal,cream,scene,stone,light,terrace,block,slopingRun,rampStart,rampEnd}){
@@ -5,24 +6,26 @@ export function buildLibrary({finish,cube,box,walls,glass,white,metal,cream,scen
  const L=Math.SQRT1_2,libraryX=43.25,libraryZ=-24.25
  const plazaSurface=[]
  function localPoint(u,v){return [libraryX+(u-v)*L,libraryZ+(u+v)*L]}
- // The two fourth-floor corridors cut obliquely through the library corner.
- // The generic axis-aligned subtraction cannot handle these rotated boxes.
+ // Split the rotated facade in its own coordinate system. All three
+ // diagonal landings need the same clear view across the field.
  function localBox(u,y,v,w,h,d,color,tilt=0){
-  // End the diagonal wall inside the slab to avoid a coplanar strip.
-  const bottom=y-h/2,top=y+h/2,cutBase=12.41
-  if(!tilt&&top>cutBase&&bottom<15.24){
-   if(bottom<cutBase)libraryPart(u,(bottom+cutBase)/2,v,w,cutBase-bottom,d,color)
-   if(top>15.24)libraryPart(u,(top+15.24)/2,v,w,top-15.24,d,color)
-   const low=Math.max(cutBase,bottom),high=Math.min(15.24,top)
-   // z=libraryZ+(u+v)*L, x=libraryX+(u-v)*L
-   const north=(-27.68-libraryZ)/L-v-d/2
-   // The fourth floor crosses above the diagonal library facade.
-   // Preserve only the part behind the north classroom wall at eye level.
-   const start=u-w/2,end=Math.min(north,u+w/2)
-   if(end>start)libraryPart((start+end)/2,(low+high)/2,v,end-start,high-low,d,color)
-   return
+  if(tilt)return libraryPart(u,y,v,w,h,d,color,tilt)
+  const top=y+h/2
+  let bottom=y-h/2
+  for(const k of [1,2,3]){
+   const base=northLevels[k]-.04,ceiling=k===3?15.24:northLevels[k]+3.03
+   if(top<=base||bottom>=ceiling)continue
+   if(bottom<base)libraryPart(u,(bottom+base)/2,v,w,base-bottom,d,color)
+   const low=Math.max(base,bottom),high=Math.min(ceiling,top)
+   function segment(left,right){
+    const a=Math.max(left,u-w/2),b=Math.min(right,u+w/2)
+    if(b>a)libraryPart((a+b)/2,(low+high)/2,v,b-a,high-low,d,color)
+   }
+   const back=-29.4
+   segment(-Infinity,(back-libraryZ)/L-v-d/2)
+   bottom=high
   }
-  libraryPart(u,y,v,w,h,d,color,tilt)
+  if(top>bottom)libraryPart(u,(top+bottom)/2,v,w,top-bottom,d,color)
  }
  function libraryPart(u,y,v,w,h,d,color,tilt=0){
   const [x,z]=localPoint(u,v)

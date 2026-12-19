@@ -1,3 +1,4 @@
+import {northLevels} from '../routes/north-levels.js'
 import {walkFinish,brickFace,coverFace} from '../environment/bicycle-walk.js'
 import * as T from 'three'
 // A separate seed keeps the campus layout independent of material detail.
@@ -238,11 +239,12 @@ function galleryStone(target){
     float basalt=1.-smoothstep(.44,.634,grain);
     diffuseColor.rgb=vec3(.49,.46,.41)+.83*feldspar-.292*basalt;
   `).replace('#include <opaque_fragment>',`
-   if(abs(galleryPoint.y-12.45)<.02 && galleryPoint.x>46.){
+   float floorY=galleryPoint.y<${(northLevels[2]+northLevels[3])/2} ? ${northLevels[2]} : ${northLevels[3]};
+   if(abs(galleryPoint.y-floorY)<.02 && galleryPoint.x>46.){
     vec3 n=transformDirectionByInverseViewMatrix(normal,viewMatrix);
     vec3 eye=normalize(cameraPosition-galleryPoint);
     vec3 ray=reflect(-eye,n);
-    vec3 offset=galleryPoint-vec3(47.07,13.45,24.);
+    vec3 offset=galleryPoint-vec3(47.07,floorY+1.,24.);
     vec3 limit=mix(vec3(-1.02,-1.02,-9.),vec3(.98,1.78,5.95),step(vec3(0.),ray));
     vec3 hit=(limit-offset)/(ray+vec3(.000001));
     float t=max(.01,min(hit.x,min(hit.y,hit.z)));
@@ -464,7 +466,7 @@ export function surfaces(){
    const railMesh=scene.children.find(m=>m.geometry===galleryTube)
    if(railMesh)railMesh.visible=false
    galleryMesh.visible=false
-   renaiProbe.position.set(47.07,13.45,24)
+   renaiProbe.position.set(47.07,northLevels[3]+1,24)
    renaiProbe.update(r,scene)
    galleryMesh.visible=true
    if(railMesh)railMesh.visible=true

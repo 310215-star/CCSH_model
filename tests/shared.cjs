@@ -25,11 +25,28 @@ const reading=[[-.84,36.65],[-7.85,36.51],[-9.55,36.3],[-10.36,36.02],[-12.68,35
 // pier before approaching the rail in the next open bay.
 const wash3=[[-18.5,33.35],[-21.53,33.26],[-26.3,33.26],[-27.1,32.08],[-27.1,33.26],[-32.27,33.26],[-39.5,33.26]]
 const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice().reverse()],[3,descent],[2,descent.slice().reverse()],[3,span4],[3,span4.slice().reverse()],[3,wash4],[3,wash4.slice().reverse()],[3,turn4],[3,turn4.slice().reverse()],[0,east],[4,east.slice().reverse()],[1,film1],[1,film2],[2,film1.slice().reverse()],[1,link],[1,link.slice().reverse()],[1,lower],[2,lower],[2,sideStair],[2,[[40.2,33.46],[30,33.46],[40.2,33.46]]],[1,returnTrip]]
+const northStart=routes.length
+for(const k of [1,2]){
+ const path=[[47.12,24],[47.12,-23.12],[43.62,-26.62],[45.05,-27.95],[42,-27.95],[28,-27.95],[12.86,-27.95],...(k===2?[[-23.35,-27.95],[12.86,-27.95]]:[]),[12.86,-39.42]]
+ routes.push([k,path],[k,path.slice().reverse()])
+}
+routes.push([1,[[12.86,-27.95],[-22.47,-27.95],[12.86,-27.95]]])
+routes.push([3,[[12.86,-27.95],[-23.35,-27.95],[12.86,-27.95],[28,-27.95],[42,-27.95],[45.05,-27.95],[43.62,-26.62],[47.12,-23.12]]])
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ window.renaiClearance=()=>{
+  active=null
+  return [2,3].map(k=>{
+   deck=k
+   return [[-5.6,46.9],[15.99,46.9],[-8.65,47.27],[-14.64,47.36],[18.15,47.31],[27.65,47.36]].every(([v,edge])=>{
+    x=47.12;z=v
+    return free(x,z)&&!free(edge,z)
+   })
+  })
+ }
  window.sideLanding=()=>{
   deck=2;active=null;x=53.9;z=33.42
   const base=walkHeight()
@@ -63,7 +80,7 @@ const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice
     move(a+(u-a)*j/n,b+(v-b)*j/n)
     const dy=walkHeight()-h
     if(Math.abs(dy)>.001){
-     if(Math.abs(Math.abs(dy)-3.02/18)>.001)throw Error('unexpected rise '+dy)
+     if(Math.abs(Math.abs(dy)-3.11/19)>.001)throw Error('unexpected rise '+dy)
      rises+=Math.sign(dy)
     }
    }
@@ -89,7 +106,7 @@ const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice
   for(let i=1;i<=88;i++){
    const prev=walkHeight()
    move(44.94,33.42-i*.05)
-   if(walkHeight()-prev>.1)n++
+   if(walkHeight()-prev>.05)n++
   }
   const top=walkHeight()
   for(let i=1;i<=40;i++)move(44.94+i*.05,29.02)
@@ -110,6 +127,11 @@ const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice
   let count=0,max=0
   const errors=[]
   const obstacles=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[1]&&!m[2]&&!m[4]&&!m[6]&&!m[8]&&!m[9]&&m[13]+m[5]/2>0)
+  const rotated=[...batches.values()].flat().map(([m])=>m).filter(m=>{
+   const e=m.elements
+   return e[2]&&e[8]&&e[12]>34&&e[12]<52&&e[14]<-19&&e[14]>-34&&Math.abs(e[5])>.15
+  }).map(m=>m.clone().invert())
+  const probe=new T.Vector3()
   const seen=new Set()
   const slabs=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>!m[2]&&!m[4]&&!m[6]&&!m[8]).filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
@@ -124,7 +146,14 @@ const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice
     if(Math.abs(y-h)>.205)errors.push(['jump',x,z,h,y])
     if((sharedY(deck,x,z)??tourHeight(deck,x,z))!==undefined&&count%3===0&&!slabs.some(m=>
      Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[1]*(x-m[12])/m[0]+m[9]*(z-m[14])/m[10]+m[5]/2-y)<.035)){
-     if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
+     const floorHit=x>42.9&&z< -23&&new T.Raycaster(new T.Vector3(x,y+.25,z),new T.Vector3(0,-1,0),0,.28).intersectObjects(scene.children,false).some(hit=>Math.abs(hit.point.y-y)<.01)
+     if(!floorHit&&(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8))gaps.push([x,z,y])
+    }
+    if(x>35&&z<-21&&deck>0&&deck<3){
+     for(const inv of rotated){
+      probe.set(x,y+1.2,z).applyMatrix4(inv)
+      if(Math.max(Math.abs(probe.x),Math.abs(probe.y),Math.abs(probe.z))<.5)throw Error('rotated obstruction '+[x,z,y])
+     }
     }
     if(count++%3===0&&deck>=0)for(const m of obstacles){
      if(Math.abs(x-m[12])>m[0]/2+.06||Math.abs(z-m[14])>m[10]/2+.06||m[13]+m[5]/2<y+.35||m[13]-m[5]/2>y+1.76||seen.has(m))continue
@@ -139,17 +168,19 @@ const routes=[[2,wash3],[2,wash3.slice().reverse()],[2,reading],[2,reading.slice
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  // Walk each short flight independently and measure the last threshold.
+ assert.deepEqual(await p.evaluate(()=>window.renaiClearance()),[true,true])
  assert.deepEqual(await p.evaluate(()=>window.sideLanding()),[12,1860,true,true])
  assert.deepEqual(await p.evaluate(()=>window.sideTurn()),[true,true,true,0])
- assert.deepEqual(await p.evaluate(()=>window.leftBend()),[[10,6058,1],[8,7400,2],[-8,6058,1],[-10,4380,1]])
+ assert.deepEqual(await p.evaluate(()=>window.leftBend()),[[10,5927,1],[9,7400,2],[-9,5927,1],[-10,4290,1]])
  assert.deepEqual(await p.evaluate(()=>window.displayTurn()),[true,true,true,0])
  const levels=await p.evaluate(()=>window.shortFlights())
- assert.deepEqual(levels,[[4,680,0],[7,1190,0],[8,1200,150]])
+ assert.deepEqual(levels,[[4,590,0],[7,665,0],[8,1200,150]])
  const logs=await p.evaluate(r=>r.map(window.walkTour),routes)
  console.log(JSON.stringify(logs,(k,v)=>typeof v==='number'?+v.toFixed(3):v))
  for(const [i,t] of logs.entries()){
   assert.equal(t.block,undefined)
-  assert.equal(t.deck,[2,2,2,2,2,3,3,3,3,3,3,3,4,0,2,-1,1,1,1,1,2,2,2,1][i])
+  if(i>=northStart)assert.ok(t.max<1e-6,"north turn must stay level")
+  assert.equal(t.deck,[2,2,2,2,2,3,3,3,3,3,3,3,4,0,2,-1,1,1,1,1,2,2,2,1,1,1,2,2,1,3][i])
   assert.deepEqual(t.errors,[])
   assert.deepEqual(t.gaps,[])
  }

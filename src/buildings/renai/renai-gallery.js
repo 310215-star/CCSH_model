@@ -14,7 +14,7 @@ const sinks=[-5.6,southTrough]
 const tables=[...sinks,27.65]
 // #296–304. Only the eye moves. Fade out by the trough, post and landing.
 export function galleryLean(k,x,z,yaw,pitch){
- if(k!==3||x<46.34)return 0
+ if((k!==2&&k!==3)||x<46.34)return 0
  return .44*Math.max(0,Math.min(1,(46.74-x)/.32,(z-26.06)/.38,(27.9-z)/.45,
   (Math.sin(yaw)-.61)/.23,(-pitch-.36)/.62))
 }

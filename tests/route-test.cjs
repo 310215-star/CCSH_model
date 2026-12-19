@@ -291,7 +291,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  for(const [key,d] of filmed)await walk(key,d)
  for(const [key,d] of filmed.reverse())await walk(({s:'w',w:'s',a:'d',d:'a'})[key],d)
  assert.deepEqual(await p.evaluate(()=>[canWalk(.21,35.66),canWalk(.21,37.95),canWalk(-4.37,38.72)]),[false,true,false])
- const route=[['s',1.695],['d',19.28],['w',4.645],['d',31.94],['w',3.93],['d',2.18],['w',54.85],['a',2.5],['w',1.1],['a',31.74],['w',24]]
+ const route=[['s',1.695],['d',19.28],['w',4.645],['d',31.94],['w',3.93],['d',2.18],['w',54.85],['a',2.5],['w',1.1],['a',1.12],['w',1.37],['a',30.62],['w',22.63]]
  for(const [key,d] of route)await walk(key,d)
  console.log('north',pos)
  assert.ok(Math.abs(pos[2]-14.10)<1e-5)

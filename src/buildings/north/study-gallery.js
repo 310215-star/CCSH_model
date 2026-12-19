@@ -2,17 +2,22 @@ import {CylinderGeometry,BufferGeometry,Float32BufferAttribute,Mesh,MeshBasicMat
 
 // 100416 08:27–46 & 100912 frames 20–55. Shared set-out from the
 // west return to the first basin. Column spacing is estimated.
-export const westGalleryEnd=-7.9
-const left=westGalleryEnd,right=19.82,edge=-25.51
-const posts=[-7.64,-4.79,-1.94,.91,3.76,6.72,9.66,11.72,14.11,16.66,19.54]
+// Xinyi west roof line (365 - 430) × 0.368. The six western bays are estimated.
+export const westGalleryEnd=-23.92
+// Register the filmed upper bays against the second-floor step and ramp.
+export const xinyiFloor=0x9c9990
+export const roomEdge=-29.4,fieldEdge=-26.51
+const left=westGalleryEnd,right=19.82,edge=fieldEdge-.06
+const westPosts=Array.from({length:6},(_,i)=>left+.26+i*(-7.64-left-.26)/6)
+const posts=[...westPosts,-7.64,-4.79,-1.94,.91,3.76,6.72,9.66,11.72,14.11,16.66,19.54]
 const vertical=new CylinderGeometry(.5,.5,1,12)
 const tube=vertical.clone().rotateZ(Math.PI/2)
 const tile=0xe2dfd4,grout=0x777670,steel=0xbcc1c3,trim=0x555858
 export function galleryBlocked(x,z){
- if(x>3.52&&x<4.51&&z> -26.46&&z< -25.39)return true
- return z< -27.01&&z> -27.91&&(posts.some(p=>Math.abs(x-p)<.43)||Math.abs(x-6.22)<.33)
+ if(x>3.52&&x<4.51&&z> -27.52&&z< -26.45)return true
+ return z< -28.73&&z> -29.63&&(posts.some(p=>Math.abs(x-p)<.43)||Math.abs(x-6.22)<.33)
 }
-export function galleryRail(b,level,scene,left,right){
+function galleryRail(b,level,scene,left,right,edge){
  // The campus-wide shadow texture cannot resolve a 32 mm rail.
  // Project the two horizontal pipes and their connectors along the sun.
  const verts=[]
@@ -32,9 +37,10 @@ export function galleryRail(b,level,scene,left,right){
  }
  // Main uprights anchor to the coping, with shorter posts between rails.
  // 08:28 and 100912 00:01. Two short ties between full uprights.
- const n=Math.ceil((width-.12)/1.78),pitch=(width-.12)/n
+ const first=left+.06,last=right-.06
+ const n=Math.ceil((last-first)/1.78),pitch=(last-first)/n
  for(let i=0;i<=n;i++){
-  const x=left+.06+i*pitch
+  const x=first+i*pitch
   shadow(x,.78,x,1.16,.035)
   b(x,.97,edge,.04,.39,.04,steel,vertical)
   b(x,.787,edge,.074,.027,.074,trim,vertical)
@@ -52,15 +58,36 @@ export function galleryRail(b,level,scene,left,right){
  projected.setAttribute('position',new Float32BufferAttribute(verts,3))
  scene.add(new Mesh(projected,new MeshBasicMaterial({color:0x22232a,opacity:.36,transparent:true,side:DoubleSide,depthWrite:false})))
 }
+// 100912 02.33–03.11: the two racks and the circular wall share one axis.
+export function xinyiRails(box,scene,level,start,end){
+ const b=(x,y,...args)=>box(x,level+y,...args)
+ for(const [l,r] of [[start,28.9],[32.7,end]])galleryRail(b,level,scene,l,r,edge)
+}
+export function galleryServices(box,level,start,end,z,h,ceiling=2.8,riseAtEnd=false){
+ const width=end-start,mid=(start+end)/2
+ for(const dz of [0,.115])box(mid,level+h,z+dz,width,.044,.046,0x636462)
+ if(riseAtEnd)for(const dz of [0,.115]){
+  box(end-.022,level+(h+ceiling)/2,z+dz,.044,ceiling-h,.046,0x636462)
+  box(end-.022,level+ceiling-.022,z+dz,.085,.044,.085,trim)
+ }
+ const count=Math.ceil(width/1.24)
+ for(let i=0;i<=count;i++){
+  const x=start+.05+(width-.1)*i/count
+  box(x,level+h-.032,z+.057,.026,.025,.252,trim)
+  for(const dz of [-.054,.168])box(x,level+(h+ceiling)/2,z+dz,.016,ceiling+.04-h,.016,trim)
+ }
+}
 export function studyGallery(box,level,scene){
- const b=(x,y,z,w,h,d,c,g)=>box(x,y+level,z,w,h,d,c,g)
+ const b=(x,y,z,w,h,d,c,g)=>box(x,y+level,z+(z< -26.45?-1.72:-1.06),w,h,d,c,g)
  const width=right-left,mid=(left+right)/2
- galleryRail(b,level,scene,left,right)
- // 08:31.2. The rail continues beyond the return. The distant pale
- // backdrop is a provisional limit, not a confirmed dead end.
- b(left+.07,1.4,-26.56,.14,2.8,2.24,0xdcd8bd)
- for(let z=-27.57;z< -25.49;z+=.092)b(left+.147,1.4,z,.017,2.8,.027,0xbcbba7)
- b(left+.167,1.63,-26.14,.026,.31,.49,0xa23d31)
+ // End the handrails at the two jambs so they never cross the round opening.
+ for(const [a,b] of [[left,-1.485],[1.315,right]]){
+  galleryRail((x,h,...args)=>box(x,level+h,...args),level,scene,a,b,edge)
+ }
+ // Return the guard at the roof edge until the Siwei connection is confirmed.
+ box(left+.08,level+.377,-27.955,.16,.754,2.89,tile)
+ for(const h of [.961,1.16])box(left+.08,level+h,-27.955,.044,.044,2.89,steel)
+ for(const z of [-29.2,-27.95,edge])box(left+.08,level+.96,z,.04,.42,.04,steel)
  // The roof stops short of the parapet. Maintain headroom at the door.
  // The opening already has a head beam in studyBay.
  // A square support interrupts the low wall on the west return.
@@ -69,21 +96,18 @@ export function studyGallery(box,level,scene){
  // The low stone return comes farther into the walkway than the post.
  b(4.123,.542,-25.86,.147,1.084,.605,0x9c9990)
  b(4.123,1.092,-25.86,.163,.025,.631,0xb3aa99)
- b(3.94,2.627,-26.57,.344,.32,2.06,tile)
+ box(3.94,level+2.627,-27.96,.344,.32,2.72,tile)
  for(let j=1;j<13;j++)b(3.94,.202*j,-25.815,.286,.006,.008,grout)
- // Services run above the window transoms, carried by narrow hangers.
- for(const z of [-27.205,-27.09])b(mid,2.487,z,width,.044,.046,0x636462)
- for(let x=left+.25;x<right;x+=1.24){
-  b(x,2.448,-27.146,.026,.025,.252,trim)
-  for(const dz of [-.111,.111])b(x,2.613,-27.146+dz,.016,.333,.016,trim)
- }
- b(mid,2.87,-26.95,width,.16,1.46,tile)
- b(mid,2.68,-26.28,width,.255,.13,tile)
+ // Cover the entire west bay up to the outside beam. The adjoining
+ // ceiling is generated by xinyiDeck, with the same underside height.
+ box(mid,level+2.87,(roomEdge+fieldEdge)/2,width,.15,fieldEdge-roomEdge,tile)
+ box(mid,level+2.61,fieldEdge-.05,width,.4,.18,tile)
+ galleryServices(box,level,left,44.04,-28.925,2.487,2.8,true)
  for(const x of posts){
   b(x,1.38,-27.48,.39,2.76,.4,tile)
   b(x,.061,-27.48,.43,.122,.437,0xb3aa99)
   b(x,.135,-27.48,.407,.026,.42,0xcec9bd)
-  b(x,2.62,-26.93,.34,.34,1.49,tile)
+  box(x,level+2.67,(roomEdge+fieldEdge)/2,.34,.26,fieldEdge-roomEdge,tile)
   for(let i=1;i<6;i++){
    b(x-.195+i*.065,1.38,-27.276,.007,2.6,.009,grout)
    for(const d of [-1,1])b(x+d*.198,1.38,-27.68+i*.066,.008,2.6,.007,grout)
@@ -94,7 +118,8 @@ export function studyGallery(box,level,scene){
   }
  }
  const glass=new MeshStandardMaterial({color:0x637d8b,roughness:.17,transparent:true,opacity:.38,side:DoubleSide,depthWrite:false})
- for(const [l,r] of [[-7.45,-4.98],[-4.6,-2.13],[-1.75,.72],[1.1,3.57],[3.95,6.53],[6.91,9.47],[9.85,11.53],[14.3,16.47],[16.85,19.35]]){
+ const westWindows=westPosts.map((p,i)=>[p+.19,posts[i+1]-.19])
+ for(const [l,r] of [...westWindows,[-7.45,-4.98],[-4.6,-2.13],[-1.75,.72],[1.1,3.57],[3.95,6.53],[6.91,9.47],[9.85,11.53],[14.3,16.47],[16.85,19.35],[19.73,21.69]]){
   const x=(l+r)/2,w=r-l
   b(x,.405,-27.646,w,.81,.076,tile)
   b(x,.835,-27.62,w,.05,.136,0xc7c4bb)
@@ -105,7 +130,7 @@ export function studyGallery(box,level,scene){
   if(l>14||l<3.5)b(x,1.53,-27.651,w,1.34,.046,0x445463)
   else{
    const pane=new Mesh(new PlaneGeometry(w,1.34),glass)
-   pane.position.set(x,level+1.53,-27.65)
+   pane.position.set(x,level+1.53,-29.37)
    scene.add(pane)
   }
   for(let j=0;j<=3;j++)b(l+w*j/3,1.53,-27.63,.032,1.34,.047,trim)
@@ -124,7 +149,7 @@ export function studyGallery(box,level,scene){
  const tilt=.195
  for(const h of [.926,1.905]){
   const [m]=b(14.68,h,-27.521,.676,.03,.032,trim)
-  m.makeRotationY(-tilt).scale({x:.676,y:.03,z:.032}).setPosition(14.68,level+h,-27.521)
+  m.makeRotationY(-tilt).scale({x:.676,y:.03,z:.032}).setPosition(14.68,level+h,-29.241)
  }
  for(const sign of [-1,1]){
   b(14.68+sign*.331,1.416,-27.521+sign*.065,.033,1.006,.032,trim)

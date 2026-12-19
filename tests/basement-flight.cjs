@@ -62,6 +62,10 @@ console.log('B1–B2 tread samples',samples,'max surface offset (mm)',Math.round
 const wall=[],paths=[]
 function collect(x,y,z,w,h,l){wall.push([x-coreX,y,coreZ-z,w/2,h/2,l/2])}
 installCore(collect,{add(mesh){
+ if(mesh.userData?.railPaths){
+  assert.ok(mesh.geometry.index.count>0)
+  for(const path of mesh.userData.railPaths)paths.push(path.getPoints(250))
+ }
  const curve=mesh.geometry?.parameters?.path
  if(curve)paths.push(curve.getPoints(250))
 }},()=>({rotation:{},position:{set(){}}}))

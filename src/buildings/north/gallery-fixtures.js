@@ -75,7 +75,7 @@ export function galleryRecess(b,finish){
  for(let j=1;j<13;j++)b(30.75,.2*j,-28.405,5.52,.005,.009,grout)
  for(let i=1;i<68;i++)b(28.03+.08*i,1.35,-28.404,.004,2.42,.01,grout)
  // Tiled knee wall and aluminium sliding lights beyond the planter.
- for(const [l,r] of [[22.11,27.59],[33.91,39.39],[39.81,45.29]]){
+ for(const [l,r] of [[22.11,27.59],[33.91,39.39],[39.81,44.04]]){
   const x=(l+r)/2,w=r-l
   b(x,.425,-27.635,w,.85,.09,cream)
   b(x,.869,-27.593,w,.038,.174,0xc6c4bb)

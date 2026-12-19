@@ -61,17 +61,17 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  // #360–366. Tree rings must clear both the painted bend and the
  // sloped edge of the apron. Keep the view through to the three poles.
  const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
- for(const [x,z] of [...eastTrees,...[-29,-20,-12,0,9,18,26,32].map(x=>[x,x===-29?-16.4:x<=0?-20.19:-22])]){
+ for(const [x,z] of [...eastTrees,...[-29,-20,-12,2.5,9,18,26,32].map(x=>[x,x===-29?-16.4:x<=2.5?-20.19:-22])]){
   const nearStudy=z===-22&&x>=0&&x<=26
   // 08:28–46. The two study trees frame the tower and partly veil the
   // court. Raise the branch tips without moving the trunks or the beds.
-  const lift=nearStudy&&x===9 ? .94 : nearStudy&&x===18 ? .24 : x===0&&z===-20.19 ? 1.04 : 0
+  const lift=nearStudy&&x===9 ? .94 : nearStudy&&x===18 ? .24 : x===2.5&&z===-20.19 ? 1.04 : 0
   const h=(nearStudy?(x<=9?9.55:8.64):z===-22||z===-20.19?8.8:9.6)+rand()*2.55+lift
   const base=z===-22?0:grade(x,z)
   block(x,z,.62,.62);root(x,z,base)
   limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
   for(let j=0;j<6;j++){
-  const a=j*2.4+x*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
+  const a=j*2.4+(x===2.5?0:x)*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
   // 164050 01:05–06. Keep the eastern tips outside the louver line.
   if(x===42.69&&z>0){
    v.x=Math.min(v.x,43.52)

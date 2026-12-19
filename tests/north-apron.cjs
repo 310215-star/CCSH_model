@@ -8,6 +8,7 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
   window.checkApron=()=>{
    active=null;deck=0;x=-32;z=-14.6
    if(free(-25.47,-17.93)||!free(-23.42,-17.93))throw Error('stone table and brick path')
+   if(free(-.085,-26.43)||free(30.8,-26.43)||!free(-5.95,-26.43))throw Error('Xinyi round wall collision')
    let count=0
    for(const v of [-18.05,-17.4]){
     for(let i=0;i<=160;i++){
@@ -33,10 +34,11 @@ const fs=require('node:fs'),{chromium}=require('playwright-core')
    for(const u of [-23.39,-17.296,-10.304,-3.312,3.68,6])for(const v of [-23.03,-25.01]){
     if(free(u,v))throw Error('missing planter '+[u,v])
    }
-   for(const u of [-15.8,-8,-1]){
+   for(const u of [-15.8,-8,-1,1.85]){
     x=u;z=-21.94
-    for(const dir of [1,-1])for(let i=1;i<=90;i++){
-     const target=-21.94-(dir===1?i:90-i)*.05
+    const steps=u===-1?83:90 // Finish at the new west window wall.
+    for(const dir of [1,-1])for(let i=1;i<=steps;i++){
+     const target=-21.94-(dir===1?i:steps-i)*.05
      const last=elevation(x,z)
      move(u,target)
      if(Math.abs(z-target)>.001||Math.abs(elevation(x,z)-last)>.13)throw Error('stair '+[x,z,target])

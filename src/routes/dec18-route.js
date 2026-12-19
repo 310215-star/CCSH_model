@@ -1,8 +1,11 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {xinyiDeck} from './east-route.js'
+import {northLevels as study,joinSurfaces,northLink,northCuts,galleryEnd} from './north-link.js'
 import {pavingHeight,coverFace} from '../environment/bicycle-walk.js'
 // 20261218_100416. Floor connections are observed; coordinates and rises
 // are provisional. Rectangles are world x,z. The same runs drive navigation
 // and the visible tread/slab geometry.
-import {studyGallery,galleryBlocked,westGalleryEnd} from '../buildings/north/study-gallery.js'
+import {studyGallery,galleryBlocked,westGalleryEnd,galleryServices,xinyiFloor} from '../buildings/north/study-gallery.js'
 import {upperStudy} from '../buildings/north/upper-study.js'
 import {studyWells,wellCuts,lip} from '../buildings/north/study-wells.js'
 import {xinyiStudy,studyBlocked} from '../buildings/north/xinyi-study.js'
@@ -15,8 +18,7 @@ const lastRiser=36.82,corner=-56.18,landingY=3.7
 const low=3.7-4*3.7/22
 const rampZ=-24.03
 // 05:11. Ten risers, estimated from the tile courses and landing sightline.
-const shortCount=10,north=2.79,high=north+shortCount*.15
-const study=[0,high,8.065,12.45]
+const shortCount=10,north=2.79,high=study[1]
 // The supporting slab, wearing surface, rails and feet share this profile.
 export const northRamp={start:-24.288,end:3.68,endZ:-25.32,low:north,high,board:.024}
 const rampLength=northRamp.end-northRamp.start
@@ -31,9 +33,11 @@ const stone=0x9c9990,white=0xe7e6dc,tile=0xd8d2c2,blue=0x678795,
 // 05:25.7. The left flight starts past a level guard, behind the first riser on the right.
 const downSetback=1.08
 // 06:10–14. Through gallery continues beyond the yellow turn.
-const galleryEnd=26.54
+
+const eastPiers=Array.from({length:4},(_,i)=>galleryEnd+(i+1)*(44.04-galleryEnd)/4-.22)
 const galleryPiers=[2.13,6.44,11.55,14.18,18.3,22.42,26.32]
 export const cuts=[
+ ...northCuts,
  [14.09,galleryEnd,high-.16,high+3.25,-29.51,-24.62],
  [-5.28,-2.87,1.65,high+2.68,-34.65-downSetback,-34.64],
  ...wellCuts,
@@ -66,8 +70,8 @@ export const cuts=[
  [-59.36,-54.32,3.7,4.82,38.61,40.6],
  [-54.18,-53.02,3.38,3.71,35.68,38.61],
 
- [westGalleryEnd,11.74,12.28,12.45,-27.68,-25.39],
- [westGalleryEnd,19.82,12.45,15.56,-27.68,-25.39],
+ [westGalleryEnd,11.74,12.28,12.45,-29.4,-26.45],
+ [westGalleryEnd,19.82,12.45,15.56,-29.4,-26.45],
  [-49.16,-46.25,2.84,6.36,17.9,31.47],
  [-50.02,-47.85,3.027,5.87,18.04,19.96],
  [-49.99,-46.35,3.68,6.38,31.02,32.14],
@@ -102,6 +106,7 @@ export const cuts=[
 const siweiStair={top:-33.95,foot:-28.85,exit:-27.72,z:-19.66,count:17,bottom:-.207}
 import {surfaceGrid} from '../core/surfaces.js'
 const {add:rect,at:surface}=surfaceGrid(1e-6)
+joinSurfaces(rect)
 const inside=(x,z,l,r,n,s)=>x>=l&&x<=r&&z>=n&&z<=s
 const material=[]
 function flat(k,l,r,n,s,h,c=stone,walk=[l+.29,r-.29,n+.29,s-.29]){
@@ -207,7 +212,7 @@ for(const k of [1,2,3]){
   // From the glass leaf the right aisle reaches the window wall.
   rect(k,5.82,11.1,-38.1,-37.73,h)
   rect(k,6.36,7.06,-38.2,-36.94,h)
-  rect(k,5.69,7.04,-37.02,k===2?-29.93:-28.12,h)
+  rect(k,5.69,7.04,-37.02,-29.93,h)
   rect(k,6.36,10.98,-37.02,-36.62,h)
   rect(k,10.22,10.98,-37.02,-33.35,h)
   rect(k,10.22,12.53,-33.78,-33.35,h)
@@ -255,7 +260,7 @@ export function railLean(k,x,z,yaw,pitch){
 }
 export function tourHeight(k,x,z){return surface(k,x,z)}
 export function tourMove(k,x,z,u,v){
- if(k===3&&galleryBlocked(u,v))return false
+ if(k>=2&&galleryBlocked(u,v))return false
  const {foot,top,exit,z:axis}=siweiStair
  if(k===0||k===1){
   if(Math.abs(v-axis)<=.65){
@@ -319,7 +324,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
-  if(k===1&&v< -28.55&&v> -29.37&&[-.44,...galleryPiers].some(p=>Math.abs(u-p)<.48))return false
+  if(k===1&&v< -28.55&&v> -29.37&&[-.44,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
@@ -341,6 +346,9 @@ export function tourMove(k,x,z,u,v){
 }
 
 export function buildTour(b,scene){
+ northLink(b)
+ xinyiDeck(b,scene,study[2],-29.4)
+
  function slab(l,r,n,s,y,c,t=.16){b((l+r)/2,y-t/2,(n+s)/2,r-l,t,s-n,c)}
  function wall(l,r,n,s,y,h,c=tile){b((l+r)/2,y+h/2,(n+s)/2,r-l,h,s-n,c)}
  function line(x,y,z,u,h,v,t,color){
@@ -545,8 +553,10 @@ export function buildTour(b,scene){
  slab(-59.18,-55.45,36.82,38.55,6.68,white)
 
  // 08:30. Westward sightline from the fourth-floor study exit.
- slab(westGalleryEnd,11.74,-27.68,-25.45,study[3],stone)
- studyGallery(b,study[3],scene)
+ for(const k of [2,3]){
+  slab(westGalleryEnd,11.74,-29.4,-26.51,study[k],xinyiFloor)
+  studyGallery(b,study[k],scene)
+ }
  // 00:15. Shut roller door ahead, pedestrian route turns before the gate.
  for(let i=0;i<44;i++)b(-80.78,.025+i*.049,47.8,.074,.048,2.57,i%2?0x939a9c:0xa7adae)
  // Garage exit and the bend back to the covered ground link.
@@ -1100,11 +1110,18 @@ export function buildTour(b,scene){
   }
  }
  // Round stainless handrails wrap the tiled pier and follow the slope.
+ const brackets=new Map()
  function grip(x,y,z,u,h,v){
   const mesh=new Mesh(new CylinderGeometry(.022,.022,Math.hypot(u-x,h-y,v-z),12),gripFinish)
   mesh.position.set((x+u)/2,(y+h)/2,(z+v)/2)
   mesh.quaternion.setFromUnitVectors(mesh.up,mesh.position.clone().set(u-x,h-y,v-z).normalize())
-  scene.add(mesh)
+  // Keep long, individually pickable rails. Group nearby short supports
+  // by landing so a distant stair never keeps the whole route visible.
+  if(mesh.geometry.parameters.height>=.5){scene.add(mesh);return}
+  const cell=[Math.floor(x/6),Math.floor(y/3.7),Math.floor(z/6)].join('/')
+  if(!brackets.has(cell))brackets.set(cell,[])
+  mesh.updateMatrix()
+  brackets.get(cell).push(mesh.geometry.applyMatrix4(mesh.matrix))
  }
  const gripFinish=new MeshStandardMaterial({color:0xb2b7b8,metalness:.44,roughness:.28})
  for(const dy of [.7173,1.1773]){
@@ -1865,22 +1882,8 @@ export function buildTour(b,scene){
   for(const h of [1.02,2.245,2.64])b(mid,high+h,-29.228,3.64,.043,.09,trim)
   for(let i=-2;i<=2;i++)b(mid+i*.72,high+1.82,-29.225,.048,1.65,.084,trim)
  }
- for(const z of [-28.52,-28.42])b(-13.88,high+2.72,z,17.21,.039,.041,metal)
- for(let i=0;i<13;i++){
-  const x=-22.35+i*1.4
-  b(x,high+2.86,-28.47,.018,.3,.02,metal)
-  b(x,high+2.68,-28.47,.043,.034,.25,trim)
- }
+ galleryServices(b,high,-22.5,galleryEnd,-28.52,2.4,3.17)
  wall(1.31,3.68,-26.67,-26.51,high,.92)
- wall(5.68,galleryEnd,-26.67,-26.51,high,.93)
- {
-  const span=galleryEnd-5.68,x=5.68+span/2
-  for(let i=1;i<12;i++)b(x,high+i*.078,-26.676,span,.006,.012,grout)
-  for(let u=5.91;u<galleryEnd;u+=.233)b(u,high+.465,-26.677,.006,.93,.012,grout)
-  b(x,high+.938,-26.59,span,.033,.18,tile)
-  for(const h of [1.04,1.222])grip(5.71,high+h,-26.59,galleryEnd,high+h,-26.59)
-  for(let i=0;i<=18;i++)b(5.72+i*(span-.08)/18,high+1.08,-26.59,.039,.29,.039,metal)
- }
  for(const x of [-2.25,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
  // Continue the tiled room side opposite the open parapet.
  wall(14.11,galleryEnd,-29.49,-29.38,high,3.2)
@@ -2016,6 +2019,7 @@ export function buildTour(b,scene){
  wall(-2.966,-2.874,-33.82,-30.449,high-1.9,1.9,0xadaaaa)
  for(let j=0;j<11;j++)b(-2.92,high+(j+1)*.161/2,-30.603-j*.306,.09,(j+1)*.161,.307,0xbdbab4)
  grip(-2.994,high+.92,-30.18,-2.846,high+.92,-30.18)
+ for(const parts of brackets.values())scene.add(new Mesh(mergeGeometries(parts),gripFinish))
  b(-1.64,high+flightRise+1.055,-34.46,1.22,2.11,.077,0x827e73)
  b(-1.64,high+flightRise+1.478,-34.41,1.08,1.125,.04,0x333d3e)
  b(-2.11,high+flightRise+.95,-34.369,.072,.071,.067,metal)
@@ -2111,8 +2115,6 @@ export function buildTour(b,scene){
  // 06:06. Narrow tiled reveal separates the study transom and first sash.
  b(7.866,high+1.58,-29.27,.17,3.16,.225,tile)
  for(let j=1;j<40;j++)b(7.866,high+j*.078,-29.155,.172,.006,.009,grout)
- for(const z of [-28.52,-28.42])b(10.63,high+2.72,z,31.82,.039,.041,metal)
- for(let j=0;j<23;j++)b(-4.72+j*1.42,high+2.86,-28.47,.018,.3,.02,metal)
  // 06:10–14. Tiled jamb and sign on the east side of the yellow passage.
  b(13.943,high+.072,-33.4,.046,.144,7.98,trim)
  b(14.18,high+1.43,-28.785,.395,.223,.025,white)

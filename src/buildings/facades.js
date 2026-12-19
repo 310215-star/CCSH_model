@@ -1,3 +1,4 @@
+import {xinyiRoof} from './north/xinyi-front.js'
 import {eastSecondBay} from '../buildings/zhongxiao/zhongxiao.js'
 import {yanxiangCourt} from '../buildings/west/yanxiang.js'
 import {secondWash,westService,westClassBay,westCourtRail} from '../buildings/zhongxiao/west-service.js'
@@ -12,7 +13,7 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   const wing=south?(name.endsWith("東棟")?wings.east:wings.west):null
   // East lower classroom starts beyond the open bay beside the steps.
   const left=wing===wings.east?16.8:X(l)
-  const x=(left+X(b))/2,w=X(b)-left,d=wing?wing.body:(e-t)*scale,z=wing?wing.north+wing.walk+d/2:Z((t+e)/2),H=n*3.7
+  const x=(left+X(b))/2,w=X(b)-left,d=wing?wing.body:(e-t)*scale,z=wing?wing.north+wing.walk+d/2:Z((t+e)/2),H=l===365?xinyiRoof:n*3.7
   if(wing===wings.west){
    block(x-1.9,z,w-3.8,d)
    block(left+w-1.9,(34.6+42.5)/2,3.8,42.5-34.6)
@@ -115,6 +116,8 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   // Faces towards the track. Local u runs east or south.
   const east=name==='仁愛樓'
   if(vertical?(west&&side===1||east&&side===-1):side===(south||lab?-1:1)&&(south||lab||hall||library||north)){
+  // Upper Xinyi galleries are already built at their modelled route levels.
+  if(north&&k>0)continue
   const wall=south||lab?0xb8b4aa:west?0xe1d7bb:north?0xd3ccb5:0xdad7c9
   const depth=south?wing.walk:west?1.32:east&&k===3?2.4:east?1.12:1.7
   const bays=Math.round(len/(west?4.3:north?5.6:4.9)),span=len/bays
@@ -125,43 +128,6 @@ export function buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,
   if(west&&(j<9||(k===2&&j<=10))){
    yanxiangCourt(face,u,span,k,j)
    continue
-  }
-  // Two projecting stair fronts from satellite view and May 2023 field photo.
-  if(north&&(j===3||j===10)){
-  // 100416 05:23–34. The 2F opening is east of the stair, built by buildTour.
-  if(k===1&&j===3)continue
-  if(!k)block(x+u,z+d/2+depth+.35,4,.42)
-  const panel=new T.Shape()
-  // 100912 #82–91. This extruded panel bypasses the axis-aligned
-  // corridor cuts. Keep its base below the raised fourth-floor deck.
-  const belowGallery=k===3&&j===10,top=belowGallery?12.39-y:3.7
-  panel.moveTo(-2,0);panel.lineTo(2,0);panel.lineTo(2,top);panel.lineTo(-2,top);panel.closePath()
-  // 140832 150,157: a fourth aperture below the west slope.
-  if(!belowGallery&&(k||j===3)){
-  const cy=k?1.9:2.13
-  const hole=new T.Path();hole.absarc(0,cy,.42,0,2*Math.PI,true);panel.holes.push(hole)
-  for(let b=-3;b<=3;b++)face(u+b*.1,cy,depth+.14,.022,.86,.025,0x383a37)
-  }
-  for(const dx of [-1.94,1.94])face(u+dx,1.85,depth+.53,.065,3.7,.062,0xb0a99d)
-  if(j===3)face(u+2.08,1.85,depth+.43,.084,3.7,.09,0x8b463c)
-  const mesh=new T.Mesh(new T.ExtrudeGeometry(panel,{depth:.32,bevelEnabled:false}),new T.MeshStandardMaterial({color:0xe1d8c6}))
-  mesh.position.set(x+u,y,z+d/2+depth+.2);mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
-  face(u,1.85,.18,4.1,3.68,.11,0x373832)
-  face(u+2.95,1.85,.14,1.92,3.64,.1,0x263b39)
-  for(let a=0;a<11;a++)face(u+2.95,.15+a*.17,1.58-a*.13,1.82,.17,.16,0x7b837e)
-  for(let a=0;a<3;a++)face(u+2.96,.78+a*.16,1.85,1.92,.04,.04,0xbcbdb5)
-  if(k===3){
-  // Two rooftop drum faces in 140832 173–174. Relief is unresolved.
-  const dx=j===3?-7.25:.28
-  face(u+dx,4.97,-.88,4.6,2.83,3.9,wall)
-  face(u+dx,6.41,-.88,5,.21,4.15,white)
-  const disc=new T.Mesh(new T.CylinderGeometry(1.03,1.03,.14,40),new T.MeshStandardMaterial({color:0xd0a453}))
-  disc.rotation.x=Math.PI/2
-  disc.position.set(x+u+dx+1.09,y+5.23,z+d/2+1.16)
-  scene.add(disc)
-  face(u,3.7,1.05,4.2,.26,2.55,wall)
-  }
-  continue
   }
   if(north){
   if(!k)block(x+u-span/2+.16,z+d/2+depth-.09,.34,.51)

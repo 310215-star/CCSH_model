@@ -4,7 +4,7 @@ import {Mesh,PlaneGeometry,MeshStandardMaterial,MeshBasicMaterial,DoubleSide} fr
 const white=0xeae7dd,tile=0xd8d2c2,steel=0xb1b6bb,ink=0x383a3e,wood=0x946844
 export function upperStudy(box,y,k,scene){
  const b=(x,h,z,w,t,d,c)=>box(x,y+h,z,w,t,d,c)
- const fourth=k===3,end=fourth?-27.68:-29.4
+ const fourth=k===3,end=-29.4
  const mid=(-37.8+end)/2,len=end+37.8
  // The fourth-floor south bay and shelves are built by north-study.
  b(8.44,-.08,-36.05,6.6,.16,3.5,0xbdb7a4)
