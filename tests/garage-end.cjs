@@ -158,6 +158,16 @@ new Function('module','exports',require('esbuild').buildSync({
  entryPoints:['src/routes/west-link.js'],bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(passage,passage.exports)
 const {linkX,half,linkFree,linkHeight}=passage.exports
+const eastWall=[]
+passage.exports.westLink((...box)=>{eastWall.push(box);return [{elements:[]}]},()=>0)
+const masonry=(h,v)=>eastWall.some(([x,y,z,w,a,d])=>Math.abs(x-(linkX+half-.08))<w/2&&Math.abs(y-h)<a/2&&Math.abs(z-v)<d/2)
+assert.ok(masonry(2,43.8))
+assert.ok(masonry(2,49.1))
+assert.ok(eastWall.some(([x,y,z,w])=>w>5 && y===3.3 && z===49.25))
+for(const z of [45,47,48.6]){
+ assert.ok(masonry(linkHeight(linkX,z)+1.05,z))
+ assert.ok(!masonry(2,z))
+}
 for(let z=31.5;z<50;z+=.05){
  assert.equal(linkFree(linkX,z),true)
  assert.ok(Math.abs(linkHeight(linkX,z)-linkHeight(linkX,z+.05))<.005)

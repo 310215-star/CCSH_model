@@ -1,5 +1,5 @@
 import {westBay,cornerArc} from '../environment/west-bay.js'
-import {sideGrade,apronTop,apronFoot} from './west-link.js'
+import {sideGrade,apronTop,apronFoot,returnCap} from './west-link.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {xinyiDeck} from './east-route.js'
 import {northLevels as study,joinSurfaces,northLink,northCuts,galleryEnd} from './north-link.js'
@@ -703,8 +703,8 @@ export function buildTour(b,scene){
  slab(-43.5,-34.85,54.33,54.59,1.55,0xbdbab0,.05)
  wall(-43.83,-39.82,52.45,52.62,.06,1.36,stone)
  slab(-43.83,-39.82,52.42,52.65,1.46,0xbdbab0,.04)
- wall(-43.82,-43.64,49.93,52.58,.06,1.09,stone)
- slab(-43.85,-43.61,49.93,52.58,1.19,0xbdbab0,.04)
+ wall(-43.82,-43.64,49.93,52.58,.06,returnCap-.11,stone)
+ slab(-43.85,-43.61,49.93,52.58,returnCap,0xbdbab0,.05)
  // 162848 00:57–01:01. A drain replaces the dividing wall as
  // the rising concrete path meets the brick terrace.
  b(-39.045,.387,52.6325,1.55,.018,.285,coverFace)

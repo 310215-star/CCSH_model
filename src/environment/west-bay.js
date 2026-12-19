@@ -10,12 +10,12 @@ const planterEnd=west-8*tile, end=drain
 const edge=43.37+20*tile+.5
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
-export const westBay={rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+export const westBay={postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 export function streetBay(b,block){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
  const next=westBay.outer
- const postZ=x=>x<=next?49.42:49.1
+ const postZ=x=>x<=next?49.42:westBay.postZ
  // The ramp module supplies the shared end column down to the coping.
  for(const x of [east,west,next]){
   const z=postZ(x)
@@ -35,7 +35,7 @@ export function streetBay(b,block){
  span(end-pier/2,-59.36,3.55,46.50,.30,5.72,concrete)
  span(-59.36,wall,3.55,47.47,.30,3.78,concrete)
  span(wall,east+pier/2,3.55,46.50,.30,5.72,concrete)
- span(end-pier/2,east+pier/2,3.30,49.25,.80,.84,0x827f77)
+ span(end-pier/2,east+pier/2,3.30,westBay.beamZ,.80,.84,0x827f77)
  span(end-pier/2,east+pier/2,3.10,49.675,.024,.016,0x514f49)
  // A single return behind the first column, then the recessed square grille.
  // Step back only after the drain, where the ramp no longer runs below the bay.

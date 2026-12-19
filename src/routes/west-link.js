@@ -1,3 +1,4 @@
+import {westBay} from '../environment/west-bay.js'
 import {TorusGeometry} from 'three'
 // 162848 01:11.65 looks directly past the east edge of Yanxiang at
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
@@ -5,6 +6,7 @@ export const linkX=-46.1,half=2.46
 export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
 export const recessCut=[linkX-half-1.57,linkX-half+.04,.004,3.19,41.26,46.31]
 // 100416 00:35–40. One shared apron across the passage, level beside the pier.
+export const returnCap=1.59
 export const apronTop=50.05,apronFoot=51.84
 export const sideGrade=z=>.07+.346*Math.min(1,Math.max(0,(apronFoot-z)/(apronFoot-apronTop)))
 export function linkHeight(x,z){
@@ -43,7 +45,15 @@ export function westLink(b,grade){
  }
  for(const sign of [-1,1]){
   const x=linkX+sign*(half-.082)
-  if(sign>0)b(x,1.65,35.83,.164,3.24,10.26,stone)
+  if(sign>0){
+   // 100416 00:36.7 and 170957 01:13. Two high windows between the
+   // glass door and the AC recess. Keep the sill above the handrail.
+   const start=30.7,end=44.55
+   b(x,1.65,(start+end)/2,.164,3.24,end-start,stone)
+   b(x,(returnCap-.05)/2,(end+49.93)/2,.164,returnCap-.05,49.93-end,stone)
+   b(x,returnCap-.025,(end+49.93)/2,.22,.05,49.93-end,trim)
+   for(let i=1;i<=4;i++)b(x-.082,i*.64,(start+end)/2,.016,.014,end-start,0x766f68)
+  }
   else{
    // Continue the passage wall on the outer face of the planter.
    b(-49.09,1.65,37.035,.18,3.24,12.67,stone)
@@ -54,10 +64,6 @@ export function westLink(b,grade){
    edge.elements[9]=.026
    b(-48.78,.295,46.52,.44,.19,.52,trim)
   }
-  if(sign>0){
-   b(x,.59,45.445,.164,1.15,8.97,stone)
-   b(x,1.19,45.445,.22,.065,8.97,trim)
-  }
   for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(sign<0?-49.195:x,1.74,z,.39,3.48,.55,stone)
  }
  for(const z of [31,35.98,40.96,46.03]){
@@ -66,7 +72,7 @@ export function westLink(b,grade){
  }
  // 170957 01:14–26: high awning windows and a glazed door beside the rail.
  const east=linkX+half-.18
- for(const z of [36.89,38.25,39.61]){
+ for(const z of [38.05,42.25]){
   b(east,2.52,z,.085,.75,1.06,trim)
   b(east-.05,2.52,z,.052,.61,.9,0x34464a)
   b(east-.086,2.56,z,.045,.038,.9,metal)
@@ -77,13 +83,22 @@ export function westLink(b,grade){
   for(const y of [.25,1.03,2.21,2.7])b(east-.056,y,z,.058,.058,.86,metal)
  }
  b(linkX,3.31,38.6,4.92,.24,15.4,0xbab6af)
- // The cable tray is below the lintel and must survive the passage cut.
- for(const z of [45.62,46.17]){
-  b(linkX,2.69,z,4.77,.065,.05,0x565655)
-  for(const dx of [-2.29,0,2.29])b(linkX+dx,2.9,z,.043,.39,.04,stone)
+ // 162848 01:12.78. Carry the outer beam across from the red terrace.
+ // The AC recess remains open between its outer pier and the inner wall.
+ const leftEdge=westBay.east+westBay.pier/2,rightEdge=linkX+half+.1
+ const mid=(leftEdge+rightEdge)/2,width=rightEdge-leftEdge
+ const beam=westBay.beamZ,tray=beam-.135
+ b(mid,3.55,(46.3+beam)/2,width,.3,beam-46.3,stone)
+ b(mid,3.30,beam,width,.8,.84,0x827f77)
+ b(mid,3.10,beam+.425,width,.024,.016,0x514f49)
+ b(rightEdge-.2,1.65,westBay.postZ,.4,3.3,.52,stone)
+ for(const dx of [-.92,.92])b(mid+dx,3.35,47.6,1.27,.09,.21,0xfff7de)
+ for(const z of [tray-.275,tray+.275]){
+  b(mid,2.69,z,width-.48,.065,.05,0x565655)
+  for(const dx of [-2.29,0,2.29])b(mid+dx,2.81,z,.043,.24,.04,stone)
  }
- for(let j=-10;j<=10;j++)b(linkX+j*.235,2.74,45.895,.035,.056,.64,0x757371)
- for(let j=0;j<4;j++)b(linkX,2.81,45.72+j*.11,4.76,.072,.074,0x454349)
+ for(let j=-10;j<=10;j++)b(mid+j*.235,2.74,tray,.035,.056,.64,0x757371)
+ for(let j=0;j<4;j++)b(mid,2.81,tray-.175+j*.11,4.76,.072,.074,0x454349)
  // 170957 01:26–34. Keep the jambs, sill and screen on one bay grid.
  const tile=0xd8d2c2
  for(const z of [19.04,21.42,24,27.96,29.82]){
@@ -129,8 +144,7 @@ export function westLink(b,grade){
  b(left+.25,1.57,34.92,.114,3.14,.114,0x95362b)
  b(left+.28,1.19,34.27,.25,1.41,.87,0xd6d2c4)
  for(const z of [34.05,34.43])b(left+.42,1.72,z,.04,.12,.13,0xab2e24)
- for(const side of [-1,1])for(let i=1;i<=4;i++)
-  b(linkX+side*(half-.164),i*.64,side<0?35.98:35.83,.016,.014,side<0?10.56:10.26,0x766f68)
+ for(let i=1;i<=4;i++)b(linkX-half+.164,i*.64,35.98,.016,.014,10.56,0x766f68)
  // Right-hand rail follows the ramp, then levels at the column.
  for(let j=0;j<103;j++){
   const z=31.95+j*.175,h=linkHeight(linkX,z)+.87
