@@ -1,4 +1,4 @@
-import {carOpening,ramps,carRoofStart} from './vehicle-entry.js'
+import {carOpening,ramps,carRoofStart,bikeDrain} from './vehicle-entry.js'
 import {aggregate} from '../../materials/finishes.js'
 import * as T from 'three'
 
@@ -119,7 +119,12 @@ export function garage(){
   if(z!==0)part(-6.18,2.69,z,5.46,.31,.53,white)
  }
  part(7,2.96,(stallEnd+endGuard)/2,8,.28,stallEnd-endGuard,gray)
- part((11+guardX)/2,2.96,(drain+entryPier)/2,11-guardX,.28,drain-entryPier,gray)
+ // The B1 approach ends at the far lip. Preserve slab under both side walls.
+ const cut=bikeDrain.apron+bikeDrain.depth,half=ramps[0].half
+ const center=ramps[0].z-40.8
+ part((11+guardX)/2,2.96,(drain-cut+entryPier)/2,11-guardX,.28,drain-cut-entryPier,gray)
+ for(const [a,b] of [[guardX,center-half],[center+half,11]])
+  part((a+b)/2,2.96,drain-cut/2,b-a,.28,cut,gray)
  // 02:54–03:01. Dark tiled crossing lit by the stair doorway.
  const landing=new T.Mesh(new T.BoxGeometry(9,.28,7.64),new T.MeshStandardMaterial({
   color:0x73767a,roughness:.32,metalness:.08

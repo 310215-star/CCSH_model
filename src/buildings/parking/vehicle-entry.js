@@ -7,6 +7,25 @@ import * as T from 'three'
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
 const lip=portalX+1.5
+// 162848 01:41.25. The worn apron precedes the two steel grates.
+export const bikeDrain={apron:.14,depth:.28,half:1.18}
+function thresholdDrain(b,x,y,z){
+ const {apron,depth,half}=bikeDrain
+ const center=x+apron+depth/2,iron=0x474640
+ b(x+apron/2,y-.08,z,apron,.16,half*2,0xaaa69d)
+ b(x+.018,y+.001,z,.036,.002,half*2,0x726456)
+ b(center,y-.116,z,depth,.088,half*2,0x1a1b19)
+ for(const side of [-1,1]){
+  b(center+side*(depth/2-.009),y-.036,z,.018,.072,half*2,iron)
+  b(center,y-.036,z+side*(half-.009),depth,.072,.018,iron)
+  const pitch=(half-.028)/32
+  for(let i=0;i<32;i++)
+   b(center,y-.026,z+side*(.01+(i+.5)*pitch),depth-.036,.052,.009,iron)
+  for(const offset of [-.05,.05])
+   b(center+offset,y-.013,z+side*half/2,.009,.022,half-.036,0x89877c)
+ }
+ b(center,y-.036,z,depth,.072,.02,0x858278)
+}
 export const ramps=[
  {level:-1,z:47.8,half:1.35,start:lip,end:westBay.drain,drop:3.1},
  {level:-2,z:40.8,half:3,start:lip,end:-44.76,drop:6.2,lowerRun:6.5,lowerGrade:.15}
@@ -155,10 +174,9 @@ export function entranceGeometry(scene,b,block){
    slope(r,a,e,z+s*(w-.08),.16,.09,.1,0xc1b9aa)
    if(car)b(mid,1.52,side,len,3.08,.18,grey)
   }
-  // Threshold drain across each lane.
-  b(e+.12,-drop-.018,z,.24,.036,2*w,0x373839)
-  for(let i=-w+.06;i<w;i+=.047)b(e+.12,-drop-.005,z+i,.24,.017,.014,steel)
   if(car){
+   b(e+.12,-drop-.018,z,.24,.036,2*w,0x373839)
+   for(let i=-w+.06;i<w;i+=.047)b(e+.12,-drop-.005,z+i,.24,.017,.014,steel)
    // 01:43: dark transverse strips end immediately before the drain.
    // The visible bands cover approximately 35% of the pitch.
    const pitch=.42,grip=pitch*.35
@@ -336,9 +354,11 @@ export function entranceGeometry(scene,b,block){
    b(e-.296,-.59,z+side*.73,.07,.043,1.1,ivory)
   }
   b(e-.32,-.394,z,.019,.37,.216,0xd4cbb9)
-  // Crossbars and outer frame of the threshold drain.
-  for(const dx of [.006,.12,.234])b(e+dx,-drop-.001,z,.017,.012,2*w,steel)
-  for(const dz of [-.68,0,.68])b(e+.12,-drop-.001,z+dz,.24,.012,.019,steel)
+  thresholdDrain(b,e,-drop,z)
+  // Solid cheeks bridge the gap from the jambs to the underground slab.
+  const run=bikeDrain.apron+bikeDrain.depth
+  for(const side of [-1,1])
+   b(e+run/2,-drop-.08,z+side*(w+bikeDrain.half)/2,run,.16,w-bikeDrain.half,grey)
   for(const s of [-1,1])b(e-.322,-.39,z+s*1.356,.026,.39,.043,ivory)
   b(e-.34,-.39,z,.026,.24,.33,ivory)
 

@@ -51,6 +51,20 @@ r.exports.entranceGeometry({add(m){if(m.isMesh)surfaces.push(m)}},(...box)=>{
 // 170957 02:14–18. The right post remains ahead after the north sign.
 // Count physical shafts only, excluding the fine horizontal joint strips.
 const bike=r.exports.ramps[0]
+{
+const {apron,depth,half}=r.exports.bikeDrain
+const grilleX=bike.end+apron+depth/2
+const bars=boxes.filter(([x,y,z,w,h,d])=>Math.abs(x-grilleX)<1e-6&&d===.009&&w>.2)
+for(const sign of [-1,1]){
+ const panel=bars.filter(([,y,z])=>sign*(z-bike.z)>0)
+ assert.equal(panel.length,32)
+ for(const [,y,z,w,h] of panel){
+  assert.ok(Math.abs(y+h/2+bike.drop)<1e-6)
+  assert.ok(Math.abs(z-bike.z)<half)
+ }
+}
+assert.ok(boxes.some(([x,y,z,w,h,d])=>Math.abs(x-grilleX)<1e-6&&d===2*half&&y+h/2<-bike.drop-.06))
+}
 const southPosts=boxes.filter(([x,y,z,w,h,d])=>
  x>bike.start&&x<=bike.end&&Math.abs(z-49.42)<.01&&h>3&&w>.4&&d>.4)
 assert.equal(southPosts.length,2)
