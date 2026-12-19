@@ -57,6 +57,7 @@ if survey:
   if (d/'survey317.jpg').exists():keys=[310,311,312,313]
   if (d/'survey332.jpg').exists():keys=[317,323,326,330]
   if (d/'survey338.jpg').exists():keys=[326,328,330,333]
+  if (d/'survey356.jpg').exists():keys=[330,333,352,355]
   detail=Image.new('RGB',(1920,360*len(keys)))
   for row,stamp in enumerate(keys):
    i=survey.index(d/f'survey{stamp}.jpg')

@@ -241,8 +241,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    sight.ray.origin.x=-1.24
    if(!sight.intersectObjects(panels,false).length)errors.push(['round window surround missing'])
    if(!solid(-8.15,floorY+2.4,-31.27)||solid(-6.00,floorY+2.4,-31.27)||tourMove(1,-7.44,-31,-7.39,-31)!==false)errors.push(['split stair'])
-   if(solid(-3.9,floorY+.6,-29.22)||!solid(-3.9,floorY+.6,-29.83))errors.push(['post-stair doorway'])
-   for(const u of [-3.22,-2,-1.1]){
+   for(const u of [-3.9,-.74]){
+    if(solid(u,floorY+.6,-29.22)||!solid(u,floorY+.6,-29.83))errors.push(['post-stair doorway',u])
+   }
+   for(const u of [-3.22,-2,.38]){
     if(!solid(u,floorY+.6,-29.22)||!solid(u,floorY+1.6,-29.285)||tourHeight(1,u,-30)!==undefined)errors.push(['missing bay after stair',u])
    }
    // Oblique stone lining must not fill the circular opening.
@@ -269,7 +271,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(let u=14.28;u<26.08;u+=.12){
     if(!solid(u,floorY+.55,-26.59)||solid(u,floorY+1.65,-26.59)||solid(u,floorY+1.55,-27.95))errors.push(['east gallery',u])
    }
-   for(const u of [2.13,6.44,11.55,14.18,18.3,22.42]){
+   // The first tiled pier faces the west jamb. Its former location must be clear.
+   if(!solid(-1.46,floorY+1.49,-26.83)||solid(-.44,floorY+1.49,-29.02)||
+    tourMove(1,-.44,-28.54,-.44,-28.58)!==1)errors.push(['round window alignment'])
+   for(const u of [-1.46,2.13,6.44,11.55,14.18,18.3,22.42]){
     if(!solid(u,floorY+1.49,-29.02)||tourMove(1,u,-28.54,u,-28.58)!==false)errors.push(['window pier',u])
    }
    if(!solid(14.18,floorY+1.43,-28.785)||!solid(13.99,floorY+1.7,-31.2)||

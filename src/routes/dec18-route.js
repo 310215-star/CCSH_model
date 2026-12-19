@@ -49,7 +49,9 @@ const downSetback=1.08
 // 06:10–14. Through gallery continues beyond the yellow turn.
 
 const eastPiers=Array.from({length:4},(_,i)=>galleryEnd+(i+1)*(44.04-galleryEnd)/4-.22)
-const galleryPiers=[2.13,6.44,11.55,14.18,18.3,22.42,26.32]
+// 05:30. The tiled pier and the west return of the round window face each other.
+const borePier=-1.46
+const galleryPiers=[borePier,2.13,6.44,11.55,14.18,18.3,22.42,26.32]
 export const cuts=[
  ...northCuts,
  [14.09,galleryEnd,high-.16,high+3.25,-29.51,-24.62],
@@ -354,7 +356,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,1.19,3.68,-27.67,-26.48))return false
   if(k===1&&inside(u,v,-1.82,1.56,-27.15,-26.5))return false
   if(k===1&&Math.abs(u-cooler)<.59&&v> -29.49&&v< -28.185)return false
-  if(k===1&&v< -28.55&&v> -29.37&&[splitX+2.48,-.44,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
+  if(k===1&&v< -28.55&&v> -29.37&&[splitX+2.48,...galleryPiers,...eastPiers].some(p=>Math.abs(u-p)<.48))return false
   if(a!==undefined&&Math.abs(a-b)>.2)return false
   if(k===0&&a===undefined&&u< -49&&v<49&&z<48.35)return false
   if(k===1&&u> -49.2&&u< -48.47&&v>30.12&&v<31.32)return false
@@ -2032,28 +2034,39 @@ export function buildTour(b,scene){
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
  wall(-22.5,splitX-2.36,-29.49,-29.38,high,3.2)
  // 05:28.38. A recessed doorway interrupts the sill just beyond the stair pier.
- const doorWest=splitX+2.69,doorEast=doorWest+.98
- wall(splitX+2.39,doorWest,-29.49,-29.38,high,3.2)
- wall(doorEast,6.77,-29.49,-29.38,high,3.2)
- wall(doorWest,doorEast,-29.49,-29.38,high+2.24,.96)
- slab(doorWest,doorEast,-29.82,-29.4,high,stone)
- wall(doorWest,doorEast,-29.85,-29.81,high,2.24,0x47443e)
- for(const edge of [doorWest+.024,doorEast-.024]){
-  b(edge,high+1.12,-29.46,.048,2.24,.71,trim)
-  b(edge,high+1.12,-29.102,.052,2.24,.019,metal)
+ // Another doorway appears at the left edge when looking back at 05:52–54.
+ function recessedEntry(doorWest){
+  const doorEast=doorWest+.98
+  wall(doorWest,doorEast,-29.49,-29.38,high+2.24,.96)
+  slab(doorWest,doorEast,-29.82,-29.4,high,stone)
+  wall(doorWest,doorEast,-29.85,-29.81,high,2.24,0x47443e)
+  for(const edge of [doorWest+.024,doorEast-.024]){
+   b(edge,high+1.12,-29.46,.048,2.24,.71,trim)
+   b(edge,high+1.12,-29.102,.052,2.24,.019,metal)
+  }
+  b(doorWest+.49,high+2.24,-29.46,.98,.052,.71,trim)
+  b(doorWest+.49,high+.007,-29.18,.98,.014,.072,trim)
+  b(doorEast+.048,high+1.12,-29.25,.096,2.24,.258,tile)
+  for(let j=1;j<10;j++)b(doorEast+.048,high+j*.224,-29.117,.096,.006,.01,grout)
+  return doorEast
  }
- b(doorWest+.49,high+2.24,-29.46,.98,.052,.71,trim)
- b(doorWest+.49,high+.007,-29.18,.98,.014,.072,trim)
- b(doorEast+.048,high+1.12,-29.25,.096,2.24,.258,tile)
- for(let j=1;j<10;j++)b(doorEast+.048,high+j*.224,-29.117,.096,.006,.01,grout)
- const sillEnd=-.67,afterStairWindow=doorEast+.096
+ const doorWest=splitX+2.69,doorEast=recessedEntry(doorWest)
+ const secondWest=borePier+.23,secondEast=recessedEntry(secondWest)
+ wall(splitX+2.39,doorWest,-29.49,-29.38,high,3.2)
+ wall(doorEast,secondWest,-29.49,-29.38,high,3.2)
+ wall(secondEast,6.77,-29.49,-29.38,high,3.2)
+ const coolerWindow=secondEast+.096
+ b(secondEast+.047,high+1.46,-29.082,.193,.367,.043,trim)
+ b(secondEast+.047,high+1.46,-29.057,.171,.345,.009,white)
+ for(let i=0;i<10;i++)b(coolerWindow+.052+i*.028,high+1.84,-29.247+.008*(i%2),.029,1.57,.014,i%2?0x69636c:0x857b85)
+ const sillEnd=borePier-.23,afterStairWindow=doorEast+.096
  b((afterStairWindow+sillEnd)/2,high+.002,-29.015,sillEnd-afterStairWindow,.004,.151,stone)
  b((afterStairWindow+sillEnd)/2,high+.003,-28.935,sillEnd-afterStairWindow,.006,.012,trim)
  wall(7.75,11.82,-29.49,-29.38,high,1.034)
  wall(7.75,11.82,-29.49,-29.38,high+2.65,.55)
  slab(-26.52,galleryEnd,-29.48,-26.49,high+3.25,white)
  // 05:13–23. The first continuous parapet has no intervening piers.
- wall(-22.5,-1.48,-26.67,-26.51,high,.93)
+ wall(-22.5,borePier-.02,-26.67,-26.51,high,.93)
  b(-11.99,high+.938,-26.59,21.02,.032,.188,tile)
  for(let i=1;i<12;i++)b(-11.99,high+i*.078,-26.676,21.02,.006,.012,grout)
  for(let i=1;i<90;i++)b(-22.5+i*.233,high+.464,-26.677,.006,.93,.012,grout)
@@ -2081,7 +2094,7 @@ export function buildTour(b,scene){
  }
  galleryServices(b,high,-22.5,galleryEnd,-28.52,2.4,3.17)
  wall(1.31,3.68,-26.67,-26.51,high,.92)
- for(const x of [splitX+.67,-.44,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
+ for(const x of [splitX+.67,...galleryPiers])b(x,high+2.95,-27.97,.41,.28,2.92,white)
  // Continue the tiled room side opposite the open parapet.
  wall(14.11,galleryEnd,-29.49,-29.38,high,3.2)
  // Close the narrow service recess at its last visible bay.
@@ -2284,7 +2297,7 @@ export function buildTour(b,scene){
  lining.position.set(-.085,high+1.48,-26.66)
  scene.add(lining)
  // Return jambs, lower tiled courses and the next open bay.
- for(const x of [-1.46,1.31]){
+ for(const x of [borePier,1.31]){
   b(x,high+1.525,-26.72,.23,3.05,.36,tile)
   for(let j=1;j<=11;j++)b(x,high+j*.078,-26.72,.24,.007,.37,grout)
   for(const side of [-1,1])b(x+side*.116,high+.428,-26.72,.01,.855,.37,grout)
@@ -2292,7 +2305,7 @@ export function buildTour(b,scene){
  b(-.085,high+.389,-26.81,2.71,.778,.052,tile)
  for(let i=1;i<10;i++)b(-.085,high+i*.078,-26.839,2.72,.006,.009,grout)
  for(let i=1;i<=11;i++)b(-1.43+i*.233,high+.39,-26.84,.006,.78,.01,grout)
- for(const x of [-.44,...galleryPiers]){
+ for(const x of galleryPiers){
   b(x,high+1.521,-29.09,.444,3.042,.563,tile)
   b(x,high+.062,-29.09,.46,.124,.575,trim)
   for(let j=1;j<13;j++)b(x,high+j*.23,-29.09,.45,.006,.575,grout)
@@ -2306,7 +2319,7 @@ export function buildTour(b,scene){
   b(center-.329,high+1.053,-29.19,.036,.184,.064,metal)
  }
  // Stop each sill at the adjacent door reveal.
- for(const [a,d] of [[afterStairWindow,sillEnd],[-.21,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
+ for(const [a,d] of [[afterStairWindow,sillEnd],[coolerWindow,1.9],[2.36,5.25],[7.96,11.33],[14.41,18.07],[18.53,22.19],[22.65,26.09]]){
   const x=(a+d)/2,w=d-a
   b(x,high+1.83,-29.285,w,1.64,.055,glass)
   b(x,high+1.023,-29.176,w,.052,.234,0xb4b0a2)
@@ -2315,7 +2328,13 @@ export function buildTour(b,scene){
   b(x,high+.517,-29.235,w,1.034,.238,tile)
   for(let j=1;j<=12;j++)b(x,high+j*.078,-29.111,w,.006,.012,grout)
   for(let u=a+.228;u<d;u+=.228)b(u,high+.51,-29.109,.006,1.02,.012,grout)
-  for(let j=-2;j<=2;j++)b(x+j*(w-.04)/4,high+1.83,-29.222,.047,1.64,.07,metal)
+  const panes=a===afterStairWindow?2:a===coolerWindow?3:4
+  for(let j=0;j<=panes;j++)b(a+.02+j*(w-.04)/panes,high+1.83,-29.222,.047,1.64,.07,metal)
+  // 05:50–55. Gathered curtain visible through the end sash on both sides of the pier.
+  if(d===1.9||d===5.25){
+   for(let i=0;i<12;i++)b(d-.056-i*.031,high+1.84,-29.248+.008*(i%2),.032,1.57,.014,i%2?0x69636c:0x857b85)
+   b(d-.434,high+1.83,-29.211,.028,1.64,.054,metal)
+  }
   for(const y of [1.025,2.24,2.635])b(x,high+y,-29.219,w,.044,.076,metal)
  }
  // 06:06. Narrow tiled reveal separates the study transom and first sash.
@@ -2352,14 +2371,20 @@ export function buildTour(b,scene){
  b(17.34,high+2.74,-26.79,6.16,.095,.095,0xd16737)
  for(const x of [14.3,16.25,18.3,20.38])b(x,high+2.92,-26.79,.035,.36,.038,metal)
  // 05:50–56. Cooler immediately before the tiled pier, then a second window bay.
- b(2.29,high+.326,-28.725,.11,.652,.14,red)
+ const extinguisherX=cooler+.73
+ can(extinguisherX,.251,-28.705,.084,.084,.49,red)
+ can(extinguisherX,.524,-28.705,.034,.084,.058,red)
+ b(extinguisherX,high+.586,-28.705,.136,.045,.053,trim)
+ b(extinguisherX,high+.263,-28.62,.078,.2,.012,white)
  b(cooler,high+1.43,-28.85,.676,.031,.51,metal)
  b(cooler,high+.872,-28.59,.53,.448,.029,0xa99778)
  b(cooler,high+1.073,-28.56,.53,.096,.04,0x283437)
  b(cooler,high+.709,-28.852,.655,1.418,.49,0xaababb)
- b(cooler,high+1.18,-28.59,.584,.29,.044,0x374547)
+ b(cooler,high+1.18,-28.59,.584,.29,.044,0xb2b9b8)
+ b(cooler,high+1.24,-28.56,.438,.132,.026,0x283437)
+ for(let i=0;i<6;i++)b(cooler-.128+i*.051,high+1.163,-28.558,.031,.018,.026,trim)
  for(const dx of [-.213,-.15])b(cooler+dx,high+1.116,-28.552,.035,.035,.028,metal)
- b(cooler,high+1.245,-28.56,.287,.071,.023,0x7f9285)
+ b(cooler,high+1.245,-28.544,.287,.071,.013,0x7f9285)
  b(cooler-.21,high+1.054,-28.55,.038,.038,.04,red)
  b(cooler,high+.643,-28.522,.631,.063,.254,metal)
  for(const s of [-1,1]){
