@@ -118,6 +118,8 @@ export const cuts=[
 ]
 // 100416 04:09–16. The exterior stair parallels the gallery to its south.
 const siweiStair={top:-33.95,foot:-28.85,exit:-27.72,z:-19.66,count:17,bottom:-.207}
+// End pier of the gallery beam, outside the fixed north screen.
+const gatePierZ=siweiStair.z-.923-.86-.11
 import {surfaceGrid} from '../core/surfaces.js'
 const {add:rect,at:surface}=surfaceGrid(1e-6)
 joinSurfaces(rect)
@@ -291,7 +293,8 @@ export function tourMove(k,x,z,u,v){
    if(k===0&&x>=foot&&u<foot&&x<=exit&&Math.abs(z-axis)<=.65)return 1
   }
   // The paired screens flank the ground landing. Keep its centre open.
-  if(k===0&&Math.abs(u-foot)<.29&&Math.abs(v-axis)>.65&&Math.abs(v-axis)<2.03)return false
+  if(k===0&&Math.abs(u-exit)<.38&&Math.abs(v-gatePierZ)<.38)return false
+  if(k===0&&Math.abs(u-exit)<.29&&Math.abs(v-axis)>.65&&Math.abs(v-axis)<2.03)return false
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
   if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
@@ -1435,9 +1438,10 @@ export function buildTour(b,scene){
   grip(-38.42,north+1.048,side,-38.42,north+.94,side)
  }
  // Pillars under the second timber route reach the edge beams.
- for(const x of [-45.55,-41.3,-38.65,-33,-27.84]){
+ for(const x of [-45.55,-41.3,-38.65,-33,siweiStair.exit]){
   const axis=x< -37?-18.66:-21.86
-  b(x,1.31,axis+.92,.22,2.71,.22,stone)
+  if(x===siweiStair.exit)b(x,1.205,gatePierZ,.22,2.92,.22,stone)
+  else b(x,1.31,axis+.92,.22,2.71,.22,stone)
   b(x,2.56,axis,.26,.18,2.23,stone)
  }
  // 100416 03:34–43. The grille belongs to the landing, not to
@@ -1820,20 +1824,26 @@ export function buildTour(b,scene){
  for(const side of [-1,1]){
   const {foot,exit,bottom}=stairs
   const z=stairs.z+side*.923,mid=z+side*.43
-  // The court slopes away beneath the outboard post.
-  b(foot,bottom-.18,mid,.144,.36,.915,stone)
-  // The side jambs extend above the screens, leaving the opening clear.
-  b(foot,bottom+1.09,z,.072,2.18,.069,screenColor)
-  b(foot,bottom+.99,z+side*.86,.048,1.98,.047,screenColor)
-  for(const h of [.051,.7,1.34,1.975])b(foot,bottom+h,mid,.051,.044,.86,screenColor)
-  for(let j=1;j<6;j++)b(foot,bottom+.68,z+side*j*.86/6,.024,1.32,.022,screenColor)
-  const screen=new Mesh(new PlaneGeometry(.821,.608),screenMaterial)
+  // 04:13.5–15.5. The wings align with the far edge of the landing.
+  // Keep the post centres, mesh and ground collision on the same line.
+  b(exit,bottom-.18,mid,.144,.36,.915,stone)
+  b(exit,bottom+1.21,z,.072,2.42,.069,screenColor)
+  b(exit,bottom+1.11,z+side*.86,.048,2.22,.047,screenColor)
+  for(const h of [.051,.76,1.48,2.20])b(exit,bottom+h,mid,.051,.044,.86,screenColor)
+  for(let j=1;j<6;j++)b(exit,bottom+.74,z+side*j*.86/6,.024,1.48,.022,screenColor)
+  const screen=new Mesh(new PlaneGeometry(.821,.68),screenMaterial)
   screen.rotation.y=Math.PI/2
-  screen.position.set(foot,bottom+1.658,mid)
+  screen.position.set(exit,bottom+1.84,mid)
   scene.add(screen)
-  for(const h of [.085,.83,1.025])b((foot+exit)/2,bottom+h,z,exit-foot,.04,.04,screenColor)
-  for(let j=1;j<=6;j++)b(foot+(exit-foot)*j/6,bottom+.522,z,.027,1.044,.032,screenColor)
-  b(foot+.082,bottom+1.046,z,.048,2.092,.05,screenColor)
+  // Solid returns continue the stair cheeks to the exit. The thin
+  // metal frames stand inside them, leaving the centre of the path free.
+  const run=exit-foot,center=(exit+foot)/2
+  b(center,bottom+.235,z,run,1.03,.188,stone)
+  for(const h of [.86,1.065,1.27])b(center,bottom+h,z,run,.035,.04,screenColor)
+  for(const x of [foot+.05,center,exit-.05])b(x,bottom+1.01,z,.039,.54,.04,screenColor)
+  const inner=z-side*.125
+  for(const x of [foot+.044,exit-.04])b(x,bottom+1.16,inner,.042,2.32,.036,screenColor)
+  for(const h of [.046,2.3])b(center,bottom+h,inner,run,.04,.036,screenColor)
  }
  b(stairs.exit-.03,stairs.bottom+.002,stairs.z,.036,.004,1.76,0x646462)
  // Retain a narrow strip of the lower passage beside the north steps.

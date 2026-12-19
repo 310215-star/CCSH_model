@@ -120,10 +120,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // leaving the centre line and both sides of the passage clear.
    for(const sign of [-1,1]){
     const z=-19.66+sign*1.353
-    if(!hit(-28.85,1.768,z)||!hit(-28.85,.6,z)||
-       tourMove(0,-28.55,z,-28.59,z)!==false)errors.push(['Siwei screen',sign])
-    for(const h of [.27,1.12,1.76])if(hit(-28.85,h,-19.66+sign*.59))errors.push(['Siwei passage',sign,h])
+    if(!hit(-27.72,1.273,z)||!hit(-27.72,.553,z)||hit(-28.85,.6,z)||
+       !hit(-28.28,.32,-19.66+sign*.923)||
+       tourMove(0,-27.41,z,-27.45,z)!==false)errors.push(['Siwei screen',sign])
+    for(const x of [-28.85,-28.28,-27.72])for(const h of [.27,1.12,1.76])if(hit(x,h,-19.66+sign*.59))errors.push(['Siwei passage',sign,h])
    }
+   if(hit(-27.84,1.64,-20.94)||!hit(-27.72,1.64,-21.553)||
+      tourMove(0,-27.3,-21.55,-27.36,-21.55)!==false)errors.push(['Siwei pier alignment'])
    // The gate is on the far side of the low path, not across the apron.
    if(!hit(-48.2,.82,54.22)||hit(-48.095,.82,54.22)||
       !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||

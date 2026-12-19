@@ -34,3 +34,15 @@ if (d/'before/lip.jpg').exists():
    assert a.size==(640,360)
    out.paste(a,(640*i,360*j))
  out.save(d/'stair-review.jpg',quality=96)
+
+survey=sorted(d.glob('survey[0-9][0-9][0-9].jpg'))
+if survey:
+ film=next((root/'buildings').glob('*/*100416*mp4'))
+ out=Image.new('RGB',(1280,360*len(survey)))
+ for j,view in enumerate(survey):
+  stamp=int(view.stem[6:])
+  still=view.with_suffix('.png')
+  subprocess.run(['ffmpeg','-v','error','-y','-ss',str(254.5 if stamp==254 else stamp),'-i',str(film),'-frames:v','1','-vf','scale=640:360',str(still)],check=True)
+  out.paste(Image.open(still),(0,360*j))
+  out.paste(Image.open(view),(640,360*j))
+ out.save(d/'gallery-review.jpg',quality=96)

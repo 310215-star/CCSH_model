@@ -75,7 +75,13 @@ for(const keys of [bikeKeys,secondDescent,climbKeys,lane]){
 const courtSweep=[[-.456,-.168],[-.246,-.176],[-.09,-.196],[-.018,-.24],[-.02,-.274],[-.06,-.3]]
  .map(([yaw,pitch],i)=>[-41.25,31.79,'court'+(149+i),yaw,pitch])
 const siweiApproach=[0,[-36.25,0,'far',0,.15],[-36.25,-11,'front',0,.21],[-36.25,-15,'near',0,.09],[-36.25,-17.35,'topStep',0,-.12],[-36.25,-21.42,'inside',Math.PI,-.09],[-36.25,-11],[-30,-11,'east',.64,.12]]
-const frames=process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+// 100416 04:14–37. Turn into the gallery, then look over the south rail.
+const gallerySurvey=[1,[-34.62,-19.66,'survey254',-1.57,-.72],[-35.2,-19.66],[-35.2,-21.85,'survey257',-1.57,-.14],
+ [-31,-21.85,'survey262',-1.57,-.11],[-27.5,-21.85,'survey266',-1.57,-.2],
+ [-25.55,-21.85,'survey269',-1.57,-.36],[-25.04,-21.12,'survey274',3.14,-.35],
+ [-25.04,-21.12,'survey275',3.14,-.78],[-25.04,-21.12,'survey276',3.14,-1.14],
+ [-25.04,-21.12,'survey277',-2.79,-1.03]]
+const frames=process.argv.includes('--gallery-survey')?[gallerySurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[
@@ -136,7 +142,7 @@ try{
  if(Math.hypot(x-X,z-Z)>.001)throw Error('blocked '+[deck,x,z,u,v])
  }
  window.level=[deck,walkHeight()];if(t==null)return
- cam.zoom=1;cam.fov=60;cam.updateProjectionMatrix();cam.position.set(x,walkHeight()+1.65,z);cam.rotation.set(d,a,0,'YXZ')
+ cam.zoom=1;cam.fov=60;cam.updateProjectionMatrix();cam.position.set(x-galleryLean(deck,x,z,a,d),walkHeight()+1.65,z-railLean(deck,x,z,a,d));cam.rotation.set(d,a,0,'YXZ')
  drawCampus(cam);r.shadowMap.autoUpdate=false
  return r.domElement.toDataURL('image/jpeg',.93).split(',')[1]
  }`
