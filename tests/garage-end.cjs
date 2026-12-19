@@ -48,6 +48,16 @@ r.exports.entranceGeometry({add(m){if(m.isMesh)surfaces.push(m)}},(...box)=>{
  if(box[6]===0xb73928)pipes.push(matrix)
  return [matrix]
 },()=>{})
+// 170957 02:14–18. The right post remains ahead after the north sign.
+// Count physical shafts only, excluding the fine horizontal joint strips.
+const bike=r.exports.ramps[0]
+const southPosts=boxes.filter(([x,y,z,w,h,d])=>
+ x>bike.start&&x<=bike.end&&Math.abs(z-49.42)<.01&&h>3&&w>.4&&d>.4)
+assert.equal(southPosts.length,2)
+const [approach,threshold]=southPosts.map(b=>b[0]).sort((a,b)=>a-b)
+assert.equal(threshold,bike.end)
+assert.ok(approach> -73.2&&approach< -70,'post must pass between 02:18 and 02:20')
+for(const post of southPosts)assert.ok(post[2]-post[5]/2>=bike.z+bike.half)
 // First opening has no pipe. Its successor contains a sloping run and an elbow.
 assert.equal(pipes.length,2)
 const line=pipes[0].elements

@@ -273,8 +273,7 @@ export function entranceGeometry(scene,b,block){
   b(e+.12,.461,z,.17,.046,2.95,steel)
   block(e-.05,z,.46,2.94)
   // The south edge shares the west bay pier, not a second arcade.
-  const columns=[arcadeStart,e]
-  for(const x of columns){
+  for(const x of [arcadeStart,e]){
    b(x,1.72,pier,.55,3.44,.56,grey)
    block(x,pier,.55,.56)
    b(x,3.14,z,.54,.43,3.68,grey)
@@ -302,26 +301,31 @@ export function entranceGeometry(scene,b,block){
   warning.position.set(arcadeStart-.25,1.94,north-.22)
   scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
+  // 170957 02:14–18 and 162848 01:35–38: the south post stays
+  // in front after passing the north sign. The bed starts beyond it.
+  const post=westBay.rampPier,bed=post+westBay.pier/2
   const coping=x=>.31-1.66*(x-a)/len
   wall(a,e,z+w+.085,.17,floor,coping)
   wall(a,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
-  wall(a,e,z+w+.56,.76,x=>coping(x)-.48,coping)
+  wall(bed,e,z+w+.56,.76,x=>coping(x)-.48,coping,0x554735)
   wall(a,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
-  // The right jamb is aligned with the left jamb across the drain.
-  for(const x of columns){
+  wall(a,bed,z+w+.56,.76,x=>coping(x)-.48,coping,0x554735)
+  wall(a,bed,z+w+.085,.17,coping,x=>coping(x)+.055)
+  b(post,-.47,z+w+.58,westBay.pier,1.29,.8,grey)
+  b(post,3.19,z+.76,.52,.47,2.14,grey)
+  for(const x of [post,e]){
    b(x,(3.44+coping(x))/2,49.42,westBay.pier,3.44-coping(x),westBay.pier,grey)
    block(x,49.42,westBay.pier,westBay.pier)
-   for(let j=1;j<=5;j++)b(x,j*.565,49.42,westBay.pier+.006,.012,westBay.pier+.006,steel)
+   for(let j=-2;j<=5;j++)if(j*.565>coping(x))b(x,j*.565,49.42,westBay.pier+.006,.012,westBay.pier+.006,steel)
   }
   b((e+westBay.end)/2,3.55,47.66,westBay.end-e,.30,3.96,grey)
-  const clump=new T.IcosahedronGeometry(1,0)
-  for(let i=0;i*.302<len-.48;i++){
-   const x=a+.31+i*.302
-   if(columns.some(p=>Math.abs(p-x)<.52))continue
-   b(x,coping(x)+.24,z+w+.56,.36,.48,.52,0x475f35)
+  const clump=new T.IcosahedronGeometry(1,1)
+  for(let i=0;a+.23+i*.22<e-.44;i++){
+   const x=a+.23+i*.22
+   if(Math.abs(x-post)<.46)continue
    for(let j=0;j<7;j++){
     const phase=i*7+j
-    b(x+.15*Math.cos(phase*3.12),coping(x)+.42+.14*Math.sin(phase*3.7),z+w+.52+.22*Math.cos(phase*2.4),.205,.218,.222,[0x425d38,0x567a41,0x58703e,0x63804b][phase%4],clump)
+    b(x+.105*Math.cos(phase*3.12),coping(x)+(x<post?.15:.23)+.12*Math.sin(phase*3.7),z+w+.59+.14*Math.cos(phase*2.4),.24,.213,.22,[0x425d38,0x567a41,0x58703e,0x63804b][phase%4],clump)
    }
   }
   for(const s of [-1,1])b(e,-1.44,z+s*1.31,.46,3.4,.22,grey)
