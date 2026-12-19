@@ -4,7 +4,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
  const browser=await chromium.launch({channel:'chrome'})
  try{
  const p=await browser.newPage({viewport:{width:1200,height:600}})
- const source=fs.readFileSync('src/main.js','utf8')
+ const source=fs.readFileSync('src/environment/court.js','utf8')
  const part=source.slice(source.indexOf("const track=document"),source.indexOf('const tex=new T.CanvasTexture(track)'))
  const result=await p.evaluate(code=>{
   const T={TorusGeometry:class {rotateX(){return this}}}

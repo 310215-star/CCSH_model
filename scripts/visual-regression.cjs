@@ -2,7 +2,7 @@
 // aerial cameras. Chrome only. Store captures outside Git.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
 const {chromium}=require('playwright-core')
-const baseline='fb77252',dir='references/performance/check'
+const baseline=process.env.CAMPUS_BASELINE||'fb77252',dir='references/performance/check'
 fs.mkdirSync(dir,{recursive:true})
 async function run(){
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -56,7 +56,7 @@ async function run(){
   }
  }finally{await browser.close()}
  const report={baseline,checked:results.length,errors,changes:results.filter(r=>r.changed)}
- fs.writeFileSync('docs/performance/visual.json',JSON.stringify(report,null,2)+'\n')
+ fs.writeFileSync('docs/performance/visual'+(process.env.CAMPUS_SUFFIX||'')+'.json',JSON.stringify(report,null,2)+'\n')
  console.log(report.checked,report.changes.length,errors.length,Math.max(...results.map(r=>r.error)))
  if(errors.length||results.some(r=>r.error>.01))process.exitCode=1
 }

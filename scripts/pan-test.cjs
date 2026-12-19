@@ -4,7 +4,7 @@ async function run(){
  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
  const results=[]
  try{
-  for(const mobile of [false,true])for(const version of ['fb77252','current']){
+  for(const mobile of [false,true])for(const version of [process.env.CAMPUS_BASELINE||'fb77252','current']){
    const viewport=mobile?{width:390,height:740}:{width:960,height:540}
    const p=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile,deviceScaleFactor:mobile?2:1})
    const body=version==='current'?fs.readFileSync('campus.js'):execFileSync('git',['show',version+':campus.js'],{maxBuffer:5e6})
@@ -31,6 +31,6 @@ async function run(){
    await p.close()
   }
  }finally{await browser.close()}
- fs.writeFileSync('docs/performance/pan.json',JSON.stringify(results,null,2)+'\n')
+ fs.writeFileSync('docs/performance/pan'+(process.env.CAMPUS_SUFFIX||'')+'.json',JSON.stringify(results,null,2)+'\n')
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

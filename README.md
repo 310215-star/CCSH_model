@@ -74,3 +74,5 @@ npm test
 - [跨棟動線](src/routes/) 保留各座樓梯與連廊的高差和幾何。[行走判定](src/core/navigation.js) 整合移動、地坪與碰撞。
 - [場景組裝](src/core/renderer.js) 管理靜態批次與反射。[空間索引](src/core/regions.js)、[可見性](src/core/visibility.js) 和[遠近細節](src/core/detail.js) 負責減少繪製負擔。
 - [環境](src/environment/)、[材質](src/materials/) 與[操作](src/controls/) 各自維護。模型入口仍在 src/main.js，保留整體組裝和部分既有校舍、道路與植栽的建模程式。
+
+[建模程式拆分、首次載入與漫遊實測](docs/performance/phase2.md)
