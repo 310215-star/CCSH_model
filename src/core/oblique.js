@@ -17,3 +17,15 @@ export function groundEstimate({name,boundsPx,floors}){
 export function westEdge(record){
  return groundEstimate(record).ground[0]
 }
+
+// Visible panel edges and roof head in the 850 x 700 oblique image.
+// Clamp to the current parapet until the southern junction is surveyed.
+export function yanxiangRoof(height,bounds){
+ const [l,t,r,b]=bounds
+ function fit([a,c,f,g],above){
+  const [dx,dy]=correction(height+above)
+  return [Math.max(l+1,a+dx),Math.max(t+1,c+dy),
+          Math.min(r-1,f+dx),Math.min(b-1,g+dy)]
+ }
+ return {panels:fit([236,175,279,289],1.285),head:fit([236,153,259,169],2.98)}
+}
