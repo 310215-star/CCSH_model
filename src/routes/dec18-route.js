@@ -189,8 +189,13 @@ flat(1,-38.66,-33.96,-24.16,-23,north,stone,[-38.29,-34.42,-23.65,-22.29])
 flat(1,-38.51,-24.3,-23,-20.73,north,basementStone,[-38.15,-24.64,-22.68,-21.1])
 {
  const {top,foot,exit,z,count,bottom}=siweiStair
- flat(1,-38.51,top,-20.73,-17.39,north,0xfffdf9,[-38.51,top,-21.38,-17.81])
- flight(1,top,z,foot-top,0,1.98,north,bottom,count,basementStone)
+ // 04:13.5. Dark aggregate threshold flush with the pale landing.
+ rect(1,-38.51,top,-21.38,-17.81,north)
+ material.push([-38.51,top-.38,-20.73,-17.39,north,0xfffdf9],
+  [top-.38,top,-20.73,z-.99,north,0xfffdf9],
+  [top-.38,top,z-.99,z+.99,north,stone],
+  [top-.38,top,z+.99,-17.39,north,0xfffdf9])
+ flight(1,top,z,foot-top,0,1.98,north,bottom,count,stone)
  flat(0,foot,exit,z-.99,z+.99,bottom,basementStone,[foot,exit,z-.65,z+.65])
 }
 // 05:11.12. First two treads project into the lower corridor.
@@ -502,7 +507,14 @@ export function buildTour(b,scene){
     b(u-ex*.002,h-.082,v-ez*.002,dx?.005:w-.02,.15,dx?w-.02:.005,0x89867e)
     continue
    }
-   if(x===siweiStair.top)for(const d of [.012,.024,.036,.048])b(x+dx*(j+1)/n-d,h+.0015,z,.005,.003,w-.32,0xc4c2ba)
+   if(x===siweiStair.top){
+    // One non-slip inlay per drop, including the landing lip. The last
+    // tread is already level with the lower gate and has no drop.
+    const edge=x+dx*j/n,level=a+(end-a)*j/n
+    b(edge-.034,level+.001,z,.062,.002,w-.39,0x716960)
+    for(const d of [.012,.026,.04,.054])
+     b(edge-d,level+.003,z,.006,.002,w-.39,0xd1c8b8)
+   }
    else if(count)b(x+dx*j/n+ex*.024,h+.002,z+dz*j/n+ez*.024,dx?.024:w-.06,.005,dx?w-.06:.024,grey)
    else m.multiply(new Matrix4().makeScale(dx?.967:1,1,dz?.967:1))
   }
@@ -513,12 +525,12 @@ export function buildTour(b,scene){
     // 04:12–16. Continuous aggregate cheeks, square posts and three
     // slimmer crossbars. The bottom rail clears the top of the cheek.
     const color=0x593343
-    const [m]=b(u+dx/2,(a+end)/2+.19,v,length,.94,.188,stone)
+    const [m]=b(u+dx/2,(a+end)/2+.235,v,length,1.03,.188,stone)
     m.elements[1]=end-a
-    for(const dy of [.746,.925,1.104])line(u,a+dy,v,u+dx,end+dy,v,.031,color)
+    for(const dy of [.86,1.065,1.27])line(u,a+dy,v,u+dx,end+dy,v,dy===1.27?.041:.026,color)
     for(let j=0;j<=13;j++){
      const f=j/13
-     b(u+dx*f,a+(end-a)*f+.88,v,.073,.475,.068,color)
+     b(u+dx*f,a+(end-a)*f+1.01,v,.065,.54,.068,color)
     }
    }else if((x===-57.99||x===-53.35)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two

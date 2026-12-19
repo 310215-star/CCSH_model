@@ -22,8 +22,11 @@ for name,rows in [('approach',['far','front','near','east']),('sequence',range(1
 # Keep the same simulated viewpoints across both builds.
 if (d/'before/lip.jpg').exists():
  clip=next((root/'buildings').glob('*/*100416*mp4'))
- out=Image.new('RGB',(1920,1080))
- for j,(stamp,key) in enumerate([(252.5,'stairOut'),(254.5,'lip'),(255,'stairHead')]):
+ frames=[(252.5,'stairOut'),(254.5,'lip'),(255,'stairHead')]
+ if (d/'before/threshold.jpg').exists():
+  frames[1:1]=[(253.5,'threshold'),(254,'railView')]
+ out=Image.new('RGB',(1920,360*len(frames)))
+ for j,(stamp,key) in enumerate(frames):
   frame=d/f'{key}-film.png'
   subprocess.run(['ffmpeg','-v','error','-y','-ss',str(stamp),'-i',str(clip),'-frames:v','1','-vf','scale=640:360',str(frame)],check=True)
   for i,path in enumerate([frame,d/'before'/f'{key}.jpg',d/f'{key}.jpg']):

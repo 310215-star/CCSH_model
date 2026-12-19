@@ -286,12 +286,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(cheeks.length!==2||!cheeks.some(m=>m[14]<-19.66)||!cheeks.some(m=>m[14]>-19.66))errors.push(['inclined side walls'])
    for(const m of cheeks)for(const f of [-.5,0,.5]){
     const h=m[13]+m[5]/2+f*m[1]
-    if(Math.abs(h-(2.79+.66-(f+.5)*2.997))>.001)errors.push(['cheek height',f,h])
+    if(Math.abs(h-(2.79+.75-(f+.5)*2.997))>.001)errors.push(['cheek height',f,h])
    }
    // 100416 04:14. The stair runs alongside the level gallery.
    for(let i=0;i<17;i++){
     const u=-33.95+(i+.5)*.3
     const y=tourHeight(1,u,-19.66)
+    const expected=2.79-2.997*(i+1)/17
+    if(Math.abs(y-expected)>.001||!solid(u-.14,expected-.01,-19.66)||solid(u,expected+.02,-19.66))errors.push(['Siwei tread height',i,y])
     if(!solid(u,y-.04,-19.66)||Math.abs(tourHeight(1,u,-21.85)-2.79)>.001)errors.push(['Siwei parallel paths',u])
     if(tourMove(1,u,-20.30,u,-20.35)!==false)errors.push(['Siwei guard',u])
    }
