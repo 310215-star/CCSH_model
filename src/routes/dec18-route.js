@@ -202,7 +202,8 @@ flat(1,-38.51,-24.3,-23,-20.73,north,basementStone,[-38.15,-24.64,-22.68,-21.1])
 }
 // 05:11.12. First two treads project into the lower corridor.
 const shortStart=-25.2,shortRun=2.7
-flight(1,shortStart,-27.95,shortRun,0,2.47,north,high,shortCount,stone)
+const shortAxis=-27.95,shortRail=1.135,shortClear=shortRail-.29
+flight(1,shortStart,shortAxis,shortRun,0,2.47,north,high,shortCount,stone)
 flat(1,-26.5,northRamp.start,-29.4,-23,north,stone,[-26.06,-24.3,-29.05,-22.12])
 // 04:54–05:43. Parallel paths. The eastern return is inferred.
 rect(1,-26.09,-24.65,-37.13,-28.68,north)
@@ -305,7 +306,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&inside(u,v,-26.5,-25.99,-24.54,-23.17))return false
   if(k===1&&inside(u,v,-25.25,-24.43,-29.68,-28.9))return false
   if(k===1&&v< -30.36&&v>=-37.13&&u> -24.91&&u<=-24.65)return false
-  if(k===1&&inside(u,v,shortStart,-24.3,-29.4,-26.51)&&Math.abs(v+27.95)>.965)return false
+  if(k===1&&inside(u,v,shortStart,shortStart+shortRun,-29.4,-26.51)&&Math.abs(v-shortAxis)>shortClear)return false
   if(k===1&&u< -38.02&&u> -38.94&&v> -23.3&&v< -19.42)return false
   if(k===1&&u>top-.46&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
@@ -370,6 +371,29 @@ export function tourMove(k,x,z,u,v){
  if(k===1&&((x< -49.9&&z>32.7)||(x< -49.9&&z>18&&z<20)||(x< -49.7&&z>11.5&&z<12)||(x< -52&&z>40.65&&z<41.04)))return null
  if(k===3&&(z> -37.75||u>12.07&&u<13.68&&v<=-41.19))return null
  return false
+}
+
+function finishShortRisers(scene,risers){
+ const wear=document.createElement('canvas')
+ wear.width=768;wear.height=shortCount*48
+ const ink=wear.getContext('2d')
+ ink.fillStyle='#a99f8d';ink.fillRect(0,0,wear.width,wear.height)
+ let seed=317
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ for(let i=0;i<shortCount;i++){
+  const bottom=48*(i+1)
+  const shade=ink.createLinearGradient(0,bottom-48,0,bottom)
+  shade.addColorStop(0,'#4d382533');shade.addColorStop(.45,'#ffffff09');shade.addColorStop(1,'#372a214f')
+  ink.fillStyle=shade;ink.fillRect(0,bottom-48,768,48)
+  for(let j=0;j<65;j++){
+   const x=768*rand(),y=bottom-6-24*rand()
+   ink.fillStyle=i===1?'#493e3244':'#53473224'
+   for(let k=0;k<12;k++)ink.fillRect(x+rand()*14,y+rand()*6,rand()*4,rand()*3)
+  }
+ }
+ const map=new CanvasTexture(wear);map.colorSpace=SRGBColorSpace
+ const faces=new Mesh(mergeGeometries(risers),new MeshStandardMaterial({map,roughness:.94}))
+ faces.receiveShadow=true;scene.add(faces)
 }
 
 export function buildTour(b,scene){
@@ -465,6 +489,8 @@ export function buildTour(b,scene){
    for(let i=0;i<count;i++)b((l+r)/2,y+.002,n+(i+.5)*(s-n)/count,r-l,.004,.007,0x382d28)
   }
  }
+ // 05:12–14. Light stone edges and uneven wear below each tread.
+ const shortRisers=[]
  for(const {x,z,dx,dz,w,a,b:end,count,c,length,ex,ez} of runs){
   const n=count||Math.ceil(length/.105)
   if(c===blue&&end>study[2]){
@@ -499,9 +525,12 @@ export function buildTour(b,scene){
     continue
    }
    if(x===shortStart){
-    // Darker riser face below the front lip of each tread.
-    const rise=(end-a)/count
-    b(x+dx*j/n-.003,h-(rise+.014)/2,z,.006,rise-.014,w-.012,0x847e73)
+    const rise=(end-a)/count,edge=x+dx*j/n
+    const face=new PlaneGeometry(w-.012,rise-.012).rotateY(-Math.PI/2)
+    const uv=face.attributes.uv
+    for(let i=0;i<uv.count;i++)uv.setY(i,(j+uv.getY(i))/count)
+    shortRisers.push(face.translate(edge-.002,h-(rise+.012)/2,z))
+    b(edge+.014,h-.006,z,.036,.012,w-.012,0xc4c2ba)
     continue
    }
    if(x===toe||x===-57.99){
@@ -1858,23 +1887,38 @@ export function buildTour(b,scene){
  // Retain a narrow strip of the lower passage beside the north steps.
  slab(-26.52,-20.18,-30.67,-29.4,north,stone)
  wall(-23.93,-20.18,-30.76,-30.64,north,3.38,white)
- // 05:10–12. Single metal handrail on each tiled incline.
+ finishShortRisers(scene,shortRisers)
+ // 05:09–12. Both posts sit on the second tread, ahead of the tiled
+ // cheeks. The grips are offset inward from the wall and pier faces.
  const shortTread=shortRun/shortCount
+ const flange=new CylinderGeometry(.5,.5,1,20)
  for(const sign of [-1,1]){
-  const z=-27.95+sign*1.225,start=shortStart+2*shortTread,end=shortStart+shortRun
+  const z=shortAxis+sign*1.225,start=shortStart+2*shortTread,end=shortStart+shortRun
   const y=north+2*(high-north)/shortCount
-  const x0=start+shortTread,top=high+.82,base=y+.79
-  const foot=start-shortTread*.72
-  grip(foot,y+.975,z,end,high+.975,z)
-  grip(foot,y,z,foot,y+.975,z)
-  for(const t of [.095,.55,1]){
-   const u=foot+(end-foot)*t,h=y+.975+(high-y)*t
-   const bottom=u<x0?y:base+(top-base)*(u-x0)/(end-x0)
+  const x0=start,top=high+.82,base=y+.79
+  const foot=start-shortTread*.58,railZ=shortAxis+sign*shortRail
+  // The outer half of the plinth sits beyond the exposed tread.
+  b(start-shortTread/2,y-.15,z+sign*.048,shortTread,.3,.076,stone)
+  b(start-.005,(base+y)/2,z,.01,base-y,.15,tile)
+  for(let j=1;j*.082<base-y;j++)
+   b(start-.011,y+j*.082,z,.003,.006,.15,0x746b5e)
+  b(foot,y+.009,railZ,.104,.018,.104,metal,flange)
+  grip(foot,y+.975,railZ,end,high+.975,railZ)
+  grip(foot,y,railZ,foot,y+.975,railZ)
+  for(const t of [.17,.58,.965]){
+   const u=x0+(end-x0)*t,h=y+.975+(high-y)*(u-foot)/(end-foot)
+   const bottom=base+(top-base)*t
    grip(u,bottom,z,u,h,z)
+   grip(u,h,z,u,h,railZ)
   }
   const [m]=b((x0+end)/2,(base+top)/2-.478,z,end-x0,.956,.151,tile)
   m.elements[1]=top-base
-  line(x0,base,z,end,top,z,.054,tile)
+  const [cap]=b((x0+end)/2,(base+top)/2+.021,z,end-x0,.042,.17,tile)
+  cap.elements[1]=top-base
+  for(let i=1;i<11;i++){
+   const f=i/11
+   b(x0+(end-x0)*f,base+(top-base)*f+.021,z,.006,.045,.172,0x746b5e)
+  }
   for(let i=1;i*.082<top-north;i++){
    const h=north+i*.082
    const lo=Math.max(0,(h-base)/(top-base)),hi=Math.min(1,(h-base+.956)/(top-base))

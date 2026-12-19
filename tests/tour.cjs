@@ -205,6 +205,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     const u=-25.2+(i+.5)*.27,y=2.79+(i+1)*.15
     if(Math.abs(tourHeight(1,u,-27.95)-y)>.001||!solid(u,y-.02,-27.95))errors.push(['Xinyi tread',i])
    }
+   for(const side of [-1,1]){
+    const z=-27.95+side*1.273
+    if(!solid(-24.81,3.04,z)||solid(-25.1,3.04,z))errors.push(['short stair plinth',side])
+    for(const u of [-24.82,-24.11,-22.65]){
+     const inside=-27.95+side*.79
+     if(tourMove(1,u,inside,u,inside+side*.09)!==false)errors.push(['short stair rail',u,side])
+    }
+   }
    for(let v=-30.59;v>=-37;v-=.17){
     if(solid(-25.4,4.25,v)||tourHeight(1,-25.4,v)!==2.79)errors.push(['lower aisle',v])
    }

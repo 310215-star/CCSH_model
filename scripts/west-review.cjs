@@ -89,9 +89,21 @@ const gallerySurvey=[1,[-34.62,-19.66,'survey254',-1.57,-.72],[-35.2,-19.66],[-3
  [-25.42,-23.58,'survey293',-.85,-.64],[-25.42,-24.03,'survey294',-1.57,-.67],
  [-24.71,-24.03,'survey295',-1.57,-.85],[-25.13,-24.86],[-25.13,-25.5,'survey298',-1.54,-.40],
  [-25.13,-24.03],[-20,-24.23,'rampOut',-1.61,-.09],[-24.72,-24.03]]
+// Retrace the short flight from the low passage to the gallery and back.
+const shortSurvey=[1,[-25.42,-24.03],[-25.56,-25.94,'survey309',-.43,-.46],
+ [-25.6,-26.49,'survey310',-.49,-.88],[-25.75,-27.14,'survey311',-.97,-.17],
+ [-25.79,-27.95,'survey312',-1.57,-.26],[-24.42,-27.95,'survey313',-1.57,-.18],
+ [-23.46,-27.95,'survey314',-1.57,-.1],[-22.31,-27.95,'survey315',-1.57,-.08],
+ [-19,-27.95,'survey317',-1.57,-.05],[-22.31,-27.95,'return317',1.57,-.59],
+ [-25.79,-27.95],[-25.79,-25.94]]
+// At the top tread, turn clear of the first classroom pier on the north side.
+const shortSides=[-28.72,-27.18].map(v=>{
+ const landing=Math.max(v,-28.4)
+ return [1,[-25.42,v],[-22.68,v],[-22.68,landing],[-22.23,landing],[-22.68,landing],[-22.68,v],[-25.42,v]]
+})
 const stairSurvey=[0,[-22.9,-21.51,'edge315',-1.57,-.17],[-19.1,-21.51,'pier315',-.67,-.18],
  [-15.8,-21.51],[-15.8,-24.5,'lower315',1.96,-.33],[-15.8,-26.33,'top315',2.48,-.4],[-15.8,-21.51]]
-const frames=process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+const frames=process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')],[0,...fixedBike]
 ]:process.argv.includes('--street')?[
