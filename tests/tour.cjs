@@ -192,6 +192,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!solid(-29.45,4.5,-23.105)||solid(-29.45,4.5,-22.94))errors.push(['inset sash'])
    // The frosted return now lies between the steps and the timber ramp.
    if(!solid(-24.38,3.31,-25.8)||tourMove(1,-24.71,-25.4,-24.66,-25.4)!==false)errors.push(['gallery return rail'])
+   if(!solid(-24.61,2.91,-25.8)||solid(-24.61,2.91,-24.03)||
+      tourMove(1,-25.13,-25.4,-25.06,-25.4)!==false)errors.push(['raised return edge'])
    // 04:49–05:10. No walkable surface or wall bridging the slot.
    if(!solid(-26.32,3.91,-23.86)||!solid(-26.43,4.64,-25.6))errors.push(['fire cabinet wall'])
    for(let u=-23.8;u<3.6;u+=.38){

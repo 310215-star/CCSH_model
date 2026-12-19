@@ -297,7 +297,7 @@ export function tourMove(k,x,z,u,v){
   if(k===0&&Math.abs(u-exit)<.29&&Math.abs(v-axis)>.65&&Math.abs(v-axis)<2.03)return false
   if(k===0&&inside(u,v,top,foot-.000001,axis-1.17,axis+1.17))return false
   if(k===0&&u>=foot&&u<=exit&&Math.abs(v-axis)<1.12&&Math.abs(v-axis)>.65)return false
-  if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)))return false
+  if(k===1&&(inside(u,v,-24.8,-24.3,-23.36,-22.6)||inside(u,v,-24.69,-24.3,-26.96,rampZ-.53-.001)||inside(u,v,-25.08,-24.3,-26.83,-24.75)))return false
   if(k===1&&u>=-22.5&&u< -5.28&&v< -28.52&&v> -29.38&&Math.abs((u+22.22)/4.15-Math.round((u+22.22)/4.15))<.117)return false
   if(k===1&&inside(u,v,3.68,3.95,-26.77,northRamp.endZ-.531))return false
   // The two outer piers project past the rail into the gallery.
@@ -1741,7 +1741,13 @@ export function buildTour(b,scene){
    if(outer)b(x,north+1.61,z+offset,d+.004,3.22,.006,0x76533d)
   }
  }
+ // 04:49–53. The tiled pier frames the timber threshold.
  b(-24.42,north+1.61,-23,.27,3.22,.26,0xc69876)
+ for(let i=1;i<15;i++)b(-24.42,north+i*.215,-23,.275,.007,.265,0x795b4e)
+ for(const d of [-.067,0,.067]){
+  b(-24.557,north+1.61,-23+d,.006,3.22,.005,0x795b4e)
+  b(-24.42+d,north+1.61,-23.132,.005,3.22,.006,0x795b4e)
+ }
  slab(-26.54,-24.28,-23.15,-20.7,north+3.38,tile)
  // 04:49–54. Wall on the left when facing north, short stair on the right.
  wall(-26.54,-26.39,-37.65,-23,north,3.24,white)
@@ -1779,6 +1785,9 @@ export function buildTour(b,scene){
  for(const x of [-26.31,-25.38,-24.59])b(x,north+1.88,-37.48,.044,2.46,.056,metal)
  b(-25.39,north+2.49,-37.48,2,.048,.056,metal)
  rail(-26.39,-37.41,-24.48,-37.41,north,north,plum)
+ // 04:50 and 05:09. The step-side curb stops short of the timber edge.
+ b(-24.585,north+.073,-25.85,.42,.146,1.66,stone)
+ b(-24.585,north+.15,-25.85,.426,.012,1.66,0xbdbab0)
  // The frosted return guards the slot between wood and masonry.
  rail(-24.38,-26.68,-24.38,rampZ-.83,north,north,plum)
  b(-24.38,north+.4,-25.79,.04,.67,1.73,0xbacfd0)
@@ -1888,13 +1897,35 @@ export function buildTour(b,scene){
    const [plank]=b(x,y-board/2,rampAxis(x),pitch,board,1.74,i%2?0x644c42:0x59463f)
    plank.elements[1]=pitch*grade
    plank.elements[2]=pitch*drift
-   for(let j=-4;j<=4;j++){
-    const u=x+j*pitch/9
-    const [groove]=b(u,rampHeight(u)+.0006,rampAxis(u),.003,.0012,1.734,0x302320)
-    groove.elements[1]=.003*grade
-    groove.elements[2]=.003*drift
-   }
   }
+  // Nine cross grooves per board. Mipmaps filter the fine pattern at
+  // grazing angles, retaining the solid sheared planks underneath.
+  const face=document.createElement('canvas')
+  face.width=512;face.height=128
+  const ctx=face.getContext('2d')
+  for(let i=0;i<2;i++){
+   const offset=i*256
+   ctx.fillStyle=i?'#68534b':'#604c45';ctx.fillRect(offset,0,256,128)
+   for(let j=0;j<9;j++){
+    const edge=offset+(j+.5)*256/9
+    ctx.fillStyle='#342723';ctx.fillRect(edge-3,0,6,128)
+    ctx.fillStyle='#856e62';ctx.fillRect(edge+3,0,2,128)
+   }
+   ctx.fillStyle='#2e2623';ctx.fillRect(offset,0,5,128)
+  }
+  const texture=new CanvasTexture(face)
+  texture.colorSpace=SRGBColorSpace;texture.wrapS=RepeatWrapping
+  texture.repeat.x=153/2;texture.anisotropy=8
+  const surface=new PlaneGeometry(rampLength,1.734).rotateX(-Math.PI/2)
+  const pos=surface.attributes.position
+  for(let i=0;i<pos.count;i++){
+   const u=pos.getX(i)+(west+east)/2
+   pos.setXYZ(i,u,rampHeight(u)+.001,rampAxis(u)+pos.getZ(i))
+  }
+  surface.computeVertexNormals()
+  const tread=new Mesh(surface,new MeshStandardMaterial({map:texture,bumpMap:texture,bumpScale:.003,
+   polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,roughness:.76}))
+  tread.receiveShadow=true;scene.add(tread)
   // White pickets terminate at their top frame. The stainless grips
   // sit inboard, supported from the posts, not across the pickets.
   for(const side of [-1,1]){
@@ -1921,11 +1952,35 @@ export function buildTour(b,scene){
   }
   b(west-.013,north+.001,rampZ,.038,.003,1.69,metal)
  }
+ const grout=0x777567,trim=0x4b4a45
  // Exposed gallery edge and pipe visible from the ramp at 04:58.
  b(-9.42,high-.19,-26.51,26.12,.31,.16,tile)
- for(let j=0;j<13;j++)b(-9.42,high-.32+j*.096,-26.421,26.12,.009,.013,0x766e61)
- b(-9.42,high-.64,-26.63,26.12,.11,.11,0xc04d24)
- for(let i=0;i<7;i++)b(-22.28+4*i,high-.49,-26.63,.05,.34,.06,metal)
+ // 04:58–05:08. Keep the tile joints on the exposed faces. The
+ // pipe is carried outside the fascia, above the ground passage.
+ for(let i=0;i<12;i++)b(-11.99,high+i*.078,-26.507,21.02,.006,.01,grout)
+ for(let i=1;i<90;i++)b(-22.5+i*.233,high+.464,-26.507,.006,.93,.01,grout)
+ for(let i=1;i<=3;i++)b(-9.42,high-.345+i*.078,-26.427,26.12,.006,.01,grout)
+ const pipeZ=-26.31,pipeY=high-.64
+ const pipe=new Mesh(new CylinderGeometry(.058,.058,26.12,12),new MeshStandardMaterial({color:0xcd4927}))
+ pipe.rotation.z=Math.PI/2;pipe.position.set(-9.42,pipeY,pipeZ)
+ pipe.castShadow=pipe.receiveShadow=true;scene.add(pipe)
+ // 04:58. The line disappears behind the tiled stair. Estimate only
+ // the exposed return, ending just inside the cheek.
+ const bend=new TorusGeometry(.14,.058,10,12,Math.PI/2)
+ bend.rotateZ(Math.PI/2).rotateX(Math.PI/2)
+ const elbow=new Mesh(bend,pipe.material)
+ elbow.position.set(-22.48,pipeY,pipeZ-.14)
+ const inlet=new Mesh(new CylinderGeometry(.058,.058,.31,12),pipe.material)
+ inlet.rotation.x=Math.PI/2
+ inlet.position.set(-22.62,pipeY,pipeZ-.295)
+ scene.add(elbow,inlet)
+ const collar=new CylinderGeometry(.5,.5,1,12).rotateZ(Math.PI/2)
+ for(let i=0;i<7;i++){
+  const u=-22.28+4*i
+  b(u,pipeY,pipeZ,.062,.134,.134,0x933e2b,collar)
+  b(u,pipeY+.158,pipeZ,.032,.196,.032,metal)
+  b(u,pipeY+.26,pipeZ-.105,.032,.035,.246,metal)
+ }
  b(-10.16,1.132,-26.63,27.68,.012,.078,0xf3b52a)
 
  wall(-24.29,-22.49,-29.48,-29.37,north,3.42)
@@ -1935,7 +1990,6 @@ export function buildTour(b,scene){
  wall(7.75,11.82,-29.49,-29.38,high+2.65,.55)
  slab(-26.52,galleryEnd,-29.48,-26.49,high+3.25,white)
  // 05:13–23. The first continuous parapet has no intervening piers.
- const grout=0x777567,trim=0x4b4a45
  wall(-22.5,-1.48,-26.67,-26.51,high,.93)
  b(-11.99,high+.938,-26.59,21.02,.032,.188,tile)
  for(let i=1;i<12;i++)b(-11.99,high+i*.078,-26.676,21.02,.006,.012,grout)
