@@ -38,7 +38,7 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  function tree(x,z,minX=-Infinity,base=0){
   const tall=4.7+rand()*2.6
   block(x,z,.5,.5);root(x,z,base)
-  const fork=new T.Vector3(x+.26,tall*.48,z-.14)
+  const fork=new T.Vector3(x+.26,x===-31?2.6:tall*.48,z-.14)
   limb(new T.Vector3(x,base,z),fork,.56)
   for(let i=0;i<10;i++){
    const a=i*2.4,dist=i<7?1.6+rand()*.82:rand()*1.12
@@ -61,15 +61,19 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  // #360–366. Tree rings must clear both the painted bend and the
  // sloped edge of the apron. Keep the view through to the three poles.
  const eastTrees=[-5.6,-1.48,15.96,19.94].map(z=>[42.69,z])
- for(const [x,z] of [...eastTrees,...[-29,-20,-12,2.5,9,18,26,32].map(x=>[x,x===-29?-16.4:x<=2.5?-20.19:-22])]){
+ for(const [x,z] of [...eastTrees,...[-31,-20,-12,2.5,9,18,26,32].map(x=>[x,x===-31?-16.21:x<=2.5?-20.19:-22])]){
   const nearStudy=z===-22&&x>=0&&x<=26
   // 08:28–46. The two study trees frame the tower and partly veil the
   // court. Raise the branch tips without moving the trunks or the beds.
   const lift=nearStudy&&x===9 ? .94 : nearStudy&&x===18 ? .24 : x===2.5&&z===-20.19 ? 1.04 : 0
   const h=(nearStudy?(x<=9?9.55:8.64):z===-22||z===-20.19?8.8:9.6)+rand()*2.55+lift
   const base=z===-22?0:grade(x,z)
-  block(x,z,.62,.62);root(x,z,base)
-  limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
+  // The Siwei bed has one trunk. Its upper crown continues the lower fork.
+  if(x===-31)limb(new T.Vector3(x+.26,2.6,z-.14),new T.Vector3(x,6,z),.4)
+  else{
+   block(x,z,.62,.62);root(x,z,base)
+   limb(new T.Vector3(x,base,z),new T.Vector3(x,6,z),.64)
+  }
   for(let j=0;j<6;j++){
   const a=j*2.4+(x===2.5?0:x)*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
   // 164050 01:05–06. Keep the eastern tips outside the louver line.

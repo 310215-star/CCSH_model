@@ -18,3 +18,16 @@ for name,rows in [('approach',['far','front','near','east']),('sequence',range(1
    assert a.size==(640,360)
    out.paste(a,(640*i,360*j))
  out.save(d/(name+'.jpg'),quality=96)
+
+# Keep the same simulated viewpoints across both builds.
+if (d/'before/lip.jpg').exists():
+ clip=next((root/'buildings').glob('*/*100416*mp4'))
+ out=Image.new('RGB',(1920,1080))
+ for j,(stamp,key) in enumerate([(252.5,'stairOut'),(254.5,'lip'),(255,'stairHead')]):
+  frame=d/f'{key}-film.png'
+  subprocess.run(['ffmpeg','-v','error','-y','-ss',str(stamp),'-i',str(clip),'-frames:v','1','-vf','scale=640:360',str(frame)],check=True)
+  for i,path in enumerate([frame,d/'before'/f'{key}.jpg',d/f'{key}.jpg']):
+   a=Image.open(path)
+   assert a.size==(640,360)
+   out.paste(a,(640*i,360*j))
+ out.save(d/'stair-review.jpg',quality=96)

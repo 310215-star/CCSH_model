@@ -516,8 +516,8 @@ export function buildTour(b,scene){
     const [m]=b(u+dx/2,(a+end)/2+.19,v,length,.94,.188,stone)
     m.elements[1]=end-a
     for(const dy of [.746,.925,1.104])line(u,a+dy,v,u+dx,end+dy,v,.031,color)
-    for(let j=0;j<=10;j++){
-     const f=j/10
+    for(let j=0;j<=13;j++){
+     const f=j/13
      b(u+dx*f,a+(end-a)*f+.88,v,.073,.475,.068,color)
     }
    }else if((x===-57.99||x===-53.35)&&sign===-1){
@@ -1678,6 +1678,14 @@ export function buildTour(b,scene){
  for(const x of [-26.48,-25.48,-24.42]){
   b(x,north+.562,-20.81,.047,.455,.032,0x747778)
   b(x,north+.822,-20.81,.067,.146,.051,0x797e7f)
+ }
+ // 100416 04:13–16. The stair sees the pale backing and sill below
+ // the horizontal rail. Keep the fabric on the gallery face only.
+ for(const [l,r] of [[-33.88,-30.91],[-30.61,-28.85]]){
+  const center=(l+r)/2
+  b(center,north+.485,-20.742,r-l,.94,.026,0xbac8cb)
+  b(center,north-.015,-20.71,r-l,.095,.165,stone)
+  for(let i=1;i<4;i++)b(l+(r-l)*i/4,north+.49,-20.719,.036,.95,.042,plum)
  }
  // Cloth hangs on the corridor face with a gap above the floor.
  // Approximate the colour blocks without inventing lettering.
