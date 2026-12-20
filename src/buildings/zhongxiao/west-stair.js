@@ -1260,7 +1260,9 @@ export function westStair(b,scene,stoneMap=null,step=b){
    // stair screen to the recessed gallery. Leave the balcony open.
    const face=39.6+shift,back=face-1.20
    b(-55.635,7.2,(face+back)/2,.39,7,face-back+.12,stone)
-   for(const y of [3.88,7.19,10.49])
+   // Frame 151 shows eight clear rows from the lower turn to the beam.
+   // Centre the header on the fourteenth horizontal web.
+   for(const y of [3.88,base+14*.279,10.49])
     b(-60, y,face+.04,8.2,.36,.20,stone)
    // 100416 99.55–101.95 and 121318 155. The run of openings
    // above the wall rail continues without a second post on 2F.

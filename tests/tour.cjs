@@ -202,7 +202,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){
     const z=41.865+col*.25
-    for(let row=0;row<(col<7?10:7);row++){
+    for(let row=0;row<11;row++){
      const y=4.115+row*.25
      if(!hit(-59.24,y-.125,z)||!hit(-59.24,y,z-.125))errors.push(['grille bar',col,row])
      if(col>=7&&row===0){

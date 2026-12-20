@@ -82,7 +82,7 @@ export const cuts=[
  [-66,-43.56,.065,3.04,51.83,53.89],
  // 100416 01:09–15. Clear the old second lattice and the partition
  // across the turn, keeping the upper landing and its inclined underside.
- [-59.49,-59.155,3.7,6.66,41.71,45.51],
+ [-59.49,-59.155,3.7,6.80,41.71,45.51],
  [-59.18,-56.86,4.82,6.609,43.51,43.604],
  // Remove the old street arcade inside the stair, landing and red bay.
  [-59.36,-54.27,.24,5.79,43.56,45.56],
@@ -824,7 +824,7 @@ export function buildTour(b,scene){
  wall(-56.8,-53.34,45.41,45.5,.36,3.04,stone)
  // Reverse view 170957 00:28.5. Solid sill, three rows, solid beam.
  wall(-59.24,-56.8,45.41,45.5,4.01,.25,stone)
- wall(-59.24,-56.8,45.41,45.5,5.01,.64,stone)
+ wall(-59.24,-56.8,45.41,45.5,5.01,.204,stone)
  for(let i=0;i<=10;i++)b(-59.16+i*.232,4.635,45.465,.096,.75,.132,0xb3bca2)
  for(let j=0;j<=3;j++)b(-58,4.275+.24*j,45.465,2.36,.094,.132,0xb3bca2)
  const southernLight=new Mesh(new PlaneGeometry(2.37,.75),new MeshBasicMaterial({color:0xfffdf2,toneMapped:false}))
@@ -875,16 +875,18 @@ export function buildTour(b,scene){
   b(-59.259,y,z,.142,h,d,screenEdge)
   b(-59.183,y,z,.01,h,d,screenFace)
  }
+ // 121318 frames 142–151. The same screen passes behind the cross
+ // flight. Its top course runs level, even as the landing drops.
+ const topRows=11,head=baseY+topRows*pitch
  for(let j=-8;j<=15;j++){
-  const rows=j<=7?10:7
+  const rows=j<0?10:topRows
   grilleBar(baseY+rows*pitch/2,northEdge+j*pitch,rows*pitch+.08,.081)
  }
- for(let j=0;j<=10;j++){
-  const width=(j<=7?15:7)*pitch
-  grilleBar(baseY+j*pitch,northEdge+width/2-1,.081,width+2)
+ for(let j=0;j<=topRows;j++){
+  const start=j===topRows?northEdge:northEdge-2,end=northEdge+15*pitch
+  grilleBar(baseY+j*pitch,(start+end)/2,.081,end-start)
  }
- wall(-59.33,-59.18,41.71,43.53,6.53,.14,stone)
- wall(-59.33,-59.18,43.53,45.51,5.78,.93,stone)
+ wall(-59.33,-59.18,41.71,45.51,head+.04,6.8-head-.04,stone)
  // The lowest band immediately above the marker has shallow recesses
  // without the through-light of the rows above (01:11.6).
  b(-59.246,4.115,44.49,.024,.176,1.99,0x939d82)
