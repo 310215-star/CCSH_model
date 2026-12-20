@@ -55,7 +55,7 @@ export function streetWalk(b,block){
   b(x,.105,53.5,.016,.008,.63,metal)
   if(i%4===0)for(let j=0;j<12;j++)b(x+j*.036,.109,53.52,.018,.008,.39,metal)
  }
- for(let i=6;i<40;i++)for(let j=0;j<3;j++)b(-49.5+i+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
+ for(let i=16;i<40;i++)for(let j=0;j<3;j++)b(-49.5+i+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
  // A break in the kerb allows the camera to leave the red pavers.
  b(-54.8,.034,51.71,22.4,.072,2.3,edge)
  function parapet(x,z,w,d,h){

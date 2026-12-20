@@ -141,7 +141,7 @@ export function entranceGeometry(scene,b,block){
  for(const r of ramps){
   const {start:a,end:e,half:w,z,drop}=r,mid=(a+e)/2,len=e-a,car=r.level===-2
   slope(r,a,e,z,w*2,0,.16,car?0x908b82:0xaaa59b)
-  b((-82+a)/2,-.07,z,a+82,.14,2*w,grey)
+  b((portalX-.22+a)/2,-.07,z,a-portalX+.22,.14,2*w,grey)
   const {west,east,north:openNorth}=carOpening
   const edge=z-w
   if(car){
@@ -378,7 +378,7 @@ export function entranceGeometry(scene,b,block){
   block(portalX,z,.45,.26)
  }
  for(const [z,w] of [[39.22,2.93],[42.38,2.93],[47.8,2.72]]){
-  b(portalX,2.69,z,.37,.48,w,0xb7b9b5)
+  b(portalX,2.78,z,.37,.66,w,0xb7b9b5)
   b(portalX-.22,2.85,z,.07,.21,.36,0x332e34)
   b(portalX-.27,2.85,z,.036,.09,.07,0xdd4947)
   for(let j=0;j<4;j++)b(portalX-.22,2.45+j*.057,z,.04,.013,w,steel)
@@ -404,7 +404,11 @@ export function entranceGeometry(scene,b,block){
  threshold.elements[9]=.07
  b((portalX+1.44),.073,49.56,1.94,.015,.31,0x443f38)
  for(let j=0;j<44;j++)b((portalX+0.51)+j*.043,.088,49.56,.018,.019,.3,steel)
- b((portalX+0.33),1.04,51.31,.24,2.08,2.16,grey)
+ // 140322. The outer cheek ties into the end jamb below the lintel.
+ // Keep the grating and dark personnel door clear on the inner side.
+ b(portalX+.205,1.145,49.87,.36,2.29,.72,grey)
+ b(portalX+.33,1.105,50.82,.24,2.21,1.18,grey)
+ b(portalX+.33,1.04,52.055,.24,2.08,1.29,grey)
  b((portalX+0.33),2.38,49.78,.24,.254,1.45,grey)
  // 162848 01:24–30 and reverse 100416 00:17–21. A curved
  // slotted return, with horizontal wires and a conduit along the foot.

@@ -324,6 +324,9 @@ const corner={}
 new Function('module',require('esbuild').buildSync({
  entryPoints:['src/environment/southwest.js'],bundle:true,format:'cjs',write:false
 }).outputFiles[0].text)(corner)
+const {west,kerb,axis}=corner.exports.yongfu
+assert.equal(west,r.exports.portalX)
+assert.ok(kerb<west&&axis<kerb)
 const sky=[],walls=[]
 corner.exports.southwest((...b)=>sky.push(b),(...b)=>walls.push(b))
 for(const [x,y,z,w,h,d] of sky){
@@ -337,6 +340,15 @@ for(const x of [-57.94,-53.61,-49.28]){
  assert.equal(posts.length,1,'one shared arcade pier at '+x)
 }
 
+// 140308 and 140322. Sidewalk meets the apron and end jamb.
+for(const z of [39.22,42.38,47.8]){
+ assert.ok(sky.some(([x,y,v,w,h,d])=>x<west&&x+w/2>west-.04&&Math.abs(v-z)<d/2+.02&&y+h/2<.1))
+ assert.ok(boxes.some(([x,y,v,w,h])=>x===west&&v===z&&y+h/2>=3.11&&y-h/2>=2.4))
+}
+for(let z=49.52;z<52.68;z+=.045)
+ assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-west-.28)<w/2&&Math.abs(y-1.3)<h/2&&Math.abs(z-v)<d/2))
+assert.equal(walls.filter(([,z])=>z===54.52).length,2)
+assert.ok(!walls.some(([x,z,w,d])=>x-w/2<west&&z+d/2>54.8))
 // Rounded return at the inside of the street corner.
 assert.equal(r.exports.entryFree(0,-68.59,53.45),false)
 assert.equal(r.exports.entryFree(0,-68.10,53.10),true)
@@ -349,4 +361,30 @@ assert.ok(-.285-r.exports.rampY(carRamp,roofStart)>2.5)
 for(let x=bikeRamp.end+.2;x<-54.1;x+=.05){
  assert.equal(garageFree(-1,x+3.56,13),true)
  assert.equal(garageFree(-1,x+3.56,14.5),false)
+}
+
+// Each car shutter clears its own lane on both approaches, then closes
+// again. The movable panel and all horizontal strips count towards clearance.
+{
+ const bundle=require('esbuild').buildSync({stdin:{contents:"export {bikeShutter} from './src/buildings/parking/shutter.js'; export {Scene,Box3} from 'three'",resolveDir:process.cwd()},platform:'node',bundle:true,format:'cjs',write:false})
+ const moduleRef={}
+ new Function('module','document',bundle.outputFiles[0].text)(moduleRef,{
+  createElement:()=>({style:{},blur(){}}),body:{append(){}}
+ })
+ const {bikeShutter,Scene,Box3}=moduleRef.exports
+ const scene=new Scene(),controller=bikeShutter(scene)
+ const doors=scene.children.filter(child=>child.name==='vehicle-shutter')
+ assert.equal(doors.length,2)
+ for(const door of doors){
+  for(const direction of [-1,1]){
+   for(const dx of [5,3.5,2.5,1,0,-1,-2.5,-3.5,-5]){
+    controller.update(0,west+direction*dx,door.position.z,false)
+    scene.updateMatrixWorld(true)
+    const bottom=new Box3().setFromObject(door).min.y
+    if(Math.abs(dx)>=5)assert.ok(bottom<.05)
+    else if(Math.abs(dx)<=2.5)assert.ok(bottom>2.3)
+    else assert.ok(bottom>.05&&bottom<2.3)
+   }
+  }
+ }
 }

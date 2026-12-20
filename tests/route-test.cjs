@@ -51,9 +51,12 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   return counts
  }
  window.canWalk=(x,z)=>free(x,z)
- const solids=[],diagonal=[],slopes=[]
+ const solids=[],diagonal=[],slopes=[],rollingDoors=[]
  scene.updateMatrixWorld(true)
  scene.traverse(o=>{
+  if(o.name==='vehicle-shutter')rollingDoors.push(o)
+  // The whole moving assembly is probed below in its live pose.
+  if(o.parent?.name==='vehicle-shutter')return
   if(!o.isInstancedMesh||o.geometry.type!=='BoxGeometry')return
   for(let i=0;i<o.count;i++){
    const m=new T.Matrix4();o.getMatrixAt(i,m);m.premultiply(o.matrixWorld)
@@ -121,9 +124,18 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   return [2.95,5.54,9.24,12.94].map(level=>solids.some(([a,b,c,w,h,d])=>
    Math.abs(a-x)<.01&&Math.abs(c-z)<.01&&Math.abs(b-level)<.01&&h>1.4&&w<.1&&d<.1))
  }
- const hits=new Set()
+ if(rollingDoors.length!==2)throw Error('Missing vehicle shutters')
+ const doorBounds=new T.Box3(), hits=new Set()
  window.probe=()=>{
   const y=cam.position.y
+  for(const door of rollingDoors){
+   if(Math.abs(x-door.position.x)>1||Math.abs(z-door.position.z)>2)continue
+   door.updateWorldMatrix(true,true)
+   doorBounds.setFromObject(door)
+   const {min,max}=doorBounds
+   if(x>min.x-.07&&x<max.x+.07&&z>min.z-.07&&z<max.z+.07&&y+.1>min.y&&y-1.33<max.y)
+    hits.add('vehicle shutter '+[x,y,z,min.y])
+  }
   if(deck===3&&x>35&&z< -15)for(const [inv,cy,h] of diagonal){
    if(y+.1<=cy-h/2||y-1.33>=cy+h/2)continue
    const q=new T.Vector3(x,cy,z).applyMatrix4(inv)

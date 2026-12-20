@@ -208,10 +208,12 @@ export function buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass
   const u=s*10
   front(u,1.3,58,1.1,2.6,1.15,0x635f55);block(gate+u,58,1.1,1.15)
   front(u,2.97,58,.34,.55,.34,white);front(u,3.3,58,.52,.15,.52,metal)
-  const fenceLength=s>0?62-gate-10.5:61
+  // End the gate fence at the bicycle return. The slotted south wall
+  // beyond it is shared with the inner path at z=54.
+  const fenceLength=(s>0?62-gate:gate+34.85)-10.5
   const fenceMid=s*(10.5+fenceLength/2)
   front(fenceMid,.42,58,fenceLength,.84,.55,stone);block(gate+fenceMid,58,fenceLength,.55)
-  for(let i=0;i<(s>0?106:128);i++)front(s*(10.7+i*.47),1.33,58,.2,1.3,.32,light)
+  for(let i=0;i<(s>0?106:Math.floor(fenceLength/.47));i++)front(s*(10.7+i*.47),1.33,58,.2,1.3,.32,light)
   front(s*13.9,1.57,58,6.3,2,.65,0x385956)
   front(s*13.9,2.65,58,6.7,.15,1,metal)
   for(let i=0;i<6;i++)front(s*(11.42+i),1.54,58.34,.83,1.35,.04,white)
@@ -224,5 +226,7 @@ export function buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass
   block(gate+s*5.75,58,7.16,.12)
   lettering(s<0?'家':'齊',s*3.4,1.3,58.11,1.43,1.25,'#f3d799')
  }
+ box(-34.85,.76,56.23,.3,1.52,3.34,stone)
+ block(-34.85,56.23,.3,3.34)
  return {gate,deckBox,front}
 }

@@ -2,7 +2,7 @@ import {westStart} from '../routes/west-link.js'
 import * as T from 'three'
 import {northApron,apronBranches} from '../environment/north-apron.js'
 import {streetWalk} from '../environment/walk-details.js'
-import {southwest,westOutlook} from '../environment/southwest.js'
+import {southwest,westOutlook,yongfu} from '../environment/southwest.js'
 
 export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  let seed=31
@@ -282,16 +282,16 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
    for(const side of [-1,1])box(74,y+.68,z+side*d/2,7,.94,.16,0xb5b8af)
   }
  }
- for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&&Math.abs(i-9)>5)tree(73,i);if(Math.abs(i-5)>6&&i<35)tree(-76,i)}
+ for(let i=-51;i<50;i+=9){if(i< -11&&i%3===0&&Math.abs(i+24)>5&&Math.abs(i-39)>5&&Math.abs(i-9)>5)tree(73,i);if(Math.abs(i-5)>6&&i<35)tree(yongfu.kerb+.75,i)}
  streetWalk(box,block)
- for(let i=-60;i<60;i+=10)if(Math.abs(i)>15)tree(i,i<=-50?57.86:55)
+ for(let i=-60;i<60;i+=10)if(Math.abs(i)>15&&i!==-60)tree(i,i<=-50?55.1:55)
  const streetSeed=seed
- for(let i=-65;i< -14;i+=10){
-  tree(i===-45?-42.7:i,i< -50?57.86:i===-45?58.65:55.3)
-  for(let j=0;j<7;j++)if(Math.abs(i+j*.84+46.1)>3)crown(i+j*.84,.64,i< -50?57.55:56.5,.63)
+ for(let i=-55;i< -14;i+=10){
+  tree(i===-45?-42.7:i,i< -50?55.25:55.3)
+  for(let j=0;j<7;j++)if(i+j*.84> -34.55)crown(i+j*.84,.64,56.5,.63)
  }
  // 162848 00:54 and 01:14, limbs reach over the pavement from the street.
- for(const [x,z] of [[-55,57.86],[-35,55.3]]){
+ for(const [x,z] of [[-55,55.25],[-35,55.3]]){
   const fork=new T.Vector3(x+.23,2.9,z-.12)
   const bend=new T.Vector3(x-.47,7.1,z-2.68)
   limb(fork,bend,.34)
@@ -305,7 +305,8 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  southwest(box,block)
  westOutlook(box)
  // Wide shade canopy and aerial roots on the southwest pedestrian corner.
- for(const [u,v] of [[-71.65,58.65],[-82,53.4],[-81.85,35.15]]){
+ const {west,kerb,axis}=yongfu
+ for(const [u,v] of [[west+5,55.34],[west-2.12,57.1],[west-2.85,35.15]]){
   root(u,v);block(u,v,.68,.68)
   const foot=new T.Vector3(u,0,v),fork=new T.Vector3(u-.12,3.4,v)
   limb(foot,fork,.95)
@@ -323,34 +324,40 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
   }
  }
  // Street corner reference: aerial roots, striped pole, curb and round traffic mirror.
- for(let i=0;i<22;i++)box(-84.94,.067,61.5-i, .17,.13,.984,0xbdbab0)
- for(let i=0;i<19;i++)box(-84.5+i,.067,61.94,.984,.13,.17,0xbdbab0)
+ for(let i=0;i<120;i++){
+  const z=61.5-i
+  const h=z>37&&z<50?.027:.13
+  box(kerb,h/2,z,.17,h,.984,0xbdbab0)
+ }
+ for(let i=0;i<19;i++)box(kerb+.5+i,.067,61.94,.984,.13,.17,0xbdbab0)
  const pole=new T.CylinderGeometry(.052,.065,3.9,12)
- box(-81.55,1.95,49.64,1,1,1,0x737871,pole)
+ box(west-1.0,1.95,50.42,1,1,1,0x737871,pole)
  for(const [radius,depth,col] of [[.49,.12,0x984a36],[.439,.14,0x859ba1]]){
   const disk=new T.CylinderGeometry(radius,radius,depth,40).rotateZ(1.46).rotateY(.4)
-  box(-81.55,3.34,49.64,1,1,1,col,disk)
+  box(west-1.0,3.34,50.42,1,1,1,col,disk)
  }
- block(-81.55,49.64,.14,.14)
- box(-84.54,1.95,59,1,1,1,0x878884,pole)
+ block(west-1.0,50.42,.14,.14)
+ box(kerb+.38,1.95,59,1,1,1,0x878884,pole)
  const band=new T.CylinderGeometry(.069,.069,.21,10)
- for(let i=0;i<9;i++)box(-84.54,.37+i*.21,59,1,1,1,i%2?0x343332:0xe6b142,band)
- block(-84.54,59,.14,.14)
+ for(let i=0;i<9;i++)box(kerb+.38,.37+i*.21,59,1,1,1,i%2?0x343332:0xe6b142,band)
+ block(kerb+.38,59,.14,.14)
  // Public street viewpoints, estimated spacing
- for(const side of [-1,1]){
-  box(side*90,-.026,0,18,.05,162,0x646464)
-  box(side*90,.003,3,.1,.01,154,0xe4c78b)
-  box(side*81,1,side<0?-11.25:0,.32,2,side<0?93.5:116,side===1?0xbcae90:0xaaa69d)
-  block(side*81,0,.32,116)
- }
+ box(axis,-.026,0,14,.05,162,0x646464)
+ box(axis,.003,3,.1,.01,154,0xe4c78b)
+ box(west,1,-10.19,.32,2,95.62,0xaaa69d)
+ block(west,-10.19,.32,95.62)
+ box(90,-.026,0,18,.05,162,0x646464)
+ box(90,.003,3,.1,.01,154,0xe4c78b)
+ box(81,1,0,.32,2,116,0xbcae90)
+ block(81,0,.32,116)
  for(let i=-56;i<58;i+=4){
   box(81.18,1,i,.1,2.1,.3,light)
   if(i+4>58)break
   for(const v of [.37,1.64])box(81.19,v,i+2,.1,.11,3.42,light)
   for(const u of [.3,3.7])box(81.19,1,i+u,.1,1.34,.11,light)
  }
- box(0,-.025,-71,162,.045,18,0x636362)
- box(0,.002,-71,162,.009,.1,0xe4c78b)
- box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
+ box((kerb+81)/2,-.025,-71,81-kerb,.045,18,0x636362)
+ box((kerb+81)/2,.002,-71,81-kerb,.009,.1,0xe4c78b)
+ box((west-15.5)/2,1,-59,-15.5-west,2,.35,0xaaa69d);block((west-15.5)/2,-59,-15.5-west,.35)
  return {parking,foliage,crown,branch}
 }

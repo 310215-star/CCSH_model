@@ -11,8 +11,8 @@ import {buildTour,cuts as tourCuts} from '../routes/dec18-route.js'
 
 export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage}){
  const portalCuts=[
-  [-82,-59.8,-.38,3.1,37.8,43.8],
-  [-82,ramps[0].end,-.38,3.12,46.24,49.15],
+  [portalX-.22,-59.8,-.38,3.1,37.8,43.8],
+  [portalX-.22,ramps[0].end,-.38,3.12,46.24,49.15],
   [portalX+2.5,ramps[0].end,-1.92,.55,49.15,50.12],
   [portalX+.22,ramps[0].end,-3.11,3.37,45.78,46.47],
   [portalX,portalX+2.58,-.01,2.9,49.1,53.98],

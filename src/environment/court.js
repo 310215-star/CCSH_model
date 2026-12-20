@@ -1,3 +1,4 @@
+import {yongfu} from './southwest.js'
 import {approach} from '../routes/west-profile.js'
 import {westBay} from "./west-bay.js"
 import {siwei,siweiHeight} from '../buildings/west/siwei.js'
@@ -27,9 +28,10 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   part(Math.max(l,44),Math.max(n,-22),r,Math.min(s,headZ))
  }
  paving(0,-.15,0,650,.15,650,0xbfcab0)
- paving(0,-.06,0,162,.11,124,0xd4cbb9)
- for(let i=-80;i<81;i+=3)paving(i,.002,0,.018,.003,124,0xa79f92)
- for(let i=-60;i<61;i+=3)paving(0,.002,i,162,.003,.018,0xa79f92)
+ const midX=(yongfu.kerb+81)/2,spanX=81-yongfu.kerb
+ paving(midX,-.06,0,spanX,.11,124,0xd4cbb9)
+ for(let i=-68;i<81;i+=3)paving(i,.002,0,.018,.003,124,0xa79f92)
+ for(let i=-60;i<61;i+=3)paving(midX,.002,i,spanX,.003,.018,0xa79f92)
  const groundVertices=[]
  for(let i=0;i<gradeX.length-1;i++)for(let j=0;j<3;j++){
   const a=gradeX[i],b=gradeX[i+1],c=gradeZ[j],d=gradeZ[j+1]
@@ -79,7 +81,7 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
  front(0,.012,56,25,.014,12,0xb97e69)
  for(let i=-25;i<=25;i++)front(i*.5,.022,56,.012,.005,12,light)
  for(let i=0;i<24;i++)front(0,.023,50+i*.5,25,.005,.012,light)
- box(0,-.02,72,162,.04,20,0x555554)
+ box(midX,-.02,72,spanX,.04,20,0x555554)
  for(let i=0;i<12;i++)front(12,.026,63+i*1.5,5,.01,.66,white)
  const track=document.createElement('canvas');track.width=2048;track.height=1024
  const a=track.getContext('2d')
