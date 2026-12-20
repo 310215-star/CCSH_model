@@ -173,6 +173,13 @@ for(let at=23;at<=31.46;at+=.02){
   Math.abs(x+45.6)>w/2+.24 || y-h/2>foot+1.9 || y+h/2<=foot+.01))
 }
 }
+// 170957 01:38.5. Rail brackets must stop on either side of the glazing.
+const atRail=z=>eastWall.some(([x,y,v,w,h,d])=>Math.abs(x+44.04)<w/2 &&
+ Math.abs(z-v)<d/2 && y>.1 && y<1.7 && w<.5)
+assert.ok(atRail(30.7)&&atRail(33.93)&&atRail(36.14)&&atRail(49.75))
+for(let v=34.16;v<35.84;v+=.025)assert.ok(!atRail(v))
+assert.equal(passage.exports.trackRampMove(-44.61,30.5,-44.57,30.5),false)
+assert.equal(passage.exports.trackRampMove(-44.41,29.5,-44.36,29.5),true)
 const masonry=(h,v)=>eastWall.some(([x,y,z,w,a,d])=>Math.abs(x-(linkX+half-.08))<w/2&&Math.abs(y-h)<a/2&&Math.abs(z-v)<d/2)
 assert.ok(masonry(2,43.8))
 assert.ok(masonry(2,49.1))

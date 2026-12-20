@@ -79,9 +79,13 @@ export function westLink(b,grade){
   b(east-.05,2.52,z,.052,.61,.9,0x34464a)
   b(east-.086,2.56,z,.045,.038,.9,metal)
  }
- for(const z of [34.58,35.42]){
+ // Paired stiles and short pulls. The doors remain closed.
+ for(const side of [-1,1]){
+  const z=35+side*.42
   b(east,1.42,z,.078,2.62,.82,0x445463)
   for(const dz of [-.4,.4])b(east-.056,1.42,z+dz,.078,2.69,.058,metal)
+  b(east-.102,1.22,35+side*.113,.058,.34,.024,metal)
+  for(const y of [1.07,1.37])b(east-.068,y,35+side*.113,.092,.025,.024,metal)
   for(const y of [.25,1.03,2.21,2.7])b(east-.056,y,z,.058,.058,.86,metal)
  }
  b(linkX,3.31,38.6,4.92,.24,15.4,0xbab6af)
@@ -164,11 +168,36 @@ export function westLink(b,grade){
  b(left+.28,1.19,34.27,.25,1.41,.87,0xd6d2c4)
  for(const z of [34.05,34.43])b(left+.42,1.72,z,.04,.12,.13,0xab2e24)
  for(let i=1;i<=4;i++)b(linkX-half+.164,i*.64,35.98,.016,.014,10.56,0x766f68)
- // Right-hand rail follows the ramp, then levels at the column.
- for(let j=0;j<103;j++){
-  const z=31.95+j*.175,h=linkHeight(linkX,z)+.87
-  b(linkX+half-.4,h,z,.058,.058,.18,0x777363)
-  if(j%5===0)b(linkX+half-.27,h-.044,z,.28,.05,.05,0x777363)
+ // 170957 01:37.5–01:41. Return up the cheek, stop at both jambs.
+ // Split at the grade changes so there are no free ends across the doors.
+ const railX=linkX+half-.4, steel=0xa6aba8
+ const top=z=>z<31.46?.87-.68*(31.46-z)/1.12:linkHeight(linkX,z)+.87
+ const strip=(x,n,s,y1,y2,w,h,c)=>{
+  const [m]=b(x,(y1+y2)/2,(n+s)/2,w,h,s-n,c)
+  m.elements[9]=y2-y1
+ }
+ // The cheek closes the space between the louvres and the first full pier.
+ const cheek=railX+.23
+ const returnWidth=cheek+.11-start
+ b(start+returnWidth/2,-.27,south+.13,returnWidth,1.55,.26,stone)
+ b(start+returnWidth/2,.53,south+.13,returnWidth,.05,.26,trim)
+ b(start+.037,-.47,south+.13,.08,1.14,.25,stone)
+ strip(cheek,30.34,31.46,top(30.34)-.50,top(31.46)-.50,.22,1.58,stone)
+ strip(cheek,30.34,31.46,top(30.34)+.32,top(31.46)+.32,.24,.06,trim)
+ strip(cheek,31.46,34.02,.38,top(34.02)-.49,.22,1.56,stone)
+ strip(cheek,31.46,34.02,1.19,top(34.02)+.32,.24,.06,trim)
+ for(const [n,s] of [[30.34,31.46],[31.46,34.02],[36,39.67],[39.67,44.8],[44.8,46.78],[46.78,49.4],[49.4,49.8]]){
+  strip(railX,n,s,top(n),top(s),.043,.043,steel)
+  const count=Math.ceil((s-n)/.82)
+  for(let i=0;i<count;i++){
+   const z=n+(i+.5)*(s-n)/count
+   b(railX,top(z)-.049,z,.021,.098,.023,steel)
+   b(railX+.102,top(z)-.096,z,.225,.023,.028,steel)
+  }
+ }
+ for(const z of [30.34,34.02,36]){
+  b(railX,top(z)-.115,z,.043,.23,.043,steel)
+  b(railX+.116,top(z)-.23,z,.274,.043,.043,steel)
  }
  for(const z of [39.66]){
   b(left+.206,2.18,z,.072,.74,1.59,0x637480)
@@ -187,6 +216,7 @@ export function westLink(b,grade){
 const start=-44.4,end=-29.4,north=28.64,south=30.34
 export const trackRampY=x=>-1.035+(x-start)/(end-start)*1.12
 export function trackRampMove(x,z,u,v){
+ if(u>=start-.19&&u< -43.64&&v>=south&&v<31.46)return false
  const inside=(a,b)=>a>=start&&a<end&&b>=north&&b<=south
  if(!inside(x,z)&&!inside(u,v))return null
  if(u<start)return v>north+.25&&v<south-.25
@@ -214,7 +244,7 @@ export function trackRamp(b){
   for(const h of [.68,.96])sloped(z,.046,h,.048,rail)
   for(let i=0;i<=14;i++){
    const x=start+i*(end-start)/14
-   b(x,trackRampY(x)+.34,z,.044,.68,.044,rail)
+   b(x,trackRampY(x)+.48,z,.044,.96,.044,rail)
   }
  }
  for(const h of [.68,.96])b(end,h+.085,29.49,.05,.05,1.65,rail)
