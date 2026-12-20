@@ -1,3 +1,4 @@
+import {westTray} from '../buildings/zhongxiao/west-tray.js'
 import {portalClear} from '../buildings/parking/portal.js'
 import {buildWestSill,westSill} from '../environment/west-sill.js'
 import {westGate} from '../environment/west-gate.js'
@@ -732,8 +733,10 @@ export function buildTour(b,scene){
  for(const y of [1.04,1.62,2.2,2.78])b(-56.21,y,45.507,4.82,.011,.014,grey)
  wall(westBay.wall-.4,westBay.wall,45.38,45.64,.36,2.99,stone)
 
- wall(-51.11,-49,43.26,43.37,.36,2.99,stone)
-
+ // The upper windows span both the folding table and the tall rack.
+ wall(-53.45,-49,43.27,43.37,.36,1.71,stone)
+ wall(-53.45,-49,43.27,43.37,2.94,.42,stone)
+ for(const [lo,hi] of [[-53.45,-52.61],[-49.61,-49]])wall(lo,hi,43.27,43.37,2.07,.87,stone)
  slab(-53.35,-49,43.32,46.45,3.49,stone,.14)
  slab(-49,-48.56,43.37,westSill.jamb,.36,stone)
  // 162848 01:10. The paving meets the post across the whole width.
@@ -805,17 +808,10 @@ export function buildTour(b,scene){
   b(-53.123,.445+h,z,.10,.026,.029,metal)
  }
  for(const y of [.96,1.55,2.1,2.89])b(-51.16,y,43.375,4.38,.012,.011,0x646159)
- wall(-53.45,-51.11,43.27,43.37,.36,1.71,stone)
- b(-52.28,2.49,43.33,2.35,.82,.05,glass)
- for(let i=0;i<5;i++)b(-53.33+i*.55,2.5,43.38,.046,.9,.05,white)
- for(const y of [2.087,2.91])b(-52.23,y,43.38,2.3,.054,.078,white)
- for(const y of [3.04,3.167]){
-  for(const z of [43.71,44.19])b(-52.21,y,z,2.58,.032,.032,metal)
- }
- for(let i=0;i<6;i++)for(const z of [43.71,44.19])b(-53.41+i*.48,3.104,z,.026,.148,.026,metal)
- for(let i=0;i<4;i++)b(-52.21,3.099,43.79+i*.093,2.58,.034,.034,grey)
-
- for(let i=0;i<11;i++)b(-53.41+i*.24,3.05,43.95,.045,.05,.52,metal)
+ b(-51.11,2.505,43.33,3,.87,.05,glass)
+ for(let i=0;i<=5;i++)b(-52.61+i*.6,2.505,43.38,.046,.87,.05,white)
+ for(const y of [2.087,2.924])b(-51.11,y,43.38,3.06,.054,.078,white)
+ westTray(b,line)
  // 100416 01:02–12. High sill above the rail, solid cheek along the run.
  wall(-59.24,-56.8,45.41,45.5,.36,3.65,stone)
  wall(-56.8,-53.34,45.41,45.5,.36,3.04,stone)

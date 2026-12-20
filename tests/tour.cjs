@@ -139,6 +139,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       hit(-52.425,1.36,54.02)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
    if(!hit(-53.12,.77,47.5)||!hit(-53.05,.866,48.14)||!hit(-53.05,1.226,48.69)||
       !hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
+   // 100416 00:44–47. The tray crosses the bay below a beam and
+   // turns toward the left of a five-pane transom.
+   for(let i=0;i<=5;i++)if(!hit(-52.61+i*.6,2.5,43.38))errors.push(['transom',i])
+   const trayRail=v=>[...batches.values()].some(group=>group.some(([m])=>{
+    const e=m.elements
+    return Math.abs(e[14]-v)<.001&&Math.abs(e[13]-2.988)<.001&&Math.abs(e[0])>2.6
+   }))
+   if(!trayRail(46.16)||!trayRail(46.62))errors.push(['west tray rails'])
+   for(const u of [-51.91,-50.38]){
+    if(!hit(u,3.24,46.03)||
+       hit(u,2.6,46.16))errors.push(['west tray',u])
+   }
    // 100416 00:47.9. The eye line crosses the low sill to the shutter.
    for(const v of [47.45,47.8,48.1]){
     if(!hit(-53.6,.83,v)||tourMove(0,-52.44,v,-52.5,v)!==false)errors.push(['sill guard',v])
