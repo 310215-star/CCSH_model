@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--lobby-return": (367, [('through',257),('apronView',258),('pair',214),('doorway',259),('insideDesk',262)]),
     "--north-lobby": (366, [('cornerView',173),('switchView',176),('seamView',179),('pierView',181),('bayView',183),('openingView',186),('galleryView',191)]),
     "--exit-turn": (365, [('gripWide',156),('gripNear',157),('gripSide',158),('signEnd',163),('footGrip',167),('northExit',176)]),
     "--descending": (364, [('nose',138),('turning',145),('crossing',149),('bend',152),('half',156)]),
@@ -21,10 +22,11 @@ sheet = Image.new('RGB',(1440,300*len(frames)),'#12232d')
 draw = ImageDraw.Draw(sheet)
 for i,(name,t) in enumerate(frames):
     still = dest / (name+'.png')
-    if version in (364,365,366) or name in ('lookBack','back'):
-        source = next(Path('references/buildings/20261217').glob('*121318*.mp4'))
+    if version in (364,365,366,367) or name in ('lookBack','back'):
+        clip = '140600' if version==367 and t>=230 else '121318'
+        source = next(Path('references/buildings/20261217').glob(f'*{clip}*.mp4'))
         args = ['-i',str(source),'-vf',rf'select=eq(n\,{t})']
-        caption = f'121318  frame {t}'
+        caption = f'{clip}  frame {t}'
     else:
         clip = ('162848' if name=='outside' else '170957') if version==362 else '100416'
         if version==363 and name in ('whole','wall'):

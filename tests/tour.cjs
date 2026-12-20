@@ -674,6 +674,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // 140600 257–259. The desk partition must stay behind the
+   // continuous right-hand corner when viewed from the stair.
+   for(const y of [4.16,5.30,6.48]){
+    for(const z of [36.55,36.72,37.54,38.83,39.16]){
+     if(!solid(westShift-57.2,y,z)||solid(westShift-57.9,y,z))errors.push(['stair flank',y,z])
+    }
+    for(const dx of [.05,.5,.99])if(!solid(westShift-57.28+dx,y,36.57))errors.push(['door flank',y,dx])
+   }
    // Test the assembled room after all crop passes, not only westStair.
    const door=westShift-55.28
    const roomBoxes=solids.filter(m=>Math.abs(m[12]-door)<m[0]/2+1&&Math.abs(m[14]-37.5)<m[10]/2+2.5)

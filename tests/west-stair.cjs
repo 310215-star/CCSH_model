@@ -239,19 +239,22 @@ for(let x=-58.18;x<=-56.84;x+=.05)for(let z=31.4;z<=31.61;z+=.02){
 
 // 121318 157–179. Follow the lower partition and check the turn out.
 for(const z of [34.7,35.38,36.5,37.1,38.17,38.52]){
- assert.equal(westMove(1,-57.56,z,-57.51,z),(z>34.98&&z<36.04)||z>36.89?1:0)
+ assert.equal(westMove(1,-57.56,z,-57.51,z),z>34.98&&z<36.04?1:0)
  for(const x of [-58.16,-57.92]){
   assert.equal(westMove(1,x,z,x,z-.03),1)
   assert.ok(!boxes.some(([u,y,v,w,h,d])=>Math.abs(u-x)<w/2+.19&&Math.abs(v-z)<d/2+.19&&y+h/2>3.73&&y-h/2<5.55),[x,z])
  }
 }
-// North return widens the landing but does not open into the classroom.
-for(const z of [37.1,38.17,38.52]){
- assert.equal(westMove(1,-56.71,z,-56.68,z),1)
- assert.equal(westMove(1,-56.68,z,-56.64,z),0)
- assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x+56.34)<.01&&h>3&&Math.abs(z-v)<d/2))
+// 121318 211–214 / 140600 257–259. A continuous wall ends at
+// the curtain doors. No exposed desk partition or walkable notch.
+for(let z=36.5;z<39.15;z+=.04){
+ assert.equal(westMove(1,-57.60,z,-57.56,z),1)
+ assert.equal(westMove(1,-57.56,z,-57.54,z),0)
+ for(const y of [4.04,5.2,6.33])
+  assert.ok(boxes.some(([x,h,v,w,t,d])=>Math.abs(x+57.2)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2))
 }
-assert.equal(westMove(1,-57,38.64,-57,38.68),0)
+const flank=boxes.find(([x,h,z,w,t])=>z===36.57&&t===3.24&&x< -56.22)
+assert.ok(flank&&flank[3]/1.88>.45&&flank[3]/1.88<.60)
 // Facing south, the three-column strip is east of the solid panel.
 const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>45.55&&z<45.62&&w===.087&&h>3&&x>-57.7&&x<-56.89)
 assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
