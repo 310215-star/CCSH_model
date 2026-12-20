@@ -696,6 +696,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
+   // 170957 20.65–23.3. Sign wall, short rail and the opening
+   // toward the toilet must all coexist after the arcade cut.
+   if(!solid(-56.71,5.12,41.57)||!solid(-56.587,4.76,41.57))errors.push(['sign wall'])
+   if(solid(-56.71,5.12,39.64)||solid(-56.71,5.12,42.1)||!solid(-56.71,4.34,41.765))errors.push(['rail return'])
+   if(!solid(-55.5,7.14,40.4))errors.push(['return ceiling'])
    for(const u of [-56.05,-55.35,-54.31]){
     for(let v=39.64;v<42.21;v+=.1){
      if(!solid(u,3.68,v)||tourHeight(1,u,v)!==3.7||solid(u,4.61,v))errors.push(['landing',u,v])

@@ -31,7 +31,7 @@ const toe=westBay.wall-1.5*westBay.tile,entryY=.36
 const wellEdge=toe-5*(toe-carOpening.west)/12
 // 100416 101.5–103.0. The lower grille is visible below the rising
 // flight. The landing stops at the overhead return, not the centre spine.
-const wellLip=42.58,railZ=wellLip-.08
+const wellLip=42.58,railZ=wellLip-.08,returnEnd=41.74
 const returnRun=2.30,lastRiser=carOpening.south-returnRun
 // 100416 01:18–01:24. From the last tread to the orange louvre.
 // The glazed side return ends where the first square opening starts.
@@ -998,13 +998,19 @@ export function buildTour(b,scene){
  // 170957 00:16–27. Solid cheek hides the descending flight until
  // the viewer turns past its end. Keep the upper rake visible to its left.
  wall(-56.81,-56.61,35.36,38.40,3.5,3.18,stone)
- wall(-56.81,-56.61,40.48,wellLip,3.5,.57,stone)
- wall(-56.81,-56.61,40.48,41.52,6.2,.48,stone)
+ // 170957 20.65–23.3. The sign faces the upper stair. The cheek
+ // ends before the rail corner, leaving a short open return on the right.
+ wall(-56.81,-56.61,40.48,returnEnd,3.5,3.18,stone)
+ wall(-56.81,-56.61,returnEnd,wellLip,3.5,.57,stone)
  b(-56.71,6.44,39.44,.2,.48,2.08,stone)
- for(let i=1;i<6;i++)b(-56.605,3.7+.49*i,37.7,.012,.014,1.76,grey)
- b(-56.585,5.12,38.22,.025,.21,.32,white)
- b(-56.566,5.12,38.22,.014,.112,.066,red)
- for(const d of [-.06,0,.06])b(-56.563,5.05,38.22+d,.015,.012,.036,grey)
+ // 22.8–23.6. The white plate straddles the second joint, just
+ // above the handrail. The cropped symbol is too blurred to read.
+ const signZ=returnEnd-.17,signY=landingY+1.06
+ for(const h of [.44,1.17,1.90,2.63])b(-56.605,landingY+h,(40.48+returnEnd)/2,.012,.014,returnEnd-40.48,grey)
+ b(-56.596,signY,signZ,.013,.23,.30,white)
+ b(-56.587,signY,signZ,.006,.037,.039,red)
+ for(const d of [-.022,.022])b(-56.587,signY+.045,signZ+d,.006,.048,.009,0x936763)
+ for(const d of [-.066,0,.066])b(-56.587,signY-.047,signZ+d,.006,.008,.046,0x999789)
  // Stainless corner guard and separate end posts beside the sloping rail.
  wall(-56.61,-54.27,railZ-.08,wellLip,3.7,.37,stone)
  wall(-54.35,-54.19,wellLip,43.52,3.7,.37,stone)
@@ -1012,10 +1018,10 @@ export function buildTour(b,scene){
  for(const y of [4.15,4.38,4.61]){
   const t=y===4.61?.047:.029
   line(guardCorner,y,railZ,tip,y,railZ,t,handrail)
-  line(guardCorner,y,40.48,guardCorner,y,railZ,t,handrail)
+  line(guardCorner,y,returnEnd,guardCorner,y,railZ,t,handrail)
   line(tip,y,railZ,tip,y,43.52,t,handrail)
  }
- for(const [x,z] of [[guardCorner,40.50],[guardCorner,41.50],[guardCorner,railZ],[-56.54,railZ],[-55.43,railZ],[tip,railZ],[tip,43.50]]){
+ for(const [x,z] of [[guardCorner,returnEnd+.025],[guardCorner,railZ],[-56.54,railZ],[-55.43,railZ],[tip,railZ],[tip,43.50]]){
   b(x,4.34,z,.036,.54,.036,handrail)
   b(x,4.08,z,.074,.024,.074,metal)
  }
@@ -1027,6 +1033,11 @@ export function buildTour(b,scene){
  b(-55.44,7.06,38.49,2.2,.32,.18,stone)
  b(-56.75,6.47,38.85,.23,.63,.71,stone)
  slab(-56.68,-54.36,36.83,38.41,7.2,white,.075)
+ // 170957 16.4. A pale recessed soffit with a deep exposed edge
+ // between the cable tray and the partition. Keep the stair well open.
+ slab(-56.61,-54.375,38.58,41.52,7.19,white,.11)
+ wall(-54.375,-54.14,40.67,41.52,6.66,.53,stone)
+ wall(-56.61,-54.375,41.36,41.52,6.80,.28,stone)
  // 100416 01:33 and 01:46–48. A ladder tray from the vestibule
  // rounds the return and passes between the riser and the stone pier.
  function tray(points,height){

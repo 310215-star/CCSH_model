@@ -706,6 +706,15 @@ export function westStreetFacade(b,level,left,right,south){
    b(l+.29,y+.18,south+1.54,.082,.082,.5,ivory)
    continue
   }
+  // The two stair floors already have a through-screen in westStair.
+  // Return the street columns to its edges instead of covering the
+  // openings with a second lattice and an opaque backing.
+  if(i===2&&(level===1||level===2)){
+   const inset=45.60,back=front-.19-.69/2
+   for(const u of [l-.12,r+.12])
+    b(u,y+1.68,(back+inset)/2,.24,3.36,back-inset,post)
+   continue
+  }
   if(screen){
    // Square cells, dark returns behind the pale concrete face.
    const n=Math.round(w/.225),rows=15

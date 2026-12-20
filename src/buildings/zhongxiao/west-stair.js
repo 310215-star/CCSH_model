@@ -1138,6 +1138,7 @@ export function westStair(b,scene,stoneMap=null,step=b){
    // separated by the well. Build each inclined face from one pitch
    // line with vertical cuts at both ends, including the soffit.
    const sideStone=new MeshStandardMaterial({color:0x827e74})
+   const soffitFinish=new MeshStandardMaterial({color:0xf0eee6,roughness:.92})
    const railSteel=new MeshStandardMaterial({color:0x555452,metalness:.45,roughness:.27})
    for(const leg of [-1,1]){
     const length=n*run,dy=leg*n*rise,origin=mid+leg*split
@@ -1152,7 +1153,7 @@ export function westStair(b,scene,stoneMap=null,step=b){
     // On the upper run the back of the tread projects a full rise
     // below the pitch. Cover its bottom edge, including a small overlap.
     const bottom=-(Math.max(.388,.21+rise)+.017)
-    pitched(bottom+.115,.23,1.99,sideStone,line)
+    pitched(bottom+.115,.23,1.99,leg>0?soffitFinish:sideStone,line)
     // On the lower flight the divider itself caps the tread ends.
     if(leg>0)pitched(bottom+.28,.56,.045,sideStone,line-1)
     const cap=.46

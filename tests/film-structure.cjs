@@ -196,6 +196,12 @@ const {westStreetFacade}=read('src/environment/walk-details.js')
 for(const level of [1,2]){
  const parts=[]
  westStreetFacade((...args)=>parts.push(args),level,-70,-28.304,44.16)
+ // The stair screen is built in westStair. No second exterior grid
+ // or dark backboard may span the same 2F/3F openings.
+ const centre=parts.filter(([x,y,z,w,h])=>x>-59.23&&x<-51.33&&z>45.7&&y>level*3.7+.02&&y<level*3.7+3.36)
+ assert.equal(centre.length,0)
+ for(const x of [-59.355,-51.205])assert.ok(parts.some(([u,,z,w,h,d])=>
+  Math.abs(u-x)<.001&&h===3.36&&Math.abs(z-d/2-45.6)<.001))
  const posts=parts.filter(([x,,z,w,h])=>x>=-37.16&&x<=-30.59&&z>46&&w>.45&&h>3)
  assert.deepEqual(posts.map(([x])=>x),[-37.15,-30.6])
  const bay=parts.filter(([x])=>x> -36.9&&x< -30.85)
