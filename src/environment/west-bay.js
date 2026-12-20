@@ -1,7 +1,7 @@
 import {IcosahedronGeometry} from 'three'
 // Local layout fitted to 170957 01:51–02:04, 100416 00:20–40 and
 // 162848 01:10–28. Tile pitch and walking speed are estimates.
-const tile=.35, wall=-53.35, pier=.52
+const tile=.35, wall=-53.35, pier=.52, pathCrest=-49
 const west=wall-pier/2, east=-49.28
 // Street threshold, B1 landing and stair wall are independent survey anchors.
 // 100416 00:08–15, 170957 02:17.5. See west344-fit.py. The post
@@ -18,12 +18,12 @@ const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29,slot:51.79,extension:1.95}
 // Relative to the door centre, 100416 00:15.7 and 162848 01:28.
 const mirrorBase={lane:48.94,path:51.05,pole:50.03,top:.49,end:door+5.19}
-export const westBay={mirrorBase,padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+export const westBay={groundCut:edge-.07,pathCrest,mirrorBase,padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 // The planter returns to the level red terrace, independently of the
 // lower kerb. Retain that datum when the neighbouring paving is graded.
 export const terraceParts=new WeakSet()
 export const streetDrop=1.85
-export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(wall-x)/(wall-walkStart)))
+export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(pathCrest-x)/(pathCrest-walkStart)))
 // The extension of the landing meets the path in two planar triangles.
 export function turningGrade(x,z){
  const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(mirrorBase.path-49.5)-1
@@ -121,9 +121,9 @@ function streetPlanters(b,block,concrete,cap,soil){
 function terracePlanter(b,block,concrete,soil,clump){
  const r=planterEnd
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
- const joint=.418,top=1.06,depth=edge-49.38
+ const joint=.418,top=1.13,depth=edge-49.38
  const base=0x837f76
- // Each faced section starts at its low end. The 106 mm rise per
+ // Each faced section starts at its low end. The 80 mm rise per
  // panel fits within the 125 mm between the finished path and garage deck.
  const w=(wall-r)/4
  for(let i=0;i<4;i++){
@@ -139,9 +139,17 @@ function terracePlanter(b,block,concrete,soil,clump){
   // 170957 01:54 shows the narrow end of the wall at the tiled edge.
   if(x<wall-.2)b(x,(joint+top)/2,edge-(depth+.2)/2,.178,top-joint,depth-.2,concrete)
  }
- b(r-.011,.30,edge-.34,.026,1.38,.026,0xb3964b)
+ const pipeBottom=pathGrade(r)+.085
+ b(r-.011,(pipeBottom+top)/2,edge-.34,.026,top-pipeBottom,.026,0xb3964b)
  span(r+.18,wall-.18,.255,edge-(depth+.2)/2,.19,depth-.2,soil)
  block((r+wall)/2,edge-depth/2,wall-r,depth)
+ // Exposed terrace face below the level border. Five sections follow
+ // the rising footpath and finish above the sloping garage deck.
+ const bay=(pathCrest-wall)/5
+ for(let i=0;i<5;i++){
+  const a=wall+i*bay,bottom=pathGrade(a)+.055
+  span(a,a+bay,(bottom+.343)/2,edge-.07,.343-bottom,.14,base)
+ }
  // Sparse flowering shoots and two taller clusters of strap leaves.
  for(let i=0;i<14;i++){
   const x=r+.32+(i%7)*.395,z=edge-.52-Math.floor(i/7)*.62

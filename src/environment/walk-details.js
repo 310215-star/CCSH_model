@@ -57,7 +57,9 @@ export function streetWalk(b,block){
  }
  for(let i=16;i<40;i++)for(let j=0;j<3;j++)b(-49.5+i+j*.32,.22+(i%4)*.035,56.6,.36,.41,.64,j?0x4a653e:0x687e47)
  // A break in the kerb allows the camera to leave the red pavers.
- b(-54.8,.034,51.71,22.4,.072,2.3,edge)
+ // The west path is supplied by the tour slabs. Stop this cut at
+ // the end of the red terrace to avoid a second coincident paving face.
+ b(-46.3,.034,51.20,5.4,.072,1.28,edge)
  function parapet(x,z,w,d,h){
   b(x,h/2,z,w,h,d,edge)
   b(x,h+.025,z,w+.036,.05,d+.036,0xb6b2a6)
@@ -68,7 +70,7 @@ export function streetWalk(b,block){
  b(-48.77,.05,48.54,.46,.06,4.43,edge)
  // Seat both border strips on a single solid plinth.
  const junction=50.18
- b((westBay.wall-49)/2,.208,(junction+westBay.edge)/2,-49-westBay.wall,.416,westBay.edge-junction,stone)
+ b((westBay.wall-49)/2,.208,(junction+westBay.edge-.14)/2,-49-westBay.wall,.416,westBay.edge-.14-junction,stone)
  b(-49.1,.211,48.17,.22,.422,4.2,stone)
  block((westBay.wall-49)/2,westBay.edge-.09,-49-westBay.wall,.18)
  block(-49.1,48.17,.2,4.2)

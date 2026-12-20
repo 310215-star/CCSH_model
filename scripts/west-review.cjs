@@ -251,7 +251,23 @@ const cornerWalk=[0,[-65.9,47.8],[-66.2,48.25,'c17',1.91,-.18],
  [-66.91,50.46,'c1872',2.63,-.23],[-66.95,51.11,'c191',2.92,-.25],
  [-66.93,51.82,'c195',-2.99,-.18],[-66.64,52.44,'c20',-2.32,-.25],
  [-65.3,52.44],[-64.1,52.44],[-67,52.44],[-67,47.8]]
-const frames=process.argv.includes('--corner-walk')?[cornerWalk]:process.argv.includes('--turn-walk')?[turnWalk]:process.argv.includes('--mirror-turn')?mirrorTurn:process.argv.includes('--planter-walk')?[planterWalk]:process.argv.includes('--grade-walk')?[[0,[turnX,52.44],...sample(reverseKeys,'path').slice(0,29)],[0,...sample(streetKeys,'return')]]:process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+// Estimate longitudinal camera range from the upright corner in the source
+// frames (640px, estimated source focal length 532px). Keep the model at
+// 60 degrees and 1.65m. Use the same stations for both builds.
+const parallaxWalk=[0,[-66.9,52.76]]
+for(const [end,sign,x,top,seam,name] of [
+ [-56.41,1,215,111,171,'s255'],[-56.41,1,210,115,184,'s26'],
+ [-56.41,1,192,122,201,'s265'],[-53.35,1,148,135,238,'s29'],
+ [-53.35,-1,230,141,201,'s1135'],[-53.35,-1,245,140,209,'s114'],
+ [-53.35,-1,268,143,215,'s1145'],[-53.35,-1,350,131,218,'s1155']]){
+ const f=532,range=.712*f/(seam-top),u=end-sign*range
+ const v=52.76,eye=1.72-1.85*Math.max(0,(-49-u)/17.73)
+ const yaw=-sign*Math.PI/2+Math.atan((x-320)/f)+sign*Math.atan((v-51.665)/range)
+ const pitch=Math.atan((top-180)/f)+Math.atan((1.13-eye)/range)
+ parallaxWalk.push([u,v,name,yaw,pitch])
+}
+parallaxWalk.push([-66.9,52.76])
+const frames=process.argv.includes('--parallax-walk')?[parallaxWalk]:process.argv.includes('--corner-walk')?[cornerWalk]:process.argv.includes('--turn-walk')?[turnWalk]:process.argv.includes('--mirror-turn')?mirrorTurn:process.argv.includes('--planter-walk')?[planterWalk]:process.argv.includes('--grade-walk')?[[0,[turnX,52.44],...sample(reverseKeys,'path').slice(0,29)],[0,...sample(streetKeys,'return')]]:process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')]
 ]:process.argv.includes('--street')?[
@@ -267,6 +283,31 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swi
 try{
  const p=await browser.newPage({viewport:{width:640,height:360}})
  p.on("pageerror",e=>console.error(e.message));const root=process.cwd()+'/src';const src=fs.readFileSync(root+'/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ // Compare real post-cut paving transforms with the live walking surface.
+ window.pathSection=()=>{
+  const candidates=[...batches.values()].flat().map(([m])=>m.elements).filter(e=>
+   e[0]>.01&&e[5]>0&&e[10]>.01&&!e[2]&&!e[4]&&!e[6]&&!e[8]&&
+   e[12]+e[0]/2>-66.7&&e[12]-e[0]/2<-48.8&&e[14]+e[10]/2>51.66&&
+   e[14]-e[10]/2<53.6&&e[13]+e[5]/2<1)
+  const failures=[]
+  let count=0,overlaps=0
+  for(let i=0;i<357;i++)for(const v of [51.72,51.82,51.95,52.21,52.44,52.89,53.4]){
+   const u=-66.69+i*.05
+   if(u<-64&&v<51.84)continue
+   const h=walker.height(0,null,u,v)
+   const heights=[]
+   for(const e of candidates){
+    const a=(u-e[12])/e[0],b=(v-e[14])/e[10]
+    if(Math.abs(a)>=.5||Math.abs(b)>=.5)continue
+    const top=e[13]+e[5]/2+a*e[1]+b*e[9]
+    if(top>h-.15&&top<h+.3)heights.push(top)
+   }
+   if(!heights.some(t=>Math.abs(t-h)<.001)||heights.some(t=>t>h+.01))failures.push([u,v,h,heights])
+   if(heights.filter(t=>Math.abs(t-h)<.001).length>1)overlaps++
+   count++
+  }
+  return {count,overlaps,failures}
+ }
  window.shelfSection=()=>[...batches.values()].flat().map(([m,c])=>[...m.elements,c.getHexString()]).filter(m=>Math.abs(-56-m[12])<=Math.abs(m[0])/2&&Math.abs(47.8-m[14])<=Math.abs(m[10])/2&&m[13]>-1&&m[13]<4).map(m=>[...m.slice(12,15),m[0],m[5],m[10],m[16]])
  window.piers=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>Math.abs(m[12]+58)<=Math.abs(m[0])/2&&m[14]+m[10]/2>36.85&&m[14]-m[10]/2<41.72&&m[13]+m[5]/2>3.75&&m[13]-m[5]/2<5.5).map(m=>[12,13,14,0,5,10].map(i=>m[i].toFixed(3)).join(' '))
  import {relief} from './core/oblique.js'
@@ -334,6 +375,13 @@ try{
  await p.route('**/campus.js',q=>q.fulfill({body:js,contentType:'application/javascript'}))
  await p.goto('file://'+process.cwd()+'/index.html')
 
+ if(process.argv.includes('--path-section')){
+  const result=await p.evaluate(()=>window.pathSection())
+  fs.writeFileSync(folder+'section.json',JSON.stringify(result))
+  console.log(result.count,result.overlaps,result.failures.length,result.failures.slice(0,2))
+  if(result.failures.length||result.overlaps)throw Error("Path surface mismatch")
+  return
+ }
  if(process.argv.includes("--shelf-walk"))console.log(await p.evaluate(()=>window.shelfSection()))
  if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
  if(process.argv.includes('--corner-walk')||process.argv.includes('--fit-walk')||process.argv.includes('--drain-walk')||process.argv.includes('--shelf-walk')||process.argv.includes('--garage')||process.argv.includes('--bed-walk')||process.argv.includes('--road-walk'))await p.evaluate(()=>window.checkGate())

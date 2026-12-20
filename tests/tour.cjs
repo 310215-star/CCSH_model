@@ -148,9 +148,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
      !hit(x-2.2/14,.82,54.09)||hit(x+.07,.82,54.09)||!hit(x,.171,54.24))
      errors.push(['gate blade and cross ties',i])
    }
+   // The fence follows the sloping footpath. Query the sheared boxes
+   // in local coordinates, at the same heights relative to the paving.
+   const fenceBoxes=[...batches.values()].flat().map(([m])=>m.elements).filter(e=>
+    !e[2]&&!e[4]&&!e[6]&&!e[8]&&!e[9]&&Math.abs(e[14]-54.02)<e[10]/2)
+   const fenceHit=(u,h)=>fenceBoxes.some(e=>{
+    const dx=(u-e[12])/e[0],y=h+walker.height(0,null,u,52.44)-.07
+    return Math.abs(dx)<.5&&Math.abs(y-e[13]-dx*e[1])<e[5]/2
+   })
    if(!hit(-46.1,1.389,54.058)||hit(-46.1,1.94,54.09)||
-      !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||
-      hit(-52.425,1.36,54.02)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
+      !fenceHit(-49.63,1.26)||!fenceHit(-52.42,.63)||
+      fenceHit(-52.425,1.36)||!fenceHit(-52.514,1.36)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
    if(!hit(-53.12,.77,47.5)||!hit(-53.05,.866,48.14)||!hit(-53.05,1.226,48.69)||
       !hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
    // 100416 00:44–47. The tray crosses the bay below a beam and

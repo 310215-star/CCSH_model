@@ -86,7 +86,7 @@ const {edge,planterEnd,wall,drain}=westBay
 const face=bed.map(([m])=>m.elements).filter(e=>Math.abs(e[14]-edge+.1)<.001&&e[0]>3&&e[5]>.5)
 assert.equal(face.length,1)
 assert.equal(face[0][1],0)
-assert.ok(Math.abs(face[0][13]+face[0][5]/2-1.06)<1e-6)
+assert.ok(Math.abs(face[0][13]+face[0][5]/2-1.13)<1e-6)
 const panels=bed.filter(([,c])=>c===0x898680)
 assert.equal(panels.length,4)
 for(const [m] of panels){
@@ -100,4 +100,16 @@ for(const [m] of panels){
 }
 const at=x=>walker.height(0,null,x,52.44)
 assert.ok(at(planterEnd)<at(drain)&&at(drain)<at(wall))
-assert.ok(Math.abs(at(wall)-.07)<1e-6)
+assert.ok(Math.abs(at(wall)+.384)<.002)
+assert.ok(Math.abs(at(-49)-.07)<1e-6)
+const terrace=navigation({westShift:0,elevation:()=>.416})
+for(let i=0;i<100;i++){
+ const x=wall+(-49-wall)*(i+.5)/100
+ const path=walker.height(0,null,x,52.44)
+ for(const v of [51.2,edge-.03,edge])assert.ok(Math.abs(terrace.height(0,null,x,v)-.416)<1e-6)
+ const sections=bed.map(([m])=>m.elements).filter(e=>Math.abs(e[14]-edge+.07)<.001&&Math.abs(e[12]-x)<e[0]/2)
+ assert.equal(sections.length,1)
+ const e=sections[0],bottom=e[13]-e[5]/2
+ assert.ok(bottom<path&&bottom>path-.125)
+ assert.ok(Math.abs(e[13]+e[5]/2-.343)<.0001)
+}

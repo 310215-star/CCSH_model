@@ -193,19 +193,19 @@ for(let at=23;at<=39.67;at+=.02){
 }
 const roof=[]
 // Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
-const sampleX=[-60.62,-58,-55.45,-54.75,-53.61],bedSamples=[]
+const sampleX=[-60.62,-58,-55.45,-54.75,-53.61,-53.4,-52,-50,-49.1],bedSamples=[]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
  for(let i=0;i<a.length;i+=16){
-  if(Math.abs(a[i+5]-.23)<.001&&a[i+13]>4.9){
-   for(const x of sampleX){
+  if(Math.abs(a[i+5]-.23)<.001&&a[i+13]>4.6){
+   for(const z of [51,51.63,51.74])for(const x of sampleX){
     const delta=-3.56-x-a[i+14]
-    if(Math.abs(delta)>=a[i+10]/2||Math.abs(51-40.8-a[i+12])>=a[i]/2)continue
+    if(Math.abs(delta)>=a[i+10]/2||Math.abs(z-40.8-a[i+12])>=a[i]/2)continue
     const top=a[i+13]+a[i+5]/2+delta*a[i+9]/a[i+10]-6.2
-    const slope=-1.85*(-53.35-x)/(-53.35-r.exports.portalX-2.57)
+    const slope=z===51&&x>=-53.35?0:-1.85*(-49-x)/(-49-r.exports.portalX-2.57)
     assert.ok(Math.abs(top-slope+.055)<.001,'garage roof at planter '+x)
-    bedSamples.push(x)
+    bedSamples.push([x,z])
    }
    for(const x of sampleX)if(x<bike.end&&Math.abs(-3.56-x-a[i+14])<a[i+10]/2)
     for(const z of [46.07,49.46])assert.ok(Math.abs(z-40.8-a[i+12])>=a[i]/2,'roof over slot or hedge '+x)
@@ -214,7 +214,7 @@ m.exports.garage().traverse(mesh=>{
    roof.push(a.slice(i,i+16))
  }
 })
-assert.deepEqual(bedSamples.sort(),sampleX.slice().sort())
+assert.deepEqual(bedSamples.sort(),sampleX.flatMap(x=>[[x,51],[x,51.63],[x,51.74]]).sort())
 for(let z=31.81;z<37.35;z+=.025){
  const parts=roof.filter(t=>Math.abs(z-40.8-t[12])<t[0]/2)
  assert.equal(parts.length,1,'overlapping roof '+z)
@@ -275,7 +275,7 @@ assert.ok(cheek(westBay.planterEnd+.08))
 assert.ok(!cheek(westBay.wall-.08))
 const fall=transforms[streetParts.indexOf(lip)].elements[1]
 assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
-assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===1.38))
+assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&Math.abs(y+h/2-1.13)<1e-5&&y-h/2<-.6))
 assert.ok(westBay.rampPier>westBay.mirrorBase.end)
 assert.ok(Math.abs(approach+.26-westBay.portal-7.4)<1e-6)
 assert.ok(westBay.west-westBay.drain>1.3&&westBay.west-westBay.drain<1.6)

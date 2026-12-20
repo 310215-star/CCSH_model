@@ -64,16 +64,21 @@ export function garage(){
  const cheek=new T.ExtrudeGeometry(revealProfile,{depth:.08,bevelEnabled:false})
  for(const offset of [lo-.08,hi])part(0,0,offset,1,1,1,gray,cheek)
  part((join+11)/2,6.03,(lo+hi)/2,11-join,.23,hi-lo,gray)
- for(const [a,b] of [[east,lo],[hi,l]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ // Keep the slab under the tiles horizontal. Only the strip beyond
+ // the exposed plinth descends with the path.
+ const curb=westBay.groundCut-40.8,crest=-3.56-westBay.pathCrest
+ for(const [a,b] of [[east,lo],[hi,crest]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ const terrace=-3.56-westBay.wall
+ part((curb-6)/2,6.03,(crest+terrace)/2,curb+6,.23,terrace-crest,gray)
  // Stop the deck behind the slotted wall and the recessed planter,
  // not at the kerbs. Otherwise its edge hangs over both lower reveals.
  const slotBack=ramps[0].z-40.8-ramps[0].half-.57
  const bedBack=ramps[0].z-40.8+ramps[0].half+.86
  // The edge below the south planter descends to the street together
  // with its paving. Leaving this slab flat exposes it above the soil.
- function planterDeck(a,b){
+ function planterDeck(a,b,inner=bedBack){
   const y0=westGrade(-3.56-a,51),y1=westGrade(-3.56-b,51)
-  const deck=part((bedBack+11)/2,6.03+(y0+y1)/2,(a+b)/2,11-bedBack,.23,b-a,gray)
+  const deck=part((inner+11)/2,6.03+(y0+y1)/2,(a+b)/2,11-inner,.23,b-a,gray)
   deck.elements[9]=y1-y0
  }
  for(const [a,b] of [[h,carRoof],[carRoof,west]]){
@@ -88,8 +93,8 @@ export function garage(){
   part((a+end)/2,6.03,(l+stop)/2,end-a,.23,stop-l,gray)
  }
  part((s+slotBack)/2,6.03,(drain+h)/2,slotBack-s,.23,h-drain,gray)
- const terrace=-3.56-westBay.wall
- part((bedBack+11)/2,6.03,(l+terrace)/2,11-bedBack,.23,terrace-l,gray)
+ part((bedBack-6)/2,6.03,(l+terrace)/2,bedBack+6,.23,l-terrace,gray)
+ planterDeck(crest,terrace,curb)
  planterDeck(terrace,drain)
  planterDeck(drain,h)
  for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)

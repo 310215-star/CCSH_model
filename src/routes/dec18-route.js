@@ -300,7 +300,12 @@ export function railLean(k,x,z,yaw,pitch){
   (Math.cos(yaw)-.42)/.53,(-pitch-.33)/.58)
  return .16*Math.max(0,fade)
 }
-export function tourHeight(k,x,z){return surface(k,x,z)}
+export function tourHeight(k,x,z){
+ // The outside edge of the apron continues beyond the centre of the
+ // walkable strip. Use its physical pitch without widening collision bounds.
+ if(k===0&&x>=westBay.pathCrest&&x<=-43.89&&z>=apronTop&&z<52.2)return sideGrade(z)
+ return surface(k,x,z)
+}
 export function tourMove(k,x,z,u,v){
  if(k>=2&&galleryBlocked(u,v))return false
  const {foot,top,exit,z:axis}=siweiStair
@@ -643,7 +648,8 @@ export function buildTour(b,scene){
  }
  westFence(b,stone,metal,grey,white)
  // 162848 01:10.45. The raised edge drops directly to the lane.
- slab(-62.36,-49,50.56,51.84,.07,stone,.07)
+ slab(westBay.mirrorBase.end,westBay.planterEnd,50.56,51.84,.07,stone,.07)
+ slab(westBay.planterEnd,westBay.pathCrest,westBay.edge,51.84,.07,stone,.07)
  // 100416 00:02–05. Bikes face the aisle from the recess opposite
  // the hydrant, beyond the solid entry wall. Keep both wheels in the bay.
  const tyre=new TorusGeometry(.305,.028,6,24),rubber=new MeshStandardMaterial({color:0x21262a})
