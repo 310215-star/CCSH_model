@@ -354,7 +354,26 @@ for(const z of [38.865,42.735,47.5]){
 }
 for(let z=49.52;z<52.68;z+=.045)
  assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-west-.28)<w/2&&Math.abs(y-1.3)<h/2&&Math.abs(z-v)<d/2))
-assert.equal(walls.filter(([,z])=>z===54.52).length,2)
+// 140232 shows one seat before the straight fins. 140236 shows two beyond.
+assert.equal(walls.filter(([,z])=>z===54.52).length,3)
+const fence={}
+new Function('module',require('esbuild').buildSync({
+ entryPoints:['src/environment/west-fence.js'],bundle:true,format:'cjs',write:false
+}).outputFiles[0].text)(fence)
+const screen=[]
+fence.exports.westFence((...args)=>screen.push(args))
+const covered=(u,v)=>screen.some(([x,y,z,w,h])=>Math.abs(x-u)<w/2&&Math.abs(y-v)<h/2)
+const openings=fence.exports.fenceBays.filter(b=>b.count)
+assert.equal(openings.length,2)
+for(const [i,{left,right,count}] of openings.entries()){
+ const pitch=(right-left)/(count+1)
+ for(let n=1;n<=count;n++){
+  assert.ok(covered(left+n*pitch,1.25))
+  const gap=left+(n-.5)*pitch
+  assert.ok(!covered(gap,1.25))
+  assert.equal(covered(gap,.6),i===1)
+ }
+}
 assert.ok(!walls.some(([x,z,w,d])=>x-w/2<west&&z+d/2>54.8))
 // Rounded return at the inside of the street corner.
 assert.equal(r.exports.entryFree(0,-68.59,53.45),false)

@@ -1,7 +1,8 @@
 import {portalClear} from '../buildings/parking/portal.js'
 import {buildWestSill,westSill} from '../environment/west-sill.js'
 import {westGate} from '../environment/west-gate.js'
-import {westBay,cornerArc} from '../environment/west-bay.js'
+import {westFence} from '../environment/west-fence.js'
+import {westBay} from '../environment/west-bay.js'
 import {sideGrade,apronTop,apronFoot,returnCap} from './west-link.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {xinyiDeck} from './east-route.js'
@@ -640,33 +641,7 @@ export function buildTour(b,scene){
   slab(westGalleryEnd,11.74,-29.4,-26.51,study[k],xinyiFloor)
   studyGallery(b,study[k],scene)
  }
- // Outer fence was removed by the old lane cut. Its repeating fins
- // and low pipe continue alongside the walk, outside the camera path.
- const fenceStart=cornerArc.x
- const fenceLen=-48.62-fenceStart
- const fenceMid=fenceStart+fenceLen/2
- b(fenceMid,.246,53.99,fenceLen,.35,.252,stone)
- // Long solid panels alternate with see-through fins in the return shot.
- const fencePitch=2.54,gateSillStart=-52.8
- for(let i=0;fenceStart+i*fencePitch<gateSillStart;i++){
-  const start=fenceStart+i*fencePitch
-  const width=Math.min(fencePitch,gateSillStart-start)
-  if(i%2===0){
-   b(start+width/2,1.285,54.02,width,1.73,.28,stone)
-  }else{
-   for(let j=1;j<9;j++)b(start+j*width/9,1.27,54.02,.145,1.7,.24,stone)
-   for(const h of [.78,1.18,1.58])b(start+width/2,h,53.90,width,.014,.015,metal)
-  }
- }
- for(const h of [.174,.229])b(fenceMid,h,53.81,fenceLen,.03,.033,metal)
- for(let j=0;j*1.47<fenceLen;j++)b(fenceStart+.55+j*1.47,.20,53.8,.041,.109,.06,grey)
- // 100416 00:21–31. Transverse joints continue through the former mesh seam.
- for(let j=0;j*1.86<fenceLen;j++)b(fenceStart+.6+j*1.86,.072,52.86,.012,.005,1.98,0x79746c)
- for(let i=0;i*2.54<fenceLen-4.6;i++){
-  const x=fenceStart+.2+i*2.54
-  b(x,1.12,53.96,.36,2.12,.32,stone)
-  b(x,2.195,53.96,.39,.055,.36,stone)
- }
+ westFence(b,stone,metal,grey,white)
  // 162848 01:10.45. The raised edge drops directly to the lane.
  slab(-62.36,-49,50.56,51.84,.07,stone,.07)
  // 100416 00:02–05. Bikes face the aisle from the recess opposite
@@ -725,12 +700,6 @@ export function buildTour(b,scene){
  for(const z of [50.2,51.1,52.18])b(-43.93,sideGrade(z)+.847,z,.24,.037,.037,metal)
  line(-44.04,.917,52.38,-43.82,.917,52.38,.043,metal)
  for(const y of [.67,.89])b(-43.83,y,54.407,.18,.034,.08,metal)
- // 170957 00:58. Short fins over a sill, then an inset panel
- // immediately west of the gate. Retain the lower pipe along the path.
- wall(-52.8,-50.35,53.88,54.2,.42,.31,stone)
- slab(-52.8,-50.35,53.86,54.23,.78,white,.05)
- for(let i=0;i<13;i++)b(-52.71+.19*i,1.265,54.02,.103,.97,.11,0x464646)
- b(-51.575,1.73,54.02,2.45,.04,.05,metal)
  wall(-50.35,-48.73,53.9,54.2,.42,1.33,0x85847b)
  for(const x of [-50.32,-48.8])wall(x-.076,x+.076,53.81,54.24,.42,1.43,stone)
  for(const y of [.506,1.73])b(-49.56,y,53.88,1.52,.057,.063,0x636259)

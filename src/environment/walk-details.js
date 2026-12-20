@@ -77,9 +77,6 @@ export function streetWalk(b,block){
  // passage cut. Keep this collider on the outer edge of the new path.
  block(-57.39,54.01,17.1,.22)
 
- // Narrow planted strip, enclosing bars and the drain at the turn.
- b(-54.8,.065,53.96,22.4,.12,1.93,0x61533e)
- for(let i=0;i<22;i++)b(-65.4+i*.68,.38,53.53,.74,.62,.86,0x54694a)
  // The only sliding gate is outside the low path in buildTour.
  // Recessed windows and doors between the piers, with high transoms.
  for(let i=0;i<7;i++){

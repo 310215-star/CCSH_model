@@ -1,3 +1,4 @@
+import {seats} from './west-fence.js'
 import {carDoors,jambs,head,soffit} from '../buildings/parking/portal.js'
 import {westBay,cornerArc} from './west-bay.js'
 // 140308, 140322. The kerb, tactile paving and driveway follow the
@@ -34,8 +35,8 @@ export function southwest(box,block){
  box(x+.97,soffit+.09,47.5,1.94,.18,2.24,stone)
  for(const z of [46.65,48.35])box(x+1.08,soffit-.11,z,1.72,.22,.22,stone)
  box(x+1.08,soffit-.025,47.5,1.18,.05,.09,0xe6dfca)
- // 140232, 140236. Two short seats on the south face of the fence.
- for(const x of [cornerArc.x+1.25,cornerArc.x+6.35]){
+ // 140232, 140236. Short seats on the south face of the fence.
+ for(const x of seats){
   box(x,.46,54.52,1.74,.14,.52,trim)
   for(const side of [-1,1])box(x+side*.55,.21,54.52,.32,.36,.47,stone)
   block(x,54.52,1.74,.52)
