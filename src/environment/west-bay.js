@@ -1,3 +1,4 @@
+import {IcosahedronGeometry} from 'three'
 // Local layout fitted to 170957 01:51–02:04, 100416 00:20–40 and
 // 162848 01:10–28. Tile pitch and walking speed are estimates.
 const tile=.35, wall=-53.35, pier=.52
@@ -58,36 +59,70 @@ export function streetBay(b,block){
  for(const x of [l+.08,r-.08])b(x,.75,49.29,.16,.22,.19,concrete)
  for(let i=0;i<=24;i++)b(l+(r-l)*i/24,2.09,49.29,.073,1.66,.15,0x777268)
  for(let j=0;j<=10;j++)span(l,r,1.26+.166*j,49.29,.064,.15,0x777268)
- // Raised planter and lower bed terminate at the mirror plinth.
- for(const [l,r,top,front] of [[planterEnd,wall,1.06,edge],[mirror+.91,planterEnd,.28,51.64]]){
-  const rear=top<.5?49.49:49.38,depth=front-rear
-  if(top>.5){
-   span(l,r,.24,front-.16,.48,.27,0x787670)
-   const w=(r-l)/4
-   for(let i=0;i<4;i++)span(l+i*w+.009,l+(i+1)*w-.009,.25,front-.028,.42,.056,0x898680)
-   span(l,r,.756,front-.1,.57,.2,concrete)
-  }else span(l,r,top/2,front-.1,top,.2,concrete)
-  span(l,r,top,front-.1,.045,.2,cap)
-  // Step the soil back at the ramp so it cannot protrude over the lower bed.
-  const soilStart=top<.5?drain:l+.16
-  span(soilStart,r-.16,top-.11,(rear+front-.2)/2,.16,depth-.2,soil)
-  if(top<.5)span(l+.16,drain,top-.11,(50.21+front-.2)/2,.16,front-.2-50.21,soil)
-  for(const x of [l+.08,r-.08])b(x,top/2,(front+rear)/2,.16,top,depth,concrete)
-  block((l+r)/2,(front+rear)/2,r-l,depth)
-  for(let i=0;i<(r-l-.48)/.22;i++){
-   const x=l+.26+i*.22
-   if(top>.5)for(let j=0;j<5;j++){
-    const [m]=b(x,top+.22+.11*Math.sin(i),rear+.54,.048,.56,.055,i%3?0x58713f:0x805743)
-    m.elements[4]=.37*Math.cos(j*2.4)
-    m.elements[6]=.34*Math.sin(j*2.4)
-   }
-   for(let j=0;j<4;j++){
-    // The sunken ramp bed owns the rear edge beyond its south post.
-    if(x<drain&&j<2)continue
-    const z=rear+.13+(depth-.5)*j/3
-    b(x,top+.07+.045*Math.sin(i*3+j),z,.248,.26,.34,[0x506e39,0x638440,0x465e38][(j+i)%3])
-    if(j===1)b(x,top+.24,z,.12,.16,.13,i%4?0x799352:0x9e615a)
-   }
+ streetPlanters(b,block,span,concrete,cap,soil)
+}
+
+function streetPlanters(b,block,span,concrete,cap,soil){
+ // 162848 01:21 and 100416 00:26. A tapered kerb meets the
+ // exposed end face. The high wall follows the red platform joint.
+ const clump=new IcosahedronGeometry(1,1)
+ const l=mirror+.91,r=planterEnd,front=edge-.16,rear=49.49
+ const lip=x=>.36-.265*(x-l)/(r-l)
+ const slope=(a,c,z,d,offset,h,color)=>{
+  const [m]=b((a+c)/2,lip((a+c)/2)+offset,z,c-a,h,d,color)
+  m.elements[1]=lip(c)-lip(a)
+ }
+ slope(l,r,front-.1,.2,-.175,.35,concrete)
+ slope(l,r,front-.1,.2,.002,.02,cap)
+ // Recess the soil clear of the ramp retaining wall and the upper bay.
+ for(const [a,c,z] of [[l,drain,50.21],[drain,r,rear]]){
+  slope(a,c,(z+front-.21)/2,front-.21-z,-.148,.18,soil)
+ }
+ block((l+r)/2,(rear+front)/2,r-l,front-rear)
+ for(let i=0;i<Math.floor((r-l)/.23);i++){
+  const x=l+.13+i*.23
+  for(let j=0;j<4;j++){
+   const z=front-.43-j*.38
+   if(x<drain&&z<50.4)continue
+   const phase=7.16*i+13.61*j
+   b(x+.023*Math.sin(phase),lip(x)+.055+.045*Math.sin(phase),z+.039*Math.cos(phase),.192+.018*Math.cos(phase),.168,.229,
+    [0x506e39,0x698748,0x405e35,0x789346][(i*3+j*7+Math.floor(i/4))%4],clump)
+  }
+ }
+ const joint=.418,top=1.06,depth=edge-49.38
+ const base=0x837f76
+ span(r,wall,joint/2,edge-.165,joint,.25,base)
+ const w=(wall-r)/4
+ for(let i=0;i<4;i++)span(r+i*w+.006,r+(i+1)*w-.006,joint/2,edge-.024,joint,.048,0x898680)
+ span(r,wall,joint+.012,edge-.1,.024,.18,base)
+ span(r,wall,(joint+.024+top)/2,edge-.1,top-joint-.024,.2,concrete)
+ for(const x of [r+.089,wall-.089]){
+  b(x,joint/2,edge-(depth+.29)/2,.178,joint,depth-.29,base)
+  // 170957 01:54 shows the narrow end of the wall at the tiled edge.
+  if(x<wall-.2)b(x,(joint+top)/2,edge-(depth+.2)/2,.178,top-joint,depth-.2,concrete)
+ }
+ b(r-.011,.531,edge-.34,.026,.92,.026,0xb3964b)
+ span(r+.18,wall-.18,.255,edge-(depth+.2)/2,.19,depth-.2,soil)
+ block((r+wall)/2,edge-depth/2,wall-r,depth)
+ // Sparse flowering shoots and two taller clusters of strap leaves.
+ for(let i=0;i<14;i++){
+  const x=r+.32+(i%7)*.395,z=edge-.52-Math.floor(i/7)*.62
+  if(i===1||i===5||i===7||i===13)continue
+  const y=.927+.13*Math.sin(5*i)
+  b(x,(.35+y)/2,z,.023,y-.35,.023,0x635e3c)
+  b(x,.55,z,.215,.255,.244,0x486532,clump)
+  b(x,y,z,.19,.244,.216,i%2?0x60813c:0x728c46,clump)
+  if(i%3===1)b(x,y+.23,z,.049,.052,.055,0xa44e88,clump)
+ }
+ for(const x of [r+.53,wall-.64]){
+  b(x,.895,49.94,.034,1.09,.034,base)
+  for(let i=0;i<16;i++){
+   const dx=.29*Math.cos(i*2.4),dz=.29*Math.sin(i*2.4),dy=.21*Math.sin(i*1.6)
+   const [m]=b(x+dx/2,1.44+dy/2,49.94+dz/2,.028,dy,.028,i%3?0x82594b:0x647644,clump)
+   m.elements[4]=dx/2
+   m.elements[6]=dz/2
+   m.elements[5]=Math.max(.012,Math.abs(dy)/2)
+   if(dy<0){m.elements[4]*=-1;m.elements[6]*=-1}
   }
  }
 }

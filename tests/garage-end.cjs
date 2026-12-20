@@ -233,17 +233,26 @@ const street={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({
  stdin:{contents:"export {streetBay,westBay} from './src/environment/west-bay.js'; export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
-const kerbs=[],streetParts=[]
-for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);return [new street.exports.Matrix4()]},(...args)=>kerbs.push(args))
+const kerbs=[],streetParts=[],transforms=[]
+for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);const m=new street.exports.Matrix4();transforms.push(m);return [m]},(...args)=>kerbs.push(args))
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
 const {pavingHeight,westBay}=street.exports
 // 170957 01:59, finite stretch of greenery from tall planter to mirror plinth.
 const hedgeLength=westBay.planterEnd-(westBay.mirror+.91)
 assert.ok(hedgeLength>=4.63&&hedgeLength<=8.90)
 for(let x=westBay.mirror+1.08;x<westBay.planterEnd-.25;x+=.15){
- assert.ok(streetParts.some(([u,y,z,w,h])=>Math.abs(u-x)<=w/2&&z>50.8&&z<51.4&&y>.29&&h===.26),'missing hedge near '+x)
+ assert.ok(streetParts.some(([u,y,z,w,h,,color,g])=>g?.isBufferGeometry&&Math.abs(u-x)<=w*.85&&z>50.8&&z<51.4&&y>.11&&h===.168),'missing hedge near '+x)
  assert.ok(!obstructed(x,52.44))
 }
+const lip=streetParts.find(([,y,z,w,h])=>Math.abs(w-hedgeLength)<1e-6&&h===.02&&z>51)
+assert.ok(lip)
+// A tall return only on the hedge side. The tile-side cheek ends at floor level.
+const cheek=x=>streetParts.some(([u,y,z,w,h,d])=>Math.abs(x-u)<w/2&&Math.abs(z-51)<d/2&&Math.abs(y-.78)<h/2)
+assert.ok(cheek(westBay.planterEnd+.08))
+assert.ok(!cheek(westBay.wall-.08))
+const fall=transforms[streetParts.indexOf(lip)].elements[1]
+assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
+assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===.92))
 assert.ok(Math.abs(westBay.rampPier-westBay.pier/2-(westBay.mirror+.91))<1e-6)
 assert.ok(westBay.drain<westBay.outer-westBay.pier)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
