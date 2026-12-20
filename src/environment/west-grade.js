@@ -1,8 +1,8 @@
 import {Matrix4,Vector3} from 'three'
-import {westBay,terraceParts,streetDrop,pathGrade} from './west-bay.js'
+import {westBay,terraceParts,streetDrop,pathGrade,turningGrade} from './west-bay.js'
 // Survey datum relative to the campus. The level street pad and the B1
 // drain are separate anchors. 100416 00:08–15, see west344-fit.py.
-const {padStart,drain,wall}=westBay
+const {padStart,walkStart,drain,wall}=westBay
 export {streetDrop}
 const clamp=t=>Math.min(1,Math.max(0,t))
 // Outside the west retaining wall the approach descends gradually along
@@ -13,8 +13,10 @@ export function westGrade(x,z){
  if(x<wallFace)return -streetDrop*clamp((z-streetNorth)/(z1-streetNorth))
  // The pedestrian path continues uphill alongside the tall planter
  // until the red plinth. The grate is only a datum for the vehicle lanes.
+ if(x>walkStart&&x<padStart&&z>=49.5&&z<51.84)return turningGrade(x,z)
  if(z>=pathBack)return pathGrade(x)
- return -streetDrop*clamp((drain-x)/(drain-padStart))*clamp((z-z0)/(z1-z0))
+ const crest=z<45.78?walkStart:padStart
+ return -streetDrop*clamp((drain-x)/(drain-crest))*clamp((z-z0)/(z1-z0))
 }
 export function siteOffset(x,y,z){
  if(x>=(z>=pathBack?wall:drain)||z<=(x<wallFace?streetNorth:z0))return 0
@@ -47,8 +49,8 @@ export function applyWestGrade(batches,scene){
     continue
    }
    if(x>=-59.36&&z<=45.6&&y-h/2>=.3)continue
-   const xs=cuts(x-w/2,x+w/2,[wallFace,padStart,drain,wall])
-   const zs=cuts(z-d/2,z+d/2,[streetNorth,z0,z1,pathBack])
+   const xs=cuts(x-w/2,x+w/2,[wallFace,walkStart,padStart,drain,wall])
+   const zs=cuts(z-d/2,z+d/2,[streetNorth,z0,z1,45.78,pathBack])
    for(let a=1;a<xs.length;a++)for(let b=1;b<zs.length;b++){
     const l=xs[a-1],r=xs[a],n=zs[b-1],s=zs[b],u=(l+r)/2,v=(n+s)/2
     const dy=siteOffset(u,y,v),dx=u<wallFace?0:siteOffset(r,y,v)-siteOffset(l,y,v),dz=n>=z1?0:siteOffset(u,y,s)-siteOffset(u,y,n)
@@ -67,7 +69,7 @@ export function applyWestGrade(batches,scene){
    // The B2 slab crosses both grade breaks. Bake the top edge at the
    // exact break coordinates, preserving the original stripe spacing.
    const {lo,hi}=obj.userData.driveSurface
-   const stations=cuts(lo,hi,[padStart,drain])
+   const stations=cuts(lo,hi,[z<45.78?walkStart:padStart,drain])
    const pos=obj.geometry.attributes.position
    const halfWidth=obj.geometry.parameters.width/2
    obj.updateMatrix()

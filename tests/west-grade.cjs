@@ -5,15 +5,35 @@ const {outputFiles}=require('esbuild').buildSync({stdin:{resolveDir:process.cwd(
  export {entranceGeometry,ramps} from './src/buildings/parking/vehicle-entry.js'
  export {streetBay,westBay} from './src/environment/west-bay.js'
  export {navigation} from './src/core/navigation.js'
- export {Scene,Raycaster,Vector3,Matrix4} from 'three'
+ export {Mesh,Scene,Raycaster,Vector3,Matrix4} from 'three'
 `},platform:'node',bundle:true,write:false,format:'cjs'})
 new Function('module','document',outputFiles[0].text)(api,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){}})})})
 const {applyWestGrade,streetDrop,entranceGeometry,ramps,navigation,Scene,Raycaster,Vector3,Matrix4}=api.exports
 const scene=new Scene(),walker=navigation({westShift:0,elevation:()=>0})
-entranceGeometry(scene,()=>[new Matrix4()],()=>{})
+let turn
+const patches=[]
+entranceGeometry(scene,(x,y,z,w,h,d,c,g)=>{
+ const item=[new Matrix4().makeScale(w,h,d).setPosition(x,y,z),c]
+ if(g&&Math.abs(z-50.67)<1e-5&&Math.abs(d-2.34)<.001){
+  patches.push(item)
+  turn=new api.exports.Mesh(g)
+  turn.matrixAutoUpdate=false
+  turn.matrix=item[0]
+  scene.add(turn)
+ }
+ return item
+},()=>{})
 const sidewalk=[[new Matrix4().makeScale(20.75,.16,2.03).setPosition(-56.275,-.01,52.855)]]
-applyWestGrade(new Map([[null,sidewalk]]),scene)
+applyWestGrade(new Map([[null,sidewalk],['turn',patches]]),scene)
 scene.updateMatrixWorld(true)
+assert.equal(patches.length,1)
+const landing=navigation({westShift:0,elevation:()=>.07})
+for(let i=0;i<20;i++)for(let j=0;j<20;j++){
+ const {walkStart,padStart}=api.exports.westBay
+ const x=walkStart+(padStart-walkStart)*(i+.5)/20,z=49.5+2.34*(j+.5)/20
+ const hit=new Raycaster(new Vector3(x,3,z),new Vector3(0,-1,0)).intersectObject(turn,false)[0]
+ assert.ok(hit&&Math.abs(hit.point.y-landing.height(0,null,x,z))<1e-6,`turn ${x},${z}: ${hit?.point.y} vs ${landing.height(0,null,x,z)}`)
+}
 const slabs=scene.children.filter(m=>m.userData.driveSurface&&m.geometry.parameters.height===.16)
 let samples=0,maxError=0
 for(const r of ramps){

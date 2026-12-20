@@ -154,7 +154,7 @@ function flight(k,x,z,dx,dz,w,a,b,count,c){
  runs.push({x,z,dx,dz,w,a,b,count,c,length,ex,ez})
 }
 // 00:37–01:48. Stair enters from the side of the ground link.
-flat(0,westBay.portal+2.65,-45.9,51.84,53.87,.07,0x9c9990,[westBay.portal+2.61,-45.95,52.2,53.53])
+flat(0,westBay.walkStart,-45.9,51.84,53.87,.07,0x9c9990,[westBay.portal+2.61,-45.95,52.2,53.53])
 flat(0,-45.9,-43.61,51.84,53.87,.07,0x9c9990,[-45.95,-43.89,51.84,53.53])
 rect(0,-48.25,-43.89,50.7,apronFoot,(_,z)=>sideGrade(z))
 flat(0,-48.25,-43.61,53.87,54.6,.07,0x9c9990,[-48,-43.89,53.53,53.95])

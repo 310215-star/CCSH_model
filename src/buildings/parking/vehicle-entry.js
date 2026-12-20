@@ -1,5 +1,5 @@
 import {bays,bikeDoor,jambs,head,portalClear} from './portal.js'
-import {westBay,cornerArc} from '../../environment/west-bay.js'
+import {westBay,cornerArc,turningGrade,terraceParts} from '../../environment/west-bay.js'
 import * as T from 'three'
 
 // World metres. 162848 01:27–01:46 shows the narrow ramp, drain and
@@ -8,7 +8,7 @@ import * as T from 'three'
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
 const carLip=portalX+1.5
-const padStart=westBay.padStart,padEnd=westBay.mirror+.91
+const {walkStart,padStart}=westBay,padEnd=westBay.mirror+.91
 // 162848 01:41.25. The worn apron precedes the two steel grates.
 export const bikeDrain={apron:.14,depth:.28,half:1.18}
 function thresholdDrain(b,x,y,z){
@@ -112,7 +112,7 @@ export function entranceGeometry(scene,b,block){
    return
   }
   const dy=rampY(r,x2)-rampY(r,x1),angle=Math.atan2(dy,x2-x1)
-  const segments=1+[padStart,westBay.drain].filter(x=>x1<x&&x<x2).length
+  const segments=1+[r.level===-2?walkStart:padStart,westBay.drain].filter(x=>x1<x&&x<x2).length
   const mesh=new T.Mesh(new T.BoxGeometry(Math.hypot(x2-x1,dy),height,width,segments),
     new T.MeshStandardMaterial({color,roughness:.87}))
   mesh.userData.driveSurface={lo:x1,hi:x2}
@@ -440,11 +440,23 @@ export function entranceGeometry(scene,b,block){
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
  // 170957 02:03. The mirror is on the inside of the two right turns.
- b((portalX+1.40),.035,51.72,2.34,.07,4.44,grey)
- const [threshold]=b((portalX+1.44),0,49.15,2.42,.07,.7,grey)
+ const entryEdge=portalX+.23,apron=padStart-entryEdge
+ b((entryEdge+walkStart)/2,.035,51.72,walkStart-entryEdge,.07,4.44,grey)
+ const turn=new T.BoxGeometry()
+ const vertices=turn.attributes.position
+ for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i)>0?padStart:walkStart,z=vertices.getZ(i)>0?51.84:49.5
+  vertices.setY(i,(vertices.getY(i)>0?.07:0)+turningGrade(x,z))
+ }
+ turn.computeVertexNormals()
+ const [patch]=b((walkStart+padStart)/2,0,50.67,padStart-walkStart,1,2.34,grey,turn)
+ terraceParts.add(patch)
+ const [threshold]=b((entryEdge+padStart)/2,0,49.15,apron,.07,.7,grey)
  threshold.elements[9]=.07
- b((portalX+1.44),.073,49.56,1.94,.015,.31,0x443f38)
- for(let j=0;j<44;j++)b((portalX+0.51)+j*.043,.088,49.56,.018,.019,.3,steel)
+ const grateStart=portalX+.51,grateEnd=padStart-.16
+ const bars=Math.round((grateEnd-grateStart)/.043)
+ b((grateStart+grateEnd)/2,.073,49.56,grateEnd-grateStart,.015,.31,0x443f38)
+ for(let j=0;j<bars;j++)b(grateStart+(j+.5)*(grateEnd-grateStart)/bars,.088,49.56,.018,.019,.3,steel)
  // 140322. The outer cheek ties into the end jamb below the lintel.
  // Keep the grating and dark personnel door clear on the inner side.
  b(portalX+.205,1.145,49.87,.36,2.29,.72,grey)
@@ -480,8 +492,8 @@ export function entranceGeometry(scene,b,block){
  block(padX,50.85,padEnd-padStart,1.48)
  b(padX,.18,50.85,padEnd-padStart,.36,1.48,grey)
  const round=new T.CylinderGeometry(1,1,1,24)
- b((portalX+2.62),.081,51.67,.42,.025,.288,steel)
- for(let j=0;j<10;j++)b((portalX+2.44)+j*.04,.097,51.67,.017,.008,.281,grey)
+ b(padStart+.3,.371,51.33,.42,.025,.288,steel)
+ for(let j=0;j<10;j++)b(padStart+.12+j*.04,.387,51.33,.017,.008,.281,grey)
  // Low, elongated painted anchor pad and the bolted steel shoe.
  b(westBay.mirror,.401,50.7,.51,.094,.77,0x91afca,round)
  b(westBay.mirror,.481,50.7,.17,.07,.17,0x536478,round)
@@ -507,7 +519,7 @@ export function entranceGeometry(scene,b,block){
  b(edge-.11,1.065,plane+.043,.062,.18,.032,steel)
  b(edge-.17,1.055,plane+.084,.17,.021,.025,0xb2b0aa)
  // 100416 00:15.8. The blue panel directly abuts the shutter guide.
- const leaf=bikeDoor.hi+.53,face=portalX+.43
+ const leaf=bikeDoor.hi+.53,face=westBay.door
  b(face,1.17,leaf,.08,2.2,1.06,0x303c49)
  b(face+.048,1.51,leaf-.06,.014,.19,.35,ivory)
  for(const side of [-1,1])b(face+.02,1.17,leaf+side*.53,.103,2.25,.055,0x202c38)

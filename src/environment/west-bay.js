@@ -6,19 +6,27 @@ const west=wall-pier/2, east=-49.28
 // Street threshold, B1 landing and stair wall are independent survey anchors.
 // 100416 00:08–15, 170957 02:17.5. See west344-fit.py. The post
 // measurement uses its downhill face. Keep the red bay independent.
-const portal=-69.3, drain=portal+14.25, mirror=portal+3.58
-const rampPier=portal+7.40-pier/2, padStart=portal+2.57
+// 162848 01:26–29 and 100416 00:14.45–16.5. The door face is
+// inside the shutter. The road and footpath have independent crests.
+const portal=-69.3, drain=portal+14.25, door=portal+.43
+const mirror=door+4.28,walkStart=portal+2.57
+const rampPier=portal+7.40-pier/2, padStart=door+3.29
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
-export const westBay={padStart,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+export const westBay={padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 // The planter returns to the level red terrace, independently of the
 // lower kerb. Retain that datum when the neighbouring paving is graded.
 export const terraceParts=new WeakSet()
 export const streetDrop=1.85
-export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(wall-x)/(wall-padStart)))
+export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(wall-x)/(wall-walkStart)))
+// The extension of the landing meets the path in two planar triangles.
+export function turningGrade(x,z){
+ const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(51.84-49.5)-1
+ return -streetDrop+Math.max(0,t)*(pathGrade(padStart)+streetDrop)
+}
 export function streetBay(b,block){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)

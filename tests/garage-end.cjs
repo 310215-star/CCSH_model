@@ -100,7 +100,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.25)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-2.57)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.25)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-3.72)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -203,7 +203,7 @@ m.exports.garage().traverse(mesh=>{
     const delta=-3.56-x-a[i+14]
     if(Math.abs(delta)>=a[i+10]/2||Math.abs(51-40.8-a[i+12])>=a[i]/2)continue
     const top=a[i+13]+a[i+5]/2+delta*a[i+9]/a[i+10]-6.2
-    const slope=-1.85*(-53.35-x)/(-53.35-bike.start)
+    const slope=-1.85*(-53.35-x)/(-53.35-r.exports.portalX-2.57)
     assert.ok(Math.abs(top-slope+.055)<.001,'garage roof at planter '+x)
     bedSamples.push(x)
    }
@@ -347,7 +347,9 @@ for(const mesh of [...exposed,...stripes]){
 
 // 162848 01:25–32. Mirror base stays inside the planter. No cross
 // screen between the approaching viewer and the pole.
-assert.equal(r.exports.entryFree(0,-66.54,51.85),false)
+assert.equal(r.exports.entryFree(0,-66.54,51.85),true)
+assert.equal(r.exports.entryFree(0,bike.start+.2,51.85),false)
+assert.ok(Math.abs(westBay.mirror-westBay.door-4.28)<1e-6)
 assert.equal(r.exports.entryFree(0,-66.54,52.44),true)
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
 // Looking down the lane, no solid screen on the hedge side.
