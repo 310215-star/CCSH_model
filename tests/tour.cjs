@@ -674,6 +674,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // Check both sides of the measured pier in the assembled lobby.
+   for(const y of [4.08,5.01,6.11]){
+    for(const dx of [-.23,.23])if(!solid(westShift-57+dx,y,34.32))errors.push(['pier width',dx,y])
+    if(solid(westShift-57.35,y,34.32))errors.push(['old pier edge',y])
+   }
    // 140600 257–259. The desk partition must stay behind the
    // continuous right-hand corner when viewed from the stair.
    for(const y of [4.16,5.30,6.48]){

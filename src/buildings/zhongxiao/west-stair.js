@@ -6,7 +6,10 @@ import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusG
 // perforated stair on the left (south). Plan distances and risers estimated.
 // 140600 235–255, 121318 174–188. Return pier stands clear of
 // the cupboard wall. Local dimensions are perspective estimates.
-const pierX=-57.25,pierSouth=34.74,pierNorth=33.84,cabinetX=-60.48
+// From the switch-wall edge to the west side of the pier, the
+// joint fit for 121318 frames 179–181 gives about 1.66 m.
+const pierX=-57,pierWidth=.50,pierEast=pierX+pierWidth/2
+const pierSouth=34.74,pierNorth=33.84,cabinetX=-60.48
 const pierZ=(pierSouth+pierNorth)/2,pierDepth=pierSouth-pierNorth
 const bottleZ=pierZ+.034
 const base=3.7,top=7.4,run=.285,axis=33.26
@@ -113,11 +116,11 @@ export function westY(k,x,z){
 export function westMove(k,x,z,u,v){
  if(k===1){
   if(u<=-58.07&&u> -59.62&&v>30.8&&v<32.26)return 0
-  if(Math.abs(u-pierX)<.54&&v>pierNorth-.23&&v<pierSouth+.24)return 0
+  if(Math.abs(u-pierX)<pierWidth/2+.23&&v>pierNorth-.23&&v<pierSouth+.24)return 0
   if(Math.abs(v-axis)<.98&&u<=-58.4)return u>cabinetX+.29?1:0
   if(u< -58.43&&u> -60.1&&v>=34.24&&v<34.93)return 0
   if(u< -58.63&&u> -60.14&&v>=34.93&&v<36.76)return 0
-  if(u>pierX&&u<pierX+.74&&Math.abs(v-bottleZ)<.31)return 0
+  if(u>pierX&&u<pierEast+.40&&Math.abs(v-bottleZ)<.31)return 0
   // The gallery side of the guard widens before the return flight.
   if(u>=-59.75&&u< -58.5&&v>=34.9&&v<35.2+shift)return 1
   // No walkable alcove behind the curtain-door jamb.
@@ -534,14 +537,14 @@ export function westStair(b,scene,stoneMap=null,step=b){
    // The 2F terrazzo sill is laid after the landing cuts in buildTour.
    // 140600 235–240: the east face spans almost two stone courses.
    // Keep the south face fixed at the 121318 camera fit.
-   b(pierX,h+1.65,pierZ,.61,3.3,pierDepth,stone)
+   b(pierX,h+1.65,pierZ,pierWidth,3.3,pierDepth,stone)
    for(let j=1;j<=5;j++)
-    b(pierX,h+j*.60,pierZ,.62,.011,pierDepth+.01,0x77746b)
-   b(pierX,h+.017,pierZ,.617,.034,pierDepth+.007,0x716f67)
+    b(pierX,h+j*.60,pierZ,pierWidth+.01,.011,pierDepth+.01,0x77746b)
+   b(pierX,h+.017,pierZ,pierWidth+.007,.034,pierDepth+.007,0x716f67)
    for(const dx of [-.164,.164])b(pierX+dx,h+1.65,pierSouth+.002,.006,3.3,.006,0x858176)
    // A short wall hanger leaves daylight below the cylinder. Its white
    // label faces east, towards the approach from the gallery.
-   const bx=pierX+.39,red=new MeshStandardMaterial({color:0xb52522})
+   const bx=pierEast+.085,red=new MeshStandardMaterial({color:0xb52522})
    function can(r1,r2,y,depth,mat){
     const mesh=new Mesh(new CylinderGeometry(r1,r2,depth,20),mat)
     mesh.position.set(bx,h+y,bottleZ)
@@ -552,13 +555,13 @@ export function westStair(b,scene,stoneMap=null,step=b){
    can(.078,.078,.329,.214,new MeshStandardMaterial({color:0xe2dfd8}))
    can(.026,.033,.579,.05,metal)
    b(bx,h+.615,bottleZ,.042,.026,.142,0x393535)
-   b(pierX+.312,h+.518,bottleZ,.022,.188,.106,0x514947)
-   b(pierX+.35,h+.558,bottleZ,.092,.019,.044,0x514947)
+   b(pierEast+.007,h+.518,bottleZ,.022,.188,.106,0x514947)
+   b(pierEast+.045,h+.558,bottleZ,.092,.019,.044,0x514947)
    b(bx,h+.563,bottleZ+.086,.023,.086,.105,0x363235)
    b(bx,h+.361,bottleZ+.116,.022,.374,.024,0x363235)
    b(bx,h+.202,bottleZ+.105,.032,.039,.065,0x95843e)
-   b(pierX+.312,h+.884,bottleZ,.012,.25,.09,0xb32424)
-   for(let i=0;i<3;i++)b(pierX+.32,h+.823+i*.061,bottleZ,.005,.034,.028,0xe3cbbe)
+   b(pierEast+.007,h+.884,bottleZ,.012,.25,.09,0xb32424)
+   for(let i=0;i<3;i++)b(pierEast+.015,h+.823+i*.061,bottleZ,.005,.034,.028,0xe3cbbe)
    // 140600 235–241. Three bays of slats, no projecting drawer pulls.
    const cabinetHeight=1.89
    b(cabinetX-.25,h+cabinetHeight/2,axis,.14,cabinetHeight,2.52,0x42352c)

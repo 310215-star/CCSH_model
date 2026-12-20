@@ -239,7 +239,7 @@ for(let x=-58.18;x<=-56.84;x+=.05)for(let z=31.4;z<=31.61;z+=.02){
 
 // 121318 157–179. Follow the lower partition and check the turn out.
 for(const z of [34.7,35.38,36.5,37.1,38.17,38.52]){
- assert.equal(westMove(1,-57.56,z,-57.51,z),z>34.98&&z<36.04?1:0)
+ assert.equal(westMove(1,-57.56,z,-57.51,z),z<36.04?1:0)
  for(const x of [-58.16,-57.92]){
   assert.equal(westMove(1,x,z,x,z-.03),1)
   assert.ok(!boxes.some(([u,y,v,w,h,d])=>Math.abs(u-x)<w/2+.19&&Math.abs(v-z)<d/2+.19&&y+h/2>3.73&&y-h/2<5.55),[x,z])
@@ -268,7 +268,8 @@ for(let x=-61.25;x< -59;x+=.03){
  assert.equal(westMove(1,x-.03,44.05,x,44.05),1)
  assert.equal(westMove(1,x-.03,43.8,x,43.8),0)
 }
-assert.equal(westMove(1,-57.56,34.1,-57.51,34.1),0)
+assert.equal(westMove(1,-57.56,34.1,-57.51,34.1),1)
+assert.equal(westMove(1,-57.51,34.1,-57.46,34.1),0)
 
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
 for(const x of [-56.34,-55.21,-54.48,-53.42]){
@@ -284,7 +285,7 @@ for(const z of [34.22,34.57,35.35,36]){
  // The 211–214 reverse angle exposes a common landing in front of the door.
  for(let i=0;i<=28;i++){
   const x=-56.84-.04*i
-  if(z<34.58&&x-.04> -57.79){
+  if(z<34.58&&x-.04> -57.48+1e-8){
    assert.equal(westMove(1,x,z,x-.04,z),0)
    continue
   }
@@ -653,13 +654,14 @@ for(const x of [-54.47,-53.96,-53.2]){
 }
 // 140600: keep the south edge fixed and reserve clearance at the
 // extended north edge, without blocking the route to the cabinet.
-const post134=boxes.find(([x,y,z,w,t])=>x===-57.25&&t===3.3&&w===.61)
+const post134=boxes.find(([x,y,z,w,t])=>x===-57&&t===3.3&&w===.50)
+assert.ok(Math.abs(post134[0]-post134[3]/2+58.90-1.65)<1e-6)
 assert.ok(Math.abs(post134[2]+post134[5]/2-34.74)<1e-6)
 assert.ok(Math.abs(post134[2]-post134[5]/2-33.84)<1e-6)
 assert.equal(westMove(1,-57.25,33.59,-57.25,33.64),0)
 assert.equal(westMove(1,-57.25,33.55,-57.25,33.59),1)
-assert.equal(westMove(1,-56.48,34.32,-56.53,34.32),0)
-assert.equal(westMove(1,-56.48,34.7,-56.53,34.7),1)
+assert.equal(westMove(1,-56.30,34.32,-56.39,34.32),0)
+assert.equal(westMove(1,-56.30,34.7,-56.39,34.7),1)
 
 // 140600 252–253. Flat grip above the sign. The final nosing must
 // terminate before the timber, even at the same elevation.
