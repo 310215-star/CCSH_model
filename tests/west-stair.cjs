@@ -605,3 +605,27 @@ for(const direction of [1,-1])for(let i=0;i<=60;i++){
 }
 assert.equal(westMove(1,-54.84,39,-54.84,39.05),0)
 assert.equal(westMove(1,-55.4,38,-55.45,38),0)
+
+// 100416 00:57, 170957 00:46. Enter via the grey threshold in both directions.
+{
+ const route={exports:{}}
+ const js=require('esbuild').buildSync({entryPoints:['src/routes/dec18-route.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+ new Function('module','exports',js)(route,route.exports)
+ const {tourHeight,tourMove}=route.exports
+ for(const z of [44.17,44.57,44.79]){
+  let y=.36,n=0
+  for(let i=0;i<=400;i++){
+   const x=-53-i*.01,h=tourHeight(0,x,z)
+   assert.equal(tourMove(0,x+.01,z,x,z),0)
+   assert.equal(tourMove(0,x,z,x+.01,z),0)
+   if(x> -53.875)assert.equal(h,.36)
+   if(h!==y){
+    assert.ok(Math.abs(h-y-.167)<.0001,[x,z,h])
+    n++
+    y=h
+   }
+  }
+  assert.equal(n,12)
+  assert.ok(Math.abs(y-2.364)<.0001)
+ }
+}

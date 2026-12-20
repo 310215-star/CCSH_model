@@ -224,10 +224,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }
+   // Level stone at the doorway, first tread inside the stairwell.
+   for(const x of [-53.39,-53.60,-53.84]){
+    if(tourHeight(0,x,44.57)!==.36||!hit(x,.32,44.57)||hit(x,.46,44.57))errors.push(['stone threshold',x])
+   }
+   if(!hit(-53.92,.48,44.57)||!hit(-53.33,1.5,43.655)||!hit(-53.33,1.5,45.195)||hit(-53.32,1.5,43.87))errors.push(['stair return'])
+   for(const y of [1.32,2.4,3.02]){
+    if(!hit(-54.77,y,43.61)||hit(-55.45,y,43.61))errors.push(['stairwell opening',y])
+   }
    // Open steelwork over the car ramp, including the shared corner.
    if(!hit(-56.877,3.08,43.707))errors.push(['missing corner upright'])
    const rods=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
-    Math.abs(m[12]+55.075)<.001&&Math.abs(m[14]-43.707)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+3.45)<.001)
+    Math.abs(m[12]+55.3375)<.001&&Math.abs(m[14]-43.707)<.001&&m[13]>1.8&&m[13]<2.4&&Math.abs(m[0]+2.925)<.001)
    rods.sort((a,b)=>a[13]-b[13])
    if(rods.length!==3||Math.abs(rods[0][10])>.02||Math.abs(rods[1][10])>.02||Math.abs(rods[2][10])<.03)errors.push(['well guard profile',rods.length])
    for(const h of [-5,-4,-3]){

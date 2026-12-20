@@ -22,15 +22,16 @@ import {basementStone} from "../materials/finishes.js"
 import {SRGBColorSpace,CanvasTexture,DoubleSide,RepeatWrapping,PlaneGeometry,Float32BufferAttribute,MeshBasicMaterial,Matrix4,CylinderGeometry,TorusGeometry,Mesh,MeshStandardMaterial,Shape,Path,ExtrudeGeometry} from 'three'
 // The lower L and the upper three flights share the same 2F landing.
 // The deck changes at the last riser, never halfway across the landing.
-// Provisional equal going on both flights, using the 12-step run as reference.
+// 100416 00:57 and 170957 00:46. A level stone threshold precedes the first riser.
 const landingY=3.7,corner=-56.18
 // Looking down from 2F: south, then east. Use the same inside corner for
 // both flights, their visible soffits, and the opening over the car lane.
-const toe=-53.35,entryY=.36,going=(toe-carOpening.west)/12
-const returnRun=8*going,lastRiser=carOpening.south-returnRun
+const toe=westBay.wall-1.5*westBay.tile,entryY=.36
+const wellEdge=toe-5*(toe-carOpening.west)/12
+const returnRun=2.30,lastRiser=carOpening.south-returnRun
 const turnY1=entryY+(landingY-entryY)*12/20
 const lowerFlights=[
- [toe,carOpening.south+.93,-12*going,0,1.86,entryY,turnY1,12],
+ [toe,carOpening.south+.93,carOpening.west-toe,0,1.86,entryY,turnY1,12],
  [-57.99,carOpening.south,0,-returnRun,2.36,turnY1,landingY,8]
 ]
 const low=3.7-4*3.7/22
@@ -178,6 +179,8 @@ rect(0,-49.56,-49.29,50.04,westBay.edge-.29,.416)
 // 100416 00:38–40. Turn round the outside pier onto the grey border.
 rect(0,-49.56,-48.07,49.72,50.04,(_,z)=>sideGrade(z))
 
+// Do not move the upper flight or the turn over the vehicle ramp.
+flat(0,toe,westBay.wall,43.64,45.5,entryY,stone,[toe,westBay.wall,44.16,44.8])
 for(const run of lowerFlights)flight(0,...run,stone)
 flat(0,-59.18,carOpening.west,carOpening.south,45.5,turnY1,stone,[-58.84,carOpening.west,carOpening.south,45.18])
 // Looking south from the cabinet, east (left) leads to the upper
@@ -297,7 +300,7 @@ export function railLean(k,x,z,yaw,pitch){
  if(k===1)return -.38*Math.max(0,Math.min(1,(x+25.54)/.36,(-24.62-x)/.26,
   (z+21.61)/.45,(-Math.cos(yaw)-.7)/.26,(-pitch-.56)/.55))
  if(k!==0)return 0
- const fade=Math.min(1,(x+56.62)/.34,(-54.28-x)/.34,(44.45-z)/.5,(z-43.64)/.27,
+ const fade=Math.min(1,(x+56.62)/.34,(wellEdge-.1-x)/.34,(44.45-z)/.5,(z-43.64)/.27,
   (Math.cos(yaw)-.42)/.53,(-pitch-.33)/.58)
  return .16*Math.max(0,fade)
 }
@@ -333,7 +336,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u>top-.46&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
  if(k===0&&u> -53.17&&u< -50.10&&v>43.32&&v<44.14)return false
- if(k===0&&u> -53.68&&u< -53&&v>43.32&&v<45.51&&(v<44.13||v>45.01))return false
+ if(k===0&&u> -53.68&&u< -53&&v>43.32&&v<45.51&&(v<43.84||v>45.01))return false
  if(k===0&&inside(u,v,-53.36,-52.48,45.57,49.16))return false
  if(k===0&&inside(u,v,-50.26,-48.04,44.95,westSill.dispenser+.89))return false
  if(k===0&&inside(u,v,-43.94,-39.56,52.17,52.92))return false
@@ -586,7 +589,7 @@ export function buildTour(b,scene){
      const f=j/13
      b(u+dx*f,a+(end-a)*f+1.01,v,.065,.54,.068,color)
     }
-   }else if((x===-57.99||x===-53.35)&&sign===-1){
+   }else if((x===-57.99||x===toe)&&sign===-1){
     // 100416 01:06–10 and 170957 00:39–44. A broad cap over two
     // thinner infills. Both runs meet the same square corner upright.
     const alongX=dx!==0,finishX=u+dx,finishZ=v+dz
@@ -610,9 +613,9 @@ export function buildTour(b,scene){
      b(-56.877,end+.685,v,.041,.507,.041,steel)
      b(-56.846,end+.157,43.673,.19,.58,.198,stone)
     }
-   }else if(c===blue||(x===-53.35&&sign===1)||x===-57.99){
+   }else if(c===blue||(x===toe&&sign===1)||x===-57.99){
     // Wall-mounted handrail with short brackets on the study flights.
-    const ox=-ez*sign*.024,oz=x===-53.35?-.15:ex*sign*.024
+    const ox=-ez*sign*.024,oz=x===toe?-.15:ex*sign*.024
     line(u+ox,a+.91,v+oz,u+dx+ox,end+.91,v+dz+oz,.044,c===blue?metal:handrail)
     if(c===blue){
      // Ascending, positive sign is the inside (left) wall on all three flights.
@@ -726,9 +729,15 @@ export function buildTour(b,scene){
  for(let j=0;j<9;j++)b(-59.28,2.24,41.41+.27*j,.13,2.02,.07,tile)
  // 100416 00:43 and 170957 00:50. A deep jamb frames the view from
  // the last flight. Keep the rack against the transom wall.
- wall(-53.47,-53.18,43.34,43.93,.36,2.81,stone)
- wall(-53.47,-53.18,45.21,45.51,.36,2.81,stone)
- wall(-53.47,-53.18,43.93,45.21,2.63,.55,stone)
+ // A single recessed doorway, with metal returns on both reveals.
+ wall(toe,westBay.wall,43.34,43.64,entryY,3.06,stone)
+ wall(toe,-53.18,45.21,45.51,entryY,3.06,stone)
+ wall(westBay.wall,-53.18,43.64,45.21,2.63,.79,stone)
+ for(const z of [43.655,45.195]){
+  b(-53.33,1.49,z,.08,2.26,.03,metal)
+  for(const y of [.64,1.47,2.32])b(-53.28,y,z,.045,.069,.05,metal)
+ }
+ b(-53.33,2.62,44.425,.08,.035,1.57,metal)
  buildWestSill(b,wall,slab,stone,metal,red)
  // 100416 00:47.9. Keep the sightline over the sill to the scooter shutter.
  const iron=0x353a3c
@@ -824,9 +833,19 @@ export function buildTour(b,scene){
  profile.lineTo(-54.15,3.4)
  profile.closePath()
  b(0,0,45.41,1,1,1,stone,new ExtrudeGeometry(profile,{depth:.09,bevelEnabled:false}))
- wall(-54.17,-53.35,43.57,43.64,1.54,1.93,stone)
- wall(-53.47,-53.35,43.5,43.82,.36,2.78,stone)
- wall(-53.47,-53.35,45.29,45.51,.36,2.78,stone)
+ // 100416 01:01 and 170957 00:44. The wall behind the three rails
+ // returns under the sloped cheek; the ramp opens beyond the fifth tread.
+ wall(wellEdge,toe,43.57,43.64,.22,2.88,stone)
+ const cap=new Shape()
+ cap.moveTo(wellEdge,3.10)
+ cap.lineTo(wellEdge,3.45+(-54.15-wellEdge)*fall/span)
+ cap.lineTo(-54.15,3.45)
+ cap.lineTo(toe,3.37)
+ cap.lineTo(toe,3.10)
+ cap.closePath()
+ b(0,0,43.57,1,1,1,stone,new ExtrudeGeometry(cap,{depth:.07,bevelEnabled:false}))
+ for(const y of [1.20,1.72,2.24,2.76])
+  b((wellEdge+toe)/2,y,43.645,toe-wellEdge,.012,.012,grey)
  for(const y of [1.2,1.72,2.24,2.76,3.28])b(-55.12,y,45.404,3.52,.012,.012,grey)
  for(const x of [-56.43,-54.86,-53.49])b(x,2.38,45.404,.012,2.9,.012,grey)
  slab(-54.15,-53.35,43.64,45.41,3.55,white,.18)
@@ -835,7 +854,7 @@ export function buildTour(b,scene){
  // 170957 00:39–45. The stripes belong to the actual B2 vehicle ramp.
  buildCarOpening(b,line,wall)
  // The high return above the first flight now forms its ceiling.
- wall(-53.49,-53.35,43.64,45.41,3.13,.42,stone)
+ wall(toe,westBay.wall,43.64,45.21,3.13,.24,stone)
  wall(-59.33,-59.18,36.82,45.54,.34,3.65,stone)
  // Clear headroom on the 2F approach while preserving the original fork.
  wall(-59.33,-59.18,36.82,38.48,3.99,2.67,stone)
