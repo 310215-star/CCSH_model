@@ -674,6 +674,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!solid(-51.435,y,36.54)||!solid(-49.66,y,37.1))errors.push(['missing door leaf',y])
     for(let z=36.4;z<38.4;z+=.05)if(solid(-50.05,y,z))errors.push(['blocked sightline',y,z])
    }
+   // 140600 233–255. Verify the three cupboard bays, the short
+   // cheek and the collision stop after all room and gallery cuts.
+   for(const z of [32.74-.832,32.74,32.74+.832]){
+    for(let j=0;j<9;j++)if(!solid(westShift-59.048,3.855+j*.202,z))errors.push(['wood face',z,j])
+   }
+   for(let i=0;i<10;i++){
+    if(!solid(westShift-59.01+i*.042,4.58,31.94))errors.push(['cheek gap',i])
+   }
    // Check both sides of the measured pier in the assembled lobby.
    for(const y of [4.08,5.01,6.11]){
     for(const dx of [-.23,.23])if(!solid(westShift-57+dx,y,34.32))errors.push(['pier width',dx,y])

@@ -83,12 +83,16 @@ assert.equal(westMove(1,-60,divider-.29,-60,divider-.24),0)
 // 140600 235–254. Approach the recessed wood fronts across the
 // previous stop and verify the level floor right up to the cabinet.
 for(let i=0;i<44;i++){
- const x=-58.42-i*.04
+ const x=-57.04-i*.04
  assert.equal(westMove(1,x+.04,33.26,x,33.26),1)
  assert.equal(westY(1,x,33.26),3.7)
  assert.ok(boxes.some(([a,b,c,w,t,d])=>Math.abs(a-x)<w/2&&Math.abs(c-33.26)<d/2&&Math.abs(b+t/2-3.7)<.001))
 }
-assert.equal(westMove(1,-60.16,33.26,-60.21,33.26),0)
+for(const z of [32.26,32.27,32.28,32.46,33.26,33.86]){
+ assert.equal(westMove(1,-58.70,z,-58.76,z),1)
+ assert.equal(westMove(1,-58.76,z,-58.78,z),0)
+ assert.equal(westMove(1,-59.02,z,-59.1,z),0)
+}
 assert.equal(westMove(2,-58.58,33.26,-58.62,33.26),0)
 for(const [ax,az,bx,bz] of [[-58,30,-55.3,30],[-55.3,30,-55.3,12]]){
  for(let i=0;i<=300;i++){
@@ -268,8 +272,8 @@ for(let x=-61.25;x< -59;x+=.03){
  assert.equal(westMove(1,x-.03,44.05,x,44.05),1)
  assert.equal(westMove(1,x-.03,43.8,x,43.8),0)
 }
-assert.equal(westMove(1,-57.56,34.1,-57.51,34.1),1)
-assert.equal(westMove(1,-57.51,34.1,-57.46,34.1),0)
+assert.equal(westMove(1,-57.56,34.4,-57.51,34.4),1)
+assert.equal(westMove(1,-57.51,34.4,-57.46,34.4),0)
 
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
 for(const x of [-56.34,-55.21,-54.48,-53.42]){
@@ -527,7 +531,7 @@ assert.equal(westMove(2,-57.56,44.77,-57.53,44.77),0)
 
 // 121318 175–188 and 140600 234–245. Approach from the stair,
 // pass south of the shifted pier, then return around its north side.
-assert.equal(westMove(1,-57.25,33.87,-57.25,33.91),0)
+assert.equal(westMove(1,-57.25,33.89,-57.25,33.93),0)
 assert.equal(westMove(1,-56.48,34.43,-56.53,34.43),0)
 for(const z of [33.3,35.33]){
  for(let i=0;i<=66;i++){
@@ -540,7 +544,7 @@ for(const z of [33.3,35.33]){
 for(const z of [34.44,34.65,35.32,36.35]){
  assert.ok(boxes.some(([x,y,d,w,t,l,c])=>Math.abs(x+58)<w/2&&Math.abs(d-z)<l/2&&Math.abs(y+t/2-3.7)<.001&&c===0x65666a))
 }
-assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+60.468)<.001&&Math.abs(d-.817)<.001&&h===.177).length,27)
+assert.equal(boxes.filter(([x,y,z,w,h,d])=>Math.abs(x+59.048)<.001&&Math.abs(d-.817)<.001&&h===.177).length,27)
 // 140600 242. Paired high ends, west notice and clear lintel.
 for(const x0 of [-58.53,-56.2]){
  assert.ok(boxes.some(([x,y,z,w,h])=>x===x0&&z>32&&z<32.15&&h===1.24))
@@ -652,16 +656,15 @@ for(const x of [-54.47,-53.96,-53.2]){
  assert.equal(span.filter(([,b,,,t,,color])=>color===0x65578b&&t===.035&&b>4.3&&b<5).length,4)
  assert.ok(!span.some(([,b,,,t])=>Math.abs(b-5.55)<t/2))
 }
-// 140600: keep the south edge fixed and reserve clearance at the
-// extended north edge, without blocking the route to the cabinet.
+// 140600 and 121318: check both edges of the relocated pier.
 const post134=boxes.find(([x,y,z,w,t])=>x===-57&&t===3.3&&w===.50)
 assert.ok(Math.abs(post134[0]-post134[3]/2+58.90-1.65)<1e-6)
-assert.ok(Math.abs(post134[2]+post134[5]/2-34.74)<1e-6)
-assert.ok(Math.abs(post134[2]-post134[5]/2-33.84)<1e-6)
-assert.equal(westMove(1,-57.25,33.59,-57.25,33.64),0)
-assert.equal(westMove(1,-57.25,33.55,-57.25,33.59),1)
-assert.equal(westMove(1,-56.30,34.32,-56.39,34.32),0)
-assert.equal(westMove(1,-56.30,34.7,-56.39,34.7),1)
+assert.ok(Math.abs(post134[2]+post134[5]/2-35.04)<1e-6)
+assert.ok(Math.abs(post134[2]-post134[5]/2-34.14)<1e-6)
+assert.equal(westMove(1,-57.25,33.89,-57.25,33.94),0)
+assert.equal(westMove(1,-57.25,33.85,-57.25,33.89),1)
+assert.equal(westMove(1,-56.30,34.62,-56.39,34.62),0)
+assert.equal(westMove(1,-56.30,35,-56.39,35),1)
 
 // 140600 252–253. Flat grip above the sign. The final nosing must
 // terminate before the timber, even at the same elevation.
