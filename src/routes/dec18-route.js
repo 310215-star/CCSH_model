@@ -326,7 +326,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u>top-.46&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
  if(k===0&&u> -53.68&&u< -53&&v>43.32&&v<45.51&&(v<44.13||v>45.01))return false
- if(k===0&&inside(u,v,-53.36,-52.6,46.56,48.65))return false
+ if(k===0&&inside(u,v,-53.36,-52.48,45.57,49.16))return false
  if(k===0&&inside(u,v,-50.26,-48.04,44.95,westSill.dispenser+.89))return false
  if(k===0&&inside(u,v,-43.94,-39.56,52.17,52.92))return false
  if(k===0&&inside(u,v,-44.08,-34.85,54.02,54.92))return false
@@ -348,7 +348,6 @@ export function tourMove(k,x,z,u,v){
  }
  const a=surface(k,x,z),b=surface(k,u,v)
  if(b!==undefined){
-  if(k===0&&inside(u,v,-53.06,-52.19,47.62,48.66))return false
   if(k===0&&inside(u,v,-49.87,-48.03,46.08,49.6))return false
   if(k===0&&u< -53.06&&v>45.22&&v<49.7)return false
   if(k===1&&v>=-1.7&&v<=11.44&&u< -51.055&&Math.abs(v-10.8+4*Math.round((10.8-v)/4))<.48)return false
@@ -725,11 +724,14 @@ export function buildTour(b,scene){
  wall(-53.47,-53.18,45.21,45.51,.36,2.81,stone)
  wall(-53.47,-53.18,43.93,45.21,2.63,.55,stone)
  buildWestSill(b,wall,slab,stone,metal,red)
- // The raised corner has a grey return on both exposed edges.
+ // 100416 00:47.9. Keep the sightline over the sill to the scooter shutter.
  const iron=0x353a3c
- wall(westBay.wall-.40,westBay.wall-.24,45.5,48.84,.36,3.05,stone)
+ wall(westBay.wall-.52,westBay.wall,45.5,48.84,.36,.60,stone)
+ slab(westBay.wall-.55,westBay.wall+.025,45.5,48.84,1.005,stone,.045)
+ // The staircase cheek closes the north side of the opening.
+ for(const y of [1.04,1.62,2.2,2.78])b(-56.21,y,45.507,4.82,.011,.014,grey)
  wall(westBay.wall-.4,westBay.wall,45.38,45.64,.36,2.99,stone)
- for(let i=0;i<5;i++)b(westBay.wall-.236,.93+i*.51,47.23,.012,.012,3.18,grey)
+
  wall(-51.11,-49,43.26,43.37,.36,2.99,stone)
 
  slab(-53.35,-49,43.32,46.45,3.49,stone,.14)
@@ -778,17 +780,31 @@ export function buildTour(b,scene){
  b(-52,.704,43.7,.5,.023,.4,0xe1bdca)
  b(-52.77,1.24,43.64,.34,.23,.34,0xd6d5cb)
  b(-52.7,1.154,43.857,.29,.063,.154,0xc6256c)
- // 170957 01:54. Open metal shelving flush against the west return.
- for(const z of [47.06,47.85,48.64]){
-  for(const x of [-53.29,-52.89])b(x,.845,z,.038,.86,.038,0x526566)
-  for(const y of [.46,.845,1.25])b(-53.09,y,z,.44,.038,.04,0x728581)
+ // 100416 00:47–49: tall desk, lower slatted seat, wood chest, sign bases.
+ const frameBlue=0x567170
+ for(const [z,h] of [[48.69,.81],[48.14,.45]]){
+  for(const side of [-1,1]){
+   const leg=z+.203*side
+   for(const x of [-53.23,-52.87])b(x,.416+h/2,leg,.036,h,.036,frameBlue)
+   b(-53.05,.456,leg,.40,.048,.033,frameBlue)
+  }
+  if(h>.5){
+   b(-53.05,.416+h,z,.51,.042,.52,0x828783)
+   b(-53.21,.96,z,.045,.09,.43,frameBlue)
+  }else{
+   for(let n=-2;n<=2;n++)b(-53.05,.416+h,z+n*.091,.44,.034,.078,0x778787)
+   for(const x of [-53.22,-52.88])b(x,1.04,z-.213,.032,.44,.037,frameBlue)
+   b(-53.05,1.222,z-.213,.38,.079,.042,frameBlue)
+  }
  }
- for(const y of [.445,.845,1.25])b(-53.09,y,47.85,.43,.035,1.62,0x768484)
- b(-53.11,.59,46.78,.39,.33,.47,0x553d32)
- for(const y of [.96,1.55,2.1,2.89]){
-  b(-51.16,y,43.375,4.38,.012,.011,0x646159)
-  b(-53.344,y,47.51,.013,.012,4,0x646159)
+ b(-53.08,.586,47.5,.47,.34,.65,0x513a30)
+ for(let i=0;i<5;i++)b(-53.08,.77,47.24+i*.13,.49,.035,.126,0x674d3f)
+ for(const [z,h] of [[46.93,1.09],[46.48,1.46],[46.04,1.46]]){
+  for(const side of [-1,1])b(-53.08,.431,z+side*.059,.37,.03,.085,grey)
+  b(-53.16,.445+h/2,z,.026,h,.026,metal)
+  b(-53.123,.445+h,z,.10,.026,.029,metal)
  }
+ for(const y of [.96,1.55,2.1,2.89])b(-51.16,y,43.375,4.38,.012,.011,0x646159)
  wall(-53.45,-51.11,43.27,43.37,.36,1.71,stone)
  b(-52.28,2.49,43.33,2.35,.82,.05,glass)
  for(let i=0;i<5;i++)b(-53.33+i*.55,2.5,43.38,.046,.9,.05,white)

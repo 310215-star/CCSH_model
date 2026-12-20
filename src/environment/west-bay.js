@@ -46,11 +46,13 @@ export function streetBay(b,block){
  // Step back only after the drain, where the ramp no longer runs below the bay.
  const a=next+1.41,c=west-pier/2
  span(next+pier/2,a,1.55,49.29,3.1,.19,concrete)
- for(const x of [a,c])b(x,1.66,48.77,.17,2.62,1.15,concrete)
- span(a,c,1.67,48.10,2.64,.10,0x332f2d)
- span(a,c,.58,48.29,.34,.2,concrete)
- for(let i=0;i<=17;i++)b(a+i*(c-a)/17,1.86,48.26,.063,2.25,.12,0x635e54)
- for(let i=0;i<=14;i++)span(a,c,.75+i*.159,48.26,.057,.12,0x635e54)
+ // 100416 00:47.9. The inner reveal stops at the planter pier.
+ const back=westBay.postZ-pier/2,face=back+.16
+ for(const x of [a,c])b(x,1.66,(49.345+back)/2,.17,2.62,49.345-back,concrete)
+ span(a,c,1.67,back+.05,2.64,.10,0x332f2d)
+ span(a,c,.58,face+.03,.34,.2,concrete)
+ for(let i=0;i<=17;i++)b(a+i*(c-a)/17,1.86,face,.063,2.25,.12,0x635e54)
+ for(let i=0;i<=14;i++)span(a,c,.75+i*.159,face,.057,.12,0x635e54)
  // 100416 00:22–26. A slotted sill and a second perforated bay
  // above the low planting. The ramp clear width ends at z=49.15.
  const l=end+pier/2,r=next-pier/2

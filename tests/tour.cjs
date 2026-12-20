@@ -137,7 +137,18 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(!hit(-46.1,1.389,54.058)||hit(-46.1,1.94,54.09)||
       !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||
       hit(-52.425,1.36,54.02)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
-   if(!hit(-53.12,.845,47.6)||!hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
+   if(!hit(-53.12,.77,47.5)||!hit(-53.05,.866,48.14)||!hit(-53.05,1.226,48.69)||
+      !hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
+   // 100416 00:47.9. The eye line crosses the low sill to the shutter.
+   for(const v of [47.45,47.8,48.1]){
+    if(!hit(-53.6,.83,v)||tourMove(0,-52.44,v,-52.5,v)!==false)errors.push(['sill guard',v])
+    for(let i=0;i<=170;i++){
+     const t=i/170
+     if(hit(-51.5+(ramps[0].start-1.16+51.5)*t,2.066-.56*t,v)){
+      errors.push(['shutter sightline',v,t]);break
+     }
+    }
+   }
    // 162848 01:10.45 and 170957 01:00. Two piers, one open sill.
    if(!hit(-49.28,1.64,45.67)||!hit(-49.28,1.64,49.1)||
       !hit(-49.28,.86,47.4))errors.push(['planter support'])
