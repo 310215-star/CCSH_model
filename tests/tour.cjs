@@ -147,6 +147,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(let z=46.69;z<48.83;z+=.09)for(let x=-50.64;x< -48.99;x+=.08)
     if(hit(x,1.78,z))errors.push(['obstructed planter',x,z])
    if(hit(-51.46,.66,51.61)||!hit(-51.46,.31,50.45))errors.push(['platform drop'])
+   for(const x of [-52.8,-51.46,-49.25]){
+    if(!hit(x,.31,51.58)||hit(x,.31,51.78)||hit(x,.48,51.58))errors.push(['street curb',x])
+   }
    // Look through each aperture to the light backing. A second lattice
    // with a different pitch used to block the openings behind the first.
    for(let col=0;col<15;col++){

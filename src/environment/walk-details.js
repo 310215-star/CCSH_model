@@ -66,7 +66,9 @@ export function streetWalk(b,block){
  // 162848 01:15–01:28. The raised return and the lower path have
  // separate edges. Leave the first part open before the planter begins.
  b(-48.77,.05,48.54,.46,.06,4.43,edge)
- b((westBay.wall-49)/2,.208,(50.18+westBay.edge)/2,-49-westBay.wall,.416,westBay.edge-50.18,stone)
+ // Seat both border strips on a single solid plinth.
+ const junction=50.18
+ b((westBay.wall-49)/2,.208,(junction+westBay.edge)/2,-49-westBay.wall,.416,westBay.edge-junction,stone)
  b(-49.1,.211,48.17,.22,.422,4.2,stone)
  block((westBay.wall-49)/2,westBay.edge-.09,-49-westBay.wall,.18)
  block(-49.1,48.17,.2,4.2)

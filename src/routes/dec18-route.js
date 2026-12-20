@@ -162,14 +162,15 @@ rect(0,-44.26,-38.27,52.92,54.02,gateGrade)
 rect(0,-39.56,-38.27,52,52.92,.39)
 rect(0,-38.27,-34.85,52.48,54.02,pavingHeight)
 // 170957 00:48–64. Single open red bay between the last step and sill.
-// 170957 00:48–64, 100416 00:38–43. Twenty tile courses from the
+// 170957 00:48–64, 100416 00:38–43. Tile courses from the
 // transom wall. Keep a side opening straight across from the last step.
 flat(0,-53.35,-49,43.32,44.8,.36,0x908d83,[-53.35,-49,44.16,44.8])
 rect(0,-49,-48.56,43.76,44.95,.36)
 const apronY=z=>.36+.056*(z-44.8)/1.65
 rect(0,-53.06,-49.56,44.8,46.45,(_,z)=>apronY(z))
 rect(0,-49.56,-49,44.8,44.95,.36)
-rect(0,-53.06,-49.56,46.45,49.86,.416)
+rect(0,-53.06,-49.56,46.45,westBay.edge-.29,.416)
+rect(0,-49.56,-49.29,50.04,westBay.edge-.29,.416)
 // 100416 00:38–40. Turn round the outside pier onto the grey border.
 rect(0,-49.56,-48.07,49.72,50.04,(_,z)=>sideGrade(z))
 
@@ -754,8 +755,7 @@ export function buildTour(b,scene){
  wall(-53.47,-53.18,45.21,45.51,.36,2.81,stone)
  wall(-53.47,-53.18,43.93,45.21,2.63,.55,stone)
  buildWestSill(b,wall,slab,stone,metal,red)
- // The wall ends at the passage face. The tiles stop at the outer
- // post, with one exposed grey border on the street side.
+ // The raised corner has a grey return on both exposed edges.
  const iron=0x353a3c
  wall(westBay.wall-.40,westBay.wall-.24,45.5,48.84,.36,3.05,stone)
  wall(westBay.wall-.4,westBay.wall,45.38,45.64,.36,2.99,stone)
@@ -770,12 +770,12 @@ export function buildTour(b,scene){
  apron.elements[9]=sideGrade(apronFoot)-sideGrade(apronTop)
  const [grade]=b(-51.175,.308,45.625,4.35,.16,1.65,stone)
  grade.elements[9]=.056
- for(let j=0;j<20;j++){
+ for(let j=0;j<westBay.courses;j++){
   const z=43.37+(j+.5)*westBay.tile
   const y=z<=44.8?.36:z>=46.45?.416:apronY(z)
   const tilt=z>44.8&&z<46.45?.056/1.65:0
   for(let i=0;i<12;i++){
-   if(j===19&&i===11)continue
+   if(z>westBay.postZ&&i===11)continue
    const shade=[0xa96150,0xab6452,0xb06a56,0x9e594a,0xb06855][(i*13+j*17+i*j)%5]
    const [m]=b(-49-(11.5-i)*.35,y-.001,z,.344,.012,.344,shade)
    m.elements[9]=.344*tilt
@@ -783,14 +783,15 @@ export function buildTour(b,scene){
  }
 
  // Cut tiles fill the narrow strip up to the stair without extending across the grey passage.
- for(let j=0;j<20;j++){
+ for(let j=0;j<westBay.courses;j++){
   const z=43.37+(j+.5)*westBay.tile
   const y=z<=44.8?.36:z>=46.45?.416:apronY(z)
   const [cut]=b(-53.275,y-.001,z,.144,.012,.344,0xa46150)
   if(z>44.8&&z<46.45)cut.elements[9]=.344*.056/1.65
  }
  // A grey border between the last complete row and the edge of the raised bay.
- slab(westBay.wall,-49,50.37,westBay.edge,.418,stone,.075)
+ slab(westBay.wall,-49,westBay.tileEnd,westBay.edge,.418,stone,.075)
+ slab(-49-westBay.tile,-49,43.37+16*westBay.tile,westBay.tileEnd,.418,stone,.075)
  // 100416 00:49–56. Narrow rack, folding table, storage bin.
  for(const x of [-51.45,-50.44]){
   for(const z of [43.4,43.81])b(x,.39,z,.045,.06,.06,iron)

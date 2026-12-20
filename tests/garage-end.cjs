@@ -245,7 +245,10 @@ assert.equal(pavingHeight(-50),pavingHeight(-59))
 assert.ok(pavingHeight(-50)-pavingHeight(-48)>.25)
 assert.ok(obstructed(-49,48.58))
 for(let x=-49.2;x>-61.8;x-=.1){
- assert.ok(obstructed(x,50.78))
+ // 170957 01:51. The raised border and planter meet at the lane.
+ assert.ok(obstructed(x,51.58))
+ if(x> -53&&x< -49.6)assert.ok(!obstructed(x,50.78))
+ if(x< -53.7)assert.ok(obstructed(x,50.78))
  assert.ok(!obstructed(x,52.44))
  if(x> -61.8&&x< -56.41)assert.ok(obstructed(x,51.5))
 }
