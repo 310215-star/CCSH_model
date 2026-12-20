@@ -1,3 +1,4 @@
+import {buildWestSill,westSill} from '../environment/west-sill.js'
 import {westGate} from '../environment/west-gate.js'
 import {westBay,cornerArc} from '../environment/west-bay.js'
 import {sideGrade,apronTop,apronFoot,returnCap} from './west-link.js'
@@ -323,7 +324,7 @@ export function tourMove(k,x,z,u,v){
  }
  if(k===0&&u> -53.68&&u< -53&&v>43.32&&v<45.51&&(v<44.13||v>45.01))return false
  if(k===0&&inside(u,v,-53.36,-52.6,46.56,48.65))return false
- if(k===0&&inside(u,v,-50.26,-48.04,44.95,46.08))return false
+ if(k===0&&inside(u,v,-50.26,-48.04,44.95,westSill.dispenser+.89))return false
  if(k===0&&inside(u,v,-43.94,-39.56,52.17,52.92))return false
  if(k===0&&inside(u,v,-44.08,-34.85,54.02,54.92))return false
  if(k===0&&inside(u,v,-44.19,-43.38,49.38,52.91))return false
@@ -752,29 +753,7 @@ export function buildTour(b,scene){
  wall(-53.47,-53.18,43.34,43.93,.36,2.81,stone)
  wall(-53.47,-53.18,45.21,45.51,.36,2.81,stone)
  wall(-53.47,-53.18,43.93,45.21,2.63,.55,stone)
- // 00:48–01:02. The dispenser sits against a pier beyond the red tiles.
- // Leave the stair exit on the left of the dispenser. The sill is
- // on the red floor side of the passage, not across the walking lane.
- wall(-49.55,-49.0,45.41,45.94,.36,2.98,stone)
- // The outer pier is shared with the street canopy.
- wall(-49.54,-49.0,45.94,48.845,.36,.62,stone)
- slab(-49.6,-48.95,45.94,48.845,1.03,0xbdbab0,.05)
- wall(-49.91,-49.0,45.91,49.4,3, .28,stone)
- wall(-49.59,-48.97,38.47,45.94,2.98,.33,stone)
- for(const z of [46.22,48.55]){
-  b(-49.31,1.155,z,.225,.25,.23,0x906856)
-  for(let i=0;i<12;i++){
-   const a=i*2.4
-   b(-49.31+.136*Math.cos(a),1.38+.1*Math.sin(a*3),z+.132*Math.sin(a),.1,.21,.115,i%3===0?0x496743:0x628149)
-  }
- }
- b(-49.74,1.14,45.67,.38,1.56,.48,0x837971)
- b(-49.93,1.43,45.67,.035,.78,.4,0x36363b)
- b(-49.95,1.74,45.67,.023,.076,.21,0xcd2325)
- for(const z of [45.59,45.73])b(-49.99,1.49,z,.13,.045,.04,metal)
- b(-49.98,1.09,45.67,.17,.046,.4,metal)
- b(-49.68,1.04,46.03,.029,1.25,.03,red)
- b(-49.68,.43,46.03,.075,.052,.38,grey)
+ buildWestSill(b,wall,slab,stone,metal,red)
  // The wall ends at the passage face. The tiles stop at the outer
  // post, with one exposed grey border on the street side.
  const iron=0x353a3c
@@ -784,7 +763,7 @@ export function buildTour(b,scene){
  wall(-51.11,-49,43.26,43.37,.36,2.99,stone)
 
  slab(-53.35,-49,43.32,46.45,3.49,stone,.14)
- slab(-49,-48.56,43.37,45.41,.36,stone)
+ slab(-49,-48.56,43.37,westSill.jamb,.36,stone)
  // 162848 01:10. The paving meets the post across the whole width.
  slab(-49,-43.61,49.4,apronTop,.416,stone,.24)
  const [apron]=b(-46.305,.243-.11,(apronTop+apronFoot)/2,5.39,.22,apronFoot-apronTop,stone)

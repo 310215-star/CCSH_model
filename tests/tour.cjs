@@ -141,7 +141,10 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // 162848 01:10.45 and 170957 01:00. Two piers, one open sill.
    if(!hit(-49.28,1.64,45.67)||!hit(-49.28,1.64,49.1)||
       !hit(-49.28,.86,47.4))errors.push(['planter support'])
-   for(let z=46.1;z<48.8;z+=.09)for(let x=-50.64;x< -48.99;x+=.08)
+   if(!hit(-49.28,1.64,46.62)||hit(-49.28,1.64,46.71)||
+      !hit(-49.28,1.03,47.7)||!hit(-49.72,1.2,45.7)||
+      tourMove(0,-50.27,46.33,-50.24,46.33)!==false)errors.push(['sill jamb and dispenser'])
+   for(let z=46.69;z<48.83;z+=.09)for(let x=-50.64;x< -48.99;x+=.08)
     if(hit(x,1.78,z))errors.push(['obstructed planter',x,z])
    if(hit(-51.46,.66,51.61)||!hit(-51.46,.31,50.45))errors.push(['platform drop'])
    // Look through each aperture to the light backing. A second lattice
