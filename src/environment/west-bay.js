@@ -6,8 +6,9 @@ const west=wall-pier/2, east=-49.28
 // Trial run from 162848 01:34–42 and 100416 00:10–17. Keep the stair pier independent.
 // 170957 01:59. Fit the longer end of the observed hedge interval
 // to retain clearance between the slots, turn and drain. The road stays fixed.
-const portal=-69.3, drain=-59.76, mirror=portal+3.28
-const rampPier=portal+6.38
+const portal=-69.3, drain=-59.76, mirror=portal+3.58
+// 162848 01:35 and 100416 00:14: the mirror plinth meets the post.
+const rampPier=mirror+.91+pier/2
 const planterEnd=west-8*tile, end=drain
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile

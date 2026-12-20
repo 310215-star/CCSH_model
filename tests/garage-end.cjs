@@ -70,7 +70,11 @@ const southPosts=boxes.filter(([x,y,z,w,h,d])=>
 assert.equal(southPosts.length,2)
 const [approach,threshold]=southPosts.map(b=>b[0]).sort((a,b)=>a-b)
 assert.equal(threshold,bike.end)
-assert.ok(approach>bike.start+.57*(bike.end-bike.start)&&approach<bike.start+.86*(bike.end-bike.start),'post must pass between 02:18 and 02:20')
+// 170957 02:17.5: at 480 px wide the drain spans ~86 px and the
+// post face ~72 px. Check relative depth instead of assuming constant speed.
+const separation=threshold-(approach-.26)
+const disparity=2*r.exports.bikeDrain.half/86-.52/72
+assert.ok(separation>200*disparity && separation<300*disparity)
 for(const post of southPosts)assert.ok(post[2]-post[5]/2>=bike.z+bike.half)
 // First opening has no pipe. Its successor contains a sloping run and an elbow.
 assert.equal(pipes.length,2)
@@ -240,7 +244,7 @@ for(let x=westBay.mirror+1.08;x<westBay.planterEnd-.25;x+=.15){
  assert.ok(streetParts.some(([u,y,z,w,h])=>Math.abs(u-x)<=w/2&&z>50.8&&z<51.4&&y>.29&&h===.26),'missing hedge near '+x)
  assert.ok(!obstructed(x,52.44))
 }
-assert.ok(westBay.rampPier>westBay.portal+5.03+westBay.pier/2)
+assert.ok(Math.abs(westBay.rampPier-westBay.pier/2-(westBay.mirror+.91))<1e-6)
 assert.ok(westBay.drain<westBay.outer-westBay.pier)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
 const units=streetParts.filter(([x,,,w,h])=>x< -31&&w===1.16&&h===.88)

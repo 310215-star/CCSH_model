@@ -8,6 +8,7 @@ import * as T from 'three'
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
 const lip=portalX+1.5
+const padStart=portalX+2.57,padEnd=westBay.rampPier-westBay.pier/2
 // 162848 01:41.25. The worn apron precedes the two steel grates.
 export const bikeDrain={apron:.14,depth:.28,half:1.18}
 function thresholdDrain(b,x,y,z){
@@ -325,14 +326,19 @@ export function entranceGeometry(scene,b,block){
   // 170957 02:14–18 and 162848 01:35–38: the south post stays
   // in front after passing the north sign. The bed starts beyond it.
   const post=westBay.rampPier,bed=post+westBay.pier/2
-  const coping=x=>.31-1.66*(x-a)/len
-  wall(a,e,z+w+.085,.17,floor,coping)
-  wall(a,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
+  // The raised mirror pad forms the upper return. Only the lower
+  // side of the post carries the planted trough (100416 00:12–16).
+  const corner=post-westBay.pier/2
+  const coping=x=>.36-1.71*(x-a)/len
+  wall(a,padStart,z+w+.48,.96,floor,()=>.07)
+  wall(padStart,corner,z+w+.48,.96,floor,()=>.36)
+  wall(padStart,corner,z+w+.10,.20,()=>.36,()=>.385)
+  wall(corner,bed,z+w+.27,.54,floor,()=>.36)
+  wall(bed,e,z+w+.085,.17,floor,coping)
+  wall(bed,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
   wall(bed,e,z+w+.56,.76,x=>coping(x)-.48,coping,0x554735)
-  wall(a,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
-  wall(a,bed,z+w+.56,.76,x=>coping(x)-.48,coping,0x554735)
-  wall(a,bed,z+w+.085,.17,coping,x=>coping(x)+.055)
-  b(post,-.47,z+w+.58,westBay.pier,1.29,.8,grey)
+  wall(bed,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
+  b(post,(.36+coping(post))/2,z+w+.58,westBay.pier,.36-coping(post),.8,grey)
   b(post,3.19,z+.76,.52,.47,2.14,grey)
   for(const x of [post,e]){
    b(x,(3.44+coping(x))/2,49.42,westBay.pier,3.44-coping(x),westBay.pier,grey)
@@ -341,12 +347,11 @@ export function entranceGeometry(scene,b,block){
   }
   // Street canopy starts directly above the drain.
   const clump=new T.IcosahedronGeometry(1,1)
-  for(let i=0;a+.23+i*.22<e-.44;i++){
-   const x=a+.23+i*.22
-   if(Math.abs(x-post)<.46)continue
+  for(let i=0;bed+.23+i*.22<e-.44;i++){
+   const x=bed+.23+i*.22
    for(let j=0;j<7;j++){
     const phase=i*7+j
-    b(x+.105*Math.cos(phase*3.12),coping(x)+(x<post?.15:.23)+.12*Math.sin(phase*3.7),z+w+.59+.14*Math.cos(phase*2.4),.24,.213,.22,[0x425d38,0x567a41,0x58703e,0x63804b][phase%4],clump)
+    b(x+.105*Math.cos(phase*3.12),coping(x)+.23+.12*Math.sin(phase*3.7),z+w+.59+.14*Math.cos(phase*2.4),.24,.213,.22,[0x425d38,0x567a41,0x58703e,0x63804b][phase%4],clump)
    }
   }
   for(const s of [-1,1])b(e,-1.44,z+s*1.31,.46,3.4,.22,grey)
@@ -411,7 +416,7 @@ export function entranceGeometry(scene,b,block){
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
  // 170957 02:03. The mirror is on the inside of the two right turns.
- b((portalX+1.44),.035,51.72,2.42,.07,4.44,grey)
+ b((portalX+1.40),.035,51.72,2.34,.07,4.44,grey)
  const [threshold]=b((portalX+1.44),0,49.15,2.42,.07,.7,grey)
  threshold.elements[9]=.07
  b((portalX+1.44),.073,49.56,1.94,.015,.31,0x443f38)
@@ -442,31 +447,27 @@ export function entranceGeometry(scene,b,block){
  b(cx-radius,1.27,52.49,.21,1.7,.14,grey)
  for(const y of [.174,.229])b(cx-radius+.18,y,52.03,.033,.03,1.34,steel)
  for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,52.54,.015,.014,.32,steel)
- block((portalX+3.38),50.71,1.62,1.76)
- b((portalX+3.38),.18,50.71,1.62,.36,1.76,grey)
- // Raised mirror base, with a grating on the paving below the turn.
+ // Meet the ramp coping at z=50.11 and the hedge at the pier face.
+ const padX=(padStart+padEnd)/2
+ block(padX,50.85,padEnd-padStart,1.48)
+ b(padX,.18,50.85,padEnd-padStart,.36,1.48,grey)
  const round=new T.CylinderGeometry(1,1,1,24)
- for(let i=0;i<10;i++){
-  const x=(portalX+4.11)+.24*Math.sin(i*2.4),z=51.26-i*.15
-  b(x,.53,z,.34,.34,.34,0x3c653c)
-  for(let j=0;j<6;j++)b(x+.17*Math.sin(j*2.4),.704+.11*Math.sin(i+j),z+.17*Math.cos(j*2.4),.149,.171,.163,j%2?0x537948:0x69804a)
- }
  b((portalX+2.62),.081,51.67,.42,.025,.288,steel)
  for(let j=0;j<10;j++)b((portalX+2.44)+j*.04,.097,51.67,.017,.008,.281,grey)
  // Low, elongated painted anchor pad and the bolted steel shoe.
- b(portalX+3.28,.401,50.7,.51,.094,.77,0x91afca,round)
- b(portalX+3.28,.481,50.7,.17,.07,.17,0x536478,round)
+ b(westBay.mirror,.401,50.7,.51,.094,.77,0x91afca,round)
+ b(westBay.mirror,.481,50.7,.17,.07,.17,0x536478,round)
  for(const dx of [-.1,.1])for(const dz of [-.1,.1])
-  b(portalX+3.28+dx,.528,50.7+dz,.023,.045,.023,steel,round)
+  b(westBay.mirror+dx,.528,50.7+dz,.023,.045,.023,steel,round)
  for(let i=0;i<4;i++){
-  const [m]=b(portalX+3.28,.61,50.7,.032,.25,.245,0x7f99aa)
-  m.makeRotationY(i*Math.PI/4).scale(new T.Vector3(.032,.25,.245)).setPosition(portalX+3.28,.61,50.7)
+  const [m]=b(westBay.mirror,.61,50.7,.032,.25,.245,0x7f99aa)
+  m.makeRotationY(i*Math.PI/4).scale(new T.Vector3(.032,.25,.245)).setPosition(westBay.mirror,.61,50.7)
  }
- b((portalX+3.28),1.69,50.7,.087,2.51,.087,0x93a9b0,round)
- b((portalX+3.28),.74,50.7,.092,.64,.092,0x80a6bf,round)
+ b((westBay.mirror),1.69,50.7,.087,2.51,.087,0x93a9b0,round)
+ b((westBay.mirror),.74,50.7,.092,.64,.092,0x80a6bf,round)
  const disk=round.clone().rotateZ(Math.PI/2)
- b((portalX+3.28),2.96,50.7,.14,.5,.5,grey,disk)
- b((portalX+3.36),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
+ b((westBay.mirror),2.96,50.7,.14,.5,.5,grey,disk)
+ b((westBay.mirror+.08),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
  // 170957 02:12–18. Looking downhill the screen is on the left.
  // The mirror stands beside the open hedge, without a second screen.
  // 100416 00:15.8. The blue panel directly abuts the shutter guide.
