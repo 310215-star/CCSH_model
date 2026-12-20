@@ -112,8 +112,10 @@ export function entranceGeometry(scene,b,block){
    return
   }
   const dy=rampY(r,x2)-rampY(r,x1),angle=Math.atan2(dy,x2-x1)
-  const mesh=new T.Mesh(new T.BoxGeometry(Math.hypot(x2-x1,dy),height,width),
+  const segments=1+[padStart,westBay.drain].filter(x=>x1<x&&x<x2).length
+  const mesh=new T.Mesh(new T.BoxGeometry(Math.hypot(x2-x1,dy),height,width,segments),
     new T.MeshStandardMaterial({color,roughness:.87}))
+  mesh.userData.driveSurface={lo:x1,hi:x2}
   mesh.rotation.z=angle
   mesh.position.set((x1+x2)/2+Math.sin(angle)*height/2,(rampY(r,x1)+rampY(r,x2))/2+offset-Math.cos(angle)*height/2,z)
   if(r.level===-2&&(color===0x908b82||color===0x534e51)){

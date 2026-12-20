@@ -1,3 +1,4 @@
+import {westGrade} from '../../environment/west-grade.js'
 import {approach,approachY} from '../../routes/west-profile.js'
 import {carOpening,ramps,carRoofStart,bikeDrain} from './vehicle-entry.js'
 import {aggregate} from '../../materials/finishes.js'
@@ -67,16 +68,25 @@ export function garage(){
  // not at the kerbs. Otherwise its edge hangs over both lower reveals.
  const slotBack=ramps[0].z-40.8-ramps[0].half-.57
  const bedBack=ramps[0].z-40.8+ramps[0].half+.86
+ // The edge below the south planter descends to the street together
+ // with its paving. Leaving this slab flat exposes it above the soil.
+ function planterDeck(a,b){
+  const y0=westGrade(-3.56-a,51),y1=westGrade(-3.56-b,51)
+  const deck=part((bedBack+11)/2,6.03+(y0+y1)/2,(a+b)/2,11-bedBack,.23,b-a,gray)
+  deck.elements[9]=y1-y0
+ }
  for(const [a,b] of [[h,carRoof],[carRoof,west]]){
   const inner=a===h?-6:3.1
   if(a===carRoof)part(-4.55,6.03,(a+b)/2,2.9,.23,b-a,gray)
-  for(const [u,v] of [[inner,slotBack],[bedBack,11]])part((u+v)/2,6.03,(a+b)/2,v-u,.23,b-a,gray)
+  part((inner+slotBack)/2,6.03,(a+b)/2,slotBack-inner,.23,b-a,gray)
+  planterDeck(a,b)
  }
  for(const [a,b] of [[-6,n],[s,11]]){
   const stop=b===11?drain:h
   part((a+b)/2,6.03,(l+stop)/2,b-a,.23,stop-l,gray)
  }
- for(const [a,b] of [[s,slotBack],[bedBack,11]])part((a+b)/2,6.03,(drain+h)/2,b-a,.23,h-drain,gray)
+ part((s+slotBack)/2,6.03,(drain+h)/2,slotBack-s,.23,h-drain,gray)
+ planterDeck(drain,h)
  for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
  const shells=new Map()

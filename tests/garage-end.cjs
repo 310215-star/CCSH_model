@@ -193,12 +193,20 @@ for(let at=23;at<=39.67;at+=.02){
 }
 const roof=[]
 // Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
-const sampleX=[-60.62,-58,-55.45]
+const sampleX=[-60.62,-58,-55.45],bedSamples=[]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
  for(let i=0;i<a.length;i+=16){
-  if(Math.abs(a[i+13]-6.03)<.001&&Math.abs(a[i+5]-.23)<.001){
+  if(Math.abs(a[i+5]-.23)<.001&&a[i+13]>4.9){
+   for(const x of sampleX){
+    const delta=-3.56-x-a[i+14]
+    if(Math.abs(delta)>=a[i+10]/2||Math.abs(51-40.8-a[i+12])>=a[i]/2)continue
+    const top=a[i+13]+a[i+5]/2+delta*a[i+9]/a[i+10]-6.2
+    const slope=-1.85*(bike.end-x)/(bike.end-bike.start)
+    assert.ok(Math.abs(top-slope+.055)<.001,'garage roof at planter '+x)
+    bedSamples.push(x)
+   }
    for(const x of sampleX)if(Math.abs(-3.56-x-a[i+14])<a[i+10]/2)
     for(const z of [46.07,49.46])assert.ok(Math.abs(z-40.8-a[i+12])>=a[i]/2,'roof over slot or hedge '+x)
   }
@@ -206,6 +214,7 @@ m.exports.garage().traverse(mesh=>{
    roof.push(a.slice(i,i+16))
  }
 })
+assert.deepEqual(bedSamples.sort(),sampleX.slice().sort())
 for(let z=31.81;z<37.35;z+=.025){
  const parts=roof.filter(t=>Math.abs(z-40.8-t[12])<t[0]/2)
  assert.equal(parts.length,1,'overlapping roof '+z)

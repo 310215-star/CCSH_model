@@ -126,7 +126,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    // B1: detect intrusions even when the decorative mesh has no collider.
    const bike=ramps[0]
    for(let i=1;i<20;i++){
-    const u=bike.start+(bike.end-bike.start)*i/20,y=-bike.drop*i/20
+    const u=bike.start+(bike.end-bike.start)*i/20,y=walker.height(-1,null,u,bike.z)
     const obstruction=solids.find(m=>Math.abs(u-m[12])<m[0]/2&&Math.abs(bike.z-m[14])<.62+m[10]/2&&m[13]+m[5]/2>y+.15&&m[13]-m[5]/2<y+2)
     if(obstruction)errors.push(['bike clearance',u,...obstruction.slice(12,15)])
    }
@@ -170,7 +170,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!hit(-53.6,.83,v)||tourMove(0,-52.44,v,-52.5,v)!==false)errors.push(['sill guard',v])
     for(let i=0;i<=170;i++){
      const t=i/170
-     if(hit(-51.5+(portalX+.34+51.5)*t,2.066-.56*t,v)){
+     if(hit(-51.5+(portalX+.34+51.5)*t,2.066+(walker.height(0,null,portalX,47.8)+1.506-2.066)*t,v)){
       errors.push(['shutter sightline',v,t]);break
      }
     }
@@ -707,7 +707,9 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    (Math.abs(m[12]+51.175)<.001&&Math.abs(m[14]-45.625)<.001&&m[9])||
    (Math.abs(m[12]+46.305)<.001&&Math.abs(m[14]-50.945)<.001&&m[0]>5.38&&m[9]<0))
   if(k===0&&apronSlopes.length!==2)errors.push(['missing apron slope'])
-  const slabs=solids.filter(m=>m[5]<.35&&m[0]>.08&&m[10]>.08)
+  // Sample the actual tilted slab at the foot, not its centre elevation.
+  const slabs=[...batches.values()].flat().map(([m])=>m.elements).filter(m=>
+   !m[2]&&!m[4]&&!m[6]&&!m[8]&&m[5]>0&&m[5]<.35&&m[0]>.08&&m[10]>.08)
   const gaps=[]
   for(const [u,v] of points.slice(1)){
    const a=x,c=z,n=Math.ceil(Math.hypot(u-a,v-c)/.052)
@@ -727,7 +729,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     const onApron=deck===0&&apronSlopes.some(m=>Math.abs(x-m[12])<=m[0]/2+.001&&Math.abs(z-m[14])<=m[10]/2+.001&&
      Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]+(z-m[14])*m[9]/m[10]-y)<.035)
     if(tourHeight(deck,x,z)!==undefined&&count%3===0&&!onApron&&!onRamp&&!onNorth&&!onTimber&&!slabs.some(m=>
-     Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2-y)<.035)){
+     Math.abs(x-m[12])<m[0]/2+.008&&Math.abs(z-m[14])<m[10]/2+.008&&Math.abs(m[13]+m[5]/2+(x-m[12])*m[1]/m[0]+(z-m[14])*m[9]/m[10]-y)<.035)){
      if(!gaps.length||Math.hypot(x-gaps.at(-1)[0],z-gaps.at(-1)[1])>.8)gaps.push([x,z,y])
     }
     if(count++%3===0&&deck>=0)for(const m of obstacles){

@@ -1,3 +1,4 @@
+import {applyWestGrade} from './environment/west-grade.js'
 import {bikeShutter} from "./buildings/parking/shutter.js"
 import {yanxiangCourt} from './buildings/west/yanxiang.js'
 import {westMove,westY,westStair,southRunOffset} from './buildings/zhongxiao/west-stair.js'
@@ -70,6 +71,7 @@ picker.onchange=()=>{
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
 const shutter=bikeShutter(scene)
+applyWestGrade(batches,scene)
 const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
 const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')

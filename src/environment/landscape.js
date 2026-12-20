@@ -344,6 +344,8 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  // Public street viewpoints, estimated spacing
  box(axis,-.026,0,14,.05,162,0x646464)
  box(axis,.003,3,.1,.01,154,0xe4c78b)
+ // Exposed footing on the lower street side of the existing wall.
+ box(west,-.94,6.015,.32,1.88,60.03,0x99978e)
  box(west,1,-10.65,.32,2,94.7,0xaaa69d)
  block(west,-10.65,.32,94.7)
  box(90,-.026,0,18,.05,162,0x646464)

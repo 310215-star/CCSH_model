@@ -1,3 +1,4 @@
+import {siteOffset} from '../environment/west-grade.js'
 import {westMove,westY,inTableBay} from '../buildings/zhongxiao/west-stair.js'
 import {sharedMove,sharedY} from '../routes/shared-stair.js'
 import {tourMove,tourHeight} from '../routes/dec18-route.js'
@@ -58,7 +59,7 @@ export function navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,el
   if(lowGallery(u,v))return false
   return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)
  }
- function height(deck,active,x,z){
+ function datumHeight(deck,active,x,z){
   const route=sharedY(deck,x,z)??tourHeight(deck,x,z)
   if(route!==undefined)return route
   const localX=x-westShift
@@ -70,6 +71,10 @@ export function navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,el
   }
   if(deck===3)return floorY(3)+eastRise(x,z)
   return deck===-2?-6.2:deck===0?elevation(x,z):floorY(deck)
+ }
+ function height(deck,active,x,z){
+  const y=datumHeight(deck,active,x,z)
+  return deck>0?y:y+siteOffset(x,y,z)
  }
  return {resolve,height}
 }
