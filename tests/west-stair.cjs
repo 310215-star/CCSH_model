@@ -238,12 +238,26 @@ for(let x=-58.18;x<=-56.84;x+=.05)for(let z=31.4;z<=31.61;z+=.02){
 
 // 121318 157–179. Follow the lower partition and check the turn out.
 for(const z of [34.7,35.38,36.5,37.1,38.17,38.52]){
- assert.equal(westMove(1,-57.56,z,-57.51,z),z>34.98&&z<36.04?1:0)
+ assert.equal(westMove(1,-57.56,z,-57.51,z),(z>34.98&&z<36.04)||z>36.89?1:0)
  for(const x of [-58.16,-57.92]){
   assert.equal(westMove(1,x,z,x,z-.03),1)
   assert.ok(!boxes.some(([u,y,v,w,h,d])=>Math.abs(u-x)<w/2+.19&&Math.abs(v-z)<d/2+.19&&y+h/2>3.73&&y-h/2<5.55),[x,z])
  }
 }
+// North return widens the landing but does not open into the classroom.
+for(const z of [37.1,38.17,38.52]){
+ assert.equal(westMove(1,-56.71,z,-56.68,z),1)
+ assert.equal(westMove(1,-56.68,z,-56.64,z),0)
+ assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x+56.34)<.01&&h>3&&Math.abs(z-v)<d/2))
+}
+assert.equal(westMove(1,-57,38.64,-57,38.68),0)
+// Facing south, the three-column strip is east of the solid panel.
+const narrowRibs=boxes.filter(([x,y,z,w,h])=>z>45.55&&z<45.62&&w===.087&&h>3&&x>-57.7&&x<-56.89)
+assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
+assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>45.5&&w>1.15&&h>3.4))
+const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
+assert.equal(lights.length,2)
+assert.ok(Math.abs((lights[1][2]-lights[0][2])/.35-5.7)<.01)
 assert.equal(westMove(1,-57.56,34.1,-57.51,34.1),0)
 
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
