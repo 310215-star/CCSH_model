@@ -323,6 +323,8 @@ export function tourHeight(k,x,z){
  return surface(k,x,z)
 }
 export function tourMove(k,x,z,u,v){
+ // Keep clear of the switch wall, then turn through the opening.
+ if(k===1&&inside(u,v,-56.81,-53.94,35.68,36.74))return false
  if(k>=2&&galleryBlocked(u,v))return false
  const {foot,top,exit,z:axis}=siweiStair
  if(k===0||k===1){
@@ -1115,7 +1117,7 @@ export function buildTour(b,scene){
  b(-53.882,4.7,34.445,.029,.11,.224,0x963731)
  b(-53.88,4.61,34.601,.029,.166,.022,grey)
  b(-53.86,5.362,34.445,.069,.123,.123,0xec3031)
- b(-54.25,4.814,35.695,.149,.093,.062,0xdac49c)
+
  // Restore the cropped tile after all opening cuts. The old outer
  // strip ended at x=-53.02, leaving only 47 cm of the threshold.
  slab(-54.18,-53.02,35.68,36.43,3.7,0x65666a,.04)

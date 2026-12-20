@@ -610,15 +610,18 @@ export function westStair(b,scene,stoneMap=null,step=b){
    b(-59.52,h+1.104,31.94,2.06,.047,.17,tile)
    // 121318 174–183: short return facing the stair, then fire
    // equipment on the reveal before the wood fronts appear.
-   b(-59.35,h+1.11,36.518,.153,.092,.027,0xafa38a)
-   for(const dx of [-.033,.033])b(-59.35+dx,h+1.11,36.535,.043,.048,.014,0xe4d6b9)
-   b(-59.50,h+1.62,36.43,1.20,3.24,.15,stone)
-   b(-58.98,h+1.62,35.49,.16,3.24,1.82,stone)
+   // 121318 174–182, 100416 107–109. Preserve the L-shaped
+   // return through the arcade trim, flush with the cabinet reveal.
+   const westEnd=-61.34,eastEnd=-58.90,span=eastEnd-westEnd
+   const faceX=(westEnd+eastEnd)/2
+   step(faceX,h+1.62,36.43,span,3.24,.15,stone)
+   step(eastEnd-.08,h+1.62,35.4675,.16,3.24,1.775,stone)
    for(let i=1;i<=5;i++){
-    b(-59.5,h+i*.58,36.51,1.20,.014,.01,0x706d66)
-    b(-58.895,h+i*.58,35.5,.01,.014,1.78,0x706d66)
+    step(faceX,h+i*.58,36.51,span,.014,.01,0x706d66)
+    step(eastEnd+.005,h+i*.58,35.54,.01,.014,1.93,0x706d66)
    }
-   b(-59.16,h+1.35,36.53,.14,.08,.04,0xccbea1)
+   step(-59.35,h+1.11,36.518,.153,.092,.027,0xafa38a)
+   for(const dx of [-.033,.033])step(-59.35+dx,h+1.11,36.535,.043,.048,.014,0xe4d6b9)
    // The 2F cabinet and electrical doors are placed on the finished
    // face in buildTour, after the west stair cutouts have been applied.
    b(-58.85,h+1.64,34.46,.27,3.28,.38,stone)
