@@ -41,7 +41,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  routes.push([0,gateReturn],[0,[...gateReturn].reverse()])
  const eastParking=[[-14,47.8],[13.44,47.8],[13.44,44.36],[13.44,47.8],[20.74,47.8]]
  routes.push([-1,eastParking],[-1,[...eastParking].reverse()])
- const vacantBay=[[-49,47.8],[-33.06,47.8],[-33.06,44.36],[-33.06,47.8],[-32,47.8]]
+ const vacantBay=[[-49,47.8],[-27.56,47.8],[-27.56,44.36],[-27.56,47.8],[-32,47.8]]
  routes.push([-1,vacantBay],[-1,[...vacantBay].reverse()])
  const stairExit=[[-.84,35.15],[-.84,40.8],[-9.2,40.8]]
  routes.push([-2,stairExit],[-2,[...stairExit].reverse()])

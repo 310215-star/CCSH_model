@@ -21,17 +21,17 @@ assert.equal(garageFree(-1,-entryPier+1.08,11.65),true)
 assert.equal(garageFree(-1,-entryPier+1.08,14.35),false)
 assert.equal(garageFree(-1,-entryPier-.25,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
-for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
-for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
+for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-24,south))
+for(const [u,south] of [[-24,9.47],[-22.02,10],[-26.2,10],[-36.8,10]])
  assert.equal(garageFree(-1,u,south),false)
-for(const z of [5,12,19,26,33,40])assert.equal(garageFree(-1,-z,13.95),false)
-for(const z of [8.5,15.5,22.5,29.5,36.5])assert.ok(garageFree(-1,-z,13.95))
+for(const z of [5,10.5,16,21.5,27,32.5])assert.equal(garageFree(-1,-z,13.95),false)
+for(const z of [7.75,13.25,18.75,24.25,29.75])assert.ok(garageFree(-1,-z,13.95))
 // The first open railing is accessible from the B1 aisle only.
-for(const u of [-(40+pipePier)/2,-(pipePier+entryPier)/2]){
+for(const u of [-(32.5+pipePier)/2,-(pipePier+entryPier)/2]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
  assert.equal(garageFree(-1,u,11.16),false)
 }
-for(const u of [-entryPier,-pipePier,-40]){
+for(const u of [-entryPier,-pipePier,-32.5]){
  assert.equal(garageFree(-1,u,11.6),false)
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
@@ -201,11 +201,12 @@ for(let at=23;at<=39.67;at+=.02){
 const roof=[]
 // Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
 const sampleX=[-60.62,-58,-55.45,-54.75,-53.61,-53.4,-52,-50,-49.1],bedSamples=[]
-const posts=[]
+const posts=[],innerPosts=[]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
  for(let i=0;i<a.length;i+=16){
+  if(Math.abs(a[i+12]-4.82)<.001&&Math.abs(a[i+5]-1.26)<.001)innerPosts.push(a[i+14])
   if(Math.abs(a[i+12]-4.49)<.001&&Math.abs(a[i+5]-1.26)<.001){
    assert.ok(Math.abs(a[i+13]+a[i+5]/2-4.41)<.001)
    posts.push(a[i+14])
@@ -227,6 +228,12 @@ m.exports.garage().traverse(mesh=>{
  }
 })
 // Four paired posts and a single at each concrete return.
+for(const [lo,hi] of [[32.5,pipePier],[pipePier,entryPier]]){
+ const row=innerPosts.filter(z=>z>lo&&z<hi).sort((a,b)=>a-b)
+ assert.equal(row.length,8)
+ assert.ok(row[7]-row[0]>5)
+ for(const i of [1,3,5])assert.ok(Math.abs(row[i+1]-row[i]-.142)<.001)
+}
 assert.equal(posts.length,10)
 posts.sort((a,b)=>a-b)
 for(let i=1;i<posts.length;i++){

@@ -8,9 +8,12 @@ import * as T from 'three'
 // B1 and B2 are placed below the campus relative to the lift.
 const endGuard=-24.79
 // Provisional five spans from 162848 01:54–02:15, shared by both decks.
-const westParkingPiers=[5,12,19,26,33,40]
+const carPiers=[5,12,19,26,33,40]
+// Three paired uprights between returns (100416 00:02 and 162848 01:48).
+// Allow four pitches per opening. Keep the B2 stall survey independent.
+export const westParkingPiers=[5,10.5,16,21.5,27,32.5]
 const westBays=westParkingPiers.slice(1).map((hi,i)=>[westParkingPiers[i],hi])
-const parkingGrid=[-20,-15,-10,-5,0,...westParkingPiers,45,50]
+const parkingGrid=[-20,-15,-10,-5,0,...carPiers,45,50]
 // 100416 00:04–08: estimate from the relative spans of jambs and hydrant pier.
 const drainStation=-3.56-ramps[0].end
 export const entryPier=drainStation-7.30
@@ -18,7 +21,7 @@ export const entryPier=drainStation-7.30
 // Only the first bay projects farther over the ramp.
 const entryEdge=ramps[0].z-40.8-2.51
 const entryPipe=entryEdge-.21
-const stallEnd=40,guardX=4.82
+const stallEnd=westParkingPiers.at(-1),guardX=4.82
 export const pipePier=(entryPier+stallEnd)/2
 export function garage(){
  const room=new T.Group(), cube=new T.BoxGeometry(), tube=new T.CylinderGeometry(1,1,1,16)
@@ -248,7 +251,7 @@ export function garage(){
   }
   for(const dz of [.31,.47])pipe([4.65,2.24,z+dz],[8.79,2.24,z+dz],.026,ochre)
  }
- for(const z of parkingGrid){
+ for(const z of [-20,-15,-10,-5,0,...westParkingPiers,45,50]){
   if(z>l&&z<h){
    for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,5.76,z,b-a,.35,.43,white)
   }else if(z>entryPier&&z<drain){
@@ -257,10 +260,18 @@ export function garage(){
   }else part(2.5,5.76,z,17,.35,.43,white)
   if(z!==0)part(-7.5,5.76,z,3,.35,.43,white)
   for(const x of [-3.38,3.42]){
+   if(z===0)continue
+   const ne=x<0&&z<=-10
+   if(z<=stallEnd)part(ne?-3.48:x,4.56,z,ne?.91:.68,2.93,ne?.72:.56,white)
+  }
+  if(z<stallEnd)part(z>=5?9.59:9.98,4.56,z,z>=5?2.82:2,2.92,.48,white)
+  if(z<=stallEnd)part(7,5.47,z,.23,.06,1.6,0xfffbe8)
+ }
+ for(const z of parkingGrid){
+  for(const x of [-3.38,3.42]){
    // 03:14–03:15. Wide return beside the empty numbered stall.
    if(x>0&&z===-5){
     part(3.68,1.41,-5.21,1.23,2.82,1.02,white)
-    part(3.42,4.56,z,.68,2.93,.56,white)
     part(3.048,.44,-5.16,.031,.086,.19,0x757671)
     part(3.046,1.57,-5,.033,.19,.24,0xceccc3)
     pipe([3.75,.08,-4.65],[3.75,2.45,-4.65],.032,ochre)
@@ -269,11 +280,8 @@ export function garage(){
    const columnZ=x<0&&z===45?44.03:x<0&&z>l&&z<h?l-.32:z
    const northEast=x<0&&z<=-10
    if(x>0||z!==0)part(northEast?-3.48:x,1.55,columnZ,northEast?.91:.71,3.1,northEast?.72:.57,white)
-   if(z!==0&&z<=stallEnd)part(northEast?-3.48:x,4.56,z,northEast?.91:.68,2.93,northEast?.72:.56,white)
    if(x>0||z!==0)part(x-Math.sign(x)*.38,1.43,columnZ,.06,.18,.12,red)
   }
-  if(z<stallEnd)part(z>=5?9.59:9.98,4.56,z,z>=5?2.82:2,2.92,.48,white)
-  if(z<=40)part(7,5.47,z,.23,.06,1.6,0xfffbe8)
   if(z%10===0||z===12||z===26)part(z>l&&z<h?s+.5:.87,5.46,z,.23,.06,1.6,0xfffbe8)
   if(z%10===0||z===12||z===26){
    const lamp=new T.PointLight(0xf7f8ff,z===40||z===-20?8:14,10)
@@ -478,7 +486,7 @@ export function garage(){
  part(8.05,3.42,entryPier+.356,.094,.134,.009,white)
  // Solid upper band over the first two railing bays.
  part(entryEdge-.12,5.48,bayMid,.32,.86,bayLength,white)
- part(guardX-.095,5.105,(entryPier+pipePier+.47)/2,.21,1.27,entryPier-pipePier-.47,white)
+ part(guardX-.095,5.485,(entryPier+pipePier+.47)/2,.21,.51,entryPier-pipePier-.47,white)
  // 140352: red riser on the left edge, turning over the wall to the ceiling.
  // Valve stubs beneath the horizontal branch on the entry pier.
  for(const x of [5.48,5.7,5.92]){
@@ -490,20 +498,22 @@ export function garage(){
  part(6.11,5.29,entryPier+.23,.036,.54,.036,red,tube)
  part(6.11,5.56,(entryPier+pipePier+.4)/2,.055,.055,entryPier-pipePier+.06,red,wheel)
  for(const [x,y] of [[5.11,5.02],[6.11,5.02],[6.11,5.56]])part(x,y,entryPier+.23,.049,.049,.049,red,helmet)
- // End uprights are single, with four pairs between the concrete returns.
- const first=entryPier+.16,last=drain-.20,span=last-first
- const railMid=(first+last)/2,top=4.41,base=3.15
- for(let j=0;j<=4;j++){
-  const size=j===4?.046:.026
-  part(entryEdge,top-.023-(4-j)*.264,railMid,.035,size,span,rail)
- }
- for(let i=0;i<=5;i++){
-  const z=first+.035+(span-.07)*i/5
-  for(const offset of i===0||i===5?[0]:[-.071,.071]){
-   part(entryEdge,(top+base)/2,z+offset,.036,top-base,.034,rail)
-   part(entryEdge,base+.012,z+offset,.087,.024,.072,trim)
+ const first=entryPier+.16,last=drain-.20,span=last-first,railMid=(first+last)/2
+ function guard(edge,first,last,count){
+  const span=last-first,railMid=(first+last)/2,top=4.41,base=3.15
+  for(let j=0;j<=4;j++){
+   const size=j===4?.046:.026
+   part(edge,top-.023-(4-j)*.264,railMid,.035,size,span,rail)
+  }
+  for(let i=0;i<=count;i++){
+   const z=first+.035+(span-.07)*i/count
+   for(const offset of i===0||i===count?[0]:[-.071,.071]){
+    part(edge,(top+base)/2,z+offset,.036,top-base,.034,rail)
+    part(edge,base+.012,z+offset,.087,.024,.072,trim)
+   }
   }
  }
+ guard(entryEdge,first,last,5)
  // The pipe runs behind the balusters and enters both returns. Suspension
  // bands sit between the paired posts instead of on their centrelines.
  const axis=4.105
@@ -532,7 +542,8 @@ export function garage(){
  }
  const opening=new T.PointLight(0xe9f5ed,3,9)
  opening.position.set(6.94,5.34,bayMid);room.add(opening)
- for(const [lo,hi] of westBays){
+ for(const [i,lo] of carPiers.slice(0,-1).entries()){
+  const hi=carPiers[i+1]
   const pitch=(hi-lo-.64)/3
   for(const x of [-6,6]){
    part(Math.sign(x)*3.45,.017,(lo+hi)/2,.058,.02,hi-lo,white)
@@ -745,7 +756,8 @@ export function garage(){
    if(j<2||start===0&&j===2)scooter(9.62,z,1,j+1,j?0x272530:0x39404a)
   }
  }
- for(const [lo,hi] of westBays){
+ for(const [bay,[lo,hi]] of westBays.entries()){
+  const seed=5+bay*7
   const pitch=(hi-lo-.64)/6
   for(let i=0;i<=6;i++){
    const edge=lo+.32+i*pitch
@@ -753,21 +765,21 @@ export function garage(){
    part(4.52,3.114,edge,2.4,.016,.045,white)
    if(i===6)continue
    const z=edge+pitch/2
-   if(lo===26){
+   if(bay===3){
     if(i===5)scooter(4.52,z,-1,3,0x555872)
-   }else if(lo!==33||i<5){
-    const paint=lo===19?[0xeee8de,0xa8a0c0,0x742534][i]:lo===33?[0xaaa7a2,0x272835,0x22468c,0x376674][i]:undefined
-    scooter(4.52,z,-1,lo+i,paint)
-    if(lo===33&&i===3){
+   }else if(bay!==4||i<5){
+    const paint=bay===2?[0xeee8de,0xa8a0c0,0x742534][i]:bay===4?[0xaaa7a2,0x272835,0x22468c,0x376674][i]:undefined
+    scooter(4.52,z,-1,seed+i,paint)
+    if(bay===4&&i===3){
      part(3.94,4.19,z,.163,.175,.154,0xe1d9ca,helmet)
      part(3.99,4.04,z-.23,.167,.198,.14,0xb6697b,helmet)
     }
    }
-   if((lo===33?i>=2&&i<5:lo===26?i>=3:(i+lo)%5!==0))scooter(9.62,z,1,i+lo)
+   if((bay===4?i>=2&&i<5:bay===3?i>=3:(i+seed)%5!==0))scooter(9.62,z,1,i+seed)
   }
  }
- part(8.26,3.113,8,.063,.014,64,white)
- for(const [a,b] of [[-20,-5],[4,40]])part(5.72,3.113,(a+b)/2,.063,.014,b-a,white)
+ part(8.26,3.113,(stallEnd-24)/2,.063,.014,stallEnd+24,white)
+ for(const [a,b] of [[-20,-5],[4,stallEnd]])part(5.72,3.113,(a+b)/2,.063,.014,b-a,white)
  // 01:43–01:54: entrance wall, two open bays, then two-sided parking.
  // Keep the floor cut, rail and collision boundary on the same line.
  for(const [near,far] of [[stallEnd,pipePier],[pipePier,entryPier]]){
@@ -775,15 +787,8 @@ export function garage(){
   part((11+guardX)/2,2.96,m,11-guardX,.28,len,gray)
   part(guardX+.1,2.68,m,.35,.31,len,white)
   const stop=near+.27,start=far-(far===entryPier?.26:.27)
-  for(let i=0;i<5;i++)part(guardX,3.29+i*.225,(start+stop)/2,.026,i===4?.046:.026,start-stop,rail)
-  const sections=Math.ceil((start-stop)/1.15)
-  for(let j=0;j<=sections;j++){
-   const p=stop+.055+j*(start-stop-.11)/sections
-   for(const d of [-.045,.045]){
-    part(guardX,3.64,p+d,.039,1.11,.037,rail)
-    part(guardX,3.112,p+d,.095,.024,.081,trim)
-   }
-  }
+  guard(guardX,stop,start,4)
+  part(guardX,3.125,(stop+start)/2,.15,.05,start-stop,white)
   const edge=near
   part(9.59,4.51,edge,2.82,2.82,.48,white)
   part(9.59,5.58,m,2.82,.67,len,white)
@@ -802,20 +807,20 @@ export function garage(){
   for(let j=0;j<4;j++){
    const z=drop+(entryPier-drop)*(j+.5)/4
    part(x,h,z,.088,.088,.04,0xaaaeb5,wheel)
-   if(h<4.2)part(x,4.245,z,.012,.44,.012,iron,tube)
+   if(h<4.2)part(x,4.63,z,.012,1.21,.012,iron,tube)
   }
   part(endX,3.68,drop,.083,.18,.083,white,tube)
   for(const y of [3.18,3.81])part(endX,y,drop,.087,.042,.087,trim,tube)
  }
- part(guardX-.39,5.19,(stallEnd+pipePier)/2,.087,.087,pipePier-stallEnd,orange,wheel)
- part(guardX-.39,5.19,stallEnd,.087,.087,.087,orange,helmet)
- part(guardX-1.1,5.19,stallEnd,.087,1.42,.087,orange,tube,Math.PI/2)
+ part(guardX-.39,4.59,(stallEnd+pipePier)/2,.087,.087,pipePier-stallEnd,orange,wheel)
+ part(guardX-.39,4.59,stallEnd,.087,.087,.087,orange,helmet)
+ part(guardX-1.1,4.59,stallEnd,.087,1.42,.087,orange,tube,Math.PI/2)
  // Short wall at the end of the open balustrade, beside the first scooter.
  part(4.43,4.5,stallEnd,2.11,2.79,.48,white)
  part(5.59,3.42,stallEnd-.37,.104,.63,.104,red,tube)
  part(5.59,3.78,stallEnd-.37,.123,.078,.12,trim)
  part(5.59,3.722,stallEnd-.37,.102,.056,.102,red,helmet)
- bends([[5.59,3.79,39.63],[5.59,3.79,39.49],[5.59,3.47,39.49]],.016,trim)
+ bends([[5.59,3.79,stallEnd-.37],[5.59,3.79,stallEnd-.51],[5.59,3.47,stallEnd-.51]],.016,trim)
  // Transverse bay lines end at the piers instead of passing through them.
  for(const [lo,hi,count] of [[stallEnd+.28,pipePier-.28,4],[pipePier+.28,entryPier-.28,4]]){
   const step=(hi-lo)/count
@@ -839,13 +844,13 @@ export function garage(){
   }
  }
  // The high branch across the opening has narrow suspension straps.
- for(let j=0;40.66+1.64*j<pipePier;j++){
-  const u=40.66+1.64*j
-  part(guardX-.39,5.19,u,.094,.094,.038,trim,wheel)
-  part(guardX-.39,5.54,u,.012,.7,.012,iron,tube)
+ for(let j=0;stallEnd+.66+1.64*j<pipePier;j++){
+  const u=stallEnd+.66+1.64*j
+  part(guardX-.39,4.59,u,.094,.094,.038,trim,wheel)
+  part(guardX-.39,5.04,u,.012,.9,.012,iron,tube)
  }
- part(guardX-.28,4.15,40.54,.57,.041,.49,0xd7c8ba)
- part(guardX-.03,4.07,40.54,.068,.17,.56,trim)
+ part(guardX-.28,4.41,stallEnd+.54,.57,.041,.49,0xd7c8ba)
+ part(guardX-.03,4.33,stallEnd+.54,.068,.17,.56,trim)
  // The transverse fascia is beyond the drain, leaving the car aisle open below.
  // 162848 01:48.3. The roundels sit on the low fascia at the
  // flat end of the striped ramp. Keep the opening below it clear.
@@ -873,7 +878,7 @@ export function garage(){
  for(const z of [-20,-15,-10,...westParkingPiers.slice(0,-1)]){
   part(4.37,4.51,z,1.58,2.82,.48,white)
   if(z===5||z===-15)continue
-  if(z===26){
+  if(z===westParkingPiers[3]){
    part(5.26,4.05,z,.21,.048,.05,trim)
    part(5.35,4.02,z,.048,.1,.048,trim)
    continue
@@ -972,7 +977,8 @@ export function garage(){
   part(x+scale*.29,3.1+scale*1.05,z,.045,.042,.53,trim)
  }
  // Bicycle against the far return, clear of the scooter row.
- cycle(33.85,2,9.59)
+ cycle(westParkingPiers[4]+.85,2,9.59)
+ for(let i=0;i<3;i++)cycle(entryPier-.68-i*.68,i,9.59)
  // The return view reveals a second row opposite the left-hand bikes.
  for(let i=0;i<6;i++)cycle(-23.48+i*.574,i)
  for(let i=0;i<3;i++)cycle(-20.58-i*.62,i+1,9.59)
@@ -1015,7 +1021,7 @@ export function garage(){
  for(const x of [5.88,8.05])part(x,5.43,8,.075,.084,65,0xd8af4e)
  const aisleLights=[-22.5,-17.5,-12.5,-7.5,-2.5,2.5,...westBays.map(([a,b])=>(a+b)/2),(stallEnd+pipePier)/2,(pipePier+entryPier)/2]
  for(const z of aisleLights){
-  part(7,5.5,z,1.32,.055,z>5&&z<40?.16:.56,0xf9faf4)
+  part(7,5.5,z,1.32,.055,z>5&&z<stallEnd?.16:.56,0xf9faf4)
   const light=new T.PointLight(0xfffdf0,z< -15?2.7:z>37?4.6:z>30?4:6,6)
   light.position.set(7,5.32,z);room.add(light)
  }
@@ -1119,7 +1125,7 @@ export function garageFree(deck,u,south){
  }
  // 162848 02:00–02:02. Walk into the vacant part of the first
  // west row. Clear the pier, the guard and the last scooter by 34 cm.
- if(deck===-1&&-u>26.64&&-u<31.35&&south>9.49&&south<=11.84)return true
+ if(deck===-1&&-u>westParkingPiers[3]+.64&&-u<westParkingPiers[4]-1.48&&south>9.49&&south<=11.84)return true
  if(deck===-1&&u>22.1&&u<=23.1&&south>14.04)return false
  if(deck===-1&&u>23.1&&(south>13.51||u>24.16&&south<11.88))return false
  if(deck===-1&&u>15.64&&u<18.28&&south>9.49&&south<=11.84)return true
