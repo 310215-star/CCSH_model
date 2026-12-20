@@ -47,14 +47,14 @@ const {batches,walls,block,box,cube}=buildPrimitives({finish,scene})
 const {westShift,roofs,X,Z,wings,scale,stone,cream,white,light,metal,red,glass,originX,solar,placeWest}=buildLayout()
 buildFacades({roofs,wings,X,scale,Z,block,box,stone,cream,white,scene,light,metal,red,glass,originX,solar})
 const {lowGallery,covers,slopingRun,rampStart,rampEnd}=buildGalleries({scale,X,Z,box,metal,stone,block,light,elevation:(x,z)=>elevation(x,z),cream})
-const {gate,deckBox,front}=buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass,wings,batches,cube,finish,placeWest,westShift})
+const {gate,deckBox,front,upperSteps}=buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass,wings,batches,cube,finish,placeWest,westShift})
 const {apron,goals,elevation,fieldX,fieldZ,straightWest,radius,trackBand,straightEast,stadium,courtCenters,fieldW,sideHalf,shortGap,pz,courtHalf,terrace,grade,drop,fieldD,track,laneCount,laneWidth,outerMargin,sx0,sx1,tangent,px}=buildCourt({deckBox,scene,front,light,box,white,block,plazaHeight:(x,z)=>plazaHeight(x,z),metal,stone})
 const {plazaHeight,apronBeds,L}=buildLibrary({finish,cube,box,walls,glass,white,metal,cream,scene,stone,light,terrace,block,slopingRun,rampStart,rampEnd})
 const {parking,foliage,crown,branch}=buildLandscape({box,batches,finish,block,grade,scene,light})
 let deck=0,active=null
 const routeHint=document.querySelector('#routeHint')
 const {views}=buildViews({gate,wings,westShift})
-const {hitsHall}=buildPassages({batches,cube,finish,scene,box,block,grade,foliage})
+const {hitsHall}=buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
 const {tourStart}=buildViewList({views,westShift})
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
@@ -182,7 +182,7 @@ function frame(now){
  if(deck===0&&x>=-59.19&&x<=-49.2&&z>=41.72&&z<=45.51&&tourHeight(deck,x,z)!==undefined){
   routeHint.hidden=topView
   routeHint.textContent='西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
- }else if((deck===1||deck===2)&&x>=westShift-64.2&&x<=-51.64&&z>=(deck===1?35.9:43.52)&&z<=47.52){
+ }else if((deck===1||deck===2)&&x>=westShift-64.2&&x<=-51.64&&z>=(deck===1?35.9:35.52+southRunOffset)&&z<=39.52+southRunOffset){
   routeHint.textContent=deck===1&&x>westShift-59?'方格牆梯 · 二樓平台｜從木櫃面向健康路，左上三樓、右下一樓':'西棟方格牆梯 · 1F ↔ 2F ↔ 3F'
  }
  if(deck<0&&active===null){

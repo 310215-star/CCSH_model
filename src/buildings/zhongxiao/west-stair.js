@@ -21,7 +21,9 @@ const extension=1.75
 export const inTableBay=(x,z)=>x>=-56.65&&x< -53.9&&z>=26.85&&z<31.06
 // 121318 125–179, 211–214: preserve the door plane and move both
 // flights together. Estimated from the two views, not a surveyed setback.
-export const southRunOffset=3.1+4.9
+// The first 2F run sits over the lower east–west run. Leave the
+// screen just outside the ground floor landing at z=45.5.
+export const southRunOffset=6
 const shift=southRunOffset
 // 121318 155–163. The visible strip ends at the cleaning tools.
 // The continuation beyond the grille is not established.
@@ -161,7 +163,7 @@ export function westMove(k,x,z,u,v){
   if(u> -56.94&&v>34.66&&v<35.92)return 0
   return k
  }
- if(Math.abs(offset)>1.66||u< -63.83)return 0
+ if(Math.abs(offset)>1.66||u<(s.court?-63.83:-63.59))return 0
  if(s.court){
   if(Math.hypot(u+63.78,v-30.66)<.32)return 0
   if(k===1&&z<s.center){
@@ -174,12 +176,15 @@ export function westMove(k,x,z,u,v){
  }
  if(x>edge&&(k===2?offset<.28:offset>-.28))return 0
  if(u>s.turn-.25&&Math.abs(offset)<crossSpan+.16)return 0
- return 1
+ // Switch at the transverse flight so that the return uses the 3F
+ // surface above the 2F landing, even at identical plan coordinates.
+ return offset>0?2:1
 }
 
-export function westStair(b,scene,stoneMap=null){
+export function westStair(b,scene,stoneMap=null,step=b){
  const tile=0xe4e0d8,stone=0x9c9990,wood=0x774634,steel=0xa1a5a6,grey=0x585b61
  const slab=(x,y,z,w,d,c=stone)=>b(x,y-.105,z,w,.21,d,c)
+ const stoneStep=(x,y,z,w,d)=>step(x,y-.105,z,w,.21,d,stone)
  const railMat=new MeshStandardMaterial({color:0x683e2d,roughness:.31})
  // 140832 59,64,85: turned timber on metal shoes. Scale each post
  // between the actual tread and the underside of the sloping handrail.
@@ -823,19 +828,20 @@ export function westStair(b,scene,stoneMap=null){
   const split=court?0:crossCount*rise/2
   if(court)slab((turn-64.2)/2,mid,z,turn+64.2,4,basementStone)
   else{
-   const cx=(turn-64.2)/2,width=turn+64.2
+   // Finish at the inner face of the west grille, clear of its apertures.
+   const cx=(turn-63.87)/2,width=turn+63.87
    for(const leg of [-1,1]){
     const end=z-leg*(1+crossSpan/2)
-    slab(cx,mid+leg*split,end,width,2-crossSpan,stone)
-    b(cx,mid+leg*split-.011,z-leg*(crossSpan+.011),width,.022,.022,0xb5b0a5)
+    stoneStep(cx,mid+leg*split,end,width,2-crossSpan)
+    step(cx,mid+leg*split-.011,z-leg*(crossSpan+.011),width,.022,.022,0xb5b0a5)
    }
    for(let i=1;i<crossCount;i++){
     const y=mid+split-i*rise,d=z-crossSpan+(i-.5)*run
-    slab(cx,y,d,width,run,stone)
-    for(const off of [.098,.112])b(cx,y+.0015,d+off,width,.003,.006,0x716e68)
+    stoneStep(cx,y,d,width,run)
+    for(const off of [.098,.112])step(cx,y+.0015,d+off,width,.003,.006,0x716e68)
    }
    // Close the inner edge where the two flights meet the cross steps.
-   b(turn+.045,mid+.22,z,.09,2*split+.64,2*crossSpan,stone)
+   step(turn+.045,mid+.22,z,.09,2*split+.64,2*crossSpan,stone)
   }
   if(court)b(-61.6,7.21,z0,5.2,7.02,.16,wall)
   else{
@@ -1090,13 +1096,8 @@ export function westStair(b,scene,stoneMap=null){
    tube([panX+.49,base+1.16,panZ-.134],[panX+.51,base+1.31,panZ-.18],.022)
    b(panX+.35,base+.089,panZ+.19,.29,.062,.075,0x686278)
    for(let j=0;j<11;j++)b(panX+.21+j*.028,base+.037,panZ+.19+Math.sin(j)*.035,.025,.065,.128+(j%3)*.039,0x837b8b)
-   // 121318 212–214 and 140600 257–258 show a low guard with
-   // daylight beneath the rake. Keep the flight edge open above it.
-   // Enclose the space below the flight instead of exposing the roof below.
-   b(-61.6,base-.19,37.52+shift,5.2,.18,4,0x62605b)
-   b(-58.96,base+.185,36.52+shift,.15,.37,2,stone)
-   for(const y of [.45,.68,.91])b(-58.96,base+y,36.52+shift,.052,.048,2,0x514944)
-   for(const d of [35.55+shift,36.52+shift,37.49+shift])b(-58.96,base+.65,d,.05,.59,.05,0x514944)
+   // Shared landing reaches the divider under the return. Its guard
+   // is on the south edge in buildTour, not across the walking surface.
    for(const leg of [-1,1]){
     const length=n*run,dy=leg*n*rise,origin=mid+leg*split
     const underside=new Mesh(new BoxGeometry(Math.hypot(length,dy),.21,1.99),new MeshStandardMaterial({color:leg>0?0xe7e6dc:stone}))
@@ -1194,8 +1195,9 @@ export function westStair(b,scene,stoneMap=null){
     const x=edge-(j+.5)*run,h=westY(leg===1?2:1,x,line)
     // The lower flight steps rise above the pitch line. Extend the
     // risers down to the inclined plate without changing tread height.
-    if(!court&&leg===-1)b(x,h-.194,line,run,.388,2,stone)
-    else slab(court?x+leg*.0045:x,h,line,court?run-.009:run,2,court?basementStone:stone)
+    if(!court&&leg===-1)step(x,h-.194,line,run,.388,2,stone)
+    else if(!court)stoneStep(x,h,line,run,2)
+    else slab(x+leg*.0045,h,line,run-.009,2,basementStone)
     if(court){
      b(x-leg*.138,h-.105,line,.009,.21,2,basementRiser)
      b(x,h+.002,line,.26,.004,1.92,0xaba79f)
@@ -1204,8 +1206,8 @@ export function westStair(b,scene,stoneMap=null){
     if(court)b(x-leg*.11,h+.003,line,.034,.006,1.96,0x79766e)
     else{
      // Stone lip and shallow grooves on the downhill edge, 121318 138–142.
-     b(x-leg*.133,h-.01,line,.019,.02,1.96,0xb5b0a5)
-     for(const d of [.098,.112])b(x-leg*d,h+.0015,line,.006,.003,1.96,0x716e68)
+     step(x-leg*.133,h-.01,line,.019,.02,1.96,0xb5b0a5)
+     for(const d of [.098,.112])step(x-leg*d,h+.0015,line,.006,.003,1.96,0x716e68)
     }
     if(court){
      spindle(x,h,z+leg*side*.058,mid+dy*(1-(j+.5)/n)+.88)
@@ -1233,7 +1235,7 @@ export function westStair(b,scene,stoneMap=null){
     }
    }else incline((edge+turn)/2,mid+dy/2+.88,z+leg*side*.058,n*run,dy,false,railMat)
    incline((edge+turn)/2,origin+dy/2+.88,z+leg*side*1.86,n*run,dy,false,metal)
-   tube([-63.91,origin+.88,z+leg*side*1.86],[turn,origin+.88,z+leg*side*1.86])
+   tube([court?-63.91:-63.72,origin+.88,z+leg*side*1.86],[turn,origin+.88,z+leg*side*1.86])
   }
   if(court)for(const x of [turn+.28,turn+1.14,turn+1.98,edge-.39]){
    const y=mid+(x-turn)*rise/run+.88
@@ -1243,11 +1245,11 @@ export function westStair(b,scene,stoneMap=null){
   }
   if(!court){
    const railSpan=crossCount*run/2
-   incline(-63.91,mid+.88,z,2*railSpan,-2*split,true,metal)
+   incline(-63.72,mid+.88,z,2*railSpan,-2*split,true,metal)
    for(const sign of [-1,1]){
     const end=z+sign*1.86,web=sign<0?-63.28:-64.1+3*8.2/29
     const y=mid-sign*split+.88
-    tube([-63.91,y,end],[-63.91,y,z+sign*railSpan])
+    tube([-63.72,y,end],[-63.72,y,z+sign*railSpan])
     tube([web,y,end],[web,y-.084,end],.014)
     tube([web,y-.084,end],[web,y-.084,z+sign*(sign<0?1.94:2.05)],.014)
    }
@@ -1261,8 +1263,8 @@ export function westStair(b,scene,stoneMap=null){
    }
    for(const d of [-1.2,-.2,.2,1.2]){
     const y=mid+.88-split*Math.max(-1,Math.min(1,d/railSpan))
-    tube([-63.91,y,z+d],[-63.91,y-.084,z+d],.014)
-    tube([-63.91,y-.084,z+d],[-64.07,y-.084,z+d],.014)
+    tube([-63.72,y,z+d],[-63.72,y-.084,z+d],.014)
+    tube([-63.72,y-.084,z+d],[-64.07,y-.084,z+d],.014)
    }
    // 155–160: the square handrail folds back to a post anchored
    // on the stone cap. No free-hanging pipe above the walking lane.

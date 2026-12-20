@@ -4,22 +4,22 @@ const {chromium}=require('playwright-core')
 const fs=require('fs')
 const assert=require('node:assert/strict')
 const route=[
- [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,36.52],[-53.36,36.52],[-53.36,33.26],
+ [-57,47.8],[-68.1,47.8],[-68.1,52.44],[-46.1,52.44],[-46.1,44.57],[-49.84,44.57],[-58,44.57],[-58,41.72],[-58,39.64],[-55.35,39.64],[-55.35,36.52],[-53.36,36.52],[-53.36,33.26],
  [-50.52,33.26],[-50.52,31.64],[-47.79,31.64],[-47.79,19],[-50.49,19],[-50.49,-10.57],[-46.73,-10.57],[-46.73,-18.65],[-35.55,-18.65],[-35.55,-21.85],[-25.42,-21.85],[-25.42,-24.03],[-21,-24.03],[-25.42,-24.03],[-25.42,-36.98],[-25.42,-30.04],[-21.3,-30.04],[-25.42,-30.04],[-25.42,-27.94],[12.85,-27.94],
  [12.85,-30.55],[10.96,-30.55],[10.96,-37.02],[10.8,-37.02],[10.8,-39.42],[6.66,-39.42],[26.5,-39.42],[12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],
  [12.91,-39.42],[12.91,-43.91],[6.65,-43.91],[6.65,-39.42],[12.95,-39.42],[12.95,-27.95],[5,-27.95],[18.1,-27.95]]
 // One staircase: red-tile floor, toilet landing, grille turn, upper gallery.
 // Walk past the corner on the landing itself, without detouring to the lockers.
-const grille=[[-52.49,44.57],[-58,44.57],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
+const grille=[[-52.49,44.57],[-58,44.57],[-58,39.64],[-55.35,39.64],[-55.35,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,44.52],[-58.3,44.52],[-58.3,42.52],[-53.36,42.52]]
 const routes=[[-1,route],[3,route.slice().reverse()],[1,[[-25.42,-24.03],[4.62,-25.32],[4.62,-27.93]]],[1,[[-52.76,33.26],[-52.76,29.58],[-50.54,29.58],[-50.54,19]]]]
-routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,grille.slice(2,6)])
+routes.push([0,grille],[2,[...grille].reverse()],[0,grille.slice(0,3)],[1,[...grille.slice(2,4),[-55.35,42.12],[-52.94,42.12],grille[7]]])
 const sideBay=[[-53,44.57],[-51,44.57],[-51,49.75],[-51,49.86],[-46.1,49.86],[-51,49.86],[-51,44.57],[-46.1,44.57],[-46.1,39.67],[-46.1,44.57],[-50,44.57],[-48.12,44.57]]
 routes.push([0,sideBay],[0,[...sideBay].reverse()])
 // Facing south (+z), the branch to the left (+x) climbs, the right descends.
-const cabinet=[[-53.36,33.26],grille[3]]
-assert.ok(grille[4][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
-routes.push([1,[...cabinet,...grille.slice(4)]],[1,[...cabinet,...grille.slice(0,3).reverse()]])
-routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-56.36,36.52],[-56.36,36],[-60.14,36],[-58,36],[-58,44.57],[-53,44.57]]])
+const cabinet=[[-53.36,33.26],grille[5]]
+assert.ok(grille[6][0]>cabinet[1][0]&&grille[2][0]<cabinet[1][0])
+routes.push([1,[...cabinet,...grille.slice(6)]],[1,[...cabinet,...grille.slice(0,5).reverse()]])
+routes.push([1,[[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],[-55.35,39.64],[-58,39.64],[-58,38.92],[-60.14,38.92],[-58,38.92],[-58,44.57],[-53,44.57]]])
 const siwei=[[-40,-18.65],[-35.55,-18.65],[-35.55,-19.66],[-27.35,-19.66]]
 routes.push([1,siwei],[0,[...siwei].reverse()],[1,[...routes[2][1]].reverse()])
 const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,49.95]]
@@ -245,10 +245,20 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(hit(-53.94,h,36.5)||hit(-53.74,h,36.9))errors.push(['blocked ramp recess',h])
    }
   }
-  // After all modules cut and rebuild the opening, the lower ceiling must
-  // stay below eye level and both arms of the 2F guard must remain intact.
+  // Test the assembled 2F landing after all arcade and stair cuts.
   if(k===1){
    const solid=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // Check real treads after cutting the street arcade and the 1F well.
+   if(points[0][0]===-53.36&&points.at(-1)[1]===44.52){
+    for(const [floor,level] of [[44.52,1],[42.52,2]])for(let j=0;j<9;j++){
+     const local=-59-(j+.5)*.285,u=local+westShift
+     const y=westY(level,local,floor)
+     for(const v of [floor-.39,floor,floor+.39]){
+      if(!solid(u,y-.02,v)||solid(u,y+.08,v))errors.push(['missing tread or infill',u,y,v])
+     }
+    }
+    if(tourMove(1,-58,38.65,-58,38.61)!==false||!solid(-58,4.9,38.4))errors.push(['louvre return'])
+   }
    // 04:29. Left frosted panel, open bars on right, no passage through the guard.
    if(!solid(-24.38,3.17,-22.48)||solid(-24.38,3.17,-21.7)||!solid(-24.38,3.17,-21.77))errors.push(['gallery guard'])
    if(tourMove(1,-24.66,-21.86,-24.6,-21.86)!==false||tourMove(1,-24.83,-22.8,-24.77,-22.8)!==false)errors.push(['gallery edge'])
@@ -683,12 +693,14 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    }
    for(const z of [35.13,35.46])if(!solid(-54.143,5.45,z))errors.push(['missing cabinet',z])
    if(!solid(-53.95,4.71,34.46))errors.push(['missing fire box'])
-   for(const [u,v,du,dv] of [[-60.14,36,-.05,0],[-59.81,35.74,0,-.05],[-59.81,36.16,0,.05]]){
+   for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
-   for(const [u,v] of [[-55.1,40.54],[-54.96,40.54],[-54.23,39.33],[-54.23,41.55],[-54.23,44.23]]){
-    if(!solid(u,4.61,v))errors.push(['missing guard',u,v])
-    for(let d=0;d<.41;d+=.025)if(solid(u,5.13,v+d))errors.push(['blocked view',u,v+d])
+   for(const u of [-56.05,-55.35,-54.23]){
+    for(let v=39.64;v<43.15;v+=.1){
+     if(!solid(u,3.68,v)||tourHeight(1,u,v)!==3.7||solid(u,4.61,v))errors.push(['landing',u,v])
+    }
+    if(!solid(u,4.61,43.51)||solid(u,5.13,43.51))errors.push(['divider',u])
    }
   }
   const seen=new Set()

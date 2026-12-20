@@ -140,7 +140,12 @@ export function buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass
  // of the lift lobby, through the generic classroom wall and window array.
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],
   [entryCut,siweiCut,placeWest(westCut),...westRecesses.map(placeWest),[-20.14,-9.68,7.4,10.74,31.26,39.16]])
- westStair((u,...args)=>box(u+westShift,...args),{add(mesh){mesh.position.x+=westShift;scene.add(mesh)}},finish.stoneMap)
+ // Preserve individual treads above the lower stair void. The street
+ // arcade and old intermediate slabs must be cut before these are placed.
+ const upperSteps=[]
+ westStair((u,...args)=>box(u+westShift,...args),
+  {add(mesh){mesh.position.x+=westShift;scene.add(mesh)}},finish.stoneMap,
+  (u,...args)=>upperSteps.push([u+westShift,...args]))
  galleryDetails(box,wings,scene)
  // First-floor seating below the east landing.
  box(13.16,1.65,35.74,.72,3.3,.72,stone)
@@ -228,5 +233,5 @@ export function buildFrontage({box,block,X,scene,Z,light,stone,white,metal,glass
  }
  box(-34.85,.76,56.23,.3,1.52,3.34,stone)
  block(-34.85,56.23,.3,3.34)
- return {gate,deckBox,front}
+ return {gate,deckBox,front,upperSteps}
 }
