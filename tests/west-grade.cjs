@@ -3,6 +3,7 @@ const api={}
 const {outputFiles}=require('esbuild').buildSync({stdin:{resolveDir:process.cwd(),contents:`
  export {applyWestGrade,streetDrop} from './src/environment/west-grade.js'
  export {entranceGeometry,ramps} from './src/buildings/parking/vehicle-entry.js'
+ export {streetBay,westBay} from './src/environment/west-bay.js'
  export {navigation} from './src/core/navigation.js'
  export {Scene,Raycaster,Vector3,Matrix4} from 'three'
 `},platform:'node',bundle:true,write:false,format:'cjs'})
@@ -41,3 +42,33 @@ const eye=walker.height(-1,null,-46.5,47.8)+1.65
 const sight=eye+(-streetDrop+3.04-eye)*(55.05-46.5)/(69.30-46.5)
 assert.ok(sight< -3.10+2.66)
 console.log('West ramp samples',samples,'max error (mm)',maxError*1000,'lintel margin (m)',-3.1+2.66-sight)
+
+// The high wall is level with the red terrace. Its base follows the path
+// past the drain without penetrating the garage roof.
+const {westBay,streetBay}=api.exports
+const bed=[]
+streetBay((x,y,z,w,h,d,c)=>{
+ const item=[new Matrix4().makeScale(w,h,d).setPosition(x,y,z),c]
+ bed.push(item)
+ return item
+},()=>{})
+applyWestGrade(new Map([[null,bed]]),new Scene())
+const {edge,planterEnd,wall,drain}=westBay
+const face=bed.map(([m])=>m.elements).filter(e=>Math.abs(e[14]-edge+.1)<.001&&e[0]>3&&e[5]>.5)
+assert.equal(face.length,1)
+assert.equal(face[0][1],0)
+assert.ok(Math.abs(face[0][13]+face[0][5]/2-1.06)<1e-6)
+const panels=bed.filter(([,c])=>c===0x898680)
+assert.equal(panels.length,4)
+for(const [m] of panels){
+ const e=m.elements
+ for(const sign of [-1,1]){
+  const path=walker.height(0,null,e[12]+sign*e[0]/2,52.44)
+  const base=e[13]-e[5]/2
+  assert.ok(base<=path&&base>path-.125)
+  assert.ok(Math.abs(e[13]+e[5]/2-.418)<1e-6)
+ }
+}
+const at=x=>walker.height(0,null,x,52.44)
+assert.ok(at(planterEnd)<at(drain)&&at(drain)<at(wall))
+assert.ok(Math.abs(at(wall)-.07)<1e-6)

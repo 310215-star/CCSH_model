@@ -193,7 +193,7 @@ for(let at=23;at<=39.67;at+=.02){
 }
 const roof=[]
 // Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
-const sampleX=[-60.62,-58,-55.45],bedSamples=[]
+const sampleX=[-60.62,-58,-55.45,-54.75,-53.61],bedSamples=[]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
@@ -203,11 +203,11 @@ m.exports.garage().traverse(mesh=>{
     const delta=-3.56-x-a[i+14]
     if(Math.abs(delta)>=a[i+10]/2||Math.abs(51-40.8-a[i+12])>=a[i]/2)continue
     const top=a[i+13]+a[i+5]/2+delta*a[i+9]/a[i+10]-6.2
-    const slope=-1.85*(bike.end-x)/(bike.end-bike.start)
+    const slope=-1.85*(-53.35-x)/(-53.35-bike.start)
     assert.ok(Math.abs(top-slope+.055)<.001,'garage roof at planter '+x)
     bedSamples.push(x)
    }
-   for(const x of sampleX)if(Math.abs(-3.56-x-a[i+14])<a[i+10]/2)
+   for(const x of sampleX)if(x<bike.end&&Math.abs(-3.56-x-a[i+14])<a[i+10]/2)
     for(const z of [46.07,49.46])assert.ok(Math.abs(z-40.8-a[i+12])>=a[i]/2,'roof over slot or hedge '+x)
   }
   if(Math.abs(a[i+14]-42.54)<a[i+10]/2 && a[i+13]>5 && a[i+10]>4.8)
@@ -275,7 +275,7 @@ assert.ok(cheek(westBay.planterEnd+.08))
 assert.ok(!cheek(westBay.wall-.08))
 const fall=transforms[streetParts.indexOf(lip)].elements[1]
 assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
-assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===.92))
+assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===1.38))
 assert.ok(westBay.rampPier>westBay.mirror+.91)
 assert.ok(Math.abs(approach+.26-westBay.portal-7.4)<1e-6)
 assert.ok(westBay.west-westBay.drain>1.3&&westBay.west-westBay.drain<1.6)
@@ -412,8 +412,17 @@ for(const z of [38.865,42.735,47.5]){
  assert.ok(sky.some(([x,y,v,w,h,d])=>x<west&&x+w/2>west-.04&&Math.abs(v-z)<d/2+.02&&y+h/2<.1))
  assert.ok(boxes.some(([x,y,v,w,h])=>x===west&&Math.abs(v-z)<.001&&y+h/2>=3.69&&y-h/2>=2.4))
 }
-for(let z=49.52;z<52.68;z+=.045)
+for(let z=49.52;z<51.99;z+=.045)
  assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-west-.28)<w/2&&Math.abs(y-1.3)<h/2&&Math.abs(z-v)<d/2))
+// 162848 01:28. Four open slits above a continuous kerb and three wires.
+const cross=(h,z)=>boxes.some(([x,y,v,w,t,d])=>Math.abs(x-west-.33)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2)
+for(let j=1;j<=7;j++){
+ const z=51.99+j*.71/8
+ assert.equal(cross(1.3,z),j%2===0)
+ assert.ok(cross(.28,z))
+ for(const y of [.78,1.18,1.58])assert.ok(boxes.some(([x,h,v,w,t,d])=>
+  Math.abs(h-y)<.001&&Math.abs(x-west-.441)<.002&&Math.abs(v-z)<d/2))
+}
 // 140232 shows one seat before the straight fins. 140236 shows two beyond.
 assert.equal(walls.filter(([,z])=>z===54.52).length,3)
 const fence={}

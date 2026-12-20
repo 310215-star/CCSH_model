@@ -14,6 +14,11 @@ const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
 export const westBay={padStart,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+// The planter returns to the level red terrace, independently of the
+// lower kerb. Retain that datum when the neighbouring paving is graded.
+export const terraceParts=new WeakSet()
+export const streetDrop=1.85
+export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(wall-x)/(wall-padStart)))
 export function streetBay(b,block){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
@@ -59,10 +64,10 @@ export function streetBay(b,block){
  for(const x of [l+.08,r-.08])b(x,.75,49.29,.16,.22,.19,concrete)
  for(let i=0;i<=24;i++)b(l+(r-l)*i/24,2.09,49.29,.073,1.66,.15,0x777268)
  for(let j=0;j<=10;j++)span(l,r,1.26+.166*j,49.29,.064,.15,0x777268)
- streetPlanters(b,block,span,concrete,cap,soil)
+ streetPlanters(b,block,concrete,cap,soil)
 }
 
-function streetPlanters(b,block,span,concrete,cap,soil){
+function streetPlanters(b,block,concrete,cap,soil){
  // 162848 01:21 and 100416 00:26. A tapered kerb meets the
  // exposed end face. The high wall follows the red platform joint.
  const clump=new IcosahedronGeometry(1,1)
@@ -84,23 +89,47 @@ function streetPlanters(b,block,span,concrete,cap,soil){
    const z=front-.43-j*.38
    if(z<50.4)continue
    const phase=7.16*i+13.61*j
-   b(x+.023*Math.sin(phase),lip(x)+.055+.045*Math.sin(phase),z+.039*Math.cos(phase),.192+.018*Math.cos(phase),.168,.229,
+   const rise=.13+.047*Math.sin(phase)+.033*Math.sin(4*x)
+   b(x+.023*Math.sin(phase),lip(x)+rise,z+.039*Math.cos(phase),.192+.018*Math.cos(phase),.168,.229,
     [0x506e39,0x698748,0x405e35,0x789346][(i*3+j*7+Math.floor(i/4))%4],clump)
+   for(const sign of [-1,1]){
+    const t=phase+sign*1.31
+    b(x+.09*sign,lip(x)+rise+.111+.036*Math.sin(t),z+.103*Math.cos(t),
+     .123,.106,.13,[0x586e30,0x68843a,0x43622d,0x769140][(i+3*j+(sign+1))%4],clump)
+   }
   }
  }
+ terracePlanter((...args)=>{
+  const [matrix]=b(...args)
+  terraceParts.add(matrix)
+  return [matrix]
+ },block,concrete,soil,clump)
+}
+
+// 162848 01:18–21, 170957 01:57–59. The joint continues at the
+// tile elevation while the exposed base grows deeper toward the hedge.
+function terracePlanter(b,block,concrete,soil,clump){
+ const r=planterEnd
+ const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)
  const joint=.418,top=1.06,depth=edge-49.38
  const base=0x837f76
- span(r,wall,joint/2,edge-.165,joint,.25,base)
+ // Each faced section starts at its low end. The 106 mm rise per
+ // panel fits within the 125 mm between the finished path and garage deck.
  const w=(wall-r)/4
- for(let i=0;i<4;i++)span(r+i*w+.006,r+(i+1)*w-.006,joint/2,edge-.024,joint,.048,0x898680)
+ for(let i=0;i<4;i++){
+  const start=r+i*w,bottom=pathGrade(start)+.06
+  span(start,start+w,(joint+bottom)/2,edge-.165,joint-bottom,.25,base)
+  span(start+.006,start+w-.006,(joint+bottom)/2,edge-.024,joint-bottom,.048,0x898680)
+ }
  span(r,wall,joint+.012,edge-.1,.024,.18,base)
  span(r,wall,(joint+.024+top)/2,edge-.1,top-joint-.024,.2,concrete)
  for(const x of [r+.089,wall-.089]){
-  b(x,joint/2,edge-(depth+.29)/2,.178,joint,depth-.29,base)
+  const bottom=pathGrade(x-.089)
+  b(x,(joint+bottom)/2,edge-(depth+.29)/2,.178,joint-bottom,depth-.29,base)
   // 170957 01:54 shows the narrow end of the wall at the tiled edge.
   if(x<wall-.2)b(x,(joint+top)/2,edge-(depth+.2)/2,.178,top-joint,depth-.2,concrete)
  }
- b(r-.011,.531,edge-.34,.026,.92,.026,0xb3964b)
+ b(r-.011,.30,edge-.34,.026,1.38,.026,0xb3964b)
  span(r+.18,wall-.18,.255,edge-(depth+.2)/2,.19,depth-.2,soil)
  block((r+wall)/2,edge-depth/2,wall-r,depth)
  // Sparse flowering shoots and two taller clusters of strap leaves.

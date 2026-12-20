@@ -449,7 +449,10 @@ export function entranceGeometry(scene,b,block){
  // Keep the grating and dark personnel door clear on the inner side.
  b(portalX+.205,1.145,49.87,.36,2.29,.72,grey)
  b(portalX+.33,1.105,50.82,.24,2.21,1.18,grey)
- b(portalX+.33,1.04,52.055,.24,2.08,1.29,grey)
+ // 162848 01:27–28: the final four gaps face the walker before the
+ // curved run starts. The solid cheek stops short of its tangent.
+ const slotStart=51.99
+ b(portalX+.33,1.04,(51.41+slotStart)/2,.24,2.08,slotStart-51.41,grey)
  b((portalX+0.33),2.38,49.78,.24,.254,1.45,grey)
  // 162848 01:24–30 and reverse 100416 00:17–21. A curved
  // slotted return, with horizontal wires and a conduit along the foot.
@@ -467,10 +470,11 @@ export function entranceGeometry(scene,b,block){
   for(const y of [.174,.229])arcPanel(a,radius-.18,.12,y,.03,.033,steel)
   for(const y of [.78,1.18,1.58])arcPanel(a,radius-.111,.123,y,.014,.015,steel)
  }
- b(cx-radius,.246,52.54,.252,.35,.32,grey)
- b(cx-radius,1.27,52.49,.21,1.7,.14,grey)
+ const run=cz-slotStart
+ b(cx-radius,.246,cz-run/2,.252,.35,run,grey)
+ for(let i=1;i<=3;i++)b(cx-radius,1.27,slotStart+i*run/4,.21,1.7,.112,grey)
  for(const y of [.174,.229])b(cx-radius+.18,y,52.03,.033,.03,1.34,steel)
- for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,52.54,.015,.014,.32,steel)
+ for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,cz-run/2,.015,.014,run,steel)
  // Meet the ramp coping at z=50.11 and the hedge at the pier face.
  const padX=(padStart+padEnd)/2
  block(padX,50.85,padEnd-padStart,1.48)

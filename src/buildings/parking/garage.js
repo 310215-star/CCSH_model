@@ -1,3 +1,4 @@
+import {westBay} from '../../environment/west-bay.js'
 import {westGrade} from '../../environment/west-grade.js'
 import {approach,approachY} from '../../routes/west-profile.js'
 import {carOpening,ramps,carRoofStart,bikeDrain} from './vehicle-entry.js'
@@ -83,9 +84,13 @@ export function garage(){
  }
  for(const [a,b] of [[-6,n],[s,11]]){
   const stop=b===11?drain:h
-  part((a+b)/2,6.03,(l+stop)/2,b-a,.23,stop-l,gray)
+  const end=b===11?bedBack:b
+  part((a+end)/2,6.03,(l+stop)/2,end-a,.23,stop-l,gray)
  }
  part((s+slotBack)/2,6.03,(drain+h)/2,slotBack-s,.23,h-drain,gray)
+ const terrace=-3.56-westBay.wall
+ part((bedBack+11)/2,6.03,(l+terrace)/2,11-bedBack,.23,terrace-l,gray)
+ planterDeck(terrace,drain)
  planterDeck(drain,h)
  for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
