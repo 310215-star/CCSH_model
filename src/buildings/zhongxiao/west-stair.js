@@ -1134,36 +1134,36 @@ export function westStair(b,scene,stoneMap=null,step=b){
    tube([panX+.49,base+1.16,panZ-.134],[panX+.51,base+1.31,panZ-.18],.022)
    b(panX+.35,base+.089,panZ+.19,.29,.062,.075,0x686278)
    for(let j=0;j<11;j++)b(panX+.21+j*.028,base+.037,panZ+.19+Math.sin(j)*.035,.025,.065,.128+(j%3)*.039,0x837b8b)
-   // Shared landing reaches the divider under the return. Its guard
-   // is on the south edge in buildTour, not across the walking surface.
+   // 100416 99.55–101.95. The stair and the platform guard are
+   // separated by the well. Build each inclined face from one pitch
+   // line with vertical cuts at both ends, including the soffit.
+   const sideStone=new MeshStandardMaterial({color:0x827e74})
+   const railSteel=new MeshStandardMaterial({color:0x555452,metalness:.45,roughness:.27})
    for(const leg of [-1,1]){
     const length=n*run,dy=leg*n*rise,origin=mid+leg*split
-    const underside=new Mesh(new BoxGeometry(Math.hypot(length,dy),.21,1.99),new MeshStandardMaterial({color:leg>0?0xe7e6dc:stone}))
-    underside.rotation.z=Math.atan2(dy,length)
-    underside.position.set((turn+edge)/2,origin+dy/2-.325,z+leg*side)
-    scene.add(underside)
-    // Cap the exposed tread ends with a continuous inclined face.
-    const cheek=new Mesh(new BoxGeometry(length,.56,.045).applyMatrix4(
-     new Matrix4().makeShear(dy/length,0,0,0,0,0)),new MeshStandardMaterial({color:stone}))
-    cheek.position.set((turn+edge)/2,origin+dy/2-.121,z+leg*side-1)
-    scene.add(cheek)
-    // 121318 136–158. The central divider is sloped, with plumb
-    // end faces at both landings and three square-section rails.
-    const axis=z+leg*side*.068
-    function pitched(y,thickness,width,material){
-     const shape=new BoxGeometry(length,thickness,width)
-     shape.applyMatrix4(new Matrix4().makeShear(dy/length,0,0,0,0,0))
+    const axis=z+leg*side*.068,line=z+leg*side
+    const slope=new Matrix4().makeShear(dy/length,0,0,0,0,0)
+    function pitched(y,thickness,width,material,center=axis){
+     const shape=new BoxGeometry(length,thickness,width).applyMatrix4(slope)
      const part=new Mesh(shape,material)
-     part.position.set((turn+edge)/2,origin+dy/2+y,axis)
+     part.position.set((turn+edge)/2,origin+dy/2+y,center)
      scene.add(part)
     }
-    pitched(.11,.86,.132,new MeshStandardMaterial({color:stone}))
-    pitched(.552,.025,.135,new MeshStandardMaterial({color:0xb3afa6}))
-    for(const height of [.64,.78,.92])pitched(height,height===.92?.042:.024,.045,metal)
+    // On the upper run the back of the tread projects a full rise
+    // below the pitch. Cover its bottom edge, including a small overlap.
+    const bottom=-(Math.max(.388,.21+rise)+.017)
+    pitched(bottom+.115,.23,1.99,sideStone,line)
+    // On the lower flight the divider itself caps the tread ends.
+    if(leg>0)pitched(bottom+.28,.56,.045,sideStone,line-1)
+    const cap=.46
+    pitched((cap+bottom)/2,cap-bottom,.144,sideStone)
+    pitched(cap+.012,.024,.147,new MeshStandardMaterial({color:0x99958a}))
+    for(const height of [.56,.74,.92])pitched(height,height===.92?.042:.024,.045,railSteel)
     for(const fraction of [0,1/3,2/3,1]){
      const x=turn+length*fraction,h=origin+dy*fraction
-     b(x,h+.742,axis,.038,.36,.038,steel)
-     b(x,h+.57,axis,.074,.022,.074,steel)
+     // The arcade subtraction reaches the first posts of this flight.
+     step(x,h+.70,axis,.038,.44,.038,0x555452)
+     step(x,h+.493,axis,.074,.022,.074,steel)
     }
    }
    // 121318 135: the soffit rises behind the cabinet. The upper
@@ -1194,7 +1194,10 @@ export function westStair(b,scene,stoneMap=null,step=b){
    b(-55.635,7.2,(face+back)/2,.39,7,face-back+.12,stone)
    for(const y of [3.88,7.19,10.49])
     b(-60, y,face+.04,8.2,.36,.20,stone)
-   for(const x of [-64.02,-59.94])b(x,7.2,face+.04,.28,7,.20,stone)
+   // 100416 99.55–101.95 and 121318 155. The run of openings
+   // above the wall rail continues without a second post on 2F.
+   b(-64.02,7.2,face+.04,.28,7,.20,stone)
+   b(-59.94,8.945,face+.04,.28,3.51,.20,stone)
    // 121318 125–137: narrow lit strip, equipment beside the turn.
    b(-57.49,top+1.65,37.77+shift/2,.14,3.3,3.48+shift,stone)
    // Close the gap behind the extinguisher at the change of wall line.
@@ -1295,7 +1298,7 @@ export function westStair(b,scene,stoneMap=null,step=b){
    b(turn,mid+.42,z,.092,2*split+1,.23,stone)
    b(turn,mid+split+.92,z,.105,.056,.253,0x514540)
    b(turn,mid-split+.92,z,.105,.056,.253,0x514540)
-   for(const h of [.64,.78]){
+   for(const h of [.56,.74]){
     b(turn,mid+split+h,z-.068,.045,.039,.158,steel)
     b(turn,mid-split+h,z+.068,.045,.039,.158,steel)
    }
@@ -1307,13 +1310,13 @@ export function westStair(b,scene,stoneMap=null,step=b){
    // 155–160: the square handrail folds back to a post anchored
    // on the stone cap. No free-hanging pipe above the walking lane.
    const endFinish=0x514540
-   b(edge-.035,low+.265,z+.092,.18,.53,.22,stone)
-   b(edge-.035,low+.549,z+.092,.19,.038,.23,0xb3afa6)
+   b(edge-.035,low+.23,z+.092,.18,.46,.22,stone)
+   b(edge-.035,low+.479,z+.092,.19,.038,.23,0xb3afa6)
    b(edge,low+.92,z+.112,.076,.055,.166,endFinish)
    b(edge-.089,low+.92,z+.163,.188,.055,.064,endFinish)
-   b(edge-.158,low+.737,z+.163,.051,.37,.052,endFinish)
-   b(edge-.158,low+.587,z+.163,.084,.024,.084,endFinish)
-   b(edge-.158,low+.54,z+.135,.084,.085,.14,stone)
+   b(edge-.158,low+.708,z+.163,.051,.424,.052,endFinish)
+   b(edge-.158,low+.528,z+.163,.084,.024,.084,endFinish)
+   b(edge-.158,low+.481,z+.135,.084,.085,.14,stone)
   }
   for(const [h,sign] of [[low,1],[landing,-1]]){
    if(court){

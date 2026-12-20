@@ -419,7 +419,27 @@ for(let j=0;j<3;j++){
 // not just its centre or the height of a nearby stair tread.
 const railRuns=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height<.05)
 const rakeFascias=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height===.56)
-assert.equal(rakeFascias.length,2)
+// The lower divider itself covers the ends of the treads. The return
+// retains one outward fascia. Check both soffits against the tread backs.
+assert.equal(rakeFascias.length,1)
+const soffits=slopes.filter(o=>o.geometry.parameters.depth===1.99&&o.geometry.parameters.height===.23)
+assert.equal(soffits.length,2)
+for(const mesh of soffits){
+ const upper=mesh.position.z<43.52
+ const vertices=mesh.geometry.attributes.position
+ for(const sign of [-1,1]){
+  const ends=[]
+  for(let i=0;i<vertices.count;i++)if(vertices.getX(i)*sign>0)ends.push(vertices.getY(i)+mesh.position.y)
+  const pitch=upper?7.4:3.7
+  const surface=pitch+(sign<0?(upper?-1:1)*9*3.7/22:0)
+  assert.ok(Math.min(...ends)<surface-(upper?.21+3.7/22:.388))
+  assert.ok(Math.max(...ends)>surface-(upper?.21:.388-3.7/22))
+ }
+}
+// The secondary pier must not bisect any of the 2F grille openings.
+for(const y of [4.52,5.14,6.42]){
+ assert.ok(!boxes.some(([x,h,z,w,t,d])=>Math.abs(x+59.94)<.01&&Math.abs(y-h)<t/2&&Math.abs(z-45.64)<.01&&w>.2))
+}
 assert.equal(railRuns.length,9)
 for(const mesh of railRuns){
  const a=mesh.geometry.attributes.position
@@ -431,7 +451,7 @@ for(const mesh of railRuns){
  const lower=mesh.position.y<5.55
  const runRise=9*3.7/22
  assert.ok(Math.abs(atEnd(1)-atEnd(-1)-(lower||mesh.position.y>8?-runRise:runRise))<.0001)
- assert.ok([.64,.78,.92].some(h=>Math.abs(atEnd(-1)-(mesh.position.y>8?7.4+runRise:lower?3.7+runRise:7.4-runRise)-h)<.0001))
+ assert.ok((mesh.position.y>8?[.64,.78,.92]:[.56,.74,.92]).some(h=>Math.abs(atEnd(-1)-(mesh.position.y>8?7.4+runRise:lower?3.7+runRise:7.4-runRise)-h)<.0001))
 }
 assert.ok(slopes.some(o=>o.geometry.parameters.depth===1.99&&Math.abs(o.position.y-(7.4+9*3.7/44-.185))<1e-5))
 
