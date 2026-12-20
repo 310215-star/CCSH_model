@@ -831,9 +831,8 @@ export function buildTour(b,scene){
  southernLight.rotation.y=Math.PI
  southernLight.position.set(-58,4.635,45.55)
  scene.add(southernLight)
- wall(-59.18,-56.8,45.05,45.41,5.35,.32,stone)
- b(-58,5.308,45.226,1.2,.084,.19,metal)
- for(const z of [45.179,45.273])b(-58,5.247,z,1.14,.039,.034,0xfff7db)
+ // The light over this landing is tied to the cross-flight soffit
+ // in westStair so the slab cannot hide the fitting.
  // The 2F run now supplies the actual sloping soffit and divider.
  // Taper only the upper edge of the solid wall on the opposite side.
  const profile=new Shape()

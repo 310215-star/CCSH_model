@@ -1,12 +1,13 @@
 const assert=require('node:assert/strict')
-const code=require('esbuild').buildSync({entryPoints:['src/buildings/zhongxiao/west-stair.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
+const code=require('esbuild').buildSync({stdin:{contents:'export * from "./src/buildings/zhongxiao/west-stair.js"; export {Raycaster,Vector3} from "three"',resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports',code)(m,m.exports)
 const {westMove,westY,westStair}=m.exports
-const boxes=[],officeGlazing=[]
+const boxes=[],officeGlazing=[],sections=new Map()
 const doorLights=[],covers=[]
 const cheeks=[] ,seats=[],slopes=[], rails=[], bends=[], posts=[]
 westStair((...b)=>boxes.push(b),{add(mesh){
+ if(mesh.name.startsWith("west-")){mesh.updateMatrixWorld();sections.set(mesh.name,mesh)}
  if(mesh.material.transparent&&mesh.position.z>17.75&&mesh.position.z<20.25&&mesh.geometry.type==='BoxGeometry')doorLights.push(mesh)
  if(mesh.geometry.type==='PlaneGeometry'&&mesh.material.color.getHex()===0xcb46bd)covers.push(mesh)
  if(mesh.geometry.type==='BoxGeometry'&&mesh.material.color.getHex()===0xc4c2ba)cheeks.push(mesh)
@@ -418,24 +419,51 @@ for(let j=0;j<3;j++){
 // 121318 135–158. Confirm both ends of each inclined centre rail,
 // not just its centre or the height of a nearby stair tread.
 const railRuns=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height<.05)
-const rakeFascias=slopes.filter(o=>o.geometry.parameters.depth===.045&&o.geometry.parameters.height===.56)
-// The lower divider itself covers the ends of the treads. The return
-// retains one outward fascia. Check both soffits against the tread backs.
-assert.equal(rakeFascias.length,1)
-const soffits=slopes.filter(o=>o.geometry.parameters.depth===1.99&&o.geometry.parameters.height===.23)
-assert.equal(soffits.length,2)
-for(const mesh of soffits){
- const upper=mesh.position.z<43.52
- const vertices=mesh.geometry.attributes.position
- for(const sign of [-1,1]){
-  const ends=[]
-  for(let i=0;i<vertices.count;i++)if(vertices.getX(i)*sign>0)ends.push(vertices.getY(i)+mesh.position.y)
-  const pitch=upper?7.4:3.7
-  const surface=pitch+(sign<0?(upper?-1:1)*9*3.7/22:0)
-  assert.ok(Math.min(...ends)<surface-(upper?.21+3.7/22:.388))
-  assert.ok(Math.max(...ends)>surface-(upper?.21:.388-3.7/22))
- }
+// Test the actual faces of the extrusions from both sides. The top of
+// the structural stair meets the underside of the 8 cm tread at every nose.
+const {Raycaster,Vector3}=m.exports
+function profileHit(name,x,z,up){
+ const ray=new Raycaster(new Vector3(x,up?0:11,z),new Vector3(0,up?1:-1,0))
+ const hit=ray.intersectObject(sections.get(name),false)[0]
+ assert.ok(hit,[name,x,z,up])
+ return hit.point.y
 }
+const lowerSoffit=slopes.find(o=>o.geometry.parameters.depth===1.99&&o.geometry.parameters.height===.23)
+assert.ok(lowerSoffit&&lowerSoffit.position.z>43.52)
+const positions=lowerSoffit.geometry.attributes.position
+for(const sign of [-1,1]){
+ const ends=[]
+ for(let i=0;i<positions.count;i++)if(positions.getX(i)*sign>0)ends.push(positions.getY(i)+lowerSoffit.position.y)
+ const surface=3.7+(sign<0?9*3.7/22:0)
+ assert.ok(Math.min(...ends)<surface-.388)
+ assert.ok(Math.max(...ends)>surface-(.388-3.7/22))
+}
+const startX=-59-9*.285
+for(let i=0;i<9;i++)for(const f of [.01,.5,.99]){
+ const x=startX+(i+f)*.285,h=westY(2,x,42.52)
+ const top=profileHit('west-upper-soffit',x,42.52,false)
+ const base=profileHit('west-upper-soffit',x,42.52,true)
+ assert.ok(Math.abs(top+.08-h)<.00001&&top-base>.129,[i,f,top,h,base])
+ assert.ok(boxes.some(([u,y,v,w,t,d])=>Math.abs(u-x)<w/2&&Math.abs(v-42.52)<d/2&&Math.abs(y-t/2-top)<.00001))
+}
+for(let j=0;j<200;j++){
+ const z=41.521+j*.02,x=-62.7
+ const top=profileHit('west-cross-soffit',x,z,false)
+ assert.ok(Math.abs(top+.08-westY(2,x,z))<.00001,[z,top])
+ assert.ok(top-profileHit('west-cross-soffit',x,z,true)>.129)
+}
+// 100416 72.95. Both tubes must lie below the soffit and on the
+// stair side of the transom, with the metal housing directly above.
+const twins=boxes.filter(([x,y,z,w,h,d,c])=>z>45&&z<45.4&&w===1.14&&c===0xfff7db)
+assert.equal(twins.length,2)
+for(const [x,y,z,w,h,d] of twins){
+ const bottom=profileHit('west-cross-soffit',x,z,true)
+ assert.ok(y+h/2<bottom&&z+d/2<45.399)
+ assert.ok(boxes.some(([u,v,t,a,b,c])=>Math.abs(x-u)<.001&&Math.abs(t-z)<c/2&&
+  a>w&&v<bottom&&Math.abs(v-b/2-y-h/2)<.002))
+}
+assert.ok(sections.has('west-upper-cheek')&&sections.has('west-cross-fascia'))
+assert.ok(profileHit('west-cross-return',startX+.07,41.8,false)>profileHit('west-cross-return',startX+.07,42.9,false)+.55)
 // The secondary pier must not bisect any of the 2F grille openings.
 for(const y of [4.52,5.14,6.42]){
  assert.ok(!boxes.some(([x,h,z,w,t,d])=>Math.abs(x+59.94)<.01&&Math.abs(y-h)<t/2&&Math.abs(z-45.64)<.01&&w>.2))
@@ -647,6 +675,15 @@ assert.equal(westMove(1,-55.4,38,-55.45,38),0)
  const js=require('esbuild').buildSync({entryPoints:['src/routes/dec18-route.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
  new Function('module','exports',js)(route,route.exports)
  const {tourHeight,tourMove}=route.exports
+ let clearance=Infinity
+ for(let j=0;j<280;j++){
+  const z=41.521+j*.01,h=tourHeight(0,-57.68,z)
+  assert.ok(Number.isFinite(h),z)
+  clearance=Math.min(clearance,profileHit('west-cross-soffit',-62.4,z,true)-h)
+ }
+ assert.ok(clearance>1.95,clearance)
+ console.log('Minimum sampled clearance to cross-flight soffit:',clearance.toFixed(3))
+
  for(const z of [44.17,44.57,44.79]){
   let y=.36,n=0
   for(let i=0;i<=400;i++){

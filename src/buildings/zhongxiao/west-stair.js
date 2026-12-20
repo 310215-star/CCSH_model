@@ -1,6 +1,6 @@
 import {basementStone,basementRiser} from '../../materials/finishes.js'
 import {passageCut,passageMove,whitePassage} from './white-passage.js'
-import {InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
+import {Shape,ExtrudeGeometry,InstancedMesh,Matrix4,Vector2,LatheGeometry,TorusGeometry,CylinderGeometry,Vector3,BoxGeometry,Mesh,MeshStandardMaterial,MeshBasicMaterial} from 'three'
 
 // Facing west at the cabinet wall: white-tiled stair on the right (north),
 // perforated stair on the left (south). Plan distances and risers estimated.
@@ -189,7 +189,7 @@ export function westMove(k,x,z,u,v){
 export function westStair(b,scene,stoneMap=null,step=b){
  const tile=0xe4e0d8,stone=0x9c9990,wood=0x774634,steel=0xa1a5a6,grey=0x585b61
  const slab=(x,y,z,w,d,c=stone)=>b(x,y-.105,z,w,.21,d,c)
- const stoneStep=(x,y,z,w,d)=>step(x,y-.105,z,w,.21,d,stone)
+ const stoneStep=(x,y,z,w,d)=>step(x,y-.04,z,w,.08,d,stone)
  const railMat=new MeshStandardMaterial({color:0x683e2d,roughness:.31})
  // 140832 59,64,85: turned timber on metal shoes. Scale each post
  // between the actual tread and the underside of the sloping handrail.
@@ -850,18 +850,58 @@ export function westStair(b,scene,stoneMap=null,step=b){
   const split=court?0:crossCount*rise/2
   if(court)slab((turn-64.2)/2,mid,z,turn+64.2,4,basementStone)
   else{
-   // Finish at the inner face of the west grille, clear of its apertures.
+   // 100416 72–74 s. One stair section, with horizontal nosings
+   // above and a continuous folded soffit below. Local X in the
+   // profile points south; extrusion runs west towards the grille.
    const cx=(turn-63.87)/2,width=turn+63.87
+   const high=mid+split,lowTurn=mid-split,skin=.21
+   const south=z+2,north=z-2,first=z-crossSpan
+   const bottom=lowTurn-skin,shoulder=high-skin
+   const faces=new MeshStandardMaterial({color:stone,roughness:.9})
+   const plaster=new MeshStandardMaterial({color:0xf1eee7,roughness:.96})
+   function section(name,outline,east,depth,finish){
+    const path=new Shape(outline.map(([d,h])=>new Vector2(d,h)))
+    const geo=new ExtrudeGeometry(path,{depth,bevelEnabled:false})
+    geo.rotateY(-Math.PI/2)
+    const mesh=new Mesh(geo,finish)
+    mesh.name=name
+    mesh.position.x=east
+    scene.add(mesh)
+   }
+   // 100416 72.8–73.2. The twin tubes sit below the edge beam
+   // and ahead of the top row of the lower transom.
+   const beamZ=south-.29
+   step(cx,bottom-.028,beamZ,width,.056,.36,stone)
+   step(cx,bottom-.098,beamZ,1.2,.084,.19,steel)
+   for(const offset of [-.047,.047])
+    step(cx,bottom-.159,beamZ+offset,1.14,.039,.034,0xfff7db)
+   const start=first-run,end=z+crossSpan
+   // Follow each step on top. A full rise before the first nose
+   // keeps the sloping underside below the next tread at every riser.
+   const outline=[[north,shoulder],[start,shoulder],[end,bottom],[south,bottom],
+    [south,lowTurn-.08]]
+   for(let i=crossCount;i>0;i--){
+    const d=first+(i-1)*run,h=high-i*rise
+    outline.push([d,h-.08],[d,h+rise-.08])
+   }
+   outline.push([north,high-.08])
+   section('west-cross-soffit',outline,turn,width,plaster)
    for(const leg of [-1,1]){
-    const end=z-leg*(1+crossSpan/2)
-    stoneStep(cx,mid+leg*split,end,width,2-crossSpan)
+    const center=z-leg*(1+crossSpan/2)
+    stoneStep(cx,mid+leg*split,center,width,2-crossSpan)
     step(cx,mid+leg*split-.011,z-leg*(crossSpan+.011),width,.022,.022,0xb5b0a5)
    }
    for(let i=1;i<crossCount;i++){
-    const y=mid+split-i*rise,d=z-crossSpan+(i-.5)*run
+    const y=high-i*rise,d=first+(i-.5)*run
     stoneStep(cx,y,d,width,run)
     for(const off of [.098,.112])step(cx,y+.0015,d+off,width,.003,.006,0x716e68)
    }
+   // 170957 20.65–23.6. The pale triangular return terminates at
+   // the partition with the white sign. Keep the drop outside the lower run.
+   const jamb=north+.22,nose=first+.01
+   section('west-cross-return',[[jamb,bottom],[nose,bottom],[jamb,high-.06]],turn+.135,.135,plaster)
+   section('west-cross-fascia',[[jamb,high-.06],[nose,bottom],[end,bottom],
+    [end,lowTurn-.02],[first,high-.025],[jamb,high-.025]],turn+.135,.135,faces)
    // Close the inner edge where the two flights meet the cross steps.
    step(turn+.045,mid+.22,z,.09,2*split+.64,2*crossSpan,stone)
   }
@@ -1150,12 +1190,39 @@ export function westStair(b,scene,stoneMap=null,step=b){
      part.position.set((turn+edge)/2,origin+dy/2+y,center)
      scene.add(part)
     }
-    // On the upper run the back of the tread projects a full rise
-    // below the pitch. Cover its bottom edge, including a small overlap.
-    const bottom=-(Math.max(.388,.21+rise)+.017)
-    pitched(bottom+.115,.23,1.99,leg>0?soffitFinish:sideStone,line)
-    // On the lower flight the divider itself caps the tread ends.
-    if(leg>0)pitched(bottom+.28,.56,.045,sideStone,line-1)
+    // Replace stacked deep boxes with a single stepped return. Its
+    // underside meets the low landing and ends under the final riser.
+    const bottom=leg>0?-.21:-.405
+    if(leg>0){
+     const section=new Shape()
+     section.moveTo(turn,origin+bottom)
+     // A short flat at the foot leaves enough depth under the back of
+     // each tread. The nose at the upper landing is the final riser.
+     section.lineTo(turn+run,origin+bottom)
+     section.lineTo(edge,landing-rise+bottom)
+     for(let i=n-1;i>=0;i--){
+      const h=origin+i*rise-.08
+      section.lineTo(turn+(i+1)*run,h)
+      section.lineTo(turn+i*run,h)
+     }
+     section.closePath()
+     const flight=new Mesh(new ExtrudeGeometry(section,{depth:2,bevelEnabled:false}),soffitFinish)
+     flight.position.z=line-1
+     flight.name='west-upper-soffit'
+     scene.add(flight)
+     // The cheek follows the underside of the straight part only.
+     const sidePanel=new Shape()
+     sidePanel.moveTo(turn,origin+bottom)
+     sidePanel.lineTo(turn+run,origin+bottom)
+     sidePanel.lineTo(edge,landing-rise+bottom)
+     sidePanel.lineTo(edge,landing+.1)
+     sidePanel.lineTo(turn,origin+.1)
+     sidePanel.closePath()
+     const cheek=new Mesh(new ExtrudeGeometry(sidePanel,{depth:.045,bevelEnabled:false}),sideStone)
+     cheek.position.z=line-1.0225
+     cheek.name='west-upper-cheek'
+     scene.add(cheek)
+    }else pitched(bottom+.115,.23,1.99,sideStone,line)
     const cap=.46
     pitched((cap+bottom)/2,cap-bottom,.144,sideStone)
     pitched(cap+.012,.024,.147,new MeshStandardMaterial({color:0x99958a}))

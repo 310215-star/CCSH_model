@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 # Each set pairs a review walk with uncropped source timestamps.
 sets = {
+    "--cross-soffit": (363, [('whole',20.65),('wall',23.3),('low',72.95),('climb',73.5),('rise',74.1)]),
     "--wall-turn": (359, [('near',98.4),('pivot',99.2),('panel',103.8),('lookBack',165)]),
     "--rail-turn": (360, [('rising',100.0),('start',101.58),('close',102.5),('front',102.9)]),
     "--side-flight": (361, [('cross',99.65),('side',100.12),('first',101.58),('back',156)]),
@@ -23,6 +24,8 @@ for i,(name,t) in enumerate(frames):
         caption = f'121318  frame {t}'
     else:
         clip = ('162848' if name=='outside' else '170957') if version==362 else '100416'
+        if version==363 and name in ('whole','wall'):
+            clip = '170957'
         source = next(Path('references/buildings').glob(f'202612*/*{clip}.mp4'))
         args = ['-ss',str(t),'-i',str(source)]
         caption = f'{clip}  {t}s'
