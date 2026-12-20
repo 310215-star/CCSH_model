@@ -13,10 +13,10 @@ export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage
  const portalCuts=[
   [-82,-59.8,-.38,3.1,37.8,43.8],
   [-82,ramps[0].end,-.38,3.12,46.24,49.15],
-  [-78.5,ramps[0].end,-1.92,.55,49.15,50.12],
-  [-80.78,ramps[0].end,-3.11,3.37,45.78,46.47],
+  [portalX+2.5,ramps[0].end,-1.92,.55,49.15,50.12],
+  [portalX+.22,ramps[0].end,-3.11,3.37,45.78,46.47],
   [portalX,portalX+2.58,-.01,2.9,49.1,53.98],
-  [-80.6,-66,.01,2.9,51.63,54.03]
+  [portalX+.4,-66,.01,2.9,51.63,54.03]
  ]
  openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],portalCuts)
  entranceGeometry(scene,box,block)

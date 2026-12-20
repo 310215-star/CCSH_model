@@ -336,7 +336,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  console.log('B1 return',pos,'max rise',maxRise)
  // Follow 162848 01:27–01:46 through the corner, then test both
  // Yongfu Road approaches. The same coordinates must work in reverse.
- for(const [id,level,distance] of [[100,-1,52.8],[105,-2,48]]){
+ for(const [id,level,distance] of [[100,-1,41.1],[105,-2,48]]){
   pos=await p.evaluate(id=>{
    const s=document.querySelector('select')
    s.value=String(id);s.dispatchEvent(new Event('change'))
@@ -345,7 +345,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   },id)
   if(id===100){
    // Match the straight sections exactly.
-   await walk('w',19.8);await walk('d',5.18)
+   await walk('w',8.1);await walk('d',5.18)
    await walk('s',distance)
   }else await walk('w',distance)
   console.log('entry',id,pos)

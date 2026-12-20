@@ -268,7 +268,7 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   const base=grade(x,z)
   if(x>=westBay.wall&&x<=-49&&z>=46.45&&z<=westBay.edge)return .416
   if(x>=-68&&x<=-10&&z>=(x<=-49?44.8:x>=-43.64&&x< -30.7?44.76:47.42)&&z<=(x<=-49?50.56:x>=-43.64&&x< -30.7?54.38:53.18))return pavingHeight(x)
-  if(x<=-43.6&&x>=-66&&z>50.56&&z<=52.86||x< -66&&x>=-79&&z>=51.77&&z<=53.99||x< -78.9&&x>=-80.35&&z>=48.72&&z<=53.98)return .07
+  if(x<=-43.6&&x>=-66&&z>50.56&&z<=52.86||x< -66&&x>=westBay.portal+2.5&&z>=51.77&&z<=53.99)return .07
   if(base<0){
    if(x>=stairLeft&&x<=stairRight&&z>=foot&&z<headZ)return -drop+lip+stepRise*Math.max(0,1+Math.floor((z-stepStart)/stepRun))
    return base

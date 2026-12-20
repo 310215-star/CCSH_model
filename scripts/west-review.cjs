@@ -1,6 +1,10 @@
 const {chromium}=require('playwright-core'),fs=require('fs')
 const folder=process.env.REVIEW_DIR || 'references/west307/'
 fs.mkdirSync(folder,{recursive:true})
+const survey={}
+new Function('module',require('esbuild').buildSync({entryPoints:['src/environment/west-bay.js'],bundle:true,format:'cjs',write:false}).outputFiles[0].text)(survey)
+const {portal,drain:drainX}=survey.exports.westBay
+const turnX=portal+1.2
 const down=[[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],[-55.35,39.64,'fork',1.57,-.12],[-58,39.64,'corridor',3.14,-.1],[-57.58,41.04,'approach',-3.04,-.30],[-58,43.55,'turn',-2.1,-.4],[-58,44.57],[-55.32,44.57],[-55.45,44.28,'well',-.06,-.81],[-55.32,44.57],[-53.78,44.57,'170957-50',-1.74,-.37],[-51.5,44.57],[-51.64,48.27,'170957-59',-2.19,-.27],[-51.5,48.41,'gate',-2.63,-.18],[-51.5,44.57],[-46.1,44.57],[-46.1,52.44,'side290',.94,.01],[-47.82,52.44],[-47.82,53.89,'gate290',.91,-.09],[-47.82,52.44],[-47.62,51.41,'162848-71',.44,-.15],[-46.1,51.41],[-46.1,50.7,'162848-72',.06,-.05]]
 const up=[[-46.1,52.44],[-46.1,49.86],[-48.65,49.86,'100416-38',-.54,-.08],[-49.65,49.86],[-50,49.75,'100416-40',.54,-.14],[-50.65,47.41,'100416-42',.26,-.23],[-51.5,44.57],[-58,44.57,'grille',.5,.05],[-58,36.52],[-53.36,36.52],[-52.94,36.52],[-52.94,43.21,'upper',3.14,-.16],[-52.94,46.52],[-58.3,46.52],[-58.3,44.52],[-53.36,44.52]]
 const lane=[[-46.1,52.44],[-49.3,52.44,'lane',1.21,.27],[-50.18,52.15,'red',.84,-.22],[-55.6,52.74,'mid',1.64,-.10],[-61.1,52.61,'end',1.59,-.13],[-74.35,52.44,'mirror',1.42,-.19],[-76.6,52.44,'nearCorner',1.48,-.14],[-78.55,52.44,'turnDoor',.8,-.17],[-79.8,52.44,'back',-1.57,-.12],[-79.8,50.8,'door',.67,-.23],[-79.8,47.8,'mouth',-1.47,-.23],[-78.7,47.8,'start',-1.57,-.3],[-73,47.8,'descent',-1.57,-.41],[-70.06,47.8,'drain',-1.57,-.53],[-67.48,47.8,'rail',-.88,-.4],[-53,47.8,'over',-.73,-.48],[-51,47.8,'endRail',-.65,-.59],[-48.55,47.8],[-48.55,46.3,'downcar',-.44,-.58],[-48.55,47.8],[-66.4,47.8,'reverse',1.57,-.09],[-79.8,47.8],[-79.8,52.44],[-76.35,52.44,'returnWalk',-1.62,-.25],[-46.1,52.44]]
@@ -38,15 +42,14 @@ const reverseKeys=[
  [41,-50.4,48.65,.47,-.18],[43,-50.65,47.41,.26,-.23]]
 // Reproject only the walk coordinates between fixed landmarks.
 // Times mark corresponding features, not measured walking speeds.
-for(const keys of [streetKeys,gateKeys,reverseKeys,bikeKeys]){
- const anchor=keys===bikeKeys?-56.81:-53.35
- for(const key of keys){
-  const u=key[1]
-  if(u<anchor){
-   const f=Math.min(1,(anchor-u)/(anchor+64.79))
-   key[1]-=15.01*f+(keys===bikeKeys?11.69*(1-f):0)
-  }else if(keys===bikeKeys&&u< -48)key[1]-=11.69
- }
+function between(x,a,b,u,v){return u+(x-a)*(v-u)/(b-a)}
+for(const keys of [streetKeys,gateKeys,reverseKeys]){
+ for(const point of keys)if(point[1]< -53.35)
+  point[1]=between(point[1],-64.79,-53.35,turnX,-53.35)
+}
+for(const point of bikeKeys){
+ const x=point[1]
+ point[1]=x<=-56.81?between(x,-64.79,-56.81,turnX,drainX):x+drainX+56.81
 }
 const fromGate=[1,...down.slice(0,down.findIndex(p=>p[2]==='gate290')).map(([x,z])=>[x,z])]
 // Reverse film crosses the same drain at about 00:10. Keep the same
@@ -65,11 +68,12 @@ const secondDescent=[
  [141,-68.5,47.8,-1.57,-.38],[144,-64.1,47.8,-1.57,-.16]]
 // Compare the original world-space cameras separately from the walk
 // registered to the grate. No changes to heading, pitch or projection.
-const fixedBike=sample(bikeKeys,'fixed')
-for(const keys of [bikeKeys,secondDescent,climbKeys,lane]){
+for(const keys of [climbKeys,secondDescent,lane]){
  for(const key of keys){
-  const i=keys===lane?0:1,x=key[i]
-  if(x> -79.5&&x< -48.55)key[i]+=6.25*Math.min(1,(x+79.5)/11,(-48.55-x)/8)
+  const i=keys===lane?0:1,x=key[i],z=key[i+1]
+  if(z>49)key[i]=x< -55.6?between(x,-79.8,-55.6,turnX,-55.6):x
+  else if(x<=-68.5)key[i]=between(x,-79.8,-68.5,turnX,drainX)
+  else if(x< -53)key[i]=between(x,-68.5,-53,drainX,-53)
  }
 }
 const courtSweep=[[-.456,-.168],[-.246,-.176],[-.09,-.196],[-.018,-.24],[-.02,-.274],[-.06,-.3]]
@@ -179,16 +183,25 @@ const sillWalk=[0,[-53.78,44.57,'sill520',-1.81,-.35],[-52.74,44.57],[-52.54,45.
  [-46.1,48.9],[-46.1,44.57],[-46.1,41.1,'return1030',-3.21,-.18],
  [-46.1,44.7,'return1050',-3.38,-.21],[-46.1,47.9,'gateFront',-3.38,-.21],[-46.1,49.1,'atPier',-3.38,-.21],[-46.1,52.44]]
 const curbWalk=[0,[-46.1,46.8,'outer',-3.38,-.21],[-46.1,49.7,'turn',-6.283185+2.53,-.32],[-46.1,51.22,'edge',-6.283185+2.01,-.49],[-46.8,52.44,'along',-6.283185+1.61,-.38],[-48.85,52.44,'pier',-6.283185+1.5,-.34],[-51.3,52.44,'path',-6.283185+1.55,-.24],[-54.5,52.44,'bed',-6.283185+1.55,-.19]]
-const frames=process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+// 170957, 162848 and 100416. Preserve absolute viewpoints on the
+// walkway, relative stations at the turn and normalized ramp progress.
+const station=f=>turnX+.3+f*(drainX-turnX-.3)
+const bedWalk=[0,[-49,52.44,'bay',1.54,-.28],[-53.35,52.44,'planter',1.35,-.13],
+ [-55.75,52.52,'hedge',1.29,-.22],[-58.45,52.52,'pole',1.38,-.26],
+ [turnX+2.4,52.44,'bend',1.13,-.29],[turnX,52.44],[turnX,49.82,'shutter',.45,-.26],
+ [turnX,47.8,'mouth',-1.57,-.32],[station(.45),47.8,'pipe',-1.57,-.37],
+ [drainX+.9,47.8,'bikeOut',1.57,.19],[station(.47),47.8,'up',1.57,.15],
+ [turnX,47.8],[turnX,52.44],[turnX+2.7,52.44,'reverseBed',-1.57,-.18],[-49,52.44]]
+const frames=process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
- [0,...sample(bikeKeys,'b')],[0,...fixedBike]
+ [0,...sample(bikeKeys,'b')]
 ]:process.argv.includes('--street')?[
  [...fromGate,...sample(streetKeys,'west')],
  [...fromGate,...sample(gateKeys,'gate')],
- [0,[-79.8,47.8],[-79.8,52.44],...sample(reverseKeys,'east')]
+ [0,[turnX,47.8],[turnX,52.44],...sample(reverseKeys,'east')]
 ]:process.argv.includes('--film')?[
  [1,[-53.36,33.26],[-53.36,36.52],[-55.35,36.52],...sample(stairKeys,'s')],
- [1,...down.map(([u,v])=>[u,v]),[-46.1,52.44],[-79.8,52.44],[-79.8,48.25],...sample(bikeKeys,'b')]
+ [1,...down.map(([u,v])=>[u,v]),[-46.1,52.44],[turnX,52.44],[turnX,48.25],...sample(bikeKeys,'b')]
 ]:[[0,[-90,45,'street',-1.57,.15]],[1,...down,...lane.slice(1),...up.slice(1)],[0,...car]]
 ;(async()=>{
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
@@ -213,10 +226,11 @@ try{
  drawCampus(top)
  return r.domElement.toDataURL('image/jpeg',.96).split(',')[1]
  }
+ import {portalX} from './buildings/parking/vehicle-entry.js'
  window.checkGate=()=>{
  if(shutter.closed){shutter.toggle();return}
  for(const side of [-1,1]){
-  const from=-81+side,to=-81-side
+  const from=portalX+side,to=portalX-side
   window.step([0,from,47.8])
   shutter.update(deck,x,z,false)
   shutter.toggle()
@@ -249,9 +263,9 @@ try{
  await p.goto('file://'+process.cwd()+'/index.html')
 
  if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
- if(process.argv.includes('--garage'))await p.evaluate(()=>window.checkGate())
+ if(process.argv.includes('--garage')||process.argv.includes('--bed-walk'))await p.evaluate(()=>window.checkGate())
  for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
- if(!i&&j===2&&process.argv.includes('--garage'))await p.evaluate(()=>window.checkGate())
+ if(!i&&((j===2&&process.argv.includes('--garage'))||(j===1&&process.argv.includes('--bed-walk'))))await p.evaluate(()=>window.checkGate())
  const data=await p.evaluate(arg=>window.step(arg),[i?null:k,...pt])
  const level=await p.evaluate(()=>window.level)
  console.log(pt[0],pt[1],level)

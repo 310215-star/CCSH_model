@@ -43,7 +43,8 @@ export function rampY(r,x){
 }
 // The upper car ramp needs an independent opening until the slab soffit
 // clears the lane. The B1 landing extends alongside that opening.
-export const carRoofStart=Math.max(ramps[1].start+16,ramps[0].end+.3)
+export const carRoofStart=Math.max(ramps[1].start+2.86*(ramps[1].end-ramps[1].lowerRun-ramps[1].start)/
+ (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),ramps[0].end+.3)
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }

@@ -188,7 +188,7 @@ function frame(now){
   const ramp=ramps[-deck-1]
   if(x<ramp.end)routeHint.textContent=floor+'　往西上坡至永福路 · 往東下坡至停車區'
   map.beginPath();map.moveTo(coreX,coreZ);map.lineTo(coreX,aisle)
-  map.moveTo(-81,aisle);map.lineTo(coreX+15,aisle)
+  map.moveTo(ramp.start,aisle);map.lineTo(coreX+15,aisle)
   map.strokeStyle='#ffdd74';map.lineWidth=2;map.stroke()
  }
  if(deck===2&&active===null&&x>office.end&&z>office.wall)

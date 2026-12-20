@@ -15,11 +15,11 @@ for(let u=10;u<14;u+=.1){
 }
 for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
 // Approach the east face of the hydrant and pass the opposite cycle recess.
-assert.equal(garageFree(-1,-53.59,11.65),false)
-assert.equal(garageFree(-1,-53.59,13),true)
-assert.equal(garageFree(-1,-53.17,11.65),true)
-assert.equal(garageFree(-1,-53.17,14.35),false)
-assert.equal(garageFree(-1,-54.50,13.76),false)
+assert.equal(garageFree(-1,-51.10,11.65),false)
+assert.equal(garageFree(-1,-51.10,13),true)
+assert.equal(garageFree(-1,-50.68,11.65),true)
+assert.equal(garageFree(-1,-50.68,14.35),false)
+assert.equal(garageFree(-1,-52.01,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
 for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
 for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
@@ -27,11 +27,11 @@ for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
 for(const z of [5,12,19,26,33,40])assert.equal(garageFree(-1,-z,13.95),false)
 for(const z of [8.5,15.5,22.5,29.5,36.5])assert.ok(garageFree(-1,-z,13.95))
 // The first open railing is accessible from the B1 aisle only.
-for(const u of [-43,-49]){
+for(const u of [-42.5,-46.51]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
  assert.equal(garageFree(-1,u,11.16),false)
 }
-for(const u of [-54.25,-47.25,-40]){
+for(const u of [-51.76,-44.76,-40]){
  assert.equal(garageFree(-1,u,11.6),false)
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
@@ -87,8 +87,8 @@ const carRamp=r.exports.ramps[1]
 const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.parameters.height===.16)
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
-assert.ok(Math.abs(carRamp.end-carRamp.start-29.40)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-17.25)<1e-6)
+assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-8.04)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -97,7 +97,7 @@ for(const ramp of [bikeRamp,carRamp]){
 for(let x=bikeRamp.end;x<=bikeRamp.end+4.44;x+=.05)
  assert.ok(r.exports.rampY(carRamp,x)<-bikeRamp.drop)
 const share=(-55.45-carRamp.start)/(carRamp.end-carRamp.start)
-assert.ok(share>.80&&share<.83)
+assert.ok(share>.69&&share<.71)
 assert.ok(Math.abs(carRamp.lowerGrade-.15)<.01)
 for(const m of slabs){
  m.updateMatrix()
@@ -148,9 +148,9 @@ for(const [x,y] of beams){
 }
 // Pedestrian return beside the ramp. The portal override must not
 // allow walking through the two parallel parapets or their end caps.
-for(const [x,z] of [[-63,51.9],[-63,53.93],[-80.6,52.98],[-80.85,51]])assert.equal(r.exports.entryFree(0,x,z),false)
-for(const [x,z] of [[-63,52.93],[-79.8,52.93],[-79.8,51],[-79.8,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
-for(const z of [49.44,47.8])assert.equal(r.exports.entryFree(0,-79.8,z),true)
+for(const [x,z] of [[-63,51.9],[-63,53.93],[-68.9,52.98],[-69.15,51]])assert.equal(r.exports.entryFree(0,x,z),false)
+for(const [x,z] of [[-63,52.93],[-68.1,52.93],[-68.1,51],[-68.1,47.8]])assert.equal(r.exports.entryFree(0,x,z),true)
+for(const z of [49.44,47.8])assert.equal(r.exports.entryFree(0,-68.1,z),true)
 assert.equal(r.exports.entryFree(0,r.exports.portalX,40.8),false)
 // Ground passage over the garage, including the setback by the planters.
 const passage={exports:{}}
@@ -227,12 +227,21 @@ assert.equal(linkFree(linkX+half,44),false)
 // The raised tile platform should be level, with both exposed edges solid.
 const street={exports:{}}
 new Function('module','exports',require('esbuild').buildSync({
- stdin:{contents:"export {streetBay} from './src/environment/west-bay.js'; export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
+ stdin:{contents:"export {streetBay,westBay} from './src/environment/west-bay.js'; export {streetWalk,pavingHeight} from './src/environment/walk-details.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,platform:'node',format:'cjs',write:false
 }).outputFiles[0].text)(street,street.exports)
 const kerbs=[],streetParts=[]
 for(const generate of [street.exports.streetWalk,street.exports.streetBay])generate((...args)=>{streetParts.push(args);return [new street.exports.Matrix4()]},(...args)=>kerbs.push(args))
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
-const {pavingHeight}=street.exports
+const {pavingHeight,westBay}=street.exports
+// 170957 01:59, finite stretch of greenery from tall planter to mirror plinth.
+const hedgeLength=westBay.planterEnd-(westBay.mirror+.91)
+assert.ok(hedgeLength>=4.63&&hedgeLength<=8.90)
+for(let x=westBay.mirror+1.08;x<westBay.planterEnd-.25;x+=.15){
+ assert.ok(streetParts.some(([u,y,z,w,h])=>Math.abs(u-x)<=w/2&&z>50.8&&z<51.4&&y>.29&&h===.26),'missing hedge near '+x)
+ assert.ok(!obstructed(x,52.44))
+}
+assert.ok(westBay.rampPier>westBay.portal+5.03+westBay.pier/2)
+assert.ok(westBay.drain<westBay.outer-westBay.pier)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
 const units=streetParts.filter(([x,,,w,h])=>x< -31&&w===1.16&&h===.88)
 assert.equal(units.length,4)
@@ -301,13 +310,13 @@ for(const mesh of [...exposed,...stripes]){
 
 // 162848 01:25–32. Mirror base stays inside the planter. No cross
 // screen between the approaching viewer and the pole.
-assert.equal(r.exports.entryFree(0,-78.24,51.85),false)
-assert.equal(r.exports.entryFree(0,-78.24,52.44),true)
-assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+78)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
+assert.equal(r.exports.entryFree(0,-66.54,51.85),false)
+assert.equal(r.exports.entryFree(0,-66.54,52.44),true)
+assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
 // Looking down the lane, no solid screen on the hedge side.
 assert.ok(!boxes.some(([x,y,z,w,h])=>z>49.2&&z<49.9&&x> -65&&x< -59&&w>1.5&&h>1.6&&y>1))
 assert.ok(boxes.some(([x,y,z,w,h])=>z<46.45&&x< -63&&w>3.7&&h===.57))
-assert.ok(boxes.some(([x,y,z])=>Math.abs(x+80.525)<1e-6&&z===50.75))
+assert.ok(boxes.some(([x,y,z])=>Math.abs(x+68.825)<1e-6&&z===50.75))
 
 // 170957 01:54. The former second storey over the street approach
 // projected above the mirror. Check the old roof and both floor levels.
@@ -318,10 +327,10 @@ new Function('module',require('esbuild').buildSync({
 const sky=[],walls=[]
 corner.exports.southwest((...b)=>sky.push(b),(...b)=>walls.push(b))
 for(const [x,y,z,w,h,d] of sky){
- if(x+w/2> -79&&x-w/2< -72&&z+d/2>47&&z-d/2<50)
+ if(x+w/2> -67.3&&x-w/2< -60.3&&z+d/2>47&&z-d/2<50)
   assert.ok(y+h/2<3,'obsolete upper approach frame')
 }
-assert.ok(!walls.some(([x,z,w,d])=>Math.abs(x+76)<w/2&&Math.abs(z-47.8)<d/2))
+assert.ok(!walls.some(([x,z,w,d])=>Math.abs(x+64.3)<w/2&&Math.abs(z-47.8)<d/2))
 for(const x of [-57.94,-53.61,-49.28]){
  const posts=streetParts.concat(boxes).filter(([u,y,v,w,h,d])=>
   Math.abs(u-x)<.35&&Math.abs(v-49.1)<.4&&w>.4&&d>.4&&h>3)
@@ -329,8 +338,8 @@ for(const x of [-57.94,-53.61,-49.28]){
 }
 
 // Rounded return at the inside of the street corner.
-assert.equal(r.exports.entryFree(0,-80.29,53.45),false)
-assert.equal(r.exports.entryFree(0,-79.80,53.10),true)
+assert.equal(r.exports.entryFree(0,-68.59,53.45),false)
+assert.equal(r.exports.entryFree(0,-68.10,53.10),true)
 assert.equal(boxes.filter(([,y,z,w,h])=>z>52.7&&z<54&&y===1.27&&w===.122&&h===1.7).length,8)
 
 // B1 threshold and the low B2 ceiling cannot share a cut plane.
