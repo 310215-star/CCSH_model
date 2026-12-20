@@ -376,20 +376,21 @@ export function entranceGeometry(scene,b,block){
    }
   }
   for(const s of [-1,1])b(e,-1.44,z+s*1.31,.46,3.4,.22,grey)
-  b(e,-.39,z,.52,.44,2.75,0xb3aba0)
-  b(e-.28,-.39,z,.07,.39,2.73,steel)
+  const crown=2.66-drop
+  b(e,crown+.135,z,.52,.27,2.75,0xb3aba0)
+  b(e-.28,crown+.135,z,.07,.25,2.73,steel)
   for(const side of [-1,1]){
-   b(e-.29,-1.84,z+side*1.302,.063,2.51,.055,steel)
-   b(e-.296,-.59,z+side*.73,.07,.043,1.1,ivory)
+   b(e-.29,crown-1.33,z+side*1.302,.063,2.66,.055,steel)
+   b(e-.296,crown+.024,z+side*.73,.07,.043,1.1,ivory)
   }
-  b(e-.32,-.394,z,.019,.37,.216,0xd4cbb9)
+  b(e-.32,crown+.135,z,.019,.24,.216,0xd4cbb9)
   thresholdDrain(b,e,-drop,z)
   // Solid cheeks bridge the gap from the jambs to the underground slab.
   const run=bikeDrain.apron+bikeDrain.depth
   for(const side of [-1,1])
    b(e+run/2,-drop-.08,z+side*(w+bikeDrain.half)/2,run,.16,w-bikeDrain.half,grey)
-  for(const s of [-1,1])b(e-.322,-.39,z+s*1.356,.026,.39,.043,ivory)
-  b(e-.34,-.39,z,.026,.24,.33,ivory)
+  for(const s of [-1,1])b(e-.322,crown+.135,z+s*1.356,.026,.25,.043,ivory)
+  b(e-.34,crown+.135,z,.026,.2,.33,ivory)
 
   // 170957 02:22–02:30. A bright first bay beyond the drain.
   const lamp=new T.PointLight(0xfff3da,16,8,2)

@@ -9,9 +9,9 @@ const endGuard=-24.79
 const westParkingPiers=[5,12,19,26,33,40]
 const westBays=westParkingPiers.slice(1).map((hi,i)=>[westParkingPiers[i],hi])
 const parkingGrid=[-20,-15,-10,-5,0,...westParkingPiers,45,50]
-// 162848 01:42–46: about four metres of level floor before the fire riser.
+// 100416 00:04–08: estimate from the relative spans of jambs and hydrant pier.
 const drainStation=-3.56-ramps[0].end
-export const entryPier=drainStation-4.44
+export const entryPier=drainStation-7.30
 const stallEnd=40,guardX=4.82
 export const pipePier=(entryPier+stallEnd)/2
 export function garage(){
@@ -227,6 +227,9 @@ export function garage(){
  for(const z of parkingGrid){
   if(z>l&&z<h){
    for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,5.76,z,b-a,.35,.43,white)
+  }else if(z>entryPier&&z<drain){
+   // The two conduits run uninterrupted in the recessed ceiling.
+   for(const [a,b] of [[-6,guardX],[8,11]])part((a+b)/2,5.76,z,b-a,.35,.43,white)
   }else part(2.5,5.76,z,17,.35,.43,white)
   if(z!==0)part(-7.5,5.76,z,3,.35,.43,white)
   for(const x of [-3.38,3.42]){
@@ -435,7 +438,9 @@ export function garage(){
  // to the extinguisher. The first recessed bay starts beyond this pier.
  const bayLength=drain-entryPier,bayMid=(entryPier+drain)/2
  part(8.47,4.45,bayMid,.52,2.7,bayLength,white)
- part(8.47,5.64,bayMid,.93,.53,bayLength,white)
+ // 00:09. Soffits sit about 0.6 m below the opening crown.
+ part(8.47,5.52,bayMid,.93,.78,bayLength,white)
+ part((guardX+5.8)/2,4.46,drain-.1,5.8-guardX,2.74,.2,white)
  part(9.62,4.46,entryPier+.01,2.79,2.74,.5,white)
  part(8.05,3.41,entryPier+.25,.101,.62,.101,red,tube)
  part(8.05,3.71,entryPier+.25,.1,.083,.1,red,helmet)
@@ -447,7 +452,7 @@ export function garage(){
  part(8.05,3.57,entryPier+.25,.103,.19,.104,0xb82434,tube)
  part(8.05,3.42,entryPier+.356,.094,.134,.009,white)
  // Solid upper band over the first two railing bays.
- part(guardX-.095,5.105,bayMid,.21,1.27,bayLength,white)
+ part(guardX-.095,5.52,bayMid,.21,.78,bayLength,white)
  part(guardX,3.65,drain-.03,.05,1.1,.05,rail)
  part(guardX-.095,5.105,(entryPier+pipePier+.47)/2,.21,1.27,entryPier-pipePier-.47,white)
  // 140352: red riser on the left edge, turning over the wall to the ceiling.
@@ -471,7 +476,7 @@ export function garage(){
    part(guardX,3.67,z+offset,.036,1.08,.034,rail)
    part(guardX,3.143,z+offset,.093,.025,.08,trim)
   }
-  part(guardX-.21,4.17,z,.012,.46,.012,iron,tube)
+  part(guardX-.21,4.54,z,.012,1.2,.012,iron,tube)
   part(guardX-.21,3.94,z,.088,.088,.034,iron,wheel)
  }
  part(guardX-.21,3.94,bayMid,.078,.078,bayLength,0xff7425,wheel)
@@ -479,8 +484,8 @@ export function garage(){
  // 100416 00:05–09. Looking west, the light is left of the two conduits.
  for(const x of [6.75,7.01]){
   part(x,5.735,bayMid,.018,.018,bayLength,0xa49a75,wheel)
-  for(let i=0;i<4;i++){
-   const z=entryPier+.42+i*1.16
+  for(let i=0;i<6;i++){
+   const z=entryPier+(i+.5)*bayLength/6
    part(x,5.735,z,.027,.027,.064,trim,wheel)
    part(x,5.825,z,.014,.18,.014,trim)
   }
