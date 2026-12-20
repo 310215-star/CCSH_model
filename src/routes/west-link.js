@@ -2,6 +2,8 @@ import {westBay} from '../environment/west-bay.js'
 import {TorusGeometry} from 'three'
 // 162848 01:11.65 looks directly past the east edge of Yanxiang at
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
+// 170957 01:28–33. The padded column lines up with the line after the numbers.
+export const westStart={edge:-47.46,line:-46.16,postZ:21.43,treeX:-44.85,treeZ:20.72}
 export const linkX=-46.1,half=2.46
 export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
 export const recessCut=[linkX-half-1.57,linkX-half+.04,.004,3.19,41.26,46.31]
@@ -41,7 +43,7 @@ export function westLink(b,grade){
  const step=(49.4-31.46)/110
  for(let j=0;j<110;j++){
   const z=31.46+(j+.5)*step,h=linkHeight(linkX,z)
-  b(linkX,h-.034,z,2*half,.068,step+.0002,z<33?0xb97e69:trim)
+  b(linkX,h-.034,z,2*half,.068,step+.0002,0xa9a8a3)
  }
  for(const sign of [-1,1]){
   const x=linkX+sign*(half-.082)
@@ -130,13 +132,30 @@ export function westLink(b,grade){
  }
  b(-48.2,-.8,20.23,1.46,.42,2.03,tile)
  for(let i=0;i<8;i++)b(-48.09+.035*Math.sin(i),-.54+i*.09,20.23+.052*Math.cos(i),1.01,.086,1.8,i%2?0x238465:0x306858)
- b(-47.01,.79,21.43,.38,3.68,.38,tile)
- b(-47.01,2.76,24.55,.4,.36,11.3,stone)
- const floor=grade(-46.99,30)
- b(-46.99,(3.08+floor)/2,30,.32,3.08-floor,.32,stone)
- b(-47.64,floor+.55,30,1.6,1.1,.22,stone)
- b(-47.64,floor+1.13,30,1.6,.06,.24,trim)
- b(-47.01,-.1,21.43,.48,1.9,.48,0x267553)
+ const {line,postZ}=westStart
+ // 01:30. The near pad is behind the low wall, west of the lane numbers.
+ const near=westStart.edge, floor=grade(near,30)
+ for(const [x,z,y] of [[line,postZ,-1.055],[near,29.69,floor]]){
+  b(x,(3.08+y)/2,z,.37,3.08-y,.37,tile)
+  b(x,y+.89,z,.51,1.78,.51,0x218762)
+  for(const dx of [-.23,.23])b(x+dx,y+.89,z+.256,.019,1.74,.015,0x409a76)
+  b((x-48.51)/2,2.73,z,x+48.91,.34,.42,stone)
+ }
+ b(line,2.87,(postZ+19.04)/2,.4,.36,postZ-19.04,stone)
+ const cheekWidth=near+48.65
+ b(near-cheekWidth/2+.21,floor+.55,30,cheekWidth,1.1,.22,stone)
+ b(near-cheekWidth/2+.21,floor+1.13,30,cheekWidth,.06,.24,trim)
+ // Projecting sill, rolled mats and mesh below the two barred bays.
+ for(const z of [17.99,15.87]){
+  b(-48.35,-.8,z,1.48,.42,2.05,tile)
+  for(let j=0;j<6;j++)b(-48.13+.03*Math.sin(j),-.54+j*.088,z,1.01,.084,1.73,j%2?0x258d76:0x286858)
+ }
+ for(const z of [21.71,23.72]){
+  b(-48.18,-.4,z,.06,1.16,.06,metal)
+  b(-48.18,.13,z,.068,.25,.068,0xd3b753)
+ }
+ b(-48.18,.055,22.715,.055,.05,2.06,metal)
+ for(const z of [24.74,27.22])for(const y of [.29,.365])b(-48.52,y,z,.018,.033,1.04,0x5cac98)
  b(-47.83,-.97,22.72,.59,.04,2.12,0x434340)
  for(let i=0;i<35;i++)b(-47.83,-.944,21.7+i*.06,.59,.021,.025,metal)
  // Fire cabinet and riser on the left, horizontal joints on both walls.

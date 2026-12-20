@@ -160,6 +160,19 @@ new Function('module','exports',require('esbuild').buildSync({
 const {linkX,half,linkFree,linkHeight}=passage.exports
 const eastWall=[]
 passage.exports.westLink((...box)=>{eastWall.push(box);return [{elements:[]}]},()=>0)
+// The near pad is behind the low wall. Only the far pad follows the number line.
+{
+const {edge,line,postZ,treeX,treeZ}=passage.exports.westStart
+const pads=eastWall.filter(([, , ,w,h,d,color])=>color===0x218762&&w===.51&&h===1.78&&d===.51)
+assert.deepEqual(pads.map(([x,,z])=>[x,z]),[[line,postZ],[edge,29.69]])
+assert.ok(line-edge>1 && edge>=-47.5)
+assert.ok(treeX>line+.51 && treeZ<postZ && treeZ+1.06<28.5-6.67)
+for(let at=23;at<=31.46;at+=.02){
+ const foot=passage.exports.trackRampHeight(-45.6,at)??-1.055
+ assert.ok(eastWall.every(([x,y,z,w,h,d])=>Math.abs(at-z)>d/2 ||
+  Math.abs(x+45.6)>w/2+.24 || y-h/2>foot+1.9 || y+h/2<=foot+.01))
+}
+}
 const masonry=(h,v)=>eastWall.some(([x,y,z,w,a,d])=>Math.abs(x-(linkX+half-.08))<w/2&&Math.abs(y-h)<a/2&&Math.abs(z-v)<d/2)
 assert.ok(masonry(2,43.8))
 assert.ok(masonry(2,49.1))

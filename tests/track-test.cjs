@@ -6,7 +6,11 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
  const p=await browser.newPage({viewport:{width:1200,height:600}})
  const source=fs.readFileSync('src/environment/court.js','utf8')
  const part=source.slice(source.indexOf("const track=document"),source.indexOf('const tex=new T.CanvasTexture(track)'))
- const result=await p.evaluate(code=>{
+ const mod={exports:{}}
+ new Function('module','exports',require('esbuild').buildSync({
+  entryPoints:['src/routes/west-link.js'],bundle:true,platform:'node',format:'cjs',write:false
+ }).outputFiles[0].text)(mod,mod.exports)
+ const result=await p.evaluate(({code,westStart})=>{
   const T={TorusGeometry:class {rotateX(){return this}}}
   const drop=.9,box=()=>{},block=()=>{},red=0
   return eval(code+`
@@ -23,7 +27,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
    }
   }
   const counts=[]
-  for(const x of [sx0+15,1024,sx1-15]){
+  for(const x of [numberLine+15,1024,sx1-15]){
    let prev=false,count=0
    for(let y=Math.floor(1024-trackBand*pz);y<1024;y++){
     const painted=img[(y*2048+Math.floor(x))*4+1]>180
@@ -32,13 +36,18 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
    }
    counts.push(count)
   }
+  const lineX=Math.floor(1024+(westStart.line-fieldX)*px)+1
+  for(let lane=0;lane<laneCount;lane++){
+   const y=Math.floor(1024-(outerMargin+(lane+.5)*laneWidth)*pz)
+   if(img[(y*2048+lineX)*4+1]<180)errors.push(['number line',lane])
+  }
   const east=[512,600,720].map(y=>{
    const i=(y*2048+1750)*4
    return img[i+1]>img[i]&&img[i+1]>img[i+2]
   })
   ;({errors,radius,tangent,laneWidth,counts,east})
   `)
- },part)
+ },{code:part,westStart:mod.exports.westStart})
  console.log(result.radius,result.tangent,result.laneWidth,result.errors.length,result.errors.slice(0,3))
  assert.deepEqual(result.east,[true,true,true])
  assert.equal(result.errors.length,0);assert.deepEqual(result.counts,[7,7,7]);console.log(result.counts)

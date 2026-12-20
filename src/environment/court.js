@@ -4,7 +4,7 @@ import * as T from 'three'
 import {coreX,coreZ,wellHalf,wellDepth} from '../routes/stairway.js'
 import {courtEquipment,eastFlags} from '../environment/court-equipment.js'
 import {pavingHeight} from '../environment/walk-details.js'
-import {trackRampHeight,linkHeight} from '../routes/west-link.js'
+import {trackRampHeight,linkHeight,westStart} from '../routes/west-link.js'
 
 export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeight,metal,stone}){
  // Keep the gate, hall and lift on one datum. Lower the entire playing surface.
@@ -80,7 +80,7 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
  // Six painted lanes, plus a narrow drain apron, and a south straight past both bends.
  // Metres are estimates, not certified race distances.
  const laneCount=6,laneWidth=1.03,outerMargin=.11,trackBand=outerMargin+laneCount*laneWidth+.38
- const straightWest=-46,straightEast=41
+ const straightWest=westStart.edge,straightEast=41
  const sx0=1024+(straightWest-fieldX)*px,sx1=1024+(straightEast-fieldX)*px
  // 121318 #6 and 140832 #158, joint ground-plane fit. Keep the
  // stadium independent: no evidence for changing its radii here.
@@ -222,12 +222,13 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   oval(offset,'#fff2dc',false)
   a.fillStyle='#fff2dc';a.fillRect(sx0,1024-(offset+.0525)*pz,sx1-sx0,.105*pz)
  }
- for(const x of [sx0+1,sx1-4])a.fillRect(x,1024-(trackBand-.38)*pz,2.5,laneWidth*laneCount*pz)
+ const numberLine=sx0+(westStart.line-straightWest)*px
+ for(const x of [sx0+1,numberLine,sx1-4])a.fillRect(x,1024-(trackBand-.38)*pz,2.5,laneWidth*laneCount*pz)
  // West straight: lane 6 is by the building.
  a.save()
- a.textAlign='center';a.textBaseline='middle';a.font='bold 17px sans-serif'
+ a.textAlign='center';a.textBaseline='middle';a.font='16px sans-serif'
  for(let i=0;i<laneCount;i++){
-  a.save();a.translate(sx0+28,1024-(outerMargin+(i+.5)*laneWidth)*pz)
+  a.save();a.translate((sx0+numberLine)/2,1024-(outerMargin+(i+.5)*laneWidth)*pz)
   a.rotate(Math.PI/2);a.fillText(String(laneCount-i),0,0);a.restore()
  }
  a.restore()

@@ -1,3 +1,4 @@
+import {westStart} from '../routes/west-link.js'
 import * as T from 'three'
 import {northApron,apronBranches} from '../environment/north-apron.js'
 import {streetWalk} from '../environment/walk-details.js'
@@ -156,16 +157,24 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  }
  // Foreground canopy between the roller shutters and the lane start.
  {
-  const x=-45.49,z=20.96,base=grade(x,z)
+  const {treeX:x,treeZ:z}=westStart,base=grade(x,z)
+  // Soil stops short of the straight and tapers toward the bend.
+  for(let j=0;j<10;j++){
+   const width=2.1+j*.21
+   box(x-.87+width/2,base+.034,z-1.36+j*.25,width,.03,.252,0x897b61)
+   box(x-.87+width,base+.053,z-1.36+j*.25,.22,.055,.254,0xbab6a7)
+  }
+  box(x-.87,base+.05,z-.24,.08,.05,2.5,0xbab6a7)
+  box(x+1.15,base+.05,z+1.02,4.14,.05,.08,0xbab6a7)
   block(x,z,.42,.42)
   limb(new T.Vector3(x,base,z),new T.Vector3(x,2.35,z),.32)
   for(let i=0;i<11;i++){
-   const dir=i*2.4,tip=new T.Vector3(x+1.23*Math.cos(dir),3.08+Math.sin(i*1.67),z+1.6*Math.sin(dir))
+   const dir=i*2.4,tip=new T.Vector3(x+1.23*Math.cos(dir),4.48+Math.sin(i*1.67),z+1.6*Math.sin(dir))
    tip.x=Math.max(tip.x,galleryTreeLimit+.16)
-   limb(new T.Vector3(x,1.12,z),tip,.115)
+   limb(new T.Vector3(x,1.64,z),tip,.115)
    crown(tip.x,tip.y,tip.z,1.6,galleryTreeLimit)
   }
-  crown(x,base+.72,z,.7)
+  crown(x-.32,base+.81,z,.46)
  }
  // 121318 #6 and 140832 #158: two lower rounded canopies in front
  // of the pergola. Keep their trunks outside the outer lane.
