@@ -1,3 +1,4 @@
+import {approach,approachY} from '../../routes/west-profile.js'
 import {carOpening,ramps,carRoofStart,bikeDrain} from './vehicle-entry.js'
 import {aggregate} from '../../materials/finishes.js'
 import * as T from 'three'
@@ -23,6 +24,7 @@ export function garage(){
   const matrix=new T.Matrix4().makeRotationZ(rz).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)
   if(!groups.has(shape))groups.set(shape,[])
   groups.get(shape).push([matrix,c])
+  return matrix
  }
  const gray=0x888783,white=0xe6e2db,red=0xa43622,rail=0x665782
  // After the -90 degree rotation, x points south, z points west.
@@ -40,11 +42,29 @@ export function garage(){
  // Narrow ramp stays open to daylight as far as its transverse drain.
  const drain=drainStation
  const carRoof=-3.56-carRoofStart
- for(const [a,b] of [[east,l],[h,carRoof]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ // Replace only the roof strip below the side-gate walk. Local x = world z - 40.8.
+ const lo=-3.56-approach.right,hi=-3.56-approach.left
+ const join=approach.toe+(-.055+approach.skin-approach.low)*(approach.crest-approach.toe)/(approach.high-approach.low)-40.8
+ const underside=(a,b)=>{
+  const y=approachY(a+40.8),v=approachY(b+40.8)
+  const m=part((a+b)/2,6.2+(y+v)/2-approach.skin-.115,(lo+hi)/2,b-a,.23,hi-lo,gray)
+  m.elements[1]=v-y
+ }
+ underside(-9,join)
+ // Close the two triangular reveals between the sloped slab and level ceiling.
+ const revealProfile=new T.Shape()
+ revealProfile.moveTo(-9,approachY(31.8)+6.2-approach.skin-.23)
+ revealProfile.lineTo(join,5.915)
+ revealProfile.lineTo(-9,5.915)
+ revealProfile.closePath()
+ const cheek=new T.ExtrudeGeometry(revealProfile,{depth:.08,bevelEnabled:false})
+ for(const offset of [lo-.08,hi])part(0,0,offset,1,1,1,gray,cheek)
+ part((join+11)/2,6.03,(lo+hi)/2,11-join,.23,hi-lo,gray)
+ for(const [a,b] of [[east,lo],[hi,l],[h,carRoof]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
  for(const [a,b] of [[-6,-3.1],[3.1,11]])part((a+b)/2,6.03,(carRoof+drain)/2,b-a,.23,drain-carRoof,gray)
  for(const [a,b] of [[-6,-3.1],[3.1,5.55],[8.45,11]])part((a+b)/2,6.03,(west+drain)/2,b-a,.23,west-drain,gray)
  for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,6.03,(l+h)/2,b-a,.23,h-l,gray)
- for(const [a,b] of [[east,-3.82],[3.82,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
+ for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
  const shells=new Map()
  function shell(name,profile,depth,dir){
@@ -143,7 +163,7 @@ export function garage(){
   stairLamp.position.set(-5.18,5.37,z);room.add(stairLamp)
  }
  part(11,3,mid,.16,6,len,white)
- for(const [a,b] of [[east,-3.82],[3.82,west]])part(-9,3,(a+b)/2,.16,6,b-a,white)
+ for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-9,3,(a+b)/2,.16,6,b-a,white)
  part(1,3,east,20,6,.2,white)
  for(const y of [2.64,5.63]){
   part(-4.3,y,0,1.1,.08,.22,0xfffee3)

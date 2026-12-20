@@ -1,3 +1,4 @@
+import {approach} from '../routes/west-profile.js'
 import {westBay} from "./west-bay.js"
 import {siwei,siweiHeight} from '../buildings/west/siwei.js'
 import * as T from 'three'
@@ -43,9 +44,10 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
     groundVertices.push(l,-drop,c,l,y,south,r,-drop,c,r,-drop,c,l,y,south,r,y,south)
    }
    // Split out the trackside ramp and taper the tunnel approach.
-   for(const [l,r] of [[a,-44.4],[-44.4,-29.4]]){
-    for(const [n,s] of [[c,30.34],[30.34,d]]){
-     const h=(x,z)=>x>a&&z<d?-drop:grade(x,z)
+   for(const [l,r] of [[a,approach.right],[approach.right,-29.4]]){
+    for(const [n,s] of [[c,approach.toe],[approach.toe,d]]){
+     if(l===a&&n===approach.toe)continue // sloped deck owns this area
+     const h=(x,z)=>l===a?(z===c?-drop:approach.low):z<d?-drop:grade(x,z)
      groundVertices.push(l,h(l,n),n,l,h(l,s),s,r,h(r,n),n,r,h(r,n),n,l,h(l,s),s,r,h(r,s),s)
     }
    }
@@ -56,8 +58,15 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
    continue
   }
   if(j===2&&i===3){groundVertices.push(a,-drop,c,a,-drop,d,b,-drop,d,a,-drop,c,b,-drop,d,b,-drop,c);continue}
+  if(i===0&&j===2){
+   // End the side paving at the passage instead of cutting through its floor.
+   const l=approach.left
+   for(const [x,z] of [[a,c],[a,d],[l,d],[a,c],[l,d],[l,c],[l,c],[l,approach.toe],[b,approach.toe],[l,c],[b,approach.toe],[b,c]])
+    groundVertices.push(x,x===a?-.005:z===c?-drop:approach.low,z)
+   continue
+  }
   const pts=[[a,c],[a,d],[b,d],[b,c]]
-  if((i===0&&j===2)||(i===gradeX.length-2&&j===0))pts.push(pts.shift())
+  if(i===gradeX.length-2&&j===0)pts.push(pts.shift())
   for(const id of [0,1,2,0,2,3]){
    const [u,v]=pts[id];groundVertices.push(u,grade(u,v)-.005,v)
   }

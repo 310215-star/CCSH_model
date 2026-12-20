@@ -3,7 +3,7 @@ import {xinyiFront} from '../buildings/north/xinyi-front.js'
 import {floorY} from '../routes/stairway.js'
 import {subtractBoxes,openings,eastDeck} from '../routes/east-route.js'
 import {entranceGeometry,ramps,portalX} from '../buildings/parking/vehicle-entry.js'
-import {linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
+import {approachCut,linkCut,recessCut,arcadeCut,trackRamp,westLink,westStart} from '../routes/west-link.js'
 import {eastWash,washCut,doorCut} from '../buildings/zhongxiao/east-wash.js'
 import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
 import {hallCollision} from '../buildings/zhongxiao/hall-collision.js'
@@ -21,7 +21,7 @@ export function buildPassages({batches,cube,finish,scene,box,block,grade,foliage
  openings(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],portalCuts)
  entranceGeometry(scene,box,block)
  // The ground crossing also cuts the upper enclosure of the B2 ramp.
- subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[linkCut,recessCut,arcadeCut])
+ subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[approachCut,linkCut,recessCut,arcadeCut])
  westLink(box,grade)
  block(westStart.line,westStart.postZ,.51,.51)
  block(westStart.edge,29.69,.51,.51)

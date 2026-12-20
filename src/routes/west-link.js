@@ -1,10 +1,12 @@
+import {approach,approachY} from './west-profile.js'
 import {westBay} from '../environment/west-bay.js'
 import {TorusGeometry} from 'three'
 // 162848 01:11.65 looks directly past the east edge of Yanxiang at
 // the bend. The offset is a fit to the tree/Siwei sightline, not a survey.
 // 170957 01:28–33. The padded column lines up with the line after the numbers.
 export const westStart={edge:-47.46,line:-46.16,postZ:21.43,treeX:-44.85,treeZ:20.72}
-export const linkX=-46.1,half=2.46
+export const linkX=(approach.left+approach.right)/2,half=(approach.right-approach.left)/2
+export const approachCut=[approach.left,approach.right,-1.11,.005,approach.toe,approach.crest]
 export const linkCut=[linkX-half,linkX+half,.004,3.19,30,50.77]
 export const recessCut=[linkX-half-1.57,linkX-half+.04,.004,3.19,41.26,46.31]
 // 100416 00:35–40. One shared apron across the passage, level beside the pier.
@@ -13,9 +15,10 @@ export const apronTop=50.05,apronFoot=51.84
 export const sideGrade=z=>.07+.346*Math.min(1,Math.max(0,(apronFoot-z)/(apronFoot-apronTop)))
 export function linkHeight(x,z){
  const inBay=z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half
- if((!inBay&&Math.abs(x-linkX)>half)||z<31.46||z>50.77)return null
+ if((!inBay&&Math.abs(x-linkX)>half)||z<approach.toe||z>50.77)return null
  if(z>46.78)return z<49.4?.39+.026*(z-46.78)/2.62:sideGrade(z)
- return .36*Math.min(1,(z-31.46)/8.21)+.03*Math.min(1,Math.max(0,(z-39.67)/5.13))
+ if(z<approach.crest)return approachY(z)
+ return .36+.03*Math.min(1,Math.max(0,(z-39.67)/5.13))
 }
 export function linkFree(x,z){
  if(z>=41.26&&z<=46.31&&x>=linkX-half-1.57&&x<linkX-half+.48)
@@ -40,10 +43,12 @@ export function westLink(b,grade){
   b(-48.78,2.63,mid,1.12,.19,bay,trim)
  }
  b(-48.13,2.8,21,.22,.22,19.6,0x645a51)
- const step=(49.4-31.46)/110
- for(let j=0;j<110;j++){
-  const z=31.46+(j+.5)*step,h=linkHeight(linkX,z)
-  b(linkX,h-.034,z,2*half,.068,step+.0002,0xa9a8a3)
+ // Each change of slope gets one continuous deck, including the B1 overlap.
+ const breaks=[approach.toe,approach.crest,44.8,46.78,49.4]
+ for(let i=1;i<breaks.length;i++){
+  const n=breaks[i-1],s=breaks[i],yn=linkHeight(linkX,n),ys=linkHeight(linkX,s)
+  const [deck]=b(linkX,(yn+ys-approach.skin)/2,(n+s)/2,2*half,approach.skin,s-n,0xa9a8a3)
+  deck.elements[9]=ys-yn
  }
  for(const sign of [-1,1]){
   const x=linkX+sign*(half-.082)
@@ -51,14 +56,16 @@ export function westLink(b,grade){
    // 100416 00:36.7 and 170957 01:13. Two high windows between the
    // glass door and the AC recess. Keep the sill above the handrail.
    const start=30.7,end=44.55
-   b(x,1.65,(start+end)/2,.164,3.24,end-start,stone)
+   b(x,1.10,(start+end)/2,.164,4.34,end-start,stone)
    b(x,(returnCap-.05)/2,(end+49.93)/2,.164,returnCap-.05,49.93-end,stone)
    b(x,returnCap-.025,(end+49.93)/2,.22,.05,49.93-end,trim)
    for(let i=1;i<=4;i++)b(x-.082,i*.64,(start+end)/2,.016,.014,end-start,0x766f68)
   }
   else{
    // Continue the passage wall on the outer face of the planter.
-   b(-49.09,1.65,37.035,.18,3.24,12.67,stone)
+   b(-49.09,1.10,37.035,.18,4.34,12.67,stone)
+   b(-48.75,-.49,34.9,.5,1.12,9.12,stone)
+   b(-48.79,1.05,32.31,.45,4.22,3.94,stone)
    b(-48.78,3.31,43.78,.44,.24,5.04,trim)
    b(-48.78,.15,41.26,.44,.38,10,trim)
    // Close the gap to the shared planter at the outer post.
@@ -66,7 +73,7 @@ export function westLink(b,grade){
    edge.elements[9]=.026
    b(-48.78,.295,46.52,.44,.19,.52,trim)
   }
-  for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(sign<0?-49.195:x,1.74,z,.39,3.48,.55,stone)
+  for(const z of (sign>0?[31,35.98,40.96,46.03]:[31,35.98,40.96]))b(sign<0?-49.195:x,z===31?1.21:1.74,z,.39,z===31?4.54:3.48,.55,stone)
  }
  for(const z of [31,35.98,40.96,46.03]){
   b(linkX,3.11,z,4.92,.4,.55,stone)
@@ -81,12 +88,12 @@ export function westLink(b,grade){
  }
  // Paired stiles and short pulls. The doors remain closed.
  for(const side of [-1,1]){
-  const z=35+side*.42
-  b(east,1.42,z,.078,2.62,.82,0x445463)
-  for(const dz of [-.4,.4])b(east-.056,1.42,z+dz,.078,2.69,.058,metal)
-  b(east-.102,1.22,35+side*.113,.058,.34,.024,metal)
-  for(const y of [1.07,1.37])b(east-.068,y,35+side*.113,.092,.025,.024,metal)
-  for(const y of [.25,1.03,2.21,2.7])b(east-.056,y,z,.058,.058,.86,metal)
+  const z=35+side*.42,base=linkHeight(linkX,35)
+  b(east,1.31+base,z,.078,2.62,.82,0x445463)
+  for(const dz of [-.4,.4])b(east-.056,1.31+base,z+dz,.078,2.69,.058,metal)
+  b(east-.102,1.12+base,35+side*.113,.058,.34,.024,metal)
+  for(const y of [1.07,1.37])b(east-.068,y+base-.1,35+side*.113,.092,.025,.024,metal)
+  for(const y of [.25,1.03,2.21,2.7])b(east-.056,y+base-.1,z,.058,.058,.86,metal)
  }
  b(linkX,3.31,38.6,4.92,.24,15.4,0xbab6af)
  // 162848 01:12.78. Carry the outer beam across from the red terrace.
@@ -138,7 +145,7 @@ export function westLink(b,grade){
  for(let i=0;i<8;i++)b(-48.09+.035*Math.sin(i),-.54+i*.09,20.23+.052*Math.cos(i),1.01,.086,1.8,i%2?0x238465:0x306858)
  const {line,postZ}=westStart
  // 01:30. The near pad is behind the low wall, west of the lane numbers.
- const near=westStart.edge, floor=grade(near,30)
+ const near=westStart.edge, floor=-1.04
  for(const [x,z,y] of [[line,postZ,-1.055],[near,29.69,floor]]){
   b(x,(3.08+y)/2,z,.37,3.08-y,.37,tile)
   b(x,y+.89,z,.51,1.78,.51,0x218762)
@@ -164,14 +171,14 @@ export function westLink(b,grade){
  for(let i=0;i<35;i++)b(-47.83,-.944,21.7+i*.06,.59,.021,.025,metal)
  // Fire cabinet and riser on the left, horizontal joints on both walls.
  const left=linkX-half
- b(left+.25,1.57,34.92,.114,3.14,.114,0x95362b)
- b(left+.28,1.19,34.27,.25,1.41,.87,0xd6d2c4)
- for(const z of [34.05,34.43])b(left+.42,1.72,z,.04,.12,.13,0xab2e24)
+ b(left+.25,1.32,34.92,.114,3.64,.114,0x95362b)
+ b(left+.28,.77,34.27,.25,1.41,.87,0xd6d2c4)
+ for(const z of [34.05,34.43])b(left+.42,1.30,z,.04,.12,.13,0xab2e24)
  for(let i=1;i<=4;i++)b(linkX-half+.164,i*.64,35.98,.016,.014,10.56,0x766f68)
  // 170957 01:37.5–01:41. Return up the cheek, stop at both jambs.
  // Split at the grade changes so there are no free ends across the doors.
  const railX=linkX+half-.4, steel=0xa6aba8
- const top=z=>z<31.46?.87-.68*(31.46-z)/1.12:linkHeight(linkX,z)+.87
+ const top=z=>linkHeight(linkX,z)+.87
  const strip=(x,n,s,y1,y2,w,h,c)=>{
   const [m]=b(x,(y1+y2)/2,(n+s)/2,w,h,s-n,c)
   m.elements[9]=y2-y1
@@ -179,13 +186,13 @@ export function westLink(b,grade){
  // The cheek closes the space between the louvres and the first full pier.
  const cheek=railX+.23
  const returnWidth=cheek+.11-start
- b(start+returnWidth/2,-.27,south+.13,returnWidth,1.55,.26,stone)
- b(start+returnWidth/2,.53,south+.13,returnWidth,.05,.26,trim)
- b(start+.037,-.47,south+.13,.08,1.14,.25,stone)
+ b(start+returnWidth/2,-.44,south+.13,returnWidth,1.19,.26,stone)
+ b(start+returnWidth/2,.18,south+.13,returnWidth,.05,.26,trim)
+ b(cheek,-.43,30.98,.22,1.27,1.28,stone)
  strip(cheek,30.34,31.46,top(30.34)-.50,top(31.46)-.50,.22,1.58,stone)
  strip(cheek,30.34,31.46,top(30.34)+.32,top(31.46)+.32,.24,.06,trim)
- strip(cheek,31.46,34.02,.38,top(34.02)-.49,.22,1.56,stone)
- strip(cheek,31.46,34.02,1.19,top(34.02)+.32,.24,.06,trim)
+ strip(cheek,31.46,34.02,top(31.46)-.49,top(34.02)-.49,.22,1.56,stone)
+ strip(cheek,31.46,34.02,top(31.46)+.32,top(34.02)+.32,.24,.06,trim)
  for(const [n,s] of [[30.34,31.46],[31.46,34.02],[36,39.67],[39.67,44.8],[44.8,46.78],[46.78,49.4],[49.4,49.8]]){
   strip(railX,n,s,top(n),top(s),.043,.043,steel)
   const count=Math.ceil((s-n)/.82)
@@ -204,17 +211,17 @@ export function westLink(b,grade){
   for(const y of [1.79,2.57])b(left+.273,y,z,.143,.058,1.7,trim)
  }
  for(const z of [37.8,35.8]){
-  b(linkX-half+.21,1.54,z,.06,2.47,1.52,0x615d55)
+  b(linkX-half+.21,1.31,z,.06,2.93,1.52,0x615d55)
   b(linkX-half+.26,2.14,z,.045,.71,1.32,0x637480)
  }
- b(linkX-half+.32,.67,36.92,.22,.65,.22,0xb43726)
- b(linkX-half+.32,1.04,36.92,.13,.1,.11,0x4f5253)
+ b(linkX-half+.32,.29,36.92,.22,.65,.22,0xb43726)
+ b(linkX-half+.32,.66,36.92,.13,.1,.11,0x4f5253)
 }
 
 // 170957 01:36. The return at the far end isn't filmed. Keep the rail
 // closed there until the next landing is verified.
-const start=-44.4,end=-29.4,north=28.64,south=30.34
-export const trackRampY=x=>-1.035+(x-start)/(end-start)*1.12
+const start=-44.4,end=-29.4,north=28.64,south=approach.toe
+export const trackRampY=x=>approach.low+(x-start)/(end-start)*1.12
 export function trackRampMove(x,z,u,v){
  if(u>=start-.19&&u< -43.64&&v>=south&&v<31.46)return false
  const inside=(a,b)=>a>=start&&a<end&&b>=north&&b<=south
@@ -225,11 +232,9 @@ export function trackRampMove(x,z,u,v){
 }
 export function trackRampHeight(x,z){
  if(x>=start&&x<=end&&z>=north&&z<=south)return trackRampY(x)
- // Transition from the tunnel apron to the track and ramp mouth.
- if(x>=-47.5&&x<start&&z>=north&&z<=31.46){
-  const t=(x+47.5)/(start+47.5),v=(z-north)/(31.46-north)
-  return -1.055+1.055*((1-t)*v+t*Math.max(0,(z-south)/(31.46-south)))
- }
+ // The landing meets the start of the ramp with a 2 cm rise.
+ if(x>=approach.left&&x<start&&z>=north&&z<south)
+  return -1.055+(approach.low+1.055)*(z-north)/(south-north)
 }
 export function trackRamp(b){
  const rail=0xb1b6bb
@@ -257,6 +262,6 @@ export function trackRamp(b){
   b(x-.61,-.52,30.31,.044,1.17,.046,0x464449)
  }
  for(let i=0;i<9;i++)b(start+.6+i*1.65,trackRampY(start+.6+i*1.65)+.002,29.49,.012,.006,1.58,0x696355)
- b(-36.9,-.04,30.96,15,.18,1.24,0xd4cbb9)
+ b((approach.right+end)/2,-.04,30.96,end-approach.right,.18,1.24,0xd4cbb9)
  sloped(28.69,.08,-.64,1.25,0x85837d)
 }

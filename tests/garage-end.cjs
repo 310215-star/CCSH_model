@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const code=require('esbuild').buildSync({entryPoints:['src/buildings/parking/garage.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
-new Function('module','exports',code)(m,m.exports)
+new Function('module','exports','document',code)(m,m.exports,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){},strokeRect(){},createRadialGradient:()=>({addColorStop(){}})})})})
 const {garageFree}=m.exports
 // Approach the rail and return along the centre of the aisle.
 for(let u=-55;u<=24.35;u+=.05)assert.ok(garageFree(-1,u,13))
@@ -159,7 +159,7 @@ new Function('module','exports',require('esbuild').buildSync({
 }).outputFiles[0].text)(passage,passage.exports)
 const {linkX,half,linkFree,linkHeight}=passage.exports
 const eastWall=[]
-passage.exports.westLink((...box)=>{eastWall.push(box);return [{elements:[]}]},()=>0)
+passage.exports.westLink((...box)=>{const elements=[];eastWall.push([...box,elements]);return [{elements}]},()=>0)
 // The near pad is behind the low wall. Only the far pad follows the number line.
 {
 const {edge,line,postZ,treeX,treeZ}=passage.exports.westStart
@@ -167,15 +167,38 @@ const pads=eastWall.filter(([, , ,w,h,d,color])=>color===0x218762&&w===.51&&h===
 assert.deepEqual(pads.map(([x,,z])=>[x,z]),[[line,postZ],[edge,29.69]])
 assert.ok(line-edge>1 && edge>=-47.5)
 assert.ok(treeX>line+.51 && treeZ<postZ && treeZ+1.06<28.5-6.67)
-for(let at=23;at<=31.46;at+=.02){
- const foot=passage.exports.trackRampHeight(-45.6,at)??-1.055
- assert.ok(eastWall.every(([x,y,z,w,h,d])=>Math.abs(at-z)>d/2 ||
-  Math.abs(x+45.6)>w/2+.24 || y-h/2>foot+1.9 || y+h/2<=foot+.01))
+// Sample the rendered sloping box at each station, not its centre height.
+for(let at=23;at<=39.67;at+=.02){
+ const foot=passage.exports.trackRampHeight(-45.6,at)??linkHeight(-45.6,at)??-1.055
+ let supported=false
+ for(const [x,y,z,w,h,d,,e] of eastWall){
+  if(Math.abs(at-z)>d/2+1e-7||Math.abs(x+45.6)>w/2+.24)continue
+  const cy=y+(at-z)*(e[9]||0)/d
+  if(Math.abs(cy+h/2-foot)<1e-5)supported=true
+  assert.ok(cy-h/2>foot+1.9||cy+h/2<=foot+.01,[at,foot,x,y,z])
+ }
+ if(at>=30.34)assert.ok(supported,'missing deck '+at)
+}
+const roof=[]
+m.exports.garage().traverse(mesh=>{
+ if(!mesh.isInstancedMesh)return
+ const a=mesh.instanceMatrix.array
+ for(let i=0;i<a.length;i+=16){
+  if(Math.abs(a[i+14]-42.54)<a[i+10]/2 && a[i+13]>5 && a[i+10]>4.8)
+   roof.push(a.slice(i,i+16))
+ }
+})
+for(let z=31.81;z<37.35;z+=.025){
+ const parts=roof.filter(t=>Math.abs(z-40.8-t[12])<t[0]/2)
+ assert.equal(parts.length,1,'overlapping roof '+z)
+ const t=parts[0],top=t[13]+t[5]/2-6.2+t[1]*(z-40.8-t[12])/t[0]
+ assert.ok(Math.abs(top-(linkHeight(linkX,z)-.068))<.001,[z,top])
+ assert.ok(top-t[5]+3.1>1.95,'B1 clearance '+z)
 }
 }
 // 170957 01:38.5. Rail brackets must stop on either side of the glazing.
-const atRail=z=>eastWall.some(([x,y,v,w,h,d])=>Math.abs(x+44.04)<w/2 &&
- Math.abs(z-v)<d/2 && y>.1 && y<1.7 && w<.5)
+const atRail=z=>eastWall.some(([x,y,v,w,h,d,color])=>Math.abs(x+44.04)<w/2 &&
+ Math.abs(z-v)<d/2 && color===0xa6aba8)
 assert.ok(atRail(30.7)&&atRail(33.93)&&atRail(36.14)&&atRail(49.75))
 for(let v=34.16;v<35.84;v+=.025)assert.ok(!atRail(v))
 assert.equal(passage.exports.trackRampMove(-44.61,30.5,-44.57,30.5),false)
@@ -188,9 +211,9 @@ for(const z of [45,47,48.6]){
  assert.ok(masonry(linkHeight(linkX,z)+1.05,z))
  assert.ok(!masonry(2,z))
 }
-for(let z=31.5;z<50;z+=.05){
+for(let z=30.34;z<50;z+=.025){
  assert.equal(linkFree(linkX,z),true)
- assert.ok(Math.abs(linkHeight(linkX,z)-linkHeight(linkX,z+.05))<.005)
+ assert.ok(Math.abs(linkHeight(linkX,z)-linkHeight(linkX,z+.025))<.004)
 }
 assert.equal(linkFree(linkX-half-.75,42),false)
 for(let z=43.7;z<45.1;z+=.1){
