@@ -344,8 +344,8 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  // Public street viewpoints, estimated spacing
  box(axis,-.026,0,14,.05,162,0x646464)
  box(axis,.003,3,.1,.01,154,0xe4c78b)
- box(west,1,-10.19,.32,2,95.62,0xaaa69d)
- block(west,-10.19,.32,95.62)
+ box(west,1,-10.65,.32,2,94.7,0xaaa69d)
+ block(west,-10.65,.32,94.7)
  box(90,-.026,0,18,.05,162,0x646464)
  box(90,.003,3,.1,.01,154,0xe4c78b)
  box(81,1,0,.32,2,116,0xbcae90)

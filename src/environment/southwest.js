@@ -1,3 +1,4 @@
+import {carDoors,jambs,head,soffit} from '../buildings/parking/portal.js'
 import {westBay,cornerArc} from './west-bay.js'
 // 140308, 140322. The kerb, tactile paving and driveway follow the
 // shutter line. Road width and panel pitch are estimates.
@@ -22,14 +23,17 @@ export function southwest(box,block){
  // 140322: two barred bays above the car doors, open bay over scooters.
  // The lower jambs and moving shutters belong to entranceGeometry.
  const x=westBay.portal
- for(const z of [37.62,40.8,43.98,46.24,49.35])
-  box(x,5.04,z,.45,3.7,z===40.8?.23:.32,stone)
- for(const y of [3.27,6.86])box(x,y,43.485,.51,.32,12.05,stone)
- for(const z of [39.22,42.38]){
-  for(let i=-13;i<=13;i++)box(x,5.06,z+i*.108,.07,3.26,.035,trim)
-  for(const y of [3.49,5.06,6.62])box(x-.06,y,z,.08,.052,3.02,trim)
+ const h=soffit-head
+ for(const [lo,hi] of jambs)box(x,head+h/2,(lo+hi)/2,.45,h,hi-lo,stone)
+ box(x,soffit+.34,43.105,.51,.68,12.81,stone)
+ for(const {z,span} of carDoors){
+  for(let i=0;i<=28;i++)box(x,head+h/2,z+span*(i/28-.5),.07,h,.031,trim)
+  for(const y of [head+.16,head+1.02,head+1.21,soffit-.15])box(x-.06,y,z,.08,.037,span,trim)
  }
- box(x,5.06,45.11,.4,3.28,1.96,stone)
+ // Open soffit and recessed beams above the scooter door.
+ box(x+.97,soffit+.09,47.5,1.94,.18,2.24,stone)
+ for(const z of [46.65,48.35])box(x+1.08,soffit-.11,z,1.72,.22,.22,stone)
+ box(x+1.08,soffit-.025,47.5,1.18,.05,.09,0xe6dfca)
  // 140232, 140236. Two short seats on the south face of the fence.
  for(const x of [cornerArc.x+1.25,cornerArc.x+6.35]){
   box(x,.46,54.52,1.74,.14,.52,trim)

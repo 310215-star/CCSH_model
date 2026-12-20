@@ -1,3 +1,4 @@
+import {bays,bikeDoor,jambs,head,portalClear} from './portal.js'
 import {westBay,cornerArc} from '../../environment/west-bay.js'
 import * as T from 'three'
 
@@ -51,6 +52,7 @@ export function rampAt(x,z){
 export function entryFree(level,x,z){
  // Return from the low walkway around the blue mirror.
  if(level===0){
+  if(Math.abs(x-portalX)<.49&&z>=36.7&&z<=49.51)return portalClear(z)
   if(x>portalX-.4&&x<cornerArc.x&&z>cornerArc.z&&z<54.6&&
     Math.hypot(x-cornerArc.x,z-cornerArc.z)>cornerArc.r-.46)return false
   if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
@@ -373,18 +375,24 @@ export function entranceGeometry(scene,b,block){
   b(e+1,-1.56,z+1.36,2,3,.18,0xbec5b8)
  }
  // The B1 curtain moves independently. Retain fascia, jambs, upper bars.
- for(const z of [37.62,40.8,43.98,46.24,49.35]){
-  b(portalX,1.59,z,.45,3.22,z===40.8?.23:.32,grey)
-  block(portalX,z,.45,.26)
+ for(const [lo,hi] of jambs){
+  const z=(lo+hi)/2
+  b(portalX,head/2,z,.45,head,hi-lo,grey)
+  block(portalX,z,.45,hi-lo)
+  if(hi-lo>.5)for(let i=1;i<7;i++)b(portalX-.227,i*.58,z,.009,.012,hi-lo,0x696861)
  }
- for(const [z,w] of [[39.22,2.93],[42.38,2.93],[47.8,2.72]]){
-  b(portalX,2.78,z,.37,.66,w,0xb7b9b5)
-  b(portalX-.22,2.85,z,.07,.21,.36,0x332e34)
-  b(portalX-.27,2.85,z,.036,.09,.07,0xdd4947)
-  for(let j=0;j<4;j++)b(portalX-.22,2.45+j*.057,z,.04,.013,w,steel)
+ for(const {z,span,width,height} of bays){
+  b(portalX,(head+height)/2,z,.37,head-height,span,0xb7b9b5)
+  b(portalX-.22,3.51,z,.07,.25,.42,0x332e34)
+  for(const side of [-1,1]){
+   b(portalX-.05,height/2,z+side*(span+width)/4,.29,height,(span-width)/2,steel)
+   b(portalX-.262,3.51,z+side*.045,.013,.112,.014,0xdd4947)
+   b(portalX-.262,3.51+side*.056,z,.013,.014,.10,0xdd4947)
+  }
+  for(let j=1;j<3;j++)b(portalX-.19,height+j*.21,z,.016,.014,span,steel)
  }
- b(portalX,1.5,45.12,.41,3,2.04,grey)
- b(portalX-.23,1.64,45.16,.05,.65,1.16,ivory)
+ const panelZ=(jambs[2][0]+jambs[2][1])/2
+ b(portalX-.23,1.93,panelZ,.05,.78,1.14,ivory)
  const sign=document.createElement('canvas');sign.width=512;sign.height=288
  const ctx=sign.getContext('2d')
  ctx.fillStyle='#eeeae5';ctx.fillRect(0,0,512,288)
@@ -392,10 +400,14 @@ export function entranceGeometry(scene,b,block){
  ctx.fillText('車輛出入口',256,108);ctx.fillText('請勿停車',256,210)
  ctx.font='41px sans-serif';ctx.fillText('家齊高中',394,267)
  const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace
- const board=new T.Mesh(new T.PlaneGeometry(1.16,.65),new T.MeshBasicMaterial({map:tex}))
- board.position.set(portalX-.265,1.64,45.16);board.rotation.y=-Math.PI/2;scene.add(board)
- b(portalX-.25,1.02,45.15,.08,.33,.16,steel)
- b(portalX-.27,2.27,46.19,.1,.2,.14,0xbe3933)
+ const board=new T.Mesh(new T.PlaneGeometry(1.10,.74),new T.MeshBasicMaterial({map:tex}))
+ board.position.set(portalX-.265,1.93,panelZ);board.rotation.y=-Math.PI/2;scene.add(board)
+ b(portalX-.26,1.29,panelZ,.09,.34,.25,steel)
+ b(portalX-.31,1.29,panelZ,.04,.22,.14,ivory)
+ b(portalX-.35,2.81,panelZ+.17,.26,.46,.52,0xc9bc8c)
+ b(portalX-.24,2.88,49.06,.027,.46,.06,steel)
+ b(portalX-.33,2.79,49.06,.17,.19,.2,0xaf2128)
+ b(portalX-.24,1.81,49.03,.028,.28,.36,ivory)
  // Build after the overhead clearance cut so the walking surface,
  // drainage bars and the low fence plinth stay above the original paving.
  // 170957 02:03. The mirror is on the inside of the two right turns.
@@ -457,12 +469,15 @@ export function entranceGeometry(scene,b,block){
  b((portalX+3.36),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
  // 170957 02:12–18. Looking downhill the screen is on the left.
  // The mirror stands beside the open hedge, without a second screen.
- // The dark leaf faces the planter. The open shutter remains passable.
- b((portalX+0.475),1.17,50.75,.09,2.2,1.03,0x303c49)
- b((portalX+0.531),1.51,50.7,.028,.158,.34,ivory)
- b((portalX+0.54),1.14,51.34,.075,2.18,.072,steel)
- b((portalX+0.54),1.85,51.34,.12,.21,.19,0x635c54)
- b((portalX+0.5),1.15,51.52,.26,2.3,.22,grey)
- b((portalX+0.55),.385,51.46,.07,.45,.067,steel)
- b((portalX+0.55),.21,51.69,.07,.056,.48,steel)
+ // 100416 00:15.8. The blue panel directly abuts the shutter guide.
+ const leaf=bikeDoor.hi+.53,face=portalX+.43
+ b(face,1.17,leaf,.08,2.2,1.06,0x303c49)
+ b(face+.048,1.51,leaf-.06,.014,.19,.35,ivory)
+ for(const side of [-1,1])b(face+.02,1.17,leaf+side*.53,.103,2.25,.055,0x202c38)
+ b(face+.012,2.28,leaf,.096,.065,1.1,0x202c38)
+ b(face+.048,1.26,leaf+.24,.038,.69,.036,steel)
+ b(face+.064,1.85,leaf+.64,.12,.21,.19,0x88826a)
+ b(face+.045,1.01,leaf+.64,.037,1.51,.038,steel)
+ b(face+.045,.21,leaf+.72,.038,.18,.038,steel)
+ b(face+.045,.135,(leaf+.72+52.7)/2,.038,.038,52.7-leaf-.72,steel)
 }

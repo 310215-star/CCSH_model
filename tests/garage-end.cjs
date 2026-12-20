@@ -316,7 +316,10 @@ assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d
 // Looking down the lane, no solid screen on the hedge side.
 assert.ok(!boxes.some(([x,y,z,w,h])=>z>49.2&&z<49.9&&x> -65&&x< -59&&w>1.5&&h>1.6&&y>1))
 assert.ok(boxes.some(([x,y,z,w,h])=>z<46.45&&x< -63&&w>3.7&&h===.57))
-assert.ok(boxes.some(([x,y,z])=>Math.abs(x+68.825)<1e-6&&z===50.75))
+const panel=boxes.find(b=>b[6]===0x303c49&&b[4]===2.2)
+assert.ok(panel&&Math.abs(panel[2]-panel[5]/2-48.62)<.001)
+assert.ok(!r.exports.entryFree(0,r.exports.portalX,48.51))
+assert.ok(r.exports.entryFree(0,r.exports.portalX,47.8))
 
 // 170957 01:54. The former second storey over the street approach
 // projected above the mirror. Check the old roof and both floor levels.
@@ -341,9 +344,9 @@ for(const x of [-57.94,-53.61,-49.28]){
 }
 
 // 140308 and 140322. Sidewalk meets the apron and end jamb.
-for(const z of [39.22,42.38,47.8]){
+for(const z of [38.865,42.735,47.5]){
  assert.ok(sky.some(([x,y,v,w,h,d])=>x<west&&x+w/2>west-.04&&Math.abs(v-z)<d/2+.02&&y+h/2<.1))
- assert.ok(boxes.some(([x,y,v,w,h])=>x===west&&v===z&&y+h/2>=3.11&&y-h/2>=2.4))
+ assert.ok(boxes.some(([x,y,v,w,h])=>x===west&&Math.abs(v-z)<.001&&y+h/2>=3.69&&y-h/2>=2.4))
 }
 for(let z=49.52;z<52.68;z+=.045)
  assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-west-.28)<w/2&&Math.abs(y-1.3)<h/2&&Math.abs(z-v)<d/2))

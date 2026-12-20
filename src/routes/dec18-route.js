@@ -1,3 +1,4 @@
+import {portalClear} from '../buildings/parking/portal.js'
 import {buildWestSill,westSill} from '../environment/west-sill.js'
 import {westGate} from '../environment/west-gate.js'
 import {westBay,cornerArc} from '../environment/west-bay.js'
@@ -330,7 +331,7 @@ export function tourMove(k,x,z,u,v){
  if(k===0&&inside(u,v,-44.08,-34.85,54.02,54.92))return false
  if(k===0&&inside(u,v,-44.19,-43.38,49.38,52.91))return false
  if(k===0&&inside(u,v,-48.49,-43.72,53.95,54.95))return false
- if(k===0&&inside(u,v,westBay.portal-.46,westBay.portal+.58,45.44,49.31)&&Math.abs(v-47.8)>=1.11)return false
+ if(k===0&&inside(u,v,westBay.portal-.46,westBay.portal+.58,45.44,49.31)&&!portalClear(v))return false
  if(k<0||k>3)return null
  if(k===0&&z>lastRiser&&v<=lastRiser&&u>=-58.84&&u<=-57.08&&surface(0,x,z)!==undefined)return 1
  if(k===1&&z<=lastRiser&&v>lastRiser&&u>=-58.84&&u<=-57.08&&surface(1,x,z)!==undefined)return 0

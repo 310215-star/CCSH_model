@@ -191,7 +191,15 @@ const bedWalk=[0,[-49,52.44,'bay',1.54,-.28],[-53.35,52.44,'planter',1.35,-.13],
  [turnX+2.4,52.44,'bend',1.13,-.29],[turnX,52.44],[turnX,49.82,'shutter',.45,-.26],
  [turnX,47.8,'mouth',-1.57,-.32],[station(.45),47.8,'pipe',-1.57,-.37],
  [drainX+.9,47.8,'bikeOut',1.57,.19],[station(.47),47.8,'up',1.57,.15],
+ [station(.22),47.8,'return14',1.62,.13],[turnX+.58,47.8,'return15',1.79,-.08],
+ [turnX+.35,48.25,'return16',1.9,-.18],
  [turnX,47.8],[turnX,52.44],[turnX+2.7,52.44,'reverseBed',-1.57,-.18],[-49,52.44]]
+// Diagnostic only: estimate distance from apparent opening width.
+if(process.argv.includes('--register-door')){
+ const start=bedWalk.findIndex(p=>p[2]==='bikeOut')
+ bedWalk.splice(start,5,[drainX+3.65,47.8,'bikeOut',1.51,-.29],[-61.45,47.8,'up',1.45,-.09],
+ [-63.35,47.8,'return14',1.47,-.13],[-64.35,47.8,'return15',1.71,-.23],[-65.2,47.8,'return16',1.98,-.15])
+}
 const roadWalk=[0,[-73.4,58.8,'fromWest',-.8,.12],[-73.4,55.8,'northRoad',-.32,.13],
  [-74.1,48.95,'gateRoad',-1.32,.02],[-73.4,42,'carRoad',-1.62,.12],
  [-73.4,37.4,'southRoad',-2.72,.12],[-73.4,60.5],[-69.4,60.5,'bendRoad',.1,.03],[-65.4,60.5,'benchRoad',.55,.06],

@@ -1,36 +1,37 @@
+import {bikeDoor,carDoors} from './portal.js'
 import * as T from 'three'
-import {portalX,ramps} from './vehicle-entry.js'
+import {portalX} from './vehicle-entry.js'
 
 export function bikeShutter(scene){
- const {z:center,half}=ramps[0]
+ const {z:center,width,height}=bikeDoor,half=width/2
  const curtain=new T.Group()
  curtain.position.set(portalX,0,center)
  curtain.visible=false
  const box=new T.BoxGeometry()
  function part(y,h,depth,color){
   const mesh=new T.Mesh(box,new T.MeshStandardMaterial({color}))
-  mesh.scale.set(depth,h,2.72)
+  mesh.scale.set(depth,h,width)
   mesh.position.y=y
   curtain.add(mesh)
  }
- part(1.24,2.48,.046,0xaaaead)
+ part((height+.03)/2,height-.03,.046,0xc4c7c7)
  part(.04,.08,.085,0x53595b)
- const seams=new T.InstancedMesh(box,new T.MeshStandardMaterial({color:0x727a7a}),29)
- for(let i=0;i<29;i++)seams.setMatrixAt(i,new T.Matrix4().makeScale(.063,.012,2.72).setPosition(0,.12+i*.08,0))
+ const seams=new T.InstancedMesh(box,new T.MeshStandardMaterial({color:0x727a7a}),20)
+ for(let i=0;i<20;i++)seams.setMatrixAt(i,new T.Matrix4().makeScale(.063,.013,width).setPosition(0,(i+.5)*height/20,0))
  curtain.add(seams)
  scene.add(curtain)
  // 140322 shows two vehicle shutters separated by the centre post.
  // Roll each up into its lintel on approach from either side.
- const doors=[39.22,42.38].map(z=>{
+ const doors=carDoors.map(({z,height,width})=>{
   const door=new T.Group()
   door.name="vehicle-shutter"
-  door.position.set(portalX,2.45,z)
+  door.position.set(portalX,height,z)
   const leaf=new T.Mesh(box,new T.MeshStandardMaterial({color:0xc8c8c2}))
-  leaf.position.y=-1.21
-  leaf.scale.set(.064,2.42,2.89)
+  leaf.position.y=-(height-.03)/2
+  leaf.scale.set(.064,height-.03,width)
   door.add(leaf)
-  const strips=new T.InstancedMesh(box,seams.material,30)
-  for(let i=0;i<30;i++)strips.setMatrixAt(i,new T.Matrix4().makeScale(.078,.013,2.89).setPosition(0,-.08*(i+1),0))
+  const strips=new T.InstancedMesh(box,seams.material,20)
+  for(let i=0;i<20;i++)strips.setMatrixAt(i,new T.Matrix4().makeScale(.078,.013,width).setPosition(0,-height*(i+.5)/20,0))
   door.add(strips)
   scene.add(door)
   return door
