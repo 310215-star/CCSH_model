@@ -667,8 +667,9 @@ export function buildTour(b,scene){
  }
  // The drain portal and its fascia are built together in vehicle-entry.
  // Run the tray below the ceiling past the first light, clear of the lane.
- for(const dz of [-.18,.18])b(-54.9,-.59,47.52+dz,6.1,.08,.036,metal)
- for(let i=0;i<21;i++)b(-57.91+i*.29,-.615,47.52,.028,.028,.36,metal)
+ const trayStart=westBay.drain+.27
+ for(const dz of [-.18,.18])b(trayStart+3.05,-.59,47.52+dz,6.1,.08,.036,metal)
+ for(let i=0;i<21;i++)b(trayStart+.04+i*.29,-.615,47.52,.028,.028,.36,metal)
  westGate(b,scene,stone,metal)
  // 170957 01:08.9. A solid wall and two recessed rails flank the
  // narrow return. The top stays level as the paving rises.

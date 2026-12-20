@@ -40,7 +40,7 @@ export function streetWalk(b,block){
   }
  }
  // End the bay at its structural wall. The bike ramp occupies the west end.
- const screenX=westBay.outer
+ const screenX=westBay.drain
  b((screenX+westBay.wall)/2,.207,47.49,westBay.wall-screenX,.414,5.38,stone)
  // Continuous tile module between the stair and the exposed kerb.
  b(-51.1375,.151,48.315,4.275,.302,3.73,stone)

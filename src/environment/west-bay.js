@@ -7,10 +7,11 @@ const west=wall-pier/2, east=-49.28
 // Trial run from 162848 01:34–42 and 100416 00:10–17. Keep the stair pier independent.
 // 170957 01:59. Fit the longer end of the observed hedge interval
 // to retain clearance between the slots, turn and drain. The road stays fixed.
-const portal=-69.3, drain=-59.76, mirror=portal+3.58
-// 162848 01:35 and 100416 00:14: the mirror plinth meets the post.
-const rampPier=mirror+.91+pier/2
-const planterEnd=west-8*tile, end=drain
+// 162848 01:36: the sill above the drain meets the red bay.
+const portal=-69.3, drain=west-pier, mirror=portal+3.58
+// The separation of the post and mirror is still provisional.
+const rampPier=-59.76
+const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
@@ -77,15 +78,14 @@ function streetPlanters(b,block,span,concrete,cap,soil){
  slope(l,r,front-.1,.2,-.175,.35,concrete)
  slope(l,r,front-.1,.2,.002,.02,cap)
  // Recess the soil clear of the ramp retaining wall and the upper bay.
- for(const [a,c,z] of [[l,drain,50.21],[drain,r,rear]]){
-  slope(a,c,(z+front-.21)/2,front-.21-z,-.148,.18,soil)
- }
+ const bedBack=50.21
+ slope(l,r,(bedBack+front-.21)/2,front-.21-bedBack,-.148,.18,soil)
  block((l+r)/2,(rear+front)/2,r-l,front-rear)
  for(let i=0;i<Math.floor((r-l)/.23);i++){
   const x=l+.13+i*.23
   for(let j=0;j<4;j++){
    const z=front-.43-j*.38
-   if(x<drain&&z<50.4)continue
+   if(z<50.4)continue
    const phase=7.16*i+13.61*j
    b(x+.023*Math.sin(phase),lip(x)+.055+.045*Math.sin(phase),z+.039*Math.cos(phase),.192+.018*Math.cos(phase),.168,.229,
     [0x506e39,0x698748,0x405e35,0x789346][(i*3+j*7+Math.floor(i/4))%4],clump)

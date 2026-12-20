@@ -8,7 +8,7 @@ import * as T from 'three'
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
 const lip=portalX+1.5
-const padStart=portalX+2.57,padEnd=westBay.rampPier-westBay.pier/2
+const padStart=portalX+2.57,padEnd=westBay.mirror+.91
 // 162848 01:41.25. The worn apron precedes the two steel grates.
 export const bikeDrain={apron:.14,depth:.28,half:1.18}
 function thresholdDrain(b,x,y,z){
@@ -46,7 +46,7 @@ export function rampY(r,x){
 // The upper car ramp needs an independent opening until the slab soffit
 // clears the lane. The B1 landing extends alongside that opening.
 export const carRoofStart=Math.max(ramps[1].start+2.86*(ramps[1].end-ramps[1].lowerRun-ramps[1].start)/
- (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),ramps[0].end+.3)
+ (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),westBay.rampPier+.3)
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
@@ -58,8 +58,8 @@ export function entryFree(level,x,z){
     Math.hypot(x-cornerArc.x,z-cornerArc.z)>cornerArc.r-.46)return false
   if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
   if(x>=portalX+.64&&x<lip&&z>47.45&&z<53.53)return true
-  if(x>=lip&&x< -59.8&&z>49.1&&z<51.93)return false
-  if(x>=lip&&x< -59.8&&z>=51.93&&z<53.53)return true
+  if(x>=lip&&x<westBay.drain&&z>49.1&&z<51.93)return false
+  if(x>=lip&&x<westBay.drain&&z>=51.93&&z<53.53)return true
   if(x>portalX-.4&&x< -48.6&&z>=53.53&&z<54.6)return false
   if(Math.abs(x-portalX)<.46&&Math.abs(z-40.8)<.38)return false
  }
@@ -74,7 +74,7 @@ export function entryFree(level,x,z){
   if(x>=r.start&&x<r.end&&Math.abs(z-r.z)<r.half+.2)return false
  }
  // Keep the lower planter and its piers out of the raised walkway.
- if(level===0&&x>=ramps[0].start-.3&&x<=ramps[0].end+.3&&z>49.11&&z<50.43)return false
+ if(level===0&&x>=ramps[0].start-.3&&x<=westBay.rampPier+.3&&z>49.11&&z<50.43)return false
  return null
 }
 export function entranceGeometry(scene,b,block){
@@ -188,8 +188,8 @@ export function entranceGeometry(scene,b,block){
     const extra=x>=west&&x+grip<=east?edge-openNorth:0
     slope(r,x,x+grip,z-extra/2,5.68+extra,.007,.01,0x534e51)
    }
-   for(let x=a+.5;x<ramps[0].end-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
-   for(const s of [-1,1])slope(r,a,ramps[0].end,z+s*2.64,.08,.017,.012,ivory)
+   for(let x=a+.5;x<westBay.rampPier-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
+   for(const s of [-1,1])slope(r,a,westBay.rampPier,z+s*2.64,.08,.017,.012,ivory)
    for(let x=a+3.85;x< -41.16;x+=2.65){
     // The beam grid continues over the flat aisle beyond the drain.
     // The covered approach meets the garage soffit at the B1 landing.
@@ -236,7 +236,8 @@ export function entranceGeometry(scene,b,block){
   const arcadeStart=screenEnd+.32
   span(screenEnd,e-2.48,1.95,.295,2.82,.33)
   span(e-2.48,e,.76,.295,.44,.33)
-  b((arcadeStart+e)/2,3.55,z,e-arcadeStart,.3,3.66,grey)
+  const seam=westBay.rampPier-westBay.pier/2
+  b((arcadeStart+seam)/2,3.55,z,seam-arcadeStart,.3,3.66,grey)
   b(arcadeStart,3.19,z,.52,.47,3.66,grey)
   // The ladder tray is visible through the upper bay, above the low lintel.
   for(const offset of [-.16,.16])b((arcadeStart+e)/2,2.85,z+offset,e-arcadeStart,.085,.045,steel)
@@ -291,8 +292,8 @@ export function entranceGeometry(scene,b,block){
   // 01:36.35: the portal has a low upstand, with an open arcade behind.
   // The warning sign belongs on the left pier, clear of the opening.
   const pier=north+.015
-  b(e-.05,.17,z,.46,.56,2.94,grey)
-  b(e+.12,.461,z,.17,.046,2.95,steel)
+  b(e-.05,.14,z,.46,.56,2.94,grey)
+  b(e+.12,.425,z,.17,.018,2.95,steel)
   block(e-.05,z,.46,2.94)
   // The south edge shares the west bay pier, not a second arcade.
   for(const x of [arcadeStart,e]){
@@ -345,7 +346,7 @@ export function entranceGeometry(scene,b,block){
    block(x,49.42,westBay.pier,westBay.pier)
    for(let j=-2;j<=5;j++)if(j*.565>coping(x))b(x,j*.565,49.42,westBay.pier+.006,.012,westBay.pier+.006,steel)
   }
-  // Street canopy starts directly above the drain.
+  // Bed below the field-side edge of the street walk.
   const clump=new T.IcosahedronGeometry(1,1)
   for(let i=0;bed+.23+i*.22<e-.44;i++){
    const x=bed+.23+i*.22

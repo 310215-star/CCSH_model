@@ -11,7 +11,9 @@ const westBays=westParkingPiers.slice(1).map((hi,i)=>[westParkingPiers[i],hi])
 const parkingGrid=[-20,-15,-10,-5,0,...westParkingPiers,45,50]
 // 162848 01:42–46: about four metres of level floor before the fire riser.
 const drainStation=-3.56-ramps[0].end
-const entryPier=drainStation-4.44,pipePier=entryPier-7,stallEnd=40,guardX=4.82
+export const entryPier=drainStation-4.44
+const stallEnd=40,guardX=4.82
+export const pipePier=(entryPier+stallEnd)/2
 export function garage(){
  const room=new T.Group(), cube=new T.BoxGeometry(), tube=new T.CylinderGeometry(1,1,1,16)
  const helmet=new T.SphereGeometry(1,12,8)
@@ -31,7 +33,7 @@ export function garage(){
  // 02:57–03:00 the lobby spans the car lane. Turning left from
  // the lift aligns the view with the ramp, not the stair axis.
  const trim=0x494952,ochre=0xd0a135,iron=0x424744,scarlet=0x912529
- const west=drainStation+1.06,east=-36,len=west-east,mid=(west+east)/2
+ const west=-3.56-carRoofStart+1.36,east=-36,len=west-east,mid=(west+east)/2
  // Cut the B2 stair apron out of the slab instead of stacking two floors.
  for(const [lo,hi] of [[east,-3.73],[-1.71,west]])part(1,-.12,(lo+hi)/2,20,.24,hi-lo,gray)
  part(2.5,-.12,-2.72,17,.24,2.02,gray)
@@ -60,10 +62,18 @@ export function garage(){
  const cheek=new T.ExtrudeGeometry(revealProfile,{depth:.08,bevelEnabled:false})
  for(const offset of [lo-.08,hi])part(0,0,offset,1,1,1,gray,cheek)
  part((join+11)/2,6.03,(lo+hi)/2,11-join,.23,hi-lo,gray)
- for(const [a,b] of [[east,lo],[hi,l],[h,carRoof]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
- for(const [a,b] of [[-6,-3.1],[3.1,11]])part((a+b)/2,6.03,(carRoof+drain)/2,b-a,.23,drain-carRoof,gray)
- for(const [a,b] of [[-6,-3.1],[3.1,5.55],[8.45,11]])part((a+b)/2,6.03,(west+drain)/2,b-a,.23,west-drain,gray)
- for(const [a,b] of [[-6,n],[s,11]])part((a+b)/2,6.03,(l+h)/2,b-a,.23,h-l,gray)
+ for(const [a,b] of [[east,lo],[hi,l]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
+ // Cut the scooter roof independently of the car headroom and stair opening.
+ for(const [a,b] of [[h,carRoof],[carRoof,west]]){
+  const inner=a===h?-6:3.1
+  if(a===carRoof)part(-4.55,6.03,(a+b)/2,2.9,.23,b-a,gray)
+  for(const [u,v] of [[inner,5.55],[8.45,11]])part((u+v)/2,6.03,(a+b)/2,v-u,.23,b-a,gray)
+ }
+ for(const [a,b] of [[-6,n],[s,11]]){
+  const stop=b===11?drain:h
+  part((a+b)/2,6.03,(l+stop)/2,b-a,.23,stop-l,gray)
+ }
+ for(const [a,b] of [[s,5.55],[8.45,11]])part((a+b)/2,6.03,(drain+h)/2,b-a,.23,h-drain,gray)
  for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
  const shells=new Map()
@@ -265,7 +275,7 @@ export function garage(){
   // Route services round the exposed B2 ramp, with hangers on solid slab.
   const side=s+.95+(x+1.62)*.16
   bends([[x,y,east],[x,y,l-.64],[side,y,l-.64],[side,y,drain]],r,c)
-  for(let z=-14;z<54;z+=4){
+  for(let z=-14;z<drain;z+=4){
    const u=z>l-.64?side:x
    pipe([u,y,z],[u,5.94,z],.012,iron)
    part(u,y,z,r+.018,r+.018,.065,iron,wheel)
@@ -463,7 +473,6 @@ export function garage(){
  }
  part(guardX-.21,3.94,bayMid,.078,.078,bayLength,0xff7425,wheel)
  part(guardX,3.1,bayMid,.15,.07,bayLength,white)
- for(let z=49;z<entryPier-1;z+=3.1)part(6.93,5.66,z,.18,.07,1.41,0xfffce2)
  // 100416 00:05–09. Looking west, the light is left of the two conduits.
  for(const x of [6.75,7.01]){
   part(x,5.735,bayMid,.018,.018,bayLength,0xa49a75,wheel)
@@ -766,7 +775,7 @@ export function garage(){
  part(5.59,3.722,stallEnd-.37,.102,.056,.102,red,helmet)
  bends([[5.59,3.79,39.63],[5.59,3.79,39.49],[5.59,3.47,39.49]],.016,trim)
  // Transverse bay lines end at the piers instead of passing through them.
- for(const [lo,hi,count] of [[stallEnd+.28,pipePier-.28,12],[pipePier+.28,entryPier-.28,6]]){
+ for(const [lo,hi,count] of [[stallEnd+.28,pipePier-.28,4],[pipePier+.28,entryPier-.28,4]]){
   const step=(hi-lo)/count
   part(8.26,3.113,(lo+hi)/2,.062,.014,hi-lo,white)
   for(let i=0;i<=count;i++){
@@ -962,7 +971,7 @@ export function garage(){
   part(3.56,4.54,z+.31,.066,2.84,.066,0xe0b450)
  }
  for(const x of [5.88,8.05])part(x,5.43,8,.075,.084,65,0xd8af4e)
- const aisleLights=[-22.5,-17.5,-12.5,-7.5,-2.5,2.5,...westBays.map(([a,b])=>(a+b)/2),42.5,47.5,52.5]
+ const aisleLights=[-22.5,-17.5,-12.5,-7.5,-2.5,2.5,...westBays.map(([a,b])=>(a+b)/2),(stallEnd+pipePier)/2,(pipePier+entryPier)/2]
  for(const z of aisleLights){
   part(7,5.5,z,1.32,.055,z>5&&z<40?.16:.56,0xf9faf4)
   const light=new T.PointLight(0xfffdf0,z< -15?2.7:z>37?4.6:z>30?4:6,6)

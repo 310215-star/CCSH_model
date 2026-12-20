@@ -51,6 +51,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ import {pipePier as westPipe} from "./buildings/parking/garage.js"
  scene.updateMatrixWorld(true)
  // 162848 01:48–50. Both drops stand on the approach face of
  // one pier. Inspect the assembled instances after the garage rotation.
@@ -104,7 +105,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   for(let j=0;j<o.count;j++){
    o.getMatrixAt(j,m)
    const e=m.premultiply(o.matrixWorld).elements
-   if(Math.abs(e[12]-(ramps[0].end+4.44+7-.38))<.01&&Math.abs(e[13]-e[5]/2-floorY(-1))<.01&&e[5]>.75)
+   if(Math.abs(e[12]-(coreX-westPipe-.38))<.01&&Math.abs(e[13]-e[5]/2-floorY(-1))<.01&&e[5]>.75)
     window.riserOffsets.push(Math.round((e[14]-coreZ-6)*100))
   }
  })
@@ -116,6 +117,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // B1: detect intrusions even when the decorative mesh has no collider.
+   const bike=ramps[0]
+   for(let i=1;i<20;i++){
+    const u=bike.start+(bike.end-bike.start)*i/20,y=-bike.drop*i/20
+    const obstruction=solids.find(m=>Math.abs(u-m[12])<m[0]/2&&Math.abs(bike.z-m[14])<.62+m[10]/2&&m[13]+m[5]/2>y+.15&&m[13]-m[5]/2<y+2)
+    if(obstruction)errors.push(['bike clearance',u,...obstruction.slice(12,15)])
+   }
    // 04:14.5. The two fixed panels extend outward from the foot,
    // leaving the centre line and both sides of the passage clear.
    for(const sign of [-1,1]){

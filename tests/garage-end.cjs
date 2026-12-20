@@ -2,9 +2,9 @@ const assert=require('node:assert/strict')
 const code=require('esbuild').buildSync({entryPoints:['src/buildings/parking/garage.js'],bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const m={exports:{}}
 new Function('module','exports','document',code)(m,m.exports,{createElement:()=>({getContext:()=>({fillText(){},fillRect(){},strokeRect(){},createRadialGradient:()=>({addColorStop(){}})})})})
-const {garageFree}=m.exports
+const {garageFree,entryPier,pipePier}=m.exports
 // Approach the rail and return along the centre of the aisle.
-for(let u=-55;u<=24.35;u+=.05)assert.ok(garageFree(-1,u,13))
+for(let u=-entryPier-4.4;u<=24.35;u+=.05)assert.ok(garageFree(-1,u,13))
 for(let south=11.9;south<14.26;south+=.05){
  assert.ok(!garageFree(-1,24.45,south))
  assert.ok(!garageFree(-1,24.79,south))
@@ -15,11 +15,11 @@ for(let u=10;u<14;u+=.1){
 }
 for(let south=13;south>1;south-=.05)assert.ok(garageFree(-1,0,south))
 // Approach the east face of the hydrant and pass the opposite cycle recess.
-assert.equal(garageFree(-1,-51.10,11.65),false)
-assert.equal(garageFree(-1,-51.10,13),true)
-assert.equal(garageFree(-1,-50.68,11.65),true)
-assert.equal(garageFree(-1,-50.68,14.35),false)
-assert.equal(garageFree(-1,-52.01,13.76),false)
+assert.equal(garageFree(-1,-entryPier+.66,11.65),false)
+assert.equal(garageFree(-1,-entryPier+.66,13),true)
+assert.equal(garageFree(-1,-entryPier+1.08,11.65),true)
+assert.equal(garageFree(-1,-entryPier+1.08,14.35),false)
+assert.equal(garageFree(-1,-entryPier-.25,13.76),false)
 // Step out of the aisle at 02:01, stopping before the guard.
 for(let south=13;south>9.5;south-=.05)assert.ok(garageFree(-1,-29.5,south))
 for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
@@ -27,11 +27,11 @@ for(const [u,south] of [[-29.5,9.47],[-26.52,10],[-32.13,10],[-36.8,10]])
 for(const z of [5,12,19,26,33,40])assert.equal(garageFree(-1,-z,13.95),false)
 for(const z of [8.5,15.5,22.5,29.5,36.5])assert.ok(garageFree(-1,-z,13.95))
 // The first open railing is accessible from the B1 aisle only.
-for(const u of [-42.5,-46.51]){
+for(const u of [-(40+pipePier)/2,-(pipePier+entryPier)/2]){
  for(let south=13;south>11.18;south-=.05)assert.ok(garageFree(-1,u,south))
  assert.equal(garageFree(-1,u,11.16),false)
 }
-for(const u of [-51.76,-44.76,-40]){
+for(const u of [-entryPier,-pipePier,-40]){
  assert.equal(garageFree(-1,u,11.6),false)
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
@@ -92,7 +92,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
-assert.ok(Math.abs(bikeRamp.end-bikeRamp.start-8.04)<1e-6)
+assert.ok(Math.abs(bikeRamp.end+54.13)<1e-6&&bikeRamp.drop/(bikeRamp.end-bikeRamp.start)<.24)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -113,7 +113,7 @@ for(const m of slabs){
   assert.ok(Math.abs(r.exports.rampY(carRamp,u)-(mat[1]*x+mat[5]*h+mat[13]))<1e-5)
  }
 }
-for(const u of [-56.66,-56,-53.2,-44.76]){
+for(const u of [bikeRamp.end+.12,bikeRamp.end+.8,-53.2,-44.76]){
  assert.ok(!filled(u,-1.45))
  assert.ok(!filled(u,-4))
  assert.ok(u<carRamp.end?r.exports.rampAt(u,40.8)===carRamp:garageFree(-2,u+3.56,6))
@@ -253,8 +253,8 @@ assert.ok(!cheek(westBay.wall-.08))
 const fall=transforms[streetParts.indexOf(lip)].elements[1]
 assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
 assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===.92))
-assert.ok(Math.abs(westBay.rampPier-westBay.pier/2-(westBay.mirror+.91))<1e-6)
-assert.ok(westBay.drain<westBay.outer-westBay.pier)
+assert.ok(westBay.rampPier>westBay.mirror+.91)
+assert.ok(Math.abs(westBay.drain+westBay.pier-westBay.west)<1e-6)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
 const units=streetParts.filter(([x,,,w,h])=>x< -31&&w===1.16&&h===.88)
 assert.equal(units.length,4)
@@ -391,9 +391,9 @@ assert.equal(boxes.filter(([,y,z,w,h])=>z>52.7&&z<54&&y===1.27&&w===.122&&h===1.
 
 // B1 threshold and the low B2 ceiling cannot share a cut plane.
 const roofStart=r.exports.carRoofStart
-assert.ok(roofStart>bikeRamp.end&&roofStart<r.exports.carOpening.west)
+assert.ok(roofStart<r.exports.carOpening.west&&roofStart<bikeRamp.end)
 assert.ok(-.285-r.exports.rampY(carRamp,roofStart)>2.5)
-for(let x=bikeRamp.end+.2;x<-54.1;x+=.05){
+for(let x=bikeRamp.end+.2;x<bikeRamp.end+4.44;x+=.05){
  assert.equal(garageFree(-1,x+3.56,13),true)
  assert.equal(garageFree(-1,x+3.56,14.5),false)
 }
