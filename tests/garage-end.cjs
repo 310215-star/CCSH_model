@@ -36,7 +36,14 @@ for(const u of [-entryPier,-pipePier,-40]){
  assert.equal(garageFree(-1,u,13.9),false)
  assert.equal(garageFree(-1,u,13),true)
 }
-for(const [u,south] of [[-43,9.3],[-45,10],[-50,11],[-39,11]])assert.ok(!garageFree(-1,u,south))
+for(const [u,south] of [[-43,9.3],[-45,10],[-50,10.84],[-39,11]])assert.ok(!garageFree(-1,u,south))
+// B1 first guard extends 33 cm farther than the following two bays.
+for(let u=-50.9;u< -entryPier-.60;u+=.05){
+ assert.equal(garageFree(-1,u,10.84),false)
+ assert.equal(garageFree(-1,u,10.86),true)
+ assert.equal(garageFree(-1,u,11),true)
+}
+assert.equal(garageFree(-1,-51.2,11),false)
 // Regression: the B2 wall formerly filled the entire B1 opening.
 const entry=require('esbuild').buildSync({stdin:{contents:"export * from './src/buildings/parking/vehicle-entry.js'; export {Matrix4} from 'three'",resolveDir:process.cwd()},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text
 const r={exports:{}},boxes=[]
@@ -194,10 +201,15 @@ for(let at=23;at<=39.67;at+=.02){
 const roof=[]
 // Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
 const sampleX=[-60.62,-58,-55.45,-54.75,-53.61,-53.4,-52,-50,-49.1],bedSamples=[]
+const posts=[]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
  for(let i=0;i<a.length;i+=16){
+  if(Math.abs(a[i+12]-4.49)<.001&&Math.abs(a[i+5]-1.26)<.001){
+   assert.ok(Math.abs(a[i+13]+a[i+5]/2-4.41)<.001)
+   posts.push(a[i+14])
+  }
   if(Math.abs(a[i+5]-.23)<.001&&a[i+13]>4.6){
    for(const z of [51,51.63,51.74])for(const x of sampleX){
     const delta=-3.56-x-a[i+14]
@@ -214,6 +226,14 @@ m.exports.garage().traverse(mesh=>{
    roof.push(a.slice(i,i+16))
  }
 })
+// Four paired posts and a single at each concrete return.
+assert.equal(posts.length,10)
+posts.sort((a,b)=>a-b)
+for(let i=1;i<posts.length;i++){
+ const gap=posts[i]-posts[i-1]
+ if(i%2)assert.ok(gap>1.21&&gap<1.32)
+ else assert.ok(Math.abs(gap-.142)<.001)
+}
 assert.deepEqual(bedSamples.sort(),sampleX.flatMap(x=>[[x,51],[x,51.63],[x,51.74]]).sort())
 for(let z=31.81;z<37.35;z+=.025){
  const parts=roof.filter(t=>Math.abs(z-40.8-t[12])<t[0]/2)
