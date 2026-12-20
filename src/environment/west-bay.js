@@ -4,13 +4,10 @@ import {IcosahedronGeometry} from 'three'
 const tile=.35, wall=-53.35, pier=.52
 const west=wall-pier/2, east=-49.28
 // Street threshold, B1 landing and stair wall are independent survey anchors.
-// Trial run from 162848 01:34–42 and 100416 00:10–17. Keep the stair pier independent.
-// 170957 01:59. Fit the longer end of the observed hedge interval
-// to retain clearance between the slots, turn and drain. The road stays fixed.
-// 162848 01:36: the sill above the drain meets the red bay.
-const portal=-69.3, drain=west-pier, mirror=portal+3.58
-// The separation of the post and mirror is still provisional.
-const rampPier=-59.76, padStart=portal+2.57
+// 100416 00:08–15, 170957 02:17.5. See west344-fit.py. The post
+// measurement uses its downhill face. Keep the red bay independent.
+const portal=-69.3, drain=portal+14.25, mirror=portal+3.58
+const rampPier=portal+7.40-pier/2, padStart=portal+2.57
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
@@ -44,7 +41,7 @@ export function streetBay(b,block){
  span(end-pier/2,east+pier/2,3.30,westBay.beamZ,.80,.84,0x827f77)
  span(end-pier/2,east+pier/2,3.10,49.675,.024,.016,0x514f49)
  // A single return behind the first column, then the recessed square grille.
- // Step back only after the drain, where the ramp no longer runs below the bay.
+ // The recess sits above the planted edge beside the last stretch of ramp.
  const a=next+1.41,c=west-pier/2
  span(next+pier/2,a,1.55,49.29,3.1,.19,concrete)
  // 100416 00:47.9. The inner reveal stops at the planter pier.

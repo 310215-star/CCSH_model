@@ -219,7 +219,19 @@ const drainWalk=[0,[-49,52.44],[turnX+2.6,52.44,'mirror123',1.05,-.23],[turnX+1.
  [drainX+2.5,47.8,'fire104',-1.57,-.10],[drainX+5.2,47.8,'entry106',-1.57,-.10],
  [-42,47.8], [drainX+3.65,47.8,'out9',1.51,-.29],[drainX+2.9,47.8,'out97',1.51,-.29],
  [drainX+.2,47.8,'out11',1.51,-.15],[-56.15,47.8,'web12',1.56,-.10],[-57.35,47.8,'post14',1.56,-.07],[-61.45,47.8,'up12',1.45,-.09],[turnX,47.8],[turnX,52.44],[-49,52.44]]
-const frames=process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
+// Same world stations across revisions. Orient each clip independently.
+const fitWalk=[0,[-49,52.44],[turnX,52.44],[turnX,47.8],
+ [-65,47.8,'sign',-1.30,-.12],[-64.35,47.8,'web',-.86,-.48],
+ [-63.95,47.8,'post',-1.55,-.16],[-61.8,47.8,'bed',-1.57,-.25],
+ [-58.65,47.8,'down',-1.57,-.28],[-55.8,47.8,'lip',-1.57,-.45],
+ [-53.3,47.8,'side',-.69,-.24],[-50,47.8,'entry',-1.57,-.08],[-42,47.8],
+ [-46.5,47.8,'r8',1.52,-.17],[-48,47.8,'r9',1.50,-.16],
+ [-49.5,47.8,'r975',1.48,-.14],[-50.5,47.8,'r1035',1.46,-.16],
+ [-52.4,47.8,'r1125',1.46,-.19],[-55.6,47.8,'r128',1.50,-.14],
+ [-57.1,47.8,'r135',1.51,-.12],[-58.2,47.8,'r14',1.53,-.14],
+ [-59.2,47.8,'r1445',1.57,-.16],[-60.9,47.8,'r1525',1.76,-.16],
+ [turnX,47.8],[turnX,52.44],[-49,52.44]]
+const frames=process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
  [-1,...sample(climbKeys,'climb')],[0,...sample(secondDescent,'descent')],
  [0,...sample(bikeKeys,'b')]
 ]:process.argv.includes('--street')?[
@@ -293,7 +305,7 @@ try{
 
  if(process.argv.includes("--shelf-walk"))console.log(await p.evaluate(()=>window.shelfSection()))
  if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
- if(process.argv.includes('--drain-walk')||process.argv.includes('--shelf-walk')||process.argv.includes('--garage')||process.argv.includes('--bed-walk')||process.argv.includes('--road-walk'))await p.evaluate(()=>window.checkGate())
+ if(process.argv.includes('--fit-walk')||process.argv.includes('--drain-walk')||process.argv.includes('--shelf-walk')||process.argv.includes('--garage')||process.argv.includes('--bed-walk')||process.argv.includes('--road-walk'))await p.evaluate(()=>window.checkGate())
  for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
  if(!i&&((j===2&&process.argv.includes('--garage'))||(j===1&&process.argv.includes('--bed-walk'))))await p.evaluate(()=>window.checkGate())
  const data=await p.evaluate(arg=>window.step(arg),[i?null:k,...pt])

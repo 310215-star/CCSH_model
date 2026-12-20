@@ -73,8 +73,9 @@ assert.equal(threshold,bike.end)
 // 170957 02:17.5: at 480 px wide the drain spans ~86 px and the
 // post face ~72 px. Check relative depth instead of assuming constant speed.
 const separation=threshold-(approach-.26)
-const disparity=2*r.exports.bikeDrain.half/86-.52/72
-assert.ok(separation>200*disparity && separation<300*disparity)
+// Measured 170957 interquartile focal length at 640 px is 522–540.
+// Allow 4 px edge-pick variation on the grille and column.
+assert.ok(separation>.75*522*(2.36/90-.52/68)&&separation<.75*540*(2.36/82-.52/76))
 for(const post of southPosts)assert.ok(post[2]-post[5]/2>=bike.z+bike.half)
 // First opening has no pipe. Its successor contains a sloping run and an elbow.
 assert.equal(pipes.length,2)
@@ -83,7 +84,7 @@ for(const t of [-.5,.5]){
  const x=line[12]+t*line[4],y=line[13]+t*line[5]
  const height=y-r.exports.rampY(bike,x)
  if(t<0){
-  assert.ok(Math.abs(x-r.exports.portalX-6.77)<.001&&x<approach)
+  assert.ok(Math.abs(x-r.exports.portalX-7.10)<.001&&x<approach)
   assert.ok(height>.10&&height<.18)
  }else{
   assert.ok(Math.abs(bike.end-x-1.14)<1e-6)
@@ -99,7 +100,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
-assert.ok(Math.abs(bikeRamp.end+54.13)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-2.57)<1e-6)
+assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.25)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-2.57)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -267,7 +268,8 @@ const fall=transforms[streetParts.indexOf(lip)].elements[1]
 assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
 assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===.92))
 assert.ok(westBay.rampPier>westBay.mirror+.91)
-assert.ok(Math.abs(westBay.drain+westBay.pier-westBay.west)<1e-6)
+assert.ok(Math.abs(approach+.26-westBay.portal-7.4)<1e-6)
+assert.ok(westBay.west-westBay.drain>1.3&&westBay.west-westBay.drain<1.6)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
 const units=streetParts.filter(([x,,,w,h])=>x< -31&&w===1.16&&h===.88)
 assert.equal(units.length,4)
@@ -342,7 +344,7 @@ assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d
 // Looking down the lane, no solid screen on the hedge side.
 assert.ok(!boxes.some(([x,y,z,w,h])=>z>49.2&&z<49.9&&x> -65&&x< -59&&w>1.5&&h>1.6&&y>1))
 // The first slot slopes with the road. Sample its physical faces at both ends.
-for(const u of [bike.start+.4,line[12]-line[4]/2-.65]){
+for(const u of [bike.start+.4,line[12]-line[4]/2-1.05]){
  const faces=boxes.filter(([x,y,z,w,h,d])=>Math.abs(u-x)<w/2&&Math.abs(z-46.39)<d/2)
  const covered=height=>faces.some(([x,y,z,w,h,d,c,g])=>{
   if(!g?.attributes)return Math.abs(height-y)<h/2

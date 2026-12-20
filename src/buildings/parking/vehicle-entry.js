@@ -45,8 +45,10 @@ export function rampY(r,x){
 }
 // The upper car ramp needs an independent opening until the slab soffit
 // clears the lane. The B1 landing extends alongside that opening.
+// The striped B2 lane has its own roof and markings, independent of the hedge.
+const stripeEnd=-59.76
 export const carRoofStart=Math.max(ramps[1].start+2.86*(ramps[1].end-ramps[1].lowerRun-ramps[1].start)/
- (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),westBay.rampPier+.3)
+ (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),stripeEnd+.3)
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
@@ -188,8 +190,8 @@ export function entranceGeometry(scene,b,block){
     const extra=x>=west&&x+grip<=east?edge-openNorth:0
     slope(r,x,x+grip,z-extra/2,5.68+extra,.007,.01,0x534e51)
    }
-   for(let x=a+.5;x<westBay.rampPier-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
-   for(const s of [-1,1])slope(r,a,westBay.rampPier,z+s*2.64,.08,.017,.012,ivory)
+   for(let x=a+.5;x<stripeEnd-1.2;x+=2.4)slope(r,x,x+1.2,z,.09,.014,.012,0xebe1ad)
+   for(const s of [-1,1])slope(r,a,stripeEnd,z+s*2.64,.08,.017,.012,ivory)
    for(let x=a+3.85;x< -41.16;x+=2.65){
     // The beam grid continues over the flat aisle beyond the drain.
     // The covered approach meets the garage soffit at the B1 landing.
@@ -213,7 +215,7 @@ export function entranceGeometry(scene,b,block){
   // back ends at a solid web. Only the second reveal contains a pipe.
   // 170957 02:09.85: slot spans ~4.5 open leaves (west343-span.py).
   const north=z-w,gate=portalX,leafEnd=gate+1.45
-  const firstEnd=leafEnd+4.95,web=firstEnd+.18,screenEnd=web+.19
+  const firstEnd=leafEnd+4.95,web=firstEnd+.35,screenEnd=web+.35
   const span=(l,h,y,depth,height,thickness,color=grey)=>
    b((l+h)/2,y,north-depth,h-l,height,thickness,color)
   function holes(l,h,bottom,top,depth){
@@ -226,7 +228,7 @@ export function entranceGeometry(scene,b,block){
   // 170957 02:07–10. One course of grille behind the recess, from
   // the open leaf across the turning apron and down the first run.
   span(gate,leafEnd,.5,.18,.32,.36)
-  holes(gate,web-.235,1.23,3.21,.15)
+  holes(gate,web-.275,1.23,3.21,.15)
   span(gate,screenEnd,3.31,.23,.2,.5)
   span(gate,screenEnd,1.65,.61,3.35,.08,0x252421)
   for(let j=0;j<3;j++)span(leafEnd,screenEnd,1.25+j*.029,-.012,.024,.029,steel)
@@ -235,7 +237,7 @@ export function entranceGeometry(scene,b,block){
   span(screenEnd,e-2.48,1.95,.295,2.82,.33)
   span(e-2.48,e,.76,.295,.44,.33)
   const seam=westBay.rampPier-westBay.pier/2
-  b((arcadeStart+seam)/2,3.55,z,seam-arcadeStart,.3,3.66,grey)
+  b((firstEnd+seam)/2,3.55,z,seam-firstEnd,.3,3.66,grey)
   // The ladder tray is visible through the upper bay, above the low lintel.
   for(const offset of [-.16,.16])b((arcadeStart+e)/2,2.85,z+offset,e-arcadeStart,.085,.045,steel)
   for(let u=arcadeStart;u<e;u+=.24)b(u,2.82,z,.029,.036,.33,steel)
