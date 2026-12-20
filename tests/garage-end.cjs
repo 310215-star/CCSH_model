@@ -81,8 +81,15 @@ assert.equal(pipes.length,2)
 const line=pipes[0].elements
 for(const t of [-.5,.5]){
  const x=line[12]+t*line[4],y=line[13]+t*line[5]
- assert.ok(x>r.exports.ramps[0].start+2.3)
- assert.ok(Math.abs(y-r.exports.rampY(r.exports.ramps[0],x)-1.02)<1e-6)
+ const height=y-r.exports.rampY(bike,x)
+ if(t<0){
+  assert.ok(approach-x>.4&&approach-x<1.2)
+  assert.ok(height>.10&&height<.18)
+ }else{
+  assert.ok(Math.abs(bike.end-x-1.14)<1e-6)
+  assert.ok(height>.65&&height<.74)
+ }
+ assert.ok(line[14]<bike.z-bike.half-.32-.068)
 }
 assert.ok(Math.abs(pipes[1].elements[6])>.15)
 const filled=(u,h)=>boxes.some(([x,y,z,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(h-y)<t/2&&Math.abs(z-43.89)<d/2)
@@ -184,10 +191,16 @@ for(let at=23;at<=39.67;at+=.02){
  if(at>=30.34)assert.ok(supported,'missing deck '+at)
 }
 const roof=[]
+// Reverse view at 00:12 and descent at 01:35. No slab edge in the recesses.
+const sampleX=[-60.62,-58,-55.45]
 m.exports.garage().traverse(mesh=>{
  if(!mesh.isInstancedMesh)return
  const a=mesh.instanceMatrix.array
  for(let i=0;i<a.length;i+=16){
+  if(Math.abs(a[i+13]-6.03)<.001&&Math.abs(a[i+5]-.23)<.001){
+   for(const x of sampleX)if(Math.abs(-3.56-x-a[i+14])<a[i+10]/2)
+    for(const z of [46.07,49.46])assert.ok(Math.abs(z-40.8-a[i+12])>=a[i]/2,'roof over slot or hedge '+x)
+  }
   if(Math.abs(a[i+14]-42.54)<a[i+10]/2 && a[i+13]>5 && a[i+10]>4.8)
    roof.push(a.slice(i,i+16))
  }
@@ -328,7 +341,20 @@ assert.equal(r.exports.entryFree(0,-66.54,52.44),true)
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
 // Looking down the lane, no solid screen on the hedge side.
 assert.ok(!boxes.some(([x,y,z,w,h])=>z>49.2&&z<49.9&&x> -65&&x< -59&&w>1.5&&h>1.6&&y>1))
-assert.ok(boxes.some(([x,y,z,w,h])=>z<46.45&&x< -63&&w>3.7&&h===.57))
+// The first slot slopes with the road. Sample its physical faces at both ends.
+for(const u of [bike.start+.4,approach-1.4]){
+ const faces=boxes.filter(([x,y,z,w,h,d])=>Math.abs(u-x)<w/2&&Math.abs(z-46.39)<d/2)
+ const covered=height=>faces.some(([x,y,z,w,h,d,c,g])=>{
+  if(!g?.attributes)return Math.abs(height-y)<h/2
+  const p=g.attributes.position
+  const side=sign=>Array.from({length:p.count},(_,i)=>i).filter(i=>p.getX(i)*sign>0).map(i=>p.getY(i))
+  const f=(u-x)/w+.5
+  const at=fn=>y+h*((1-f)*fn(...side(-1))+f*fn(...side(1)))
+  return height>at(Math.min)&&height<at(Math.max)
+ })
+ const road=r.exports.rampY(bike,u)
+ assert.ok(covered(road+.25)&&!covered(road+.5)&&covered(road+.85))
+}
 const panel=boxes.find(b=>b[6]===0x303c49&&b[4]===2.2)
 assert.ok(panel&&Math.abs(panel[2]-panel[5]/2-48.62)<.001)
 assert.ok(!r.exports.entryFree(0,r.exports.portalX,48.51))

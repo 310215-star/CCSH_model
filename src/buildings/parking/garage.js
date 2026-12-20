@@ -63,17 +63,20 @@ export function garage(){
  for(const offset of [lo-.08,hi])part(0,0,offset,1,1,1,gray,cheek)
  part((join+11)/2,6.03,(lo+hi)/2,11-join,.23,hi-lo,gray)
  for(const [a,b] of [[east,lo],[hi,l]])part(2.5,6.03,(a+b)/2,17,.23,b-a,gray)
- // Cut the scooter roof independently of the car headroom and stair opening.
+ // Stop the deck behind the slotted wall and the recessed planter,
+ // not at the kerbs. Otherwise its edge hangs over both lower reveals.
+ const slotBack=ramps[0].z-40.8-ramps[0].half-.57
+ const bedBack=ramps[0].z-40.8+ramps[0].half+.86
  for(const [a,b] of [[h,carRoof],[carRoof,west]]){
   const inner=a===h?-6:3.1
   if(a===carRoof)part(-4.55,6.03,(a+b)/2,2.9,.23,b-a,gray)
-  for(const [u,v] of [[inner,5.55],[8.45,11]])part((u+v)/2,6.03,(a+b)/2,v-u,.23,b-a,gray)
+  for(const [u,v] of [[inner,slotBack],[bedBack,11]])part((u+v)/2,6.03,(a+b)/2,v-u,.23,b-a,gray)
  }
  for(const [a,b] of [[-6,n],[s,11]]){
   const stop=b===11?drain:h
   part((a+b)/2,6.03,(l+stop)/2,b-a,.23,stop-l,gray)
  }
- for(const [a,b] of [[s,5.55],[8.45,11]])part((a+b)/2,6.03,(drain+h)/2,b-a,.23,h-drain,gray)
+ for(const [a,b] of [[s,slotBack],[bedBack,11]])part((a+b)/2,6.03,(drain+h)/2,b-a,.23,h-drain,gray)
  for(const [a,b] of [[east,-3.82],[3.82,lo],[hi,west]])part(-7.5,6.03,(a+b)/2,3,.23,b-a,gray)
  // Tapered body and glazing, shared between the two orientations.
  const shells=new Map()

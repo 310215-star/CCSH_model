@@ -211,7 +211,7 @@ export function entranceGeometry(scene,b,block){
   }
   // 162848 01:29–01:36. A deep horizontal reveal with a perforated
   // back ends at a solid web. Only the second reveal contains a pipe.
-  const north=z-w,gate=portalX,web=a+3.34,screenEnd=web+.19
+  const north=z-w,gate=portalX,web=westBay.rampPier-.87,screenEnd=web+.19
   const span=(l,h,y,depth,height,thickness,color=grey)=>
    b((l+h)/2,y,north-depth,h-l,height,thickness,color)
   function holes(l,h,bottom,top,depth){
@@ -220,20 +220,15 @@ export function entranceGeometry(scene,b,block){
    for(let i=0;i<=rows;i++)span(l,h,bottom+i*(top-bottom)/rows,depth,.063,.15)
   }
   span(gate,a,.166,.18,.34,.36)
-  span(gate,screenEnd,.945,.18,.57,.36)
-  holes(gate,screenEnd,.34,.66,.41)
+  span(gate,a,.945,.18,.57,.36)
+  holes(gate,a,.34,.66,.41)
   holes(gate,screenEnd,1.23,3.21,.15)
   span(gate,screenEnd,3.31,.23,.2,.5)
   span(gate,screenEnd,1.65,.61,3.35,.08,0x252421)
-  // Recess the perforations behind the solid sill. The long pipe slot
-  // starts only after the solid end return.
-  span(gate,web-.18,.65,.215,.035,.43,0x534e47)
-  span(gate,web-.18,.356,.215,.04,.43,0x726e65)
   for(let j=0;j<3;j++)span(web-2.3,screenEnd+.19,1.26+j*.043,.04,.035,.041,steel)
   b(web+.012,2.24,north-.085,.47,2.05,.24,grey)
-  span(web-.18,screenEnd,.33,.18,.88,.36)
   // 170957 02:14–17. Leave the last bay above the drain open.
-  const arcadeStart=screenEnd+.32
+  const arcadeStart=web-1.85
   span(screenEnd,e-2.48,1.95,.295,2.82,.33)
   span(e-2.48,e,.76,.295,.44,.33)
   const seam=westBay.rampPier-westBay.pier/2
@@ -244,9 +239,6 @@ export function entranceGeometry(scene,b,block){
   for(let u=arcadeStart;u<e;u+=.24)b(u,2.82,z,.029,.036,.33,steel)
   for(let u=arcadeStart+.42;u<e;u+=1.8)
    for(const offset of [-.16,.16])b(u,3.12,z+offset,.018,.56,.018,steel)
-  // The rear of the slot is set back from the face of the coping.
-  // Build the retaining wall in the same plane as the slot backing.
-  span(a,screenEnd,-1.49,.39,3.32,.16)
   // Deep reveal under the long coping, with a return at the first post.
   const pipeEnd=e-1.14
   // A continuous four-sided section avoids visible steps at grazing angles.
@@ -261,33 +253,42 @@ export function entranceGeometry(scene,b,block){
    b((l+h)/2,0,centerZ,h-l,1,thick,color,shape)
   }
   const floor=x=>rampY(r,x)-.16
-  wall(a,screenEnd,north-.12,.24,floor,()=>.335)
-  // Vertical reveal at the foot of the first opening.
-  wall(web-.18,screenEnd,north-.15,.3,floor,()=>.66)
-  wall(screenEnd,e,north-.21,.42,floor,x=>rampY(r,x)+.935)
-  // The shallower top of the opening starts at the wall seam. Keep
-  // the web positive even where the upper run is close to grade.
-  const lintel=x=>Math.min(.59,rampY(r,x)+1.33)
-  wall(screenEnd,e,north-.21,.42,lintel,()=>.64)
-  wall(screenEnd,e,north-.46,.08,floor,()=>.64,0x47413e)
-  // Reveal and jambs cast a shadow above the red main.
-  for(const x of [screenEnd+.08,e-.12])
-   b(x,rampY(r,x)+1.13,north-.14,.15,.62,.28,grey)
-  for(let j=0;screenEnd+.42+.88*j<pipeEnd;j++){
-   const u=screenEnd+.42+.88*j
-   b(u,rampY(r,u)+1.02,north-.368,.046,.166,.12,steel)
+  // 100416 00:12–14. The reveal ends just uphill of the opposite post.
+  // Keep both rows of square holes deep behind the lip of the first slot.
+  const firstEnd=web-.18,grade=x=>rampY(r,x)
+  wall(a,firstEnd,north-.095,.19,floor,x=>grade(x)+.34)
+  wall(a,firstEnd,north-.095,.19,x=>grade(x)+.66,()=>1.23)
+  wall(a,firstEnd,north-.61,.08,floor,()=>.66,0x252421)
+  const count=Math.round((firstEnd-a)/.162)
+  for(let i=0;i<=count;i++){
+   const u=a+i*(firstEnd-a)/count
+   b(u,grade(u)+.50,north-.24,.062,.36,.096,0x66635e)
   }
+  for(const y of [.34,.5,.66])
+   wall(a,firstEnd,north-.24,.096,x=>grade(x)+y-.03,x=>grade(x)+y+.03,0x66635e)
+  wall(firstEnd,screenEnd,north-.21,.42,floor,()=>1.23)
+  // 162848 01:34.4. The second opening is taller. The main is mostly
+  // hidden by the near lip, with the return visible at the downhill end.
+  const sill=x=>grade(x)+.36+.42*(x-screenEnd)/(e-screenEnd)
+  const pipeY=x=>sill(x)-.23+.22*(x-screenEnd)/(pipeEnd-screenEnd)
+  wall(screenEnd,e,north-.16,.32,floor,sill)
+  wall(screenEnd,e,north-.21,.42,x=>grade(x)+1.22,()=>.64)
+  wall(screenEnd,e,north-.61,.08,floor,()=>.64,grey)
+  for(const x of [screenEnd+.08,e-.12])
+   b(x,grade(x)+.79,north-.28,.15,.92,.56,grey)
+  for(let u=screenEnd+.42;u<pipeEnd;u+=.88)
+   b(u,pipeY(u),north-.505,.046,.166,.13,steel)
   const pipe=new T.CylinderGeometry(.068,.068,1,12)
-  const joint=new T.Vector3(pipeEnd,rampY(r,pipeEnd)+1.02,north-.33)
+  const joint=new T.Vector3(pipeEnd,pipeY(pipeEnd),north-.405)
   function tube(p,q){
    const v=q.clone().sub(p),c=p.clone().lerp(q,.5)
    const m=b(c.x,c.y,c.z,1,v.length(),1,0xb73928,pipe)[0]
    m.makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize())).scale(new T.Vector3(1,p.distanceTo(q),1)).setPosition(c)
   }
-  tube(new T.Vector3(screenEnd,rampY(r,screenEnd)+1.02,north-.33),joint)
-  tube(joint,joint.clone().setZ(north-.5))
-  b(pipeEnd,joint.y,north-.408,.186,.186,.046,steel,new T.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2))
-  b(e-.6,rampY(r,e-.6)+1.24,north-.27,.18,.15,.09,ivory)
+  tube(new T.Vector3(screenEnd,pipeY(screenEnd),north-.405),joint)
+  tube(joint,joint.clone().setZ(north-.59))
+  b(pipeEnd,joint.y,north-.557,.186,.186,.046,steel,new T.CylinderGeometry(.5,.5,1,16).rotateX(Math.PI/2))
+  b(e-.6,rampY(r,e-.6)+1.02,north-.54,.18,.15,.09,ivory)
   b(gate+.11,.77,north+.05,.24,1.54,.12,steel)
   // 01:36.35: the portal has a low upstand, with an open arcade behind.
   // The warning sign belongs on the left pier, clear of the opening.
@@ -296,13 +297,13 @@ export function entranceGeometry(scene,b,block){
   b(e+.12,.425,z,.17,.018,2.95,steel)
   block(e-.05,z,.46,2.94)
   // The south edge shares the west bay pier, not a second arcade.
-  for(const x of [arcadeStart,e]){
+  for(const [x,pier] of [[arcadeStart,north-.285],[e,north+.015]]){
    b(x,1.72,pier,.55,3.44,.56,grey)
    block(x,pier,.55,.56)
    b(x,3.14,z,.54,.43,3.68,grey)
    for(let j=1;j<6;j++)b(x,j*.565,pier,.556,.012,.566,steel)
   }
-  for(let i=0;i<3;i++)b(e-3.45,.618+i*.052,north+.017,6.3,.04,.04,steel)
+  for(let i=0;i<3;i++)span(screenEnd,e-.27,.618+i*.052,.11,.04,.04,steel)
   b(e-.37,1.98,north-.038,.043,2.81,.043,steel)
   const notice=document.createElement('canvas')
   notice.width=192;notice.height=512
@@ -320,8 +321,8 @@ export function entranceGeometry(scene,b,block){
   panel.position.set(e-.283,1.34,pier);panel.rotation.y=-Math.PI/2;scene.add(panel)
   const warning=panel.clone()
   warning.rotation.y=-Math.PI/2
-  b(arcadeStart,1.97,north-.22,.48,2.85,.63,grey)
-  warning.position.set(arcadeStart-.25,1.94,north-.22)
+
+  warning.position.set(arcadeStart-.283,1.94,north-.285)
   scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
   // 170957 02:14–18 and 162848 01:35–38: the south post stays
@@ -330,16 +331,21 @@ export function entranceGeometry(scene,b,block){
   // The raised mirror pad forms the upper return. Only the lower
   // side of the post carries the planted trough (100416 00:12–16).
   const corner=post-westBay.pier/2
-  const coping=x=>.36-1.71*(x-a)/len
+  const coping=x=>grade(x)+1.02
   wall(a,padStart,z+w+.48,.96,floor,()=>.07)
-  wall(padStart,corner,z+w+.48,.96,floor,()=>.36)
-  wall(padStart,corner,z+w+.10,.20,()=>.36,()=>.385)
-  wall(corner,bed,z+w+.27,.54,floor,()=>.36)
+  wall(padStart,padEnd,z+w+.48,.96,floor,()=>.36)
+  wall(padStart,padEnd,z+w+.10,.20,()=>.36,()=>.385)
+  // The street bed stays high behind the low coping approaching the post.
+  const lipY=x=>.36-(x-padEnd)*.26
+  wall(padEnd,corner,z+w+.48,.96,floor,lipY)
+  wall(padEnd,corner,z+w+.10,.20,lipY,x=>lipY(x)+.025)
+  wall(padEnd,corner,z+w+.88,.16,lipY,()=>.36)
+  wall(corner,bed,z+w+.27,.54,floor,()=>coping(post))
   wall(bed,e,z+w+.085,.17,floor,coping)
   wall(bed,e,z+w+.195,.39,x=>coping(x)-.085,x=>coping(x)+.02)
   wall(bed,e,z+w+.56,.76,x=>coping(x)-.48,coping,0x554735)
   wall(bed,e,z+w+.97,.15,x=>coping(x)-.48,()=>.42)
-  b(post,(.36+coping(post))/2,z+w+.58,westBay.pier,.36-coping(post),.8,grey)
+
   b(post,3.19,z+.76,.52,.47,2.14,grey)
   for(const x of [post,e]){
    b(x,(3.44+coping(x))/2,49.42,westBay.pier,3.44-coping(x),westBay.pier,grey)
