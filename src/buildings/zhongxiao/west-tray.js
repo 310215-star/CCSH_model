@@ -8,7 +8,7 @@ export function westTray(b,line){
  const run=end-cx,arc=r*Math.PI/2,length=run+arc+cz-wall
  function point(s,offset,h){
   if(s<=run)return [end-s,h,z+offset]
-  if(s>=run+arc)return [x-offset,h,cz-(s-run-arc)]
+  if(s>=run+arc)return [x-offset,h+.23*(s-run-arc)/(cz-wall),cz-(s-run-arc)]
   const a=(s-run)/r
   return [cx-(r+offset)*Math.sin(a),h,cz+(r+offset)*Math.cos(a)]
  }
@@ -30,8 +30,9 @@ export function westTray(b,line){
  for(const s of [.25,1.62,run-.08,run+arc+.21,length-1.22,length-.22]){
   line(...point(s,-.29,y-.036),...point(s,.29,y-.036),.046,steel)
   for(const side of [-.27,.27]){
-   const [u,,v]=point(s,side,y)
-   b(u,3.154,v,.012,.49,.012,steel)
+   const [u,height,v]=point(s,side,y)
+   const bottom=height-.046
+   b(u,(bottom+3.4)/2,v,.012,3.4-bottom,.012,steel)
   }
  }
  // Beam along the tray, and two runs over the scooter opening.

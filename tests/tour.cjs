@@ -160,10 +160,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
       !fenceHit(-49.63,1.26)||!fenceHit(-52.42,.63)||
       fenceHit(-52.425,1.36)||!fenceHit(-52.514,1.36)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
    if(!hit(-53.12,.77,47.5)||!hit(-53.05,.866,48.14)||!hit(-53.05,1.226,48.69)||
-      !hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])
+      !hit(-52.27,.99,43.66))errors.push(['red bay furniture'])
    // 100416 00:44–47. The tray crosses the bay below a beam and
-   // turns toward the left of a five-pane transom.
-   for(let i=0;i<=5;i++)if(!hit(-52.61+i*.6,2.5,43.38))errors.push(['transom',i])
+   // turns toward the left of a six-pane transom.
+   for(let i=0;i<=6;i++)if(!hit(-53.1+i*.63,2.5,43.38))errors.push(['transom',i])
+   for(let i=0;i<6;i++)if(!hit(-53.1+(i+.5)*.63,2.5,43.32+.03*(i%2)))errors.push(['pane',i])
+   if(!hit(-50.85,1.89,43.45)||!hit(-50.85,.44,43.94)||hit(-50.85,2.13,43.45)||
+      !hit(-50.85,2.08,43.31))errors.push(['rack clearance'])
    const trayRail=v=>[...batches.values()].some(group=>group.some(([m])=>{
     const e=m.elements
     return Math.abs(e[14]-v)<.001&&Math.abs(e[13]-2.988)<.001&&Math.abs(e[0])>2.6

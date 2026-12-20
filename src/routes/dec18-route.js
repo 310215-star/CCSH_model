@@ -1,3 +1,4 @@
+import {westTransom} from '../buildings/zhongxiao/west-transom.js'
 import {westTray} from '../buildings/zhongxiao/west-tray.js'
 import {portalClear} from '../buildings/parking/portal.js'
 import {buildWestSill,westSill} from '../environment/west-sill.js'
@@ -331,6 +332,7 @@ export function tourMove(k,x,z,u,v){
   if(k===1&&u< -38.02&&u> -38.94&&v> -23.3&&v< -19.42)return false
   if(k===1&&u>top-.46&&u< -25.32&&v> -21.12&&v< -17.38&&Math.abs(v-axis)>.65)return false
  }
+ if(k===0&&u> -53.17&&u< -50.10&&v>43.32&&v<44.14)return false
  if(k===0&&u> -53.68&&u< -53&&v>43.32&&v<45.51&&(v<44.13||v>45.01))return false
  if(k===0&&inside(u,v,-53.36,-52.48,45.57,49.16))return false
  if(k===0&&inside(u,v,-50.26,-48.04,44.95,westSill.dispenser+.89))return false
@@ -736,10 +738,7 @@ export function buildTour(b,scene){
  for(const y of [1.04,1.62,2.2,2.78])b(-56.21,y,45.507,4.82,.011,.014,grey)
  wall(westBay.wall-.4,westBay.wall,45.38,45.64,.36,2.99,stone)
 
- // The upper windows span both the folding table and the tall rack.
- wall(-53.45,-49,43.27,43.37,.36,1.71,stone)
- wall(-53.45,-49,43.27,43.37,2.94,.42,stone)
- for(const [lo,hi] of [[-53.45,-52.61],[-49.61,-49]])wall(lo,hi,43.27,43.37,2.07,.87,stone)
+ westTransom(b,wall,line,stone,glass,white,metal,iron)
  slab(-53.35,-49,43.32,46.45,3.49,stone,.14)
  slab(-49,-48.56,43.37,westSill.jamb,.36,stone)
  // 162848 01:10. The paving meets the post across the whole width.
@@ -770,22 +769,6 @@ export function buildTour(b,scene){
  // A grey border between the last complete row and the edge of the raised bay.
  slab(westBay.wall,-49,westBay.tileEnd,westBay.edge,.418,stone,.075)
  slab(-49-westBay.tile,-49,43.37+16*westBay.tile,westBay.tileEnd,.418,stone,.075)
- // 100416 00:49–56. Narrow rack, folding table, storage bin.
- for(const x of [-51.45,-50.44]){
-  for(const z of [43.4,43.81])b(x,.39,z,.045,.06,.06,iron)
-  b(x,.44,43.61,.039,.05,.49,iron)
-  b(x,1.33,43.44,.032,1.8,.035,iron)
- }
- for(let i=0;i<5;i++)b(-50.945,.466+.44*i,43.44,1.04,.037,.04,0x343343)
- b(-52.27,1.1,43.67,1.42,.045,.5,0xbe9763)
- for(const x of [-52.86,-51.68])for(const z of [43.49,43.85]){
-  b(x,.72,z,.038,.72,.038,white)
-  line(x,.87,z,x+(-52.27-x)*.34,1.08,z,.025,white)
- }
- b(-52,.532,43.7,.48,.344,.38,0xcf97b5)
- b(-52,.704,43.7,.5,.023,.4,0xe1bdca)
- b(-52.77,1.24,43.64,.34,.23,.34,0xd6d5cb)
- b(-52.7,1.154,43.857,.29,.063,.154,0xc6256c)
  // 100416 00:47–49: tall desk, lower slatted seat, wood chest, sign bases.
  const frameBlue=0x567170
  for(const [z,h] of [[48.69,.81],[48.14,.45]]){
@@ -810,10 +793,6 @@ export function buildTour(b,scene){
   b(-53.16,.445+h/2,z,.026,h,.026,metal)
   b(-53.123,.445+h,z,.10,.026,.029,metal)
  }
- for(const y of [.96,1.55,2.1,2.89])b(-51.16,y,43.375,4.38,.012,.011,0x646159)
- b(-51.11,2.505,43.33,3,.87,.05,glass)
- for(let i=0;i<=5;i++)b(-52.61+i*.6,2.505,43.38,.046,.87,.05,white)
- for(const y of [2.087,2.924])b(-51.11,y,43.38,3.06,.054,.078,white)
  westTray(b,line)
  // 100416 01:02–12. High sill above the rail, solid cheek along the run.
  wall(-59.24,-56.8,45.41,45.5,.36,3.65,stone)
@@ -857,11 +836,6 @@ export function buildTour(b,scene){
  buildCarOpening(b,line,wall)
  // The high return above the first flight now forms its ceiling.
  wall(-53.49,-53.35,43.64,45.41,3.13,.42,stone)
-
-
-
- b(-52.109,1.146,43.66,.73,.041,.18,0x353449)
- for(let j=0;j<7;j++)b(-52.42+j*.104,1.193,43.66,.032,.074,.033,metal)
  wall(-59.33,-59.18,36.82,45.54,.34,3.65,stone)
  // Clear headroom on the 2F approach while preserving the original fork.
  wall(-59.33,-59.18,36.82,38.48,3.99,2.67,stone)
