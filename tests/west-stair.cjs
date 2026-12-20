@@ -258,7 +258,13 @@ assert.equal(new Set(narrowRibs.map(([x])=>x)).size,4)
 assert.ok(boxes.some(([x,y,z,w,h])=>Math.abs(x+58.27)<.01&&z>45.5&&w>1.15&&h>3.4))
 const lights=boxes.filter(([x,y,z,w,h,d,c])=>x===-57.31&&c===0x55574e)
 assert.equal(lights.length,2)
-assert.ok(Math.abs((lights[1][2]-lights[0][2])/.35-5.7)<.01)
+const faceWidth=lights[0][5]-.036
+assert.ok(Math.abs((lights[1][2]-lights[0][2])/faceWidth-5.7)<.01)
+assert.ok(Math.abs((44.10-lights[1][2])/faceWidth-8)<.01)
+for(let x=-61.25;x< -59;x+=.03){
+ assert.equal(westMove(1,x-.03,44.05,x,44.05),1)
+ assert.equal(westMove(1,x-.03,43.8,x,43.8),0)
+}
 assert.equal(westMove(1,-57.56,34.1,-57.51,34.1),0)
 
 // 121318 207–214 / 140832 0–4: approach the sink and back out.
@@ -439,6 +445,19 @@ for(const sign of [-1,1]){
  assert.ok(Math.max(...ends)>surface-(.388-3.7/22))
 }
 const startX=-59-9*.285
+// 121318 156–159. Follow both arms and the supporting post of the
+// low return. No solid end wall may project over the short treads.
+const gripY=3.7+9*3.7/22+.92
+function returnAt(x,y,z){
+ return boxes.some(([u,h,v,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2)
+}
+for(let i=0;i<=10;i++){
+ assert.ok(returnAt(startX-.0205*i,gripY,43.588))
+ assert.ok(returnAt(startX-.205,gripY,43.588+.0188*i))
+ assert.ok(returnAt(startX-.205,gripY-.045*i,43.588))
+}
+assert.ok(returnAt(-59.158,4.62,43.683)&&returnAt(-59.158,4.42,43.683))
+assert.ok(!returnAt(startX+.045,5.985,43.88))
 for(let i=0;i<9;i++)for(const f of [.01,.5,.99]){
  const x=startX+(i+f)*.285,h=westY(2,x,42.52)
  const top=profileHit('west-upper-soffit',x,42.52,false)

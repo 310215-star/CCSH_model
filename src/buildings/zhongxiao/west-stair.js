@@ -180,7 +180,10 @@ export function westMove(k,x,z,u,v){
   return offset>0?2:1
  }
  if(x>edge&&(k===2?offset<.28:offset>-.28))return 0
- if(u>s.turn-.25&&Math.abs(offset)<crossSpan+.16)return 0
+ // Only the short flight needs the wider turn envelope. On the
+ // straight runs allow the walker to approach the inner guard.
+ const innerClearance=u<s.turn+.25?crossSpan+.16:.38
+ if(u>s.turn-.46&&Math.abs(offset)<innerClearance)return 0
  // Switch at the transverse flight so that the return uses the 3F
  // surface above the 2F landing, even at identical plan coordinates.
  return offset>0?2:1
@@ -903,7 +906,9 @@ export function westStair(b,scene,stoneMap=null,step=b){
    section('west-cross-fascia',[[jamb,high-.06],[nose,bottom],[end,bottom],
     [end,lowTurn-.02],[first,high-.025],[jamb,high-.025]],turn+.135,.135,faces)
    // Close the inner edge where the two flights meet the cross steps.
-   step(turn+.045,mid+.22,z,.09,2*split+.64,2*crossSpan,stone)
+   // The closure belongs inside the divider. Extending it across
+   // the short treads hides the handrail and the first nosing.
+   step(turn+.045,mid+.22,z,.09,2*split+.64,.272,stone)
   }
   if(court)b(-61.6,7.21,z0,5.2,7.02,.16,wall)
   else{
@@ -1119,10 +1124,11 @@ export function westStair(b,scene,stoneMap=null,step=b){
    b(-57.2,base+1.735,wallZ,.16,3.47,wallEnd-wallStart,stone)
    for(let j=1;j<7;j++)b(-57.284,base+j*.47,wallZ,.01,.009,wallEnd-wallStart,0x79766e)
    // Approximately three illuminated widths from corner to first sign,
-   // then 5.7 widths between centres. The right sign follows the floor joint.
-   const lightWidth=.35,arrowZ=wallStart+8.7*lightWidth
+   // then 5.7 widths between centres. Frame 163 shows a further
+   // eight widths from the arrow centre to the end of the wall.
+   const lightWidth=(wallEnd-wallStart)/16.7,arrowZ=wallStart+8.7*lightWidth
    for(const d of [wallStart+3*lightWidth,arrowZ]){
-    b(-57.31,base+.63,d,.06,.16,.39,0x55574e)
+    b(-57.31,base+.63,d,.06,.16,lightWidth+.036,0x55574e)
     const panel=new Mesh(new BoxGeometry(.016,.12,lightWidth),new MeshBasicMaterial({color:0xedfff2}))
     panel.position.set(-57.348,base+.63,d)
     scene.add(panel)
@@ -1364,29 +1370,38 @@ export function westStair(b,scene,stoneMap=null,step=b){
     tube([web,y,end],[web,y-.084,end],.014)
     tube([web,y-.084,end],[web,y-.084,z+sign*(sign<0?1.94:2.05)],.014)
    }
-   // The centre guard wraps around the squared end at two heights.
-   b(turn,mid+.42,z,.092,2*split+1,.23,stone)
-   b(turn,mid+split+.92,z,.105,.056,.253,0x514540)
-   b(turn,mid-split+.92,z,.105,.056,.253,0x514540)
+   // 121318 156–159. At the turn the lower grip finishes level,
+   // then folds toward the descending lane. Keep the higher rail
+   // independent, with its own end post on the opposite cheek.
+   const grip=0x514540,foot=mid-split,axis=z+.068
+   const corner=turn-.205,tip=axis+.188
+   step(turn,mid+.17,z,.092,2*split+.56,.23,stone)
+   step(turn,mid+split+.92,z-.068,.105,.056,.117,grip)
+   step((turn+corner)/2,foot+.92,axis,turn-corner+.075,.057,.08,grip)
+   step(corner,foot+.92,(axis+tip)/2,.078,.057,tip-axis+.08,grip)
+   step(corner,foot+.231,axis,.12,.462,.135,stone)
+   step((turn+corner)/2,foot+.231,axis,turn-corner,.462,.135,stone)
+   step((turn+corner)/2,foot+.473,axis,turn-corner+.126,.022,.146,0x99958a)
+   step(corner,foot+.688,axis,.056,.42,.058,grip)
+   step(corner,foot+.494,axis,.084,.02,.09,steel)
    for(const h of [.56,.74]){
-    b(turn,mid+split+h,z-.068,.045,.039,.158,steel)
-    b(turn,mid-split+h,z+.068,.045,.039,.158,steel)
+    step(turn,mid+split+h,z-.068,.045,.039,.11,steel)
+    step((turn+corner)/2,foot+h,axis,turn-corner,.029,.036,steel)
    }
    for(const d of [-1.2,-.2,.2,1.2]){
     const y=mid+.88-split*Math.max(-1,Math.min(1,d/railSpan))
     tube([-63.72,y,z+d],[-63.72,y-.084,z+d],.014)
     tube([-63.72,y-.084,z+d],[-64.07,y-.084,z+d],.014)
    }
-   // 155–160: the square handrail folds back to a post anchored
-   // on the stone cap. No free-hanging pipe above the walking lane.
-   const endFinish=0x514540
-   b(edge-.035,low+.23,z+.092,.18,.46,.22,stone)
-   b(edge-.035,low+.479,z+.092,.19,.038,.23,0xb3afa6)
-   b(edge,low+.92,z+.112,.076,.055,.166,endFinish)
-   b(edge-.089,low+.92,z+.163,.188,.055,.064,endFinish)
-   b(edge-.158,low+.708,z+.163,.051,.424,.052,endFinish)
-   b(edge-.158,low+.528,z+.163,.084,.024,.084,endFinish)
-   b(edge-.158,low+.481,z+.135,.084,.085,.14,stone)
+   // 163–170. A second, separate square return at the foot is
+   // visible above the platform guard as the camera turns north.
+   step(edge-.035,low+.23,z+.092,.18,.46,.22,stone)
+   step(edge-.035,low+.479,z+.092,.19,.038,.23,0xb3afa6)
+   step(edge,low+.92,z+.112,.076,.055,.166,grip)
+   step(edge-.089,low+.92,z+.163,.188,.055,.064,grip)
+   step(edge-.158,low+.708,z+.163,.051,.424,.052,grip)
+   step(edge-.158,low+.528,z+.163,.084,.024,.084,grip)
+   step(edge-.158,low+.481,z+.135,.084,.085,.14,stone)
   }
   for(const [h,sign] of [[low,1],[landing,-1]]){
    if(court){
