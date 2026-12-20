@@ -1,6 +1,7 @@
 import {bays,bikeDoor,jambs,head,portalClear} from './portal.js'
 import {westBay,cornerArc,streetDrop,turningGrade,terraceParts} from '../../environment/west-bay.js'
 import * as T from 'three'
+import {cornerScreen} from './corner-screen.js'
 
 // World metres. 162848 01:27–01:46 shows the narrow ramp, drain and
 // railing. 03:20 and 140322 constrain the car lane, not its gradient.
@@ -458,36 +459,16 @@ export function entranceGeometry(scene,b,block){
  const bars=Math.round((grateEnd-grateStart)/.043)
  b((grateStart+grateEnd)/2,.073,49.56,grateEnd-grateStart,.015,.31,0x443f38)
  for(let j=0;j<bars;j++)b(grateStart+(j+.5)*(grateEnd-grateStart)/bars,.088,49.56,.018,.019,.3,steel)
- // 140322. The outer cheek ties into the end jamb below the lintel.
- // Keep the grating and dark personnel door clear on the inner side.
- b(portalX+.205,1.145,49.87,.36,2.29,.72,grey)
- b(portalX+.33,1.105,50.82,.24,2.21,1.18,grey)
- // 162848 01:27–28: the final four gaps face the walker before the
- // curved run starts. The solid cheek stops short of its tangent.
- const slotStart=51.99
- b(portalX+.33,1.04,(51.41+slotStart)/2,.24,2.08,slotStart-51.41,grey)
- b((portalX+0.33),2.38,49.78,.24,.254,1.45,grey)
- // 162848 01:24–30 and reverse 100416 00:17–21. A curved
- // slotted return, with horizontal wires and a conduit along the foot.
- const {x:cx,z:cz,r:radius}=cornerArc
- function arcPanel(a,r,width,y,height,depth,color){
-  const x=cx-r*Math.cos(a),z=cz+r*Math.sin(a)
-  const [m]=b(x,y,z,width,height,depth,color)
-  m.makeRotationY(a-Math.PI/2).scale(new T.Vector3(width,height,depth)).setPosition(x,y,z)
+ // 162848 01:28. Two drops from the door jamb to the first fin.
+ // The sill projects on the footpath side all the way to the return.
+ const reveal=bikeDoor.hi+1.06,slotStart=cornerArc.slot
+ b(portalX+.33,.246,(reveal+slotStart)/2,.252,.35,slotStart-reveal,grey)
+ for(const [lo,hi,h] of [[49.51,50.12,2.29],[50.12,50.73,2.08],[50.73,slotStart,1.91]]){
+  const jamb=lo<reveal
+  const base=jamb?0:.421
+  b(portalX+(jamb?.205:.33),(base+h)/2,(lo+hi)/2,jamb?.36:.24,h-base,hi-lo,grey)
  }
- const step=Math.PI/32
- for(let i=0;i<16;i++){
-  const a=(i+.5)*step
-  arcPanel(a,radius,.14,.246,.35,.252,grey)
-  if(i%2===0)arcPanel(a,radius,.122,1.27,1.70,.21,grey)
-  for(const y of [.174,.229])arcPanel(a,radius-.18,.12,y,.03,.033,steel)
-  for(const y of [.78,1.18,1.58])arcPanel(a,radius-.111,.123,y,.014,.015,steel)
- }
- const run=cz-slotStart
- b(cx-radius,.246,cz-run/2,.252,.35,run,grey)
- for(let i=1;i<=3;i++)b(cx-radius,1.27,slotStart+i*run/4,.21,1.7,.112,grey)
- for(const y of [.174,.229])b(cx-radius+.18,y,52.03,.033,.03,1.34,steel)
- for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,cz-run/2,.015,.014,run,steel)
+ cornerScreen(scene,b,grey,steel)
  // One level plinth across both grades. The ramp drops away from
  // its lane face, while the pedestrian paving climbs on the other side.
  const {lane,path,pole,top}=mirrorBase
@@ -537,6 +518,10 @@ export function entranceGeometry(scene,b,block){
  b(face+.048,1.26,leaf+.24,.038,.69,.036,steel)
  b(face+.064,1.85,leaf+.64,.12,.21,.19,0x88826a)
  b(face+.045,1.01,leaf+.64,.037,1.51,.038,steel)
- b(face+.045,.21,leaf+.72,.038,.18,.038,steel)
- b(face+.045,.135,(leaf+.72+52.7)/2,.038,.038,52.7-leaf-.72,steel)
+ // Paired conduit elbows enter the wall below the switch box.
+ for(const [h,offset] of [[.174,.65],[.229,.74]]){
+  const end=leaf+offset
+  b(portalX+.51,(h+.52)/2,end,.033,.52-h,.033,steel)
+  b(portalX+.51,h,(end+slotStart)/2,.033,.03,slotStart-end,steel)
+ }
 }

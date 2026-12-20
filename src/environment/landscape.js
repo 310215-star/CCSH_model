@@ -1,3 +1,4 @@
+import {fenceBays} from './west-fence.js'
 import {westStart} from '../routes/west-link.js'
 import * as T from 'three'
 import {northApron,apronBranches} from '../environment/north-apron.js'
@@ -306,7 +307,7 @@ export function buildLandscape({box,batches,finish,block,grade,scene,light}){
  westOutlook(box)
  // Wide shade canopy and aerial roots on the southwest pedestrian corner.
  const {west,kerb,axis}=yongfu
- for(const [u,v] of [[west+5,55.34],[west-2.12,57.1],[west-2.85,35.15]]){
+ for(const [u,v] of [[fenceBays[1].left+.88,55.34],[west-2.12,57.1],[west-2.85,35.15]]){
   root(u,v);block(u,v,.68,.68)
   const foot=new T.Vector3(u,0,v),fork=new T.Vector3(u-.12,3.4,v)
   limb(foot,fork,.95)

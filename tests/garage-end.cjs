@@ -416,16 +416,26 @@ for(const z of [38.865,42.735,47.5]){
  assert.ok(sky.some(([x,y,v,w,h,d])=>x<west&&x+w/2>west-.04&&Math.abs(v-z)<d/2+.02&&y+h/2<.1))
  assert.ok(boxes.some(([x,y,v,w,h])=>x===west&&Math.abs(v-z)<.001&&y+h/2>=3.69&&y-h/2>=2.4))
 }
-for(let z=49.52;z<51.99;z+=.045)
+for(let z=49.52;z<51.79;z+=.045)
  assert.ok(boxes.some(([x,y,v,w,h,d])=>Math.abs(x-west-.28)<w/2&&Math.abs(y-1.3)<h/2&&Math.abs(z-v)<d/2))
-// 162848 01:28. Four open slits above a continuous kerb and three wires.
-const cross=(h,z)=>boxes.some(([x,y,v,w,t,d])=>Math.abs(x-west-.33)<w/2&&Math.abs(y-h)<t/2&&Math.abs(z-v)<d/2)
-for(let j=1;j<=7;j++){
- const z=51.99+j*.71/8
- assert.equal(cross(1.3,z),j%2===0)
- assert.ok(cross(.28,z))
- for(const y of [.78,1.18,1.58])assert.ok(boxes.some(([x,h,v,w,t,d])=>
-  Math.abs(h-y)<.001&&Math.abs(x-west-.441)<.002&&Math.abs(v-z)<d/2))
+// 100416 00:18.72. Two fins before the bend, five turning,
+// five beyond the tangent. Check the centre-line spacing and the mesh.
+const fins=boxes.filter(([x,y,z,w,h,d])=>z>51.79&&z<54&&w===.153&&d===.154&&Math.abs(h-1.439)<1e-6)
+assert.equal(fins.length,12)
+assert.equal(fins.filter(([x,,z])=>z<52.7).length,2)
+assert.equal(fins.filter(([x])=>x> -67.68).length,5)
+for(let i=1;i<fins.length;i++){
+ const spacing=Math.hypot(fins[i][0]-fins[i-1][0],fins[i][2]-fins[i-1][2])
+ assert.ok(spacing>.37&&spacing<.38)
+}
+const net=surfaces.find(m=>m.name==='west-corner-net')
+assert.ok(net)
+const pts=net.geometry.attributes.position
+assert.ok(Math.abs(pts.getZ(0)+net.position.z-51.79)<1e-5)
+assert.ok(Math.abs(pts.getX(pts.count-1)+net.position.x+65.73)<1e-5)
+for(const y of [.78,1.12,1.46]){
+ const rods=boxes.filter(([x,h,z,w,t,d])=>Math.abs(h-y)<.001&&t===.016&&d===.015)
+ assert.equal(rods.length,22)
 }
 // 140232 shows one seat before the straight fins. 140236 shows two beyond.
 assert.equal(walls.filter(([,z])=>z===54.52).length,3)
@@ -451,7 +461,11 @@ assert.ok(!walls.some(([x,z,w,d])=>x-w/2<west&&z+d/2>54.8))
 // Rounded return at the inside of the street corner.
 assert.equal(r.exports.entryFree(0,-68.59,53.45),false)
 assert.equal(r.exports.entryFree(0,-68.10,53.10),true)
-assert.equal(boxes.filter(([,y,z,w,h])=>z>52.7&&z<54&&y===1.27&&w===.122&&h===1.7).length,8)
+assert.ok(!covered(-66.65,1.25)&&covered(-65.5,1.25))
+assert.ok(!covered(-65.5,2)&&covered(-64.1,2.2))
+const cheekBay=fence.exports.fenceBays[0]
+assert.ok(cheekBay.right-cheekBay.left>2.4)
+assert.ok(fence.exports.seats[0]>cheekBay.left&&fence.exports.seats[0]<cheekBay.right)
 
 // B1 threshold and the low B2 ceiling cannot share a cut plane.
 const roofStart=r.exports.carRoofStart

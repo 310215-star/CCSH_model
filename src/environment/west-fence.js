@@ -2,19 +2,30 @@ import {cornerArc} from './west-bay.js'
 
 // 140232, 140236 and the reverse shot 170957 00:56.
 // Two straight openings after the curved return. The second has a high sill.
-const start=cornerArc.x
+const start=cornerArc.x,returnEnd=start+cornerArc.extension
+// At 00:20 the solid cheek spans about six and a half fin pitches.
+// Keep the first seat under the steps visible from outside in 140232.
+const opening=returnEnd+2.47
 export const fenceBays=[
- {left:start,right:-64.8},
- {left:-64.8,right:-60.55,count:11,sill:.421},
- {left:-60.55,right:-55.4},
+ {left:returnEnd,right:opening},
+ {left:opening,right:opening+4.25,count:11,sill:.421},
+ {left:opening+4.25,right:-55.4},
  {left:-55.4,right:-50.35,count:13,sill:.78}
 ]
-export const seats=[start+1.25,-60.15,-52.86]
+export const seats=[returnEnd+.79,opening+4.56,-52.86]
 export function westFence(b,stone,metal,grey,white){
  const end=-48.62,len=end-start,mid=(start+end)/2
  b(mid,.246,53.99,len,.35,.252,stone)
  for(const {left,right,count,sill} of fenceBays){
   const width=right-left,x=(left+right)/2
+  if(left===returnEnd){
+   // The plinth projects further inward than the stepped wall.
+   b(x,.461,53.99,width,.08,.36,stone)
+   for(const [lo,hi,h] of [[0,.24,1.91],[.24,.49,2.08],[.49,1,2.25]]){
+    b(left+width*(lo+hi)/2,(.501+h)/2,54.02,width*(hi-lo),h-.501,.235,stone)
+   }
+   continue
+  }
   if(!count){
    b(x,1.285,54.02,width,1.73,.28,stone)
    continue

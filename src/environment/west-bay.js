@@ -15,7 +15,7 @@ const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
-export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
+export const cornerArc={x:portal+1.62,z:52.70,r:1.29,slot:51.79,extension:1.95}
 // Relative to the door centre, 100416 00:15.7 and 162848 01:28.
 const mirrorBase={lane:48.94,path:51.05,pole:50.03,top:.49,end:door+5.19}
 export const westBay={mirrorBase,padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
