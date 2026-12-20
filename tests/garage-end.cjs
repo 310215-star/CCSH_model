@@ -261,9 +261,9 @@ for(const generate of [street.exports.streetWalk,street.exports.streetBay])gener
 const obstructed=(x,z)=>kerbs.some(([cx,cz,w,d])=>Math.abs(cx-x)<w/2+.34&&Math.abs(cz-z)<d/2+.34)
 const {pavingHeight,westBay}=street.exports
 // 170957 01:59, finite stretch of greenery from tall planter to mirror plinth.
-const hedgeLength=westBay.planterEnd-(westBay.mirror+.91)
+const hedgeLength=westBay.planterEnd-westBay.mirrorBase.end
 assert.ok(hedgeLength>=4.63&&hedgeLength<=8.90)
-for(let x=westBay.mirror+1.08;x<westBay.planterEnd-.25;x+=.15){
+for(let x=westBay.mirrorBase.end+.17;x<westBay.planterEnd-.25;x+=.15){
  assert.ok(streetParts.some(([u,y,z,w,h,,color,g])=>g?.isBufferGeometry&&Math.abs(u-x)<=w*.85&&z>50.8&&z<51.4&&y>.11&&h===.168),'missing hedge near '+x)
  assert.ok(!obstructed(x,52.44))
 }
@@ -276,7 +276,7 @@ assert.ok(!cheek(westBay.wall-.08))
 const fall=transforms[streetParts.indexOf(lip)].elements[1]
 assert.ok(lip[1]-fall/2>.35&&lip[1]+fall/2<.11&&lip[1]+fall/2>.07)
 assert.ok(streetParts.some(([x,y,z,w,h])=>Math.abs(x-westBay.planterEnd)<.1&&z>51&&h===1.38))
-assert.ok(westBay.rampPier>westBay.mirror+.91)
+assert.ok(westBay.rampPier>westBay.mirrorBase.end)
 assert.ok(Math.abs(approach+.26-westBay.portal-7.4)<1e-6)
 assert.ok(westBay.west-westBay.drain>1.3&&westBay.west-westBay.drain<1.6)
 // 162848 00:50–59. Raised condensers flank the bicycle pier.
@@ -348,8 +348,10 @@ for(const mesh of [...exposed,...stripes]){
 // 162848 01:25–32. Mirror base stays inside the planter. No cross
 // screen between the approaching viewer and the pole.
 assert.equal(r.exports.entryFree(0,-66.54,51.85),true)
-assert.equal(r.exports.entryFree(0,bike.start+.2,51.85),false)
-assert.ok(Math.abs(westBay.mirror-westBay.door-4.28)<1e-6)
+assert.equal(r.exports.entryFree(0,bike.start+.2,51.85),true)
+assert.equal(r.exports.entryFree(0,bike.start+.2,51.15),false)
+assert.equal(r.exports.entryFree(0,bike.start-.1,50.4),false)
+assert.ok(Math.abs(westBay.mirror-westBay.door-4.37)<1e-6)
 assert.equal(r.exports.entryFree(0,-66.54,52.44),true)
 assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d/2&&Math.abs(y-1.5)<h/2))
 // Looking down the lane, no solid screen on the hedge side.
@@ -378,7 +380,7 @@ assert.ok(northLeaf&&northLeaf[3]>1&&northLeaf[5]<.07)
 assert.ok(northLeaf[2]+northLeaf[5]/2<bike.z-bike.half+.12)
 assert.ok(northLeaf[0]+northLeaf[3]/2<bike.start)
 for(let u=r.exports.portalX+.75;u<bike.start;u+=.025){
- assert.equal(r.exports.entryFree(0,u,51),true)
+ assert.equal(r.exports.entryFree(0,u,51),u<bike.start-.24)
  assert.equal(r.exports.rampAt(u,47.8),undefined)
 }
 assert.equal(r.exports.rampAt(bike.start,47.8),bike)

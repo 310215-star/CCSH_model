@@ -1,5 +1,5 @@
 import {bays,bikeDoor,jambs,head,portalClear} from './portal.js'
-import {westBay,cornerArc,turningGrade,terraceParts} from '../../environment/west-bay.js'
+import {westBay,cornerArc,streetDrop,turningGrade,terraceParts} from '../../environment/west-bay.js'
 import * as T from 'three'
 
 // World metres. 162848 01:27–01:46 shows the narrow ramp, drain and
@@ -8,7 +8,7 @@ import * as T from 'three'
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
 const carLip=portalX+1.5
-const {walkStart,padStart}=westBay,padEnd=westBay.mirror+.91
+const {walkStart,padStart,mirrorBase}=westBay,padEnd=mirrorBase.end
 // 162848 01:41.25. The worn apron precedes the two steel grates.
 export const bikeDrain={apron:.14,depth:.28,half:1.18}
 function thresholdDrain(b,x,y,z){
@@ -59,7 +59,9 @@ export function entryFree(level,x,z){
   if(x>portalX-.4&&x<cornerArc.x&&z>cornerArc.z&&z<54.6&&
     Math.hypot(x-cornerArc.x,z-cornerArc.z)>cornerArc.r-.46)return false
   if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
+  if(x>=padStart-.24&&x<padEnd&&z>mirrorBase.lane-.24&&z<mirrorBase.path+.24)return false
   if(x>=portalX+.64&&x<padStart&&z>47.45&&z<53.53)return true
+  if(x>=padStart&&x<padEnd-.24&&z>=mirrorBase.path+.24&&z<53.53)return true
   if(x>=padStart&&x<westBay.drain&&z>49.1&&z<51.93)return false
   if(x>=padStart&&x<westBay.drain&&z>=51.93&&z<53.53)return true
   if(x>portalX-.4&&x< -48.6&&z>=53.53&&z<54.6)return false
@@ -349,8 +351,6 @@ export function entranceGeometry(scene,b,block){
   // side of the post carries the planted trough (100416 00:12–16).
   const corner=post-westBay.pier/2
   const coping=x=>grade(x)+1.02
-  wall(padStart,padEnd,z+w+.48,.96,floor,()=>.36)
-  wall(padStart,padEnd,z+w+.10,.20,()=>.36,()=>.385)
   // The street bed stays high behind the low coping approaching the post.
   const lipY=x=>.36-(x-padEnd)*.26
   wall(padEnd,corner,z+w+.48,.96,floor,lipY)
@@ -445,11 +445,12 @@ export function entranceGeometry(scene,b,block){
  const turn=new T.BoxGeometry()
  const vertices=turn.attributes.position
  for(let i=0;i<vertices.count;i++){
-  const x=vertices.getX(i)>0?padStart:walkStart,z=vertices.getZ(i)>0?51.84:49.5
+  const x=vertices.getX(i)>0?padStart:walkStart,z=vertices.getZ(i)>0?mirrorBase.path:49.5
   vertices.setY(i,(vertices.getY(i)>0?.07:0)+turningGrade(x,z))
  }
  turn.computeVertexNormals()
- const [patch]=b((walkStart+padStart)/2,0,50.67,padStart-walkStart,1,2.34,grey,turn)
+ const [patch]=b((walkStart+padStart)/2,0,(49.5+mirrorBase.path)/2,padStart-walkStart,1,mirrorBase.path-49.5,grey,turn)
+ b((walkStart+padEnd)/2,.035,(mirrorBase.path+51.84)/2,padEnd-walkStart,.07,51.84-mirrorBase.path,grey)
  terraceParts.add(patch)
  const [threshold]=b((entryEdge+padStart)/2,0,49.15,apron,.07,.7,grey)
  threshold.elements[9]=.07
@@ -487,27 +488,36 @@ export function entranceGeometry(scene,b,block){
  for(let i=1;i<=3;i++)b(cx-radius,1.27,slotStart+i*run/4,.21,1.7,.112,grey)
  for(const y of [.174,.229])b(cx-radius+.18,y,52.03,.033,.03,1.34,steel)
  for(const y of [.78,1.18,1.58])b(cx-radius+.111,y,cz-run/2,.015,.014,run,steel)
- // Meet the ramp coping at z=50.11 and the hedge at the pier face.
+ // One level plinth across both grades. The ramp drops away from
+ // its lane face, while the pedestrian paving climbs on the other side.
+ const {lane,path,pole,top}=mirrorBase
  const padX=(padStart+padEnd)/2
- block(padX,50.85,padEnd-padStart,1.48)
- b(padX,.18,50.85,padEnd-padStart,.36,1.48,grey)
- const round=new T.CylinderGeometry(1,1,1,24)
- b(padStart+.3,.371,51.33,.42,.025,.288,steel)
- for(let j=0;j<10;j++)b(padStart+.12+j*.04,.387,51.33,.017,.008,.281,grey)
- // Low, elongated painted anchor pad and the bolted steel shoe.
- b(westBay.mirror,.401,50.7,.51,.094,.77,0x91afca,round)
- b(westBay.mirror,.481,50.7,.17,.07,.17,0x536478,round)
- for(const dx of [-.1,.1])for(const dz of [-.1,.1])
-  b(westBay.mirror+dx,.528,50.7+dz,.023,.045,.023,steel,round)
- for(let i=0;i<4;i++){
-  const [m]=b(westBay.mirror,.61,50.7,.032,.25,.245,0x7f99aa)
-  m.makeRotationY(i*Math.PI/4).scale(new T.Vector3(.032,.25,.245)).setPosition(westBay.mirror,.61,50.7)
+ block(padX,(lane+path)/2,padEnd-padStart,path-lane)
+ const offset=top-.36-streetDrop
+ function fixed(x,y,...args){
+  const item=b(x,y+offset,...args)
+  terraceParts.add(item[0])
+  return item
  }
- b((westBay.mirror),1.69,50.7,.087,2.51,.087,0x93a9b0,round)
- b((westBay.mirror),.74,50.7,.092,.64,.092,0x80a6bf,round)
+ // Extend the footing below the downhill end of the lane slab.
+ const depth=top+.16+(ramps[0].drop-streetDrop)*(padEnd-padStart)/(westBay.drain-padStart)
+ fixed(padX,.36-depth/2,(lane+path)/2,padEnd-padStart,depth,path-lane,grey)
+ fixed(padX,.361,(lane+path)/2,padEnd-padStart-.22,.009,path-lane-.25,0x85827b)
+ fixed(padStart+.34,.374,path-.33,.42,.025,.288,steel)
+ for(let j=0;j<10;j++)fixed(padStart+.16+j*.04,.39,path-.33,.017,.008,.281,grey)
+ // 100416 00:15.70: a rounded skirt carries the flared post.
+ // Radius and height in metres from the plinth surface.
+ const shoe=new T.LatheGeometry([[.405,0],[.40,.023],[.38,.053],[.34,.074],
+  [.28,.081],[.212,.081],[.20,.095],[.164,.115],[.10,.14],[.077,.168],
+  [.068,.21],[.068,.69],[0,.69]].map(([r,y])=>new T.Vector2(r,y)),32)
+ fixed(westBay.mirror,.36,pole,1,1,1.1,0x91afca,shoe)
+ const round=new T.CylinderGeometry(1,1,1,24)
+ for(const dx of [-.12,.12])for(const dz of [-.12,.12])
+  fixed(westBay.mirror+dx,.48,pole+dz,.023,.024,.023,steel,round)
+ fixed(westBay.mirror,1.98,pole,.13,1.96,.13,0x93a9b0,round)
  const disk=round.clone().rotateZ(Math.PI/2)
- b((westBay.mirror),2.96,50.7,.14,.5,.5,grey,disk)
- b((westBay.mirror+.08),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
+ fixed((westBay.mirror),2.96,pole,.14,.5,.5,grey,disk)
+ fixed((westBay.mirror+.08),2.96,pole,.022,.445,.445,0x91a3a5,disk)
  // 170957 02:12–18. Looking downhill the screen is on the left.
  // The mirror stands beside the open hedge, without a second screen.
  // 170957 02:05–10. The north leaf rests against the grille.

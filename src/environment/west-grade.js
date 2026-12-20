@@ -13,7 +13,7 @@ export function westGrade(x,z){
  if(x<wallFace)return -streetDrop*clamp((z-streetNorth)/(z1-streetNorth))
  // The pedestrian path continues uphill alongside the tall planter
  // until the red plinth. The grate is only a datum for the vehicle lanes.
- if(x>walkStart&&x<padStart&&z>=49.5&&z<51.84)return turningGrade(x,z)
+ if(x>walkStart&&x<padStart&&z>=49.5&&z<westBay.mirrorBase.path)return turningGrade(x,z)
  if(z>=pathBack)return pathGrade(x)
  const crest=z<45.78?walkStart:padStart
  return -streetDrop*clamp((drain-x)/(drain-crest))*clamp((z-z0)/(z1-z0))

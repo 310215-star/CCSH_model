@@ -11,10 +11,12 @@ new Function('module','document',outputFiles[0].text)(api,{createElement:()=>({g
 const {applyWestGrade,streetDrop,entranceGeometry,ramps,navigation,Scene,Raycaster,Vector3,Matrix4}=api.exports
 const scene=new Scene(),walker=navigation({westShift:0,elevation:()=>0})
 let turn
-const patches=[]
+const patches=[],plinth=[]
 entranceGeometry(scene,(x,y,z,w,h,d,c,g)=>{
  const item=[new Matrix4().makeScale(w,h,d).setPosition(x,y,z),c]
- if(g&&Math.abs(z-50.67)<1e-5&&Math.abs(d-2.34)<.001){
+ if(Math.abs(x-(api.exports.westBay.padStart+api.exports.westBay.mirrorBase.end)/2)<1e-6&&Math.abs(d-2.11)<1e-6)
+  plinth.push(item)
+ if(g&&Math.abs(z-50.275)<1e-5&&Math.abs(d-1.55)<.001){
   patches.push(item)
   turn=new api.exports.Mesh(g)
   turn.matrixAutoUpdate=false
@@ -24,13 +26,20 @@ entranceGeometry(scene,(x,y,z,w,h,d,c,g)=>{
  return item
 },()=>{})
 const sidewalk=[[new Matrix4().makeScale(20.75,.16,2.03).setPosition(-56.275,-.01,52.855)]]
-applyWestGrade(new Map([[null,sidewalk],['turn',patches]]),scene)
+applyWestGrade(new Map([[null,sidewalk],['turn',patches],['plinth',plinth]]),scene)
 scene.updateMatrixWorld(true)
 assert.equal(patches.length,1)
+assert.equal(plinth.length,1)
+const baseMatrix=plinth[0][0].elements
+assert.equal(baseMatrix[1],0)
+assert.equal(baseMatrix[9],0)
+assert.ok(Math.abs(baseMatrix[13]+baseMatrix[5]/2+streetDrop-.49)<1e-6)
+const lowEnd=walker.height(-1,null,api.exports.westBay.mirrorBase.end,47.8)
+assert.ok(baseMatrix[13]-baseMatrix[5]/2<lowEnd-.15)
 const landing=navigation({westShift:0,elevation:()=>.07})
 for(let i=0;i<20;i++)for(let j=0;j<20;j++){
  const {walkStart,padStart}=api.exports.westBay
- const x=walkStart+(padStart-walkStart)*(i+.5)/20,z=49.5+2.34*(j+.5)/20
+ const x=walkStart+(padStart-walkStart)*(i+.5)/20,z=49.5+1.55*(j+.5)/20
  const hit=new Raycaster(new Vector3(x,3,z),new Vector3(0,-1,0)).intersectObject(turn,false)[0]
  assert.ok(hit&&Math.abs(hit.point.y-landing.height(0,null,x,z))<1e-6,`turn ${x},${z}: ${hit?.point.y} vs ${landing.height(0,null,x,z)}`)
 }

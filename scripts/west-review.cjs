@@ -242,7 +242,7 @@ const mirrorTurn=[
  turnSamples(-1,[[9.14,-1.55,'v1445',-.01,-.17],[7.78,-1.56,'v1525',-.18,-.20],[7.02,-1.57,'v157',-.27,-.19],
  [6.02,-1.5,'v1625',-.41,-.16],[5.67,-1.54,'v165',-.48,-.15]])]
 const turnWalk=[0,[-49,52.44],[-65,52.44,'approach348',1.37,-.38],
- [-66.04,52.44,'kerb348',1,-.45],[-66.04,50.5,'turn348',-.55,-.55],
+ [-65,51.49,'newEdge349',1.35,-.55],[-66.04,51.49],[-66.04,52.44,'kerb348',1,-.45],[-66.04,50.5,'turn348',-.55,-.55],
  [-66.04,47.8,'crest348',-1.57,-.25],[-55.3,47.8],[-50,47.8],
  [-66.04,47.8],[-66.04,52.44],[-49,52.44]]
 const frames=process.argv.includes('--turn-walk')?[turnWalk]:process.argv.includes('--mirror-turn')?mirrorTurn:process.argv.includes('--planter-walk')?[planterWalk]:process.argv.includes('--grade-walk')?[[0,[turnX,52.44],...sample(reverseKeys,'path').slice(0,29)],[0,...sample(streetKeys,'return')]]:process.argv.includes('--fit-walk')?[fitWalk,shelfWalk,[0,...car]]:process.argv.includes('--drain-walk')?[drainWalk,shelfWalk,[0,...car]]:process.argv.includes('--shelf-walk')?[shelfWalk]:process.argv.includes('--fence-walk')?fenceWalk:process.argv.includes('--road-walk')?process.argv.includes('--poses-only')?roadWalk.slice(1).map(p=>[0,p]):[roadWalk]:process.argv.includes('--bed-walk')?[bedWalk,[0,...car]]:process.argv.includes('--curb-walk')?[curbWalk]:process.argv.includes('--sill-walk')?[sillWalk]:process.argv.includes('--gate-detail')?[gateDetail]:process.argv.includes('--track-return')?[trackReturn]:process.argv.includes('--track-exit')?[trackExit]:process.argv.includes('--gate-walk')?[gateWalk]:process.argv.includes('--lift-survey')?[liftSurvey]:process.argv.includes('--study-table-survey')?[studyTableSurvey]:process.argv.includes('--study-entry-survey')?[studyEntrySurvey]:process.argv.includes('--aperture-survey')?[apertureSurvey]:process.argv.includes('--fixture-survey')?[fixtureSurvey]:process.argv.includes('--bore-survey')?[boreSurvey]:process.argv.includes('--xinyi-survey')?[xinyiSurvey]:process.argv.includes('--short-survey')?[shortSurvey,...shortSides]:process.argv.includes('--gallery-survey')?[gallerySurvey,stairSurvey]:process.argv.includes('--siwei')?[[1,...courtSweep],siweiApproach,[0,[-32.68,-13],[-32.68,-17.15],[-32.68,-13]],[1,[-36.2,-19.66,"stairOut",-1.57,-.5],[-35.15,-19.66,"threshold",-1.57,-.54],[-34.86,-19.66,"railView",-1.57,-.58],[-34.62,-19.66,"lip",-1.57,-.72],[-34.2,-19.66,"stairHead",-1.57,-.66],[-31,-19.66,"middle",-1.57,-.58],[-28.4,-19.66,"foot",-1.57,-.21],[-27.72,-19.66],[-26.83,-19.66,"lookingBack",1.57,.05],[-36.2,-19.66]]]:process.argv.includes('--court')?[[1,...courtSweep]]:process.argv.includes('--garage')?[
@@ -281,6 +281,17 @@ try{
  return r.domElement.toDataURL('image/jpeg',.96).split(',')[1]
  }
  import {portalX} from './buildings/parking/vehicle-entry.js'
+ import {westBay as survey,streetDrop as dropAtGate} from './environment/west-bay.js'
+ window.mirrorSection=()=>{
+  const {door,padStart,mirrorBase,mirror}=survey
+  const {pole,path,lane,top}=mirrorBase
+  cam.updateMatrixWorld()
+  return [[door,.07,49.68],[door,.07,48.62],[padStart,top,path],
+   [padStart,top,lane],[mirror,top+.10,pole]].map(([a,b,c])=>{
+    const v=new T.Vector3(a,b-dropAtGate,c).project(cam)
+    return [(1+v.x)*320,(1-v.y)*180]
+  })
+ }
  window.checkGate=()=>{
  if(shutter.closed){shutter.toggle();return}
  for(const side of [-1,1]){
@@ -321,13 +332,15 @@ try{
  if((await p.evaluate(()=>window.piers)).length)throw Error("Blocked 2F approach")
  if(process.argv.includes('--fit-walk')||process.argv.includes('--drain-walk')||process.argv.includes('--shelf-walk')||process.argv.includes('--garage')||process.argv.includes('--bed-walk')||process.argv.includes('--road-walk'))await p.evaluate(()=>window.checkGate())
  for(const [j,[k,...path]] of frames.entries())for(const [i,pt] of path.entries()){
- if(!i&&((j===2&&process.argv.includes('--garage'))||(j===1&&process.argv.includes('--bed-walk'))))await p.evaluate(()=>window.checkGate())
+ if(!i&&((j===1&&process.argv.includes('--mirror-turn'))||(j===2&&process.argv.includes('--garage'))||(j===1&&process.argv.includes('--bed-walk'))))await p.evaluate(()=>window.checkGate())
  const data=await p.evaluate(arg=>window.step(arg),[i?null:k,...pt])
  const level=await p.evaluate(()=>window.level)
  console.log(pt[0],pt[1],level)
  if(['rail','over','downcar','reverse'].includes(pt[2])&&(level[0]!==-1||level[1]!==-3.1))throw Error('B1 must be level after drain')
  if(pt[2]==='flat'&&(level[0]!==-2||level[1]!==-6.2))throw Error('B2 landing')
  if(pt[2]==='well'&&level[0]!==0)throw Error('wrong stair flight')
+ if(data&&process.argv.includes('--mirror-turn'))
+  fs.writeFileSync(folder+pt[2]+'.json',JSON.stringify(await p.evaluate(()=>window.mirrorSection())))
  if(data)fs.writeFileSync(folder+pt[2]+'.jpg',Buffer.from(data,'base64'))
  }
  console.log(await p.evaluate(()=>window.walkStats))

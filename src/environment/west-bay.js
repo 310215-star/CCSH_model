@@ -9,14 +9,16 @@ const west=wall-pier/2, east=-49.28
 // 162848 01:26–29 and 100416 00:14.45–16.5. The door face is
 // inside the shutter. The road and footpath have independent crests.
 const portal=-69.3, drain=portal+14.25, door=portal+.43
-const mirror=door+4.28,walkStart=portal+2.57
+const mirror=door+4.37,walkStart=portal+2.57
 const rampPier=portal+7.40-pier/2, padStart=door+3.29
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
-export const westBay={padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+// Relative to the door centre, 100416 00:15.7 and 162848 01:28.
+const mirrorBase={lane:48.94,path:51.05,pole:50.03,top:.49,end:door+5.19}
+export const westBay={mirrorBase,padStart,walkStart,door,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 // The planter returns to the level red terrace, independently of the
 // lower kerb. Retain that datum when the neighbouring paving is graded.
 export const terraceParts=new WeakSet()
@@ -24,7 +26,7 @@ export const streetDrop=1.85
 export const pathGrade=x=>-streetDrop*Math.min(1,Math.max(0,(wall-x)/(wall-walkStart)))
 // The extension of the landing meets the path in two planar triangles.
 export function turningGrade(x,z){
- const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(51.84-49.5)-1
+ const t=(x-walkStart)/(padStart-walkStart)+(z-49.5)/(mirrorBase.path-49.5)-1
  return -streetDrop+Math.max(0,t)*(pathGrade(padStart)+streetDrop)
 }
 export function streetBay(b,block){
@@ -79,7 +81,7 @@ function streetPlanters(b,block,concrete,cap,soil){
  // 162848 01:21 and 100416 00:26. A tapered kerb meets the
  // exposed end face. The high wall follows the red platform joint.
  const clump=new IcosahedronGeometry(1,1)
- const l=mirror+.91,r=planterEnd,front=edge-.16,rear=49.49
+ const l=mirrorBase.end,r=planterEnd,front=edge-.16,rear=49.49
  const lip=x=>.36-.265*(x-l)/(r-l)
  const slope=(a,c,z,d,offset,h,color)=>{
   const [m]=b((a+c)/2,lip((a+c)/2)+offset,z,c-a,h,d,color)
