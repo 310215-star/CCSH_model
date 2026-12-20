@@ -10,13 +10,13 @@ const west=wall-pier/2, east=-49.28
 // 162848 01:36: the sill above the drain meets the red bay.
 const portal=-69.3, drain=west-pier, mirror=portal+3.58
 // The separation of the post and mirror is still provisional.
-const rampPier=-59.76
+const rampPier=-59.76, padStart=portal+2.57
 const planterEnd=west-8*tile, end=rampPier
 // 170957 01:49.5–51. Grey edge about 1.7 pitches, clear path about six.
 const courses=22,tileEnd=43.37+courses*tile,edge=tileEnd+1.7*tile
 // 100416 00:17–21: tangent points on the two straight plinths.
 export const cornerArc={x:portal+1.62,z:52.70,r:1.29}
-export const westBay={courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
+export const westBay={padStart,courses,tileEnd,postZ:49.1,beamZ:49.25,rampPier,drain,edge,end,tile,wall,pier,west,east,outer:2*west-east,planterEnd,mirror,portal}
 export function streetBay(b,block){
  const concrete=0x99978e,cap=0xb3afa5, soil=0x584838
  const span=(a,c,y,z,h,d,color)=>b((a+c)/2,y,z,c-a,h,d,color)

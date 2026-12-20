@@ -51,6 +51,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
  try{
  const p=await browser.newPage({viewport:{width:512,height:288}})
  const src=fs.readFileSync('src/main.js','utf8').trimEnd().replace(/requestAnimationFrame\(frame\)$/,'')+`
+ import {portalX} from "./buildings/parking/vehicle-entry.js"
  import {pipePier as westPipe} from "./buildings/parking/garage.js"
  scene.updateMatrixWorld(true)
  // 162848 01:48–50. Both drops stand on the approach face of
@@ -117,6 +118,11 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
   const obstacles=solids.filter(m=>m[13]+m[5]/2>0)
   if(k===0){
    const hit=(x,y,z)=>solids.some(m=>Math.abs(x-m[12])<m[0]/2&&Math.abs(y-m[13])<m[5]/2&&Math.abs(z-m[14])<m[10]/2)
+   // 170957 02:05–11. No brick-platform height at the scooter lip.
+   for(let j=0;j<=32;j++){
+    const u=portalX+.7+(ramps[0].start-portalX-.7)*j/32
+    if(Math.abs(elevation(u,47.8))>.001)errors.push(['scooter apron',u,elevation(u,47.8)])
+   }
    // B1: detect intrusions even when the decorative mesh has no collider.
    const bike=ramps[0]
    for(let i=1;i<20;i++){
@@ -164,7 +170,7 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
     if(!hit(-53.6,.83,v)||tourMove(0,-52.44,v,-52.5,v)!==false)errors.push(['sill guard',v])
     for(let i=0;i<=170;i++){
      const t=i/170
-     if(hit(-51.5+(ramps[0].start-1.16+51.5)*t,2.066-.56*t,v)){
+     if(hit(-51.5+(portalX+.34+51.5)*t,2.066-.56*t,v)){
       errors.push(['shutter sightline',v,t]);break
      }
     }

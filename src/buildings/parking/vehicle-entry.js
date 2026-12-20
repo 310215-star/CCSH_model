@@ -7,8 +7,8 @@ import * as T from 'three'
 // 162848 01:34–42, 100416 00:10–17. Set out both runs from the
 // inner portal. The level street approach is provisional, not part of either run.
 export const portalX=westBay.portal
-const lip=portalX+1.5
-const padStart=portalX+2.57,padEnd=westBay.mirror+.91
+const carLip=portalX+1.5
+const padStart=westBay.padStart,padEnd=westBay.mirror+.91
 // 162848 01:41.25. The worn apron precedes the two steel grates.
 export const bikeDrain={apron:.14,depth:.28,half:1.18}
 function thresholdDrain(b,x,y,z){
@@ -29,8 +29,8 @@ function thresholdDrain(b,x,y,z){
  b(center,y-.036,z,depth,.072,.02,0x858278)
 }
 export const ramps=[
- {level:-1,z:47.8,half:1.35,start:lip,end:westBay.drain,drop:3.1},
- {level:-2,z:40.8,half:3,start:lip,end:-50.10,drop:6.2,lowerRun:3.2,lowerGrade:.15}
+ {level:-1,z:47.8,half:1.35,start:padStart,end:westBay.drain,drop:3.1},
+ {level:-2,z:40.8,half:3,start:carLip,end:-50.10,drop:6.2,lowerRun:3.2,lowerGrade:.15}
 ]
 // Shared opening below the west stair. Only the exposed shoulder is
 // wider here. Keep the existing through lane and its driving limits.
@@ -57,9 +57,9 @@ export function entryFree(level,x,z){
   if(x>portalX-.4&&x<cornerArc.x&&z>cornerArc.z&&z<54.6&&
     Math.hypot(x-cornerArc.x,z-cornerArc.z)>cornerArc.r-.46)return false
   if(x<portalX+.64&&x>portalX-.4&&z>49.12&&z<54.6)return false
-  if(x>=portalX+.64&&x<lip&&z>47.45&&z<53.53)return true
-  if(x>=lip&&x<westBay.drain&&z>49.1&&z<51.93)return false
-  if(x>=lip&&x<westBay.drain&&z>=51.93&&z<53.53)return true
+  if(x>=portalX+.64&&x<padStart&&z>47.45&&z<53.53)return true
+  if(x>=padStart&&x<westBay.drain&&z>49.1&&z<51.93)return false
+  if(x>=padStart&&x<westBay.drain&&z>=51.93&&z<53.53)return true
   if(x>portalX-.4&&x< -48.6&&z>=53.53&&z<54.6)return false
   if(Math.abs(x-portalX)<.46&&Math.abs(z-40.8)<.38)return false
  }
@@ -144,7 +144,7 @@ export function entranceGeometry(scene,b,block){
  for(const r of ramps){
   const {start:a,end:e,half:w,z,drop}=r,mid=(a+e)/2,len=e-a,car=r.level===-2
   slope(r,a,e,z,w*2,0,.16,car?0x908b82:0xaaa59b)
-  b((portalX-.22+a)/2,-.07,z,a-portalX+.22,.14,2*w,grey)
+  b((portalX-.22+a)/2,-.07,z,a-portalX+.22,.14,2*w,car?grey:0xb1ada4)
   const {west,east,north:openNorth}=carOpening
   const edge=z-w
   if(car){
@@ -175,7 +175,7 @@ export function entranceGeometry(scene,b,block){
     points.closePath()
     b(0,0,side-.09,1,1,1,grey,new T.ExtrudeGeometry(points,{depth:.18,bevelEnabled:false}))
    }
-   slope(r,a,e,z+s*(w-.08),.16,.09,.1,0xc1b9aa)
+   if(car)slope(r,a,e,z+s*(w-.08),.16,.09,.1,0xc1b9aa)
    if(car)b(mid,1.52,side,len,3.08,.18,grey)
   }
   if(car){
@@ -211,7 +211,9 @@ export function entranceGeometry(scene,b,block){
   }
   // 162848 01:29–01:36. A deep horizontal reveal with a perforated
   // back ends at a solid web. Only the second reveal contains a pipe.
-  const north=z-w,gate=portalX,web=westBay.rampPier-.87,screenEnd=web+.19
+  // 170957 02:09.85: slot spans ~4.5 open leaves (west343-span.py).
+  const north=z-w,gate=portalX,leafEnd=gate+1.45
+  const firstEnd=leafEnd+4.95,web=firstEnd+.18,screenEnd=web+.19
   const span=(l,h,y,depth,height,thickness,color=grey)=>
    b((l+h)/2,y,north-depth,h-l,height,thickness,color)
   function holes(l,h,bottom,top,depth){
@@ -219,21 +221,21 @@ export function entranceGeometry(scene,b,block){
    for(let i=0;i<=cols;i++)b(l+i*(h-l)/cols,(top+bottom)/2,north-depth,.062,top-bottom,.148,grey)
    for(let i=0;i<=rows;i++)span(l,h,bottom+i*(top-bottom)/rows,depth,.063,.15)
   }
-  span(gate,a,.166,.18,.34,.36)
+  span(gate,a,.17,.18,.34,.36)
   span(gate,a,.945,.18,.57,.36)
-  holes(gate,a,.34,.66,.41)
-  holes(gate,screenEnd,1.23,3.21,.15)
+  // 170957 02:07–10. One course of grille behind the recess, from
+  // the open leaf across the turning apron and down the first run.
+  span(gate,leafEnd,.5,.18,.32,.36)
+  holes(gate,web-.235,1.23,3.21,.15)
   span(gate,screenEnd,3.31,.23,.2,.5)
   span(gate,screenEnd,1.65,.61,3.35,.08,0x252421)
-  for(let j=0;j<3;j++)span(web-2.3,screenEnd+.19,1.26+j*.043,.04,.035,.041,steel)
-  b(web+.012,2.24,north-.085,.47,2.05,.24,grey)
+  for(let j=0;j<3;j++)span(leafEnd,screenEnd,1.25+j*.029,-.012,.024,.029,steel)
   // 170957 02:14–17. Leave the last bay above the drain open.
-  const arcadeStart=web-1.85
+  const arcadeStart=web
   span(screenEnd,e-2.48,1.95,.295,2.82,.33)
   span(e-2.48,e,.76,.295,.44,.33)
   const seam=westBay.rampPier-westBay.pier/2
   b((arcadeStart+seam)/2,3.55,z,seam-arcadeStart,.3,3.66,grey)
-  b(arcadeStart,3.19,z,.52,.47,3.66,grey)
   // The ladder tray is visible through the upper bay, above the low lintel.
   for(const offset of [-.16,.16])b((arcadeStart+e)/2,2.85,z+offset,e-arcadeStart,.085,.045,steel)
   for(let u=arcadeStart;u<e;u+=.24)b(u,2.82,z,.029,.036,.33,steel)
@@ -253,26 +255,29 @@ export function entranceGeometry(scene,b,block){
    b((l+h)/2,0,centerZ,h-l,1,thick,color,shape)
   }
   const floor=x=>rampY(r,x)-.16
-  // 100416 00:12–14. The reveal ends just uphill of the opposite post.
-  // Keep both rows of square holes deep behind the lip of the first slot.
-  const firstEnd=web-.18,grade=x=>rampY(r,x)
+  // 100416 00:12–14. Check the opposite post independently from the reveal.
+  // The upper and lower edges follow the break in grade at the mirror pad.
+  const grade=x=>rampY(r,x)
   wall(a,firstEnd,north-.095,.19,floor,x=>grade(x)+.34)
   wall(a,firstEnd,north-.095,.19,x=>grade(x)+.66,()=>1.23)
   wall(a,firstEnd,north-.61,.08,floor,()=>.66,0x252421)
-  const count=Math.round((firstEnd-a)/.162)
-  for(let i=0;i<=count;i++){
-   const u=a+i*(firstEnd-a)/count
-   b(u,grade(u)+.50,north-.24,.062,.36,.096,0x66635e)
+  for(const [l,h,count] of [[leafEnd,a,6],[a,firstEnd,21]]){
+   for(let i=0;i<count;i++){
+    const u=l+i*(h-l)/count
+    b(u,grade(u)+.50,north-.236,.067,.32,.09,0x676460)
+   }
+   for(const y of [.38,.62])
+    wall(l,h,north-.236,.09,x=>grade(x)+y-.04,x=>grade(x)+y+.04,0x676460)
   }
-  for(const y of [.34,.5,.66])
-   wall(a,firstEnd,north-.24,.096,x=>grade(x)+y-.03,x=>grade(x)+y+.03,0x66635e)
   wall(firstEnd,screenEnd,north-.21,.42,floor,()=>1.23)
   // 162848 01:34.4. The second opening is taller. The main is mostly
   // hidden by the near lip, with the return visible at the downhill end.
   const sill=x=>grade(x)+.36+.42*(x-screenEnd)/(e-screenEnd)
   const pipeY=x=>sill(x)-.23+.22*(x-screenEnd)/(pipeEnd-screenEnd)
   wall(screenEnd,e,north-.16,.32,floor,sill)
-  wall(screenEnd,e,north-.21,.42,x=>grade(x)+1.22,()=>.64)
+  // A continuous coping under both signs, without a step at the divider.
+  const capY=x=>1.23-.59*(x-screenEnd)/(e-screenEnd)
+  wall(screenEnd,e,north-.21,.42,x=>grade(x)+1.22,capY)
   wall(screenEnd,e,north-.61,.08,floor,()=>.64,grey)
   for(const x of [screenEnd+.08,e-.12])
    b(x,grade(x)+.79,north-.28,.15,.92,.56,grey)
@@ -303,7 +308,8 @@ export function entranceGeometry(scene,b,block){
    b(x,3.14,z,.54,.43,3.68,grey)
    for(let j=1;j<6;j++)b(x,j*.565,pier,.556,.012,.566,steel)
   }
-  for(let i=0;i<3;i++)span(screenEnd,e-.27,.618+i*.052,.11,.04,.04,steel)
+  for(let i=0;i<3;i++)
+   wall(screenEnd,e-.27,north+.012,.029,x=>capY(x)+.008+i*.029,x=>capY(x)+.032+i*.029,steel)
   b(e-.37,1.98,north-.038,.043,2.81,.043,steel)
   const notice=document.createElement('canvas')
   notice.width=192;notice.height=512
@@ -319,10 +325,17 @@ export function entranceGeometry(scene,b,block){
   const texture=new T.CanvasTexture(notice);texture.colorSpace=T.SRGBColorSpace
   const panel=new T.Mesh(new T.PlaneGeometry(.43,1.15),new T.MeshBasicMaterial({map:texture}))
   panel.position.set(e-.283,1.34,pier);panel.rotation.y=-Math.PI/2;scene.add(panel)
-  const warning=panel.clone()
-  warning.rotation.y=-Math.PI/2
-
-  warning.position.set(arcadeStart-.283,1.94,north-.285)
+  // 170957 02:14.8. The near notice faces the lane, not the shutter.
+  const placard=document.createElement('canvas')
+  placard.width=192;placard.height=512
+  const ink=placard.getContext('2d')
+  ink.fillStyle='#e5c445';ink.fillRect(0,0,192,512)
+  ink.fillStyle='#394438';ink.font='bold 59px sans-serif';ink.textAlign='center'
+  for(const [i,words] of ['學生行路單行走','不並肩來不攜手'].entries())
+   Array.from(words).forEach((ch,j)=>ink.fillText(ch,136-i*81,62+j*66))
+  const print=new T.CanvasTexture(placard);print.colorSpace=T.SRGBColorSpace
+  const warning=new T.Mesh(panel.geometry,new T.MeshBasicMaterial({map:print}))
+  warning.position.set(web,2.01,north+.002)
   scene.add(warning)
   // The coping ends near the midpoint of the opening at 01:38.95.
   // 170957 02:14–18 and 162848 01:35–38: the south post stays
@@ -332,7 +345,6 @@ export function entranceGeometry(scene,b,block){
   // side of the post carries the planted trough (100416 00:12–16).
   const corner=post-westBay.pier/2
   const coping=x=>grade(x)+1.02
-  wall(a,padStart,z+w+.48,.96,floor,()=>.07)
   wall(padStart,padEnd,z+w+.48,.96,floor,()=>.36)
   wall(padStart,padEnd,z+w+.10,.20,()=>.36,()=>.385)
   // The street bed stays high behind the low coping approaching the post.
@@ -477,6 +489,14 @@ export function entranceGeometry(scene,b,block){
  b((westBay.mirror+.08),2.96,50.7,.022,.445,.445,0x91a3a5,disk)
  // 170957 02:12–18. Looking downhill the screen is on the left.
  // The mirror stands beside the open hedge, without a second screen.
+ // 170957 02:05–10. The north leaf rests against the grille.
+ const hinge=portalX+.35,edge=portalX+1.45,plane=bikeDoor.lo+.127
+ b((hinge+edge)/2,1.12,plane,edge-hinge,2.2,.058,0x202d39)
+ for(const x of [hinge,edge])b(x,1.12,plane,.038,2.22,.069,0x152431)
+ for(const y of [.025,2.215])b((hinge+edge)/2,y,plane,edge-hinge,.035,.069,0x152431)
+ for(const y of [.21,1.12,2.03])b(hinge-.026,y,plane+.025,.032,.115,.036,steel)
+ b(edge-.11,1.065,plane+.043,.062,.18,.032,steel)
+ b(edge-.17,1.055,plane+.084,.17,.021,.025,0xb2b0aa)
  // 100416 00:15.8. The blue panel directly abuts the shutter guide.
  const leaf=bikeDoor.hi+.53,face=portalX+.43
  b(face,1.17,leaf,.08,2.2,1.06,0x303c49)

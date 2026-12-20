@@ -266,7 +266,7 @@ export function buildCourt({deckBox,scene,front,light,box,white,block,plazaHeigh
   const entryY=siweiHeight(x,z)
   if(entryY!==null)return entryY
   // The mirror return meets a level threshold, outside the raised brick apron.
-  if(x>=westBay.portal&&x<westBay.portal+2.5&&z>=46.46&&z<54)return .07*Math.max(0,Math.min(1,(z-48.8)/.7))
+  if(x>=westBay.portal&&x<=westBay.padStart&&z>=46.46&&z<54)return .07*Math.max(0,Math.min(1,(z-48.8)/.7))
   const base=grade(x,z)
   if(x>=westBay.wall&&x<=-49&&z>=46.45&&z<=westBay.edge)return .416
   if(x>=-68&&x<=-10&&z>=(x<=-49?44.8:x>=-43.64&&x< -30.7?44.76:47.42)&&z<=(x<=-49?50.56:x>=-43.64&&x< -30.7?54.38:53.18))return pavingHeight(x)

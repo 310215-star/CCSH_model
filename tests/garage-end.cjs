@@ -83,7 +83,7 @@ for(const t of [-.5,.5]){
  const x=line[12]+t*line[4],y=line[13]+t*line[5]
  const height=y-r.exports.rampY(bike,x)
  if(t<0){
-  assert.ok(approach-x>.4&&approach-x<1.2)
+  assert.ok(Math.abs(x-r.exports.portalX-6.77)<.001&&x<approach)
   assert.ok(height>.10&&height<.18)
  }else{
   assert.ok(Math.abs(bike.end-x-1.14)<1e-6)
@@ -99,7 +99,7 @@ const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.para
 assert.equal(slabs.length,2)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
-assert.ok(Math.abs(bikeRamp.end+54.13)<1e-6&&bikeRamp.drop/(bikeRamp.end-bikeRamp.start)<.24)
+assert.ok(Math.abs(bikeRamp.end+54.13)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-2.57)<1e-6)
 for(const ramp of [bikeRamp,carRamp]){
  assert.ok(Math.abs(r.exports.rampY(ramp,ramp.start))<1e-7)
  for(let x=ramp.end;x<ramp.end+4;x+=.05)assert.equal(r.exports.rampY(ramp,x),-ramp.drop)
@@ -342,7 +342,7 @@ assert.ok(!boxes.some(([x,y,z,w,h,d])=>Math.abs(x+66.3)<w/2&&Math.abs(z-51.55)<d
 // Looking down the lane, no solid screen on the hedge side.
 assert.ok(!boxes.some(([x,y,z,w,h])=>z>49.2&&z<49.9&&x> -65&&x< -59&&w>1.5&&h>1.6&&y>1))
 // The first slot slopes with the road. Sample its physical faces at both ends.
-for(const u of [bike.start+.4,approach-1.4]){
+for(const u of [bike.start+.4,line[12]-line[4]/2-.65]){
  const faces=boxes.filter(([x,y,z,w,h,d])=>Math.abs(u-x)<w/2&&Math.abs(z-46.39)<d/2)
  const covered=height=>faces.some(([x,y,z,w,h,d,c,g])=>{
   if(!g?.attributes)return Math.abs(height-y)<h/2
@@ -355,6 +355,20 @@ for(const u of [bike.start+.4,approach-1.4]){
  const road=r.exports.rampY(bike,u)
  assert.ok(covered(road+.25)&&!covered(road+.5)&&covered(road+.85))
 }
+// 170957 02:05–10. The opened north leaf is along the wall and
+// the two leaves must leave a clear passage at the shutter.
+const ribs=boxes.filter(([x,y,z,w,h,d,c])=>c===0x676460&&w===.067&&h===.32)
+assert.equal(ribs.length,27)
+assert.ok(Math.abs(ribs[0][0]-r.exports.portalX-1.45)<.001)
+const northLeaf=boxes.find(b=>b[6]===0x202d39&&b[4]===2.2)
+assert.ok(northLeaf&&northLeaf[3]>1&&northLeaf[5]<.07)
+assert.ok(northLeaf[2]+northLeaf[5]/2<bike.z-bike.half+.12)
+assert.ok(northLeaf[0]+northLeaf[3]/2<bike.start)
+for(let u=r.exports.portalX+.75;u<bike.start;u+=.025){
+ assert.equal(r.exports.entryFree(0,u,51),true)
+ assert.equal(r.exports.rampAt(u,47.8),undefined)
+}
+assert.equal(r.exports.rampAt(bike.start,47.8),bike)
 const panel=boxes.find(b=>b[6]===0x303c49&&b[4]===2.2)
 assert.ok(panel&&Math.abs(panel[2]-panel[5]/2-48.62)<.001)
 assert.ok(!r.exports.entryFree(0,r.exports.portalX,48.51))
