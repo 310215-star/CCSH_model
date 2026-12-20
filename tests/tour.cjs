@@ -128,7 +128,13 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(hit(-27.84,1.64,-20.94)||!hit(-27.72,1.64,-21.553)||
       tourMove(0,-27.3,-21.55,-27.36,-21.55)!==false)errors.push(['Siwei pier alignment'])
    // The gate is on the far side of the low path, not across the apron.
-   if(!hit(-48.2,.82,54.22)||hit(-48.095,.82,54.22)||
+   for(let i=0;i<14;i++){
+    const x=-48.3+(i+.5)*4.4/14
+    if(!hit(x,.82,54.40)||hit(x+.124,.82,54.40)||!hit(x,.82,54.09)||
+     !hit(x-2.2/14,.82,54.09)||hit(x+.07,.82,54.09)||!hit(x,.171,54.24))
+     errors.push(['gate blade and cross ties',i])
+   }
+   if(!hit(-46.1,1.389,54.058)||hit(-46.1,1.94,54.09)||
       !hit(-49.63,1.26,54.02)||!hit(-52.42,.63,54.02)||
       hit(-52.425,1.36,54.02)||hit(-51.46,1.26,44.72))errors.push(['side gate'])
    if(!hit(-53.12,.845,47.6)||!hit(-52.27,1.1,43.66))errors.push(['red bay furniture'])

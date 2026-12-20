@@ -1,3 +1,4 @@
+import {westGate} from '../environment/west-gate.js'
 import {westBay,cornerArc} from '../environment/west-bay.js'
 import {sideGrade,apronTop,apronFoot,returnCap} from './west-link.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -690,13 +691,7 @@ export function buildTour(b,scene){
  // Run the tray below the ceiling past the first light, clear of the lane.
  for(const dz of [-.18,.18])b(-54.9,-.59,47.52+dz,6.1,.08,.036,metal)
  for(let i=0;i<21;i++)b(-57.91+i*.29,-.615,47.52,.028,.028,.36,metal)
- // Fence returns on both sides of the sliding gate. The route back
- // to B1 branches before the gate. Keep its clear width unobstructed.
- for(const side of [-1,1]){
-  const x=-46.1+side*2.42
-  b(x,1.15,54.22,.41,2.3,.45,stone)
-  b(x,.99,53.98,.17,.16,.04,metal)
- }
+ westGate(b,scene,stone,metal)
  // 170957 01:08.9. A solid wall and two recessed rails flank the
  // narrow return. The top stays level as the paving rises.
  wall(-43.5,-34.85,54.36,54.56,.06,1.44,stone)
@@ -736,25 +731,6 @@ export function buildTour(b,scene){
  wall(-50.35,-48.73,53.9,54.2,.42,1.33,0x85847b)
  for(const x of [-50.32,-48.8])wall(x-.076,x+.076,53.81,54.24,.42,1.43,stone)
  for(const y of [.506,1.73])b(-49.56,y,53.88,1.52,.057,.063,0x636259)
- // 170957 00:58 and 100416 00:33. Narrow cap, latch and recessed wheel track.
- for(const h of [.16,1.96])b(-46.1,h,54.14,4.46,.045,.06,0x303539)
-
- b(-46.1,.076,54.07,4.56,.014,.048,metal)
- for(const x of [-48.29,-43.91]){
-  b(x,1.02,54.16,.085,1.94,.09,0x303539)
-  b(x,1.07,54.084,.094,.23,.065,grey)
- }
- // Black slatted gate beyond the covered passage, 01:42.
- for(let i=0;i<21;i++){
-  const x=-48.2+i*.21
-  b(x,1.02,54.22,.124,1.97,.074,0x232a30)
-  b(x-.055,1.02,54.179,.012,1.96,.012,0x4d5154)
-  for(const h of [.25,1.68])b(x,h,54.17,.024,.024,.02,metal)
- }
- for(const h of [.25,1.68])b(-46.1,h,54.32,4.48,.1,.12,grey)
- // One continuous amber sign, visible from both the ramp and the bench.
- b(-46.1,1.51,54.151,1.48,.135,.033,0xdca844)
- for(let j=0;j<13;j++)b(-46.73+j*.105,1.51,54.129,.038,.071,.014,0x694428)
  // 170957 01:50–02:06. Low channel by the wall, elevated red bay opposite.
  b(-56.85,.073,53.72,20.1,.009,.12,grey)
  for(let i=0;i<25;i++)b(-53-i*.57,.079,53.72,.029,.01,.13,metal)
