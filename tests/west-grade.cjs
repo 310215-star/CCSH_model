@@ -113,3 +113,28 @@ for(let i=0;i<100;i++){
  assert.ok(bottom<path&&bottom>path-.125)
  assert.ok(Math.abs(e[13]+e[5]/2-.343)<.0001)
 }
+
+// The car lane passes the B1 drain without dropping onto a steeper grade.
+// Sample finished elevations on both sides of each terrain break.
+{
+ const car=ramps[1],split=westBay.drain
+ const approach=(car.drop-streetDrop-car.lowerGrade*(car.end-split))/(split-car.start)
+ const at=x=>walker.height(-2,null,x,car.z)
+ for(const x of [car.start+.10,westBay.walkStart-.01,westBay.walkStart+.01,
+   split-.01,split+.01,car.end-.01]){
+  const grade=(at(x-.005)-at(x+.005))/.01
+  assert.ok(Math.abs(grade-(x<split?approach:car.lowerGrade))<1e-6,[x,grade])
+ }
+ // Top faces of the extended stripes must match the same ramp as the
+ // walker, particularly where the north shoulder changes inclination.
+ const strips=scene.children.filter(o=>o.userData.driveSurface&&o.geometry.parameters.height===.01&&o.geometry.parameters.depth>5.68)
+ assert.ok(strips.length>=6)
+ for(const strip of strips){
+  const pos=strip.geometry.attributes.position
+  for(let i=0;i<pos.count;i++){
+   if(pos.getY(i)<0)continue
+   const p=new Vector3().fromBufferAttribute(pos,i).applyMatrix4(strip.matrixWorld)
+   assert.ok(Math.abs(p.y-at(p.x)-.007)<1e-5,[p.x,p.y,p.z])
+  }
+ }
+}

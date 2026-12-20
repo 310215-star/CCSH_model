@@ -221,6 +221,8 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    if(hit(-58.25,5.56,43.55))errors.push(['old divider at stair turn'])
    for(const z of [42.26,42.51,42.76]){
     const y=2.18-(z-42.26)*.5
+    const elbow=-57.25+(z-42.26)*.72
+    if(!hit(elbow,y,41.35)||!hit(elbow,y,41.50))errors.push(['unsupported elbow',z])
     // Probe the former wall plane in front of the projecting elbow.
     if(hit(-56.8,y,z)||!hit(-57.58,y,z))errors.push(['obscured or missing pipe',z])
    }

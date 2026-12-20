@@ -29,9 +29,12 @@ function thresholdDrain(b,x,y,z){
  }
  b(center,y-.036,z,depth,.072,.02,0x858278)
 }
+// Set the approach in finished site elevations. At the B1 grate the
+// terrain correction ends, and the shallow run visible from B1 begins.
+const carEnd=-50.10
 export const ramps=[
  {level:-1,z:47.8,half:1.35,start:padStart,end:westBay.drain,drop:3.1},
- {level:-2,z:40.8,half:3,start:carLip,end:-50.10,drop:6.2,lowerRun:3.2,lowerGrade:.15}
+ {level:-2,z:40.8,half:3,start:carLip,end:carEnd,drop:6.2,lowerRun:carEnd-westBay.drain,lowerGrade:.15}
 ]
 // Shared opening below the west stair. Only the exposed shoulder is
 // wider here. Keep the existing through lane and its driving limits.
@@ -40,7 +43,11 @@ export function rampY(r,x){
  if(r.lowerRun){
   const split=r.end-r.lowerRun,rise=r.lowerRun*r.lowerGrade
   if(x>=split)return -r.drop+Math.max(0,r.end-x)*r.lowerGrade
-  return -(r.drop-rise)*Math.max(0,x-r.start)/(split-r.start)
+  // westGrade is added once later to the mesh and the walker. Subtract
+  // its rise here, otherwise a second slope break appears under the stairs.
+  const t=Math.max(0,(x-r.start)/(split-r.start))
+  const terrainGain=streetDrop*Math.max(0,(x-walkStart)/(split-walkStart))
+  return -(r.drop-rise-streetDrop)*t-terrainGain
  }
  return -r.drop*Math.max(0,Math.min(1,(x-r.start)/(r.end-r.start)))
 }
@@ -48,8 +55,9 @@ export function rampY(r,x){
 // clears the lane. The B1 landing extends alongside that opening.
 // The striped B2 lane has its own roof and markings, independent of the hedge.
 const stripeEnd=-59.76
-export const carRoofStart=Math.max(ramps[1].start+2.86*(ramps[1].end-ramps[1].lowerRun-ramps[1].start)/
- (ramps[1].drop-ramps[1].lowerRun*ramps[1].lowerGrade),stripeEnd+.3)
+const breakHeight=rampY(ramps[1],walkStart)
+const roofFraction=(-2.86-breakHeight)/(rampY(ramps[1],westBay.drain)-breakHeight)
+export const carRoofStart=Math.max(walkStart+roofFraction*(westBay.drain-walkStart),stripeEnd+.3)
 export function rampAt(x,z){
  return ramps.find(r=>x>=r.start&&x<=r.end&&Math.abs(z-r.z)<r.half-.24)
 }
@@ -108,8 +116,8 @@ export function entranceGeometry(scene,b,block){
  grit.generateMipmaps=grit.needsUpdate=true
  // Continuous sloping slab. Its top centre line shares the walking plane.
  function slope(r,x1,x2,z,width,offset,height,color){
-  const split=r.end-r.lowerRun
-  if(r.lowerRun&&x1<split&&split<x2){
+  const split=r.lowerRun&&[walkStart,westBay.drain].find(u=>x1<u&&u<x2)
+  if(split){
    slope(r,x1,split,z,width,offset,height,color)
    slope(r,split,x2,z,width,offset,height,color)
    return
@@ -177,7 +185,7 @@ export function entranceGeometry(scene,b,block){
     // Close the underside only. Keep the B1 sightline over the curb.
     const points=new T.Shape()
     points.moveTo(end,-drop-.1)
-    for(const u of [end,e-r.lowerRun,e])points.lineTo(u,rampY(r,u))
+    for(const u of [end,e])points.lineTo(u,rampY(r,u))
     points.lineTo(e,-drop-.1)
     points.closePath()
     b(0,0,side-.09,1,1,1,grey,new T.ExtrudeGeometry(points,{depth:.18,bevelEnabled:false}))

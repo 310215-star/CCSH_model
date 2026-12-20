@@ -97,7 +97,7 @@ const filled=(u,h)=>boxes.some(([x,y,z,w,t,d])=>Math.abs(x-u)<w/2&&Math.abs(h-y)
 // The ramp surface, controller and exposed side must agree on the grade.
 const carRamp=r.exports.ramps[1]
 const slabs=surfaces.filter(m=>m.geometry.parameters?.depth===6&&m.geometry.parameters.height===.16)
-assert.equal(slabs.length,2)
+assert.equal(slabs.length,3)
 const bikeRamp=r.exports.ramps[0]
 assert.ok(Math.abs(carRamp.end-carRamp.start-17.70)<1e-6)
 assert.ok(Math.abs(bikeRamp.end-r.exports.portalX-14.25)<1e-6&&Math.abs(bikeRamp.start-r.exports.portalX-3.72)<1e-6)
@@ -325,13 +325,17 @@ for(const [u,s] of [[-2.46,2.87],[-1.4,1],[0,.93]])assert.ok(garageFree(-2,u,s))
 const aperture=r.exports.carOpening
 const width=carRamp.z-carRamp.half-aperture.north
 const exposed=surfaces.filter(m=>m.geometry.parameters?.depth===width&&m.geometry.parameters.height===.16)
-assert.equal(exposed.length,1)
+assert.equal(exposed.length,2)
+assert.equal(exposed[0].userData.driveSurface.hi,bikeRamp.end)
+assert.equal(exposed[1].userData.driveSurface.lo,bikeRamp.end)
 const stripes=surfaces.filter(m=>m.geometry.parameters?.height===.01&&m.geometry.parameters.depth>5.68)
 assert.ok(stripes.length>=6)
 for(const [i,m] of stripes.entries()){
  const width=m.geometry.parameters.width*Math.cos(m.rotation.z)
  assert.ok(Math.abs(width-.147)<1e-5)
- if(i)assert.ok(Math.abs(stripes[i-1].position.x-m.position.x-.42)<1e-5)
+ // Compare the surface, as the lower face shifts when the pitch changes.
+ const surfaceX=mesh=>mesh.position.x-Math.sin(mesh.rotation.z)*mesh.geometry.parameters.height/2
+ if(i)assert.ok(Math.abs(surfaceX(stripes[i-1])-surfaceX(m)-.42)<1e-5)
 }
 for(const mesh of [...exposed,...stripes]){
  mesh.updateMatrix()
@@ -339,7 +343,7 @@ for(const mesh of [...exposed,...stripes]){
  for(let i=0;i<pos.count;i++){
   if(pos.getY(i)<0)continue
   const pt=mesh.localToWorld(new mesh.position.constructor().fromBufferAttribute(pos,i))
-  const offset=mesh===exposed[0]?0:.007
+  const offset=exposed.includes(mesh)?0:.007
   assert.ok(Math.abs(pt.y-r.exports.rampY(carRamp,pt.x)-offset)<1e-5)
   assert.ok(pt.x>=aperture.west-.001&&pt.x<=aperture.east+.001)
  }
