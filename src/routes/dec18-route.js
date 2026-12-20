@@ -29,6 +29,9 @@ const landingY=3.7,corner=-56.18
 // both flights, their visible soffits, and the opening over the car lane.
 const toe=westBay.wall-1.5*westBay.tile,entryY=.36
 const wellEdge=toe-5*(toe-carOpening.west)/12
+// 100416 101.5–103.0. The lower grille is visible below the rising
+// flight. The landing stops at the overhead return, not the centre spine.
+const wellLip=42.58,railZ=wellLip-.08
 const returnRun=2.30,lastRiser=carOpening.south-returnRun
 // 100416 01:18–01:24. From the last tread to the orange louvre.
 // The glazed side return ends where the first square opening starts.
@@ -82,7 +85,10 @@ export const cuts=[
  [-59.49,-59.155,3.7,6.66,41.71,45.51],
  [-59.18,-56.86,4.82,6.609,43.51,43.604],
  // Remove the old street arcade inside the stair, landing and red bay.
- [-59.36,-53.34,.24,5.79,43.56,45.56],
+ [-59.36,-54.27,.24,5.79,43.56,45.56],
+ // Preserve the landing and dark tiles on the way around the well.
+ [-54.27,-53.34,.24,3.49,43.56,45.56],
+ [-54.27,-53.34,3.71,5.79,43.56,45.56],
  [-59.36,-53.34,.24,3.4,38.36,43.56],
  [-59.4,-56.81,3.4,6.64,36.81,43.62],
  [-59.4,-56.81,5.78,6.62,43.62,45.55],
@@ -192,10 +198,8 @@ flat(0,-59.18,carOpening.west,carOpening.south,45.5,turnY1,stone,[-58.84,carOpen
 // flight. West (right) opens directly onto the lower flight.
 flat(1,-59.18,-56.81,vest(35.36),lastRiser,landingY,stone,[-58.84,-56.81,vest(35.72),lastRiser])
 // 170957 00:24–27. Approach across the shared landing, turn left directly onto the descent.
-// The car opening is below the lower run. The landing above it
-// continues under the white soffit all the way to the rising divider.
-flat(1,-56.81,-54.27,38.61,43.52,landingY,stone,[-56.81,-53.34,38.29,40.25])
-rect(1,-56.32,-53.34,40.25,43.18,landingY)
+flat(1,-56.81,-54.27,38.61,wellLip,landingY,stone,[-56.81,-53.34,38.29,40.25])
+rect(1,-56.32,-53.34,40.25,railZ-.28,landingY)
 rect(1,-60.15,-58.82,vest(35.72),vest(36.18),landingY)
 
 // 100416 01:48–51. One level surface, stone inside and dark tile
@@ -359,6 +363,7 @@ export function tourMove(k,x,z,u,v){
  if(k===1&&z<=lastRiser&&v>lastRiser&&inside(u,v,-59.19,-56.81,lastRiser,43.64))return false
  if(k===1&&inside(u,v,-59.18,-56.18,35.32,vest(35.72)))return false
  if(k===1&&inside(u,v,-56.82,-56.36,36.65,38.70))return false
+ if(k===1&&inside(u,v,-56.83,-54.01,railZ-.28,43.55))return false
  if(k===1&&inside(u,v,-56.83,-54.01,40.25,43.55)&&surface(1,u,v)===undefined)return false
  if(k===1&&inside(u,v,-59.36,-54.19,35.68,40.61)&&surface(1,u,v)===undefined)return false
 
@@ -993,17 +998,27 @@ export function buildTour(b,scene){
  // 170957 00:16–27. Solid cheek hides the descending flight until
  // the viewer turns past its end. Keep the upper rake visible to its left.
  wall(-56.81,-56.61,35.36,38.40,3.5,3.18,stone)
- wall(-56.81,-56.61,40.48,41.52,3.5,3.18,stone)
- wall(-56.81,-56.61,41.52,43.48,3.5,2.02,stone)
+ wall(-56.81,-56.61,40.48,wellLip,3.5,.57,stone)
+ wall(-56.81,-56.61,40.48,41.52,6.2,.48,stone)
  b(-56.71,6.44,39.44,.2,.48,2.08,stone)
  for(let i=1;i<6;i++)b(-56.605,3.7+.49*i,37.7,.012,.014,1.76,grey)
  b(-56.585,5.12,38.22,.025,.21,.32,white)
  b(-56.566,5.12,38.22,.014,.112,.066,red)
  for(const d of [-.06,0,.06])b(-56.563,5.05,38.22+d,.015,.012,.036,grey)
- // Return the rail along the true edge of the first rising flight.
- wall(-56.61,-54.22,43.44,43.57,3.7,.37,stone)
- for(const y of [4.15,4.38,4.61])b(-55.415,y,43.51,2.39,.048,.052,0x514944)
- for(const x of [-56.59,-55.39,-54.24])b(x,4.34,43.51,.05,.59,.05,0x514944)
+ // Stainless corner guard and separate end posts beside the sloping rail.
+ wall(-56.61,-54.27,railZ-.08,wellLip,3.7,.37,stone)
+ wall(-54.35,-54.19,wellLip,43.52,3.7,.37,stone)
+ const guardCorner=-56.71,tip=-54.27
+ for(const y of [4.15,4.38,4.61]){
+  const t=y===4.61?.047:.029
+  line(guardCorner,y,railZ,tip,y,railZ,t,handrail)
+  line(guardCorner,y,40.48,guardCorner,y,railZ,t,handrail)
+  line(tip,y,railZ,tip,y,43.52,t,handrail)
+ }
+ for(const [x,z] of [[guardCorner,40.50],[guardCorner,41.50],[guardCorner,railZ],[-56.54,railZ],[-55.43,railZ],[tip,railZ],[tip,43.50]]){
+  b(x,4.34,z,.036,.54,.036,handrail)
+  b(x,4.08,z,.074,.024,.074,metal)
+ }
  // 00:16–19. A perimeter beam frames the light underside of the return.
  b(-54.26,6.91,39.59,.23,.5,2.16,stone)
  b(-53.38,6.92,38.57,1.93,.48,.24,stone)

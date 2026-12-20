@@ -696,11 +696,17 @@ const gateReturn=[[-46.1,49],[-46.1,53.43],[-36.1,53.43],[-39.04,53.43],[-39.04,
    for(const [u,v,du,dv] of [[-60.14,38.92,-.05,0],[-59.81,38.66,0,-.05],[-59.81,39.08,0,.05]]){
     if(tourMove(1,u,v,u+du,v+dv)!==false)errors.push(["vestibule boundary",u,v])
    }
-   for(const u of [-56.05,-55.35,-54.23]){
-    for(let v=39.64;v<43.15;v+=.1){
+   for(const u of [-56.05,-55.35,-54.31]){
+    for(let v=39.64;v<42.21;v+=.1){
      if(!solid(u,3.68,v)||tourHeight(1,u,v)!==3.7||solid(u,4.61,v))errors.push(['landing',u,v])
     }
-    if(!solid(u,4.61,43.51)||solid(u,5.13,43.51))errors.push(['divider',u])
+    if(!solid(u,4.61,42.50)||solid(u,5.13,42.50))errors.push(['divider',u])
+    for(let v=42.7;v<43.5;v+=.1){
+     if(solid(u,3.68,v)||tourMove(1,u,v-.05,u,v)!==false)errors.push(['well',u,v])
+    }
+   }
+   for(let v=41.8;v<45.25;v+=.1){
+    if(!solid(-53.65,3.68,v))errors.push(['east edge',v])
    }
   }
   const seen=new Set()
