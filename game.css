@@ -20,7 +20,7 @@
 #chaseDialog h1{margin:0;font-size:25px}
 #chaseDialog p{line-height:1.6}
 @media(pointer:coarse),(max-width:650px){
- #chaseStart{bottom:70px;right:14px}
+ #chaseStart{bottom:calc(130px + env(safe-area-inset-bottom));right:14px}
  #chaseHud{top:8px;left:8px;padding:8px 12px;width:min(260px,calc(100vw - 16px))}
  #chaseUse{bottom:24px;right:14px}
  .chasing #pad{opacity:.65}
