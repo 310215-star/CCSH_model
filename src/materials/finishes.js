@@ -16,7 +16,8 @@ function wrap(a){
 export function daylight(scene,r){
  scene.background=new T.Color(0x94c8ed)
  scene.fog=new T.FogExp2(0xe0eaf2,.0025)
- scene.add(new T.HemisphereLight(0xddeaff,0xe9decd,1.58))
+ const hemi=new T.HemisphereLight(0xddeaff,0xe9decd,1.58)
+ scene.add(hemi)
  const sun=new T.DirectionalLight(0xfff5df,2.24)
  sun.position.set(51,112,72);scene.add(sun)
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;sun.castShadow=true
@@ -27,10 +28,10 @@ export function daylight(scene,r){
  s.mapSize.set(size,size);s.bias=-.00013;s.normalBias=.042;s.radius=1.7
  // Sky with a luminous horizon, high thin cloud and a warm halo.
  const sky=new T.Mesh(new T.SphereGeometry(420,32,16),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{lightDir:{value:sun.position.clone().normalize()}},
+ side:T.BackSide,depthWrite:false,uniforms:{lightDir:{value:sun.position.clone().normalize()},nightmare:{value:0}},
  vertexShader:`varying vec3 vDir;
  void main(){vDir=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 vDir;uniform vec3 lightDir;
+ fragmentShader:`varying vec3 vDir;uniform vec3 lightDir;uniform float nightmare;
  float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.11369,.13787));q+=dot(q,q.yzx+19.19);return fract((q.x+q.y)*q.z);}
  float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  void main(){
@@ -40,11 +41,32 @@ export function daylight(scene,r){
  float n=.55*noise(p)+.26*noise(p*2.21)+.13*noise(p*4.67)+.06*noise(p*9.7);
  c=mix(c,vec3(.99,.98,.95),smoothstep(.5,.78,n)*.73*smoothstep(.04,.34,a));
  float l=max(dot(lightDir,d),0.);
- gl_FragColor=vec4(c+vec3(1.,.87,.69)*(.31*pow(l,14.)+.65*pow(l,260.)),1.);
+ c+=vec3(1.,.87,.69)*(.31*pow(l,14.)+.65*pow(l,260.));
+ vec3 blood=mix(vec3(.48,.035,.021),vec3(.045,.001,.009),pow(a,.48));
+ blood+=vec3(.22,.018,.005)*n+vec3(.8,.035,.006)*(.24*pow(l,18.)+.8*pow(l,260.));
+ float moon=dot(d,normalize(vec3(-.38,.34,-.86)));
+ float disc=smoothstep(.9942,.9945,moon);
+ blood+=vec3(.4,.025,.012)*pow(max(moon,0.),90.);
+ blood=mix(blood,vec3(.85,.14,.065)*( .68+.32*noise(d.xz*125.)),disc*.94);
+ gl_FragColor=vec4(mix(c,blood,nightmare),1.);
  #include <colorspace_fragment>
  }`
  }))
  sky.renderOrder=50;scene.add(sky)
+ const background=scene.background.clone(),fog=scene.fog.color.clone()
+ const skyLight=hemi.color.clone(),groundLight=hemi.groundColor.clone(),sunColor=sun.color.clone()
+ return function setNightmare(on){
+  sky.material.uniforms.nightmare.value=on?1:0
+  scene.background.copy(on?new T.Color(0x691b25):background)
+  scene.fog.color.copy(on?new T.Color(0x68212b):fog)
+  scene.fog.density=on?.014:.0025
+  hemi.color.copy(on?new T.Color(0xff9b8d):skyLight)
+  hemi.groundColor.copy(on?new T.Color(0x6d2533):groundLight)
+  hemi.intensity=on?.87:1.58
+  sun.color.copy(on?new T.Color(0xff745d):sunColor)
+  sun.intensity=on?1.45:2.24
+  r.shadowMap.needsUpdate=true
+ }
 }
 function cladding(n,cols,rows,meters,roughness){
  const a=canvas(n),w=n/cols,h=n/rows

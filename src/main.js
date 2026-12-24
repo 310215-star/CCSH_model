@@ -36,12 +36,15 @@ import {buildViews} from './controls/viewpoints.js'
 import {buildPassages} from './routes/passages.js'
 import {buildViewList} from './controls/tour-views.js'
 import {buildFinalize} from './core/finalize.js'
+import {chaseGame} from './game/controller.js'
+import {ROOM,roomFree} from './game/world.js'
+import {RULES} from './game/pursuit.js'
 
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.06,600),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 function resize(){cam.fov=innerWidth<innerHeight?69:55;r.setPixelRatio(Math.min(1.6,devicePixelRatio));r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
-daylight(scene,r)
+const mood=daylight(scene,r)
 const finish=surfaces()
 const {batches,walls,block,box,cube}=buildPrimitives({finish,scene})
 const {westShift,roofs,X,Z,wings,scale,stone,cream,white,light,metal,red,glass,originX,solar,placeWest}=buildLayout()
@@ -94,7 +97,17 @@ document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=(
  if(topView)toggle()
  input.home()
 })
-onkeydown=e=>{if(e.target===picker)return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
+onkeydown=e=>{
+ if(e.target===picker)return
+ if(game.enabled&&['KeyE','Escape','KeyM'].includes(e.code)){
+  e.preventDefault()
+  if(!e.repeat){if(e.code==='KeyE')game.interact();if(e.code==='Escape')game.pause()}
+  return
+ }
+ if(game.frozen)return
+ keys[e.code]=true
+ if(e.code==='KeyM'&&!e.repeat)toggle()
+}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={}}
 const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
@@ -109,22 +122,36 @@ const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
+ if(deck>=ROOM){
+  if(roomFree(deck-ROOM,u,v)){x=u;z=v}
+  return
+ }
  const next=walker.resolve(deck,active,x,z,u,v)
  if(!next)return
  deck=next.deck
  active=next.active
  x=u;z=v
 }
-function walkHeight(){return walker.height(deck,active,x,z)}
+function walkHeight(){return deck>=ROOM?0:walker.height(deck,active,x,z)}
+const game=chaseGame({
+ scene,walker,roofs,X,Z,mood,spawn:{x:gate,z:77,deck:0},
+ getPlayer:()=>({x,z,deck,y:walkHeight(),yaw}),
+ setPlayer:(p,angle,tilt)=>{
+  if(topView)toggle()
+  x=p.x;z=p.z;deck=p.deck??0;active=null;lookout=0;yaw=angle;pitch=tilt
+  keys={};input.home()
+ }
+})
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now
- const f=nav.forward+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=nav.right+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
- const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
+ const f=game.frozen?0:nav.forward+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=game.frozen?0:nav.right+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
+ const pace=game.enabled?(game.boost?RULES.boostSpeed:(keys.ShiftLeft||keys.ShiftRight?RULES.runSpeed:RULES.walkSpeed)):(keys.ShiftLeft||keys.ShiftRight?10:4.8)
+ const speed=dt*pace/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
  shutter.update(deck,x,z,topView||lookout)
  const state=[shutter.closed,deck,active,x,z,yaw,pitch,lookout,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
- if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
+ if(!game.enabled&&(topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  if(!topView){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075))
  for(let i=0;i<steps;i++){move(x+dx/steps,z);move(x,z+dz/steps)}
@@ -147,6 +174,7 @@ function frame(now){
    tag.style.top=(1-q.y)*50+'%'
   }
  }
+ game.update(dt,{x,z,deck,y:walkHeight(),yaw})
  map.setTransform(.9,0,0,.9,104,80);map.clearRect(-116,-90,232,180)
  map.fillStyle='#93b89d';for(const [,l,t,b,e] of roofs)map.fillRect(X(l),Z(t),(b-l)*scale,(e-t)*scale)
  for(const [l,t,b,e] of covers)map.fillRect(X(l),Z(t),(b-l)*scale,(e-t)*scale)
