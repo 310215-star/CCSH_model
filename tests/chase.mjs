@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 const source=await readFile('src/game/pursuit.js','utf8')
 const {Pursuit,RULES}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))
-assert.ok(RULES.monsterSpeed>RULES.runSpeed)
+assert.ok(RULES.monsterSpeed>RULES.walkSpeed)
+assert.ok(RULES.monsterSpeed<RULES.runSpeed)
 const point=(x,deck=0)=>({x,z:0,y:0,deck})
 const chase=new Pursuit(point(0),point(10))
 chase.advance(1,()=>false)

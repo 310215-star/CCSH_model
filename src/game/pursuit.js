@@ -1,4 +1,4 @@
-export const RULES={duration:180,monsterSpeed:7.1,walkSpeed:4.8,runSpeed:5.8,boostSpeed:8.6}
+export const RULES={duration:180,monsterSpeed:5.2,walkSpeed:4.8,runSpeed:5.8,boostSpeed:8.6}
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y)
 const copy=p=>({x:p.x,z:p.z,y:p.y,deck:p.deck})
 
